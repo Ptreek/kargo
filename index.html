@@ -17,13 +17,13 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            padding: 20px;
+            padding: 40px 20px;
             text-align: center;
         }
         .container {
-            max-width: 600px;
+            max-width: 700px;
             width: 100%;
         }
         .badge {
@@ -58,6 +58,7 @@
             gap: 15px;
             justify-content: center;
             flex-wrap: wrap;
+            margin-bottom: 40px;
         }
         .btn {
             display: inline-block;
@@ -87,10 +88,40 @@
             border-color: #64748b;
             background-color: rgba(255, 255, 255, 0.03);
         }
+        
+        /* Demo Dashboard Box */
+        #demo-section {
+            display: none;
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        #demo-section h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+            font-size: 1.25rem;
+        }
+        .data-card {
+            background: #0f172a;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #f59e0b;
+            font-size: 0.95rem;
+        }
+        .data-card span {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            display: block;
+        }
         footer {
-            margin-top: 60px;
             color: #64748b;
             font-size: 0.9rem;
+            margin-top: 20px;
         }
     </style>
 </head>
@@ -102,8 +133,16 @@
         <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
         
         <div class="cta-group">
-            <button class="btn btn-primary" onclick="openDemo()">Try System Demo</button>
+            <button class="btn btn-primary" onclick="loadDemoData()">Try System Demo</button>
             <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
+        </div>
+
+        <!-- لوحة الديمو التفاعلية التي ستعرض ما نبنيه -->
+        <div id="demo-section">
+            <h3>Live Pilot Dashboard (Maadi Cluster)</h3>
+            <div id="demo-content">
+                <p style="color: #94a3b8; text-align: center;">Loading system metrics...</p>
+            </div>
         </div>
     </div>
 
@@ -112,9 +151,42 @@
     </footer>
 
     <script>
-        function openDemo() {
-            alert("Kargo Demo Mode: System connection active. Initializing Maadi Pilot dashboard...");
-            // تقدر تغير اللينك هنا لصفحة الديمو أو لوحة التحكم لما جاهزيتها تكتمل
+        async function loadDemoData() {
+            const demoSection = document.getElementById('demo-section');
+            const demoContent = document.getElementById('demo-content');
+            
+            // إظهار قسم الديمو عند الضغط
+            demoSection.style.display = 'block';
+            
+            try {
+                // هنا مستقبلاً هنغير الرابط لرابط الباك إند الحقيقي عند علي (api.kargo.software/merchants)
+                // حالياً هنعرض داتا تجريبية تعكس اللي بنيناه في الداتابيز
+                
+                // محاكاة جلب البيانات من الـ API
+                setTimeout(() => {
+                    demoContent.innerHTML = `
+                        <div class="data-card">
+                            <strong>Espresso Lab - Degla</strong>
+                            <span>Role: CAFE | Status: Active Pilot | Location: Maadi</span>
+                        </div>
+                        <div class="data-card">
+                            <strong>Vibes Cafe - Road 9</strong>
+                            <span>Role: CAFE | Status: Active Pilot | Location: Maadi</span>
+                        </div>
+                        <div class="data-card">
+                            <strong>Al-Ahram Dairy & Supply</strong>
+                            <span>Role: SUPPLIER | Inventory items linked: Milk, Coffee Beans, Syrup</span>
+                        </div>
+                        <div class="data-card" style="border-left-color: #3b82f6;">
+                            <strong>Active Order OTP Verification #4829</strong>
+                            <span>Status: DISPATCHED | Total: 2,550 EGP</span>
+                        </div>
+                    `;
+                }, 500);
+
+            } catch (error) {
+                demoContent.innerHTML = `<p style="color: #ef4444;">Failed to load system data. Ensure API is connected.</p>`;
+            }
         }
     </script>
 
