@@ -1,77 +1,65 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from supabase import create_client, Client
+import pandas as pd
+from supabase import create_client
 import os
 from dotenv import load_dotenv
-import random
 
 load_dotenv()
 
-app = FastAPI(title="Kargo System API", version="1.0")
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-# الاتصال بـ Supabase
-url: str = os.getenv("SUPABASE_URL")
-key: str = os.getenv("SUPABASE_KEY")
-supabase: Client = create_client(url, key)
-
-# نموذج بيانات إنشاء طلب جديد
-class OrderCreate(BaseModel):
-    cafe_id: str
-    supplier_id: str
-    total_amount: float
-    driver_phone: str
-
-@app.get("/")
-def home():
-    return {"status": "Kargo Core Engine is Running 🚀"}
-
-# 1. جلب قائمة الكافيهات والموردين
-@app.get("/api/merchants")
-def get_merchants():
-    response = supabase.table("merchants").select("*").execute()
-    return {"data": response.data}
-
-# 2. جلب الخامات المتاحة للمورد
-@app.get("/api/materials/{supplier_id}")
-def get_materials(supplier_id: str):
-    response = supabase.table("raw_materials").select("*").eq("supplier_id", supplier_id).execute()
-    return {"data": response.data}
-
-# 3. إنتاج طلب جديد مع توليد كود الـ OTP تلقائياً
-@app.post("/api/orders")
-def create_order(order: OrderCreate):
-    otp_code = str(random.randint(1000, 9999)) # توليد OTP من 4 أرقام
-    
-    order_data = {
-        "cafe_id": order.cafe_id,
-        "supplier_id": order.supplier_id,
-        "status": "PENDING",
-        "delivery_pin": otp_code,
-        "total_amount": order.total_amount,
-        "driver_phone": order.driver_phone
-    }
-    
-    response = supabase.table("orders").insert(order_data).execute()
-    return {
-        "message": "Order created successfully & OTP generated",
-        "otp": otp_code, # هيتبعت للواتساب مستقبلاً
-        "order_details": response.data
-    }
-
-# 4. تأكيد الاستلام بكود الـ OTP
-@app.post("/api/orders/verify/{order_id}")
-def verify_order(order_id: str, entered_pin: str):
-    # جلب الطلب للتأكد من الـ OTP
-    order = supabase.table("orders").select("delivery_pin, status").eq("id", order_id).execute()
-    
-    if not order.data:
-        raise HTTPException(status_code=404, detail="Order not found")
+def calculate_daily_consumption(cafe_id: str, sales_csv_path: str, log_date: str):
+    """
+    تقرأ شيت المبيعات (CSV) وتقوم بحساب استهلاك المواد الخام بناءً على الوصفات في الداتابيز
+    """
+    try:
+        # 1. قراءة شيت المبيعات (يجب أن يحتوي على أعمدة: item_name, quantity_sold)
+        sales_df = pd.read_csv(sales_csv_path)
         
-    actual_pin = order.data[0]["delivery_pin"]
-    
-    if actual_pin == entered_pin:
-        # تحديث حالة الطلب إلى تسليم ناجح
-        update_res = supabase.table("orders").update({"status": "DELIVERED"}).eq("id", order_id).execute()
-        return {"status": "Success", "message": "OTP Verified, Order Delivered & Inventory Updated"}
-    else:
-        raise HTTPException(status_code=400, detail="Invalid OTP PIN")
+        # 2. جلب الوصفات والمكونات من الداتابيز
+        recipes_res = supabase.table("recipe_ingredients")\
+            .select("menu_items(item_name), raw_materials(id, name), quantity")\
+            .execute()
+        
+        if not recipes_res.data:
+            print("No recipes found in database.")
+            return
+
+        consumption_dict = {}
+        
+        # 3. حساب إجمالي الاستهلاك لكل مادة خام
+        for index, row in sales_df.iterrows():
+            item_name = row['item_name']
+            sold_qty = row['quantity_sold']
+            
+            item_recipes = [r for r in recipes_res.data if r['menu_items'] and r['menu_items']['item_name'] == item_name]
+            
+            for rec in item_recipes:
+                material_id = rec['raw_materials']['id']
+                unit_qty = rec['quantity'] 
+                total_consumed = unit_qty * sold_qty
+                
+                if material_id in consumption_dict:
+                    consumption_dict[material_id] += total_consumed
+                else:
+                    consumption_dict[material_id] = total_consumed
+                    
+        # 4. حفظ الاستهلاك في جدول inventory_logs في Supabase
+        for mat_id, consumed_qty in consumption_dict.items():
+            log_data = {
+                "cafe_id": cafe_id,
+                "material_id": mat_id,
+                "log_date": log_date,
+                "consumed_quantity": consumed_qty,
+                "predicted_quantity": consumed_qty * 1.15  # تنبؤ بزيادة 15% احتياطي للأيام القادمة
+            }
+            supabase.table("inventory_logs").upsert(log_data).execute()
+            
+        print("✅ Inventory consumption calculated and logged successfully via Data Science module!")
+
+    except Exception as e:
+        print(f"❌ Error processing consumption: {e}")
+
+# مثال للتجربة المحلية:
+# calculate_daily_consumption("b0000000-0000-0000-0000-000000000001", "maadi_cafe_sales.csv", "2026-06-06")
