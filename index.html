@@ -9,18 +9,21 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
     :root {
-      --bg: #080b12;
-      --card: #161e2e;
-      --card-hover: #1b2538;
-      --border: #26334d;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --accent-light: rgba(56, 189, 248, 0.1);
-      --txt-main: #f8fafc;
-      --txt-muted: #94a3b8;
-      --radius-lg: 16px;
-      --radius-md: 10px;
-    }
+  --bg: #0b1120;
+  --side: #0f172a;
+  --card: #111827;
+  --card-hover: #1f2937;
+  --border: #1e293b;
+  
+  /* درجات الأزرق */
+  --accent: #3b82f6;           /* الأزرق الأساسي للأزرار واللوجو */
+  --accent-light: rgba(59, 130, 246, 0.15);
+  --accent-glow: rgba(59, 130, 246, 0.3);
+  --accent-secondary: #38bdf8; /* الأزرق الثانوي للشارات والتأثيرات */
+  
+  --txt-main: #f8fafc;
+  --txt-muted: #94a3b8;
+}
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--txt-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
