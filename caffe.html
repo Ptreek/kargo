@@ -3,473 +3,606 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kargo - Caffe Operations Dashboard</title>
+  <title>Kargo Caffe | Operations & POS OS</title>
+  
+  <!-- مكتبات الأيقونات والخطوط -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
     :root {
-      --bg-body: #0b0f19;
-      --sidebar-bg: #0f172a;
-      --sidebar-card: #1e293b;
-      --card-bg: #1e293b;
-      --text-main: #f8fafc;
-      --text-sub: #94a3b8;
-      --primary: #f59e0b;
-      --primary-light: rgba(245, 158, 11, 0.15);
+      --bg: #080b12; 
+      --side: #0f1523;
+      --card: #161e2e;
+      --card-hover: #1b2538;
+      --border: #26334d;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-light: rgba(56, 189, 248, 0.1);
+      --txt-main: #f8fafc;
+      --txt-muted: #94a3b8;
       --success: #10b981;
-      --success-light: rgba(16, 185, 129, 0.15);
-      --warning: #f59e0b;
-      --warning-light: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
-      --danger-light: rgba(239, 68, 68, 0.15);
-      --border: #334155;
-      --radius: 12px;
+      --warning: #f59e0b;
+      --radius-lg: 16px;
+      --radius-md: 10px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--txt-main); display: flex; height: 100vh; overflow: hidden; font-size: 14px; transition: direction 0.3s ease; }
+    html[dir="ltr"] body { flex-direction: row; text-align: left; }
+    html[dir="rtl"] body { flex-direction: row-reverse; text-align: right; }
 
-    body { background-color: var(--bg-body); color: var(--text-main); display: flex; flex-direction: row-reverse; height: 100vh; overflow: hidden; }
-    html[dir="ltr"] body { flex-direction: row; }
+    /* --- إعدادات القائمة الجانبية والقفل/الفتح --- */
     #sidebar-toggle { display: none; }
-
-    aside.sidebar { width: 260px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0; justify-content: space-between; transition: width 0.25s ease, padding 0.25s ease; overflow: hidden; white-space: nowrap; z-index: 30; border-left: 1px solid var(--border); }
+    
+    aside.sidebar { 
+      width: 260px; background: var(--side); display: flex; flex-direction: column; 
+      padding: 24px 16px; flex-shrink: 0; justify-content: space-between; 
+      border-left: 1px solid var(--border); z-index: 20; 
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+      overflow: hidden; white-space: nowrap;
+    }
     html[dir="ltr"] aside.sidebar { border-left: none; border-right: 1px solid var(--border); }
 
-    .brand-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 0 6px; }
-    .brand-logo { font-size: 22px; font-weight: 800; color: #f8fafc; display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; }
-    .brand-logo span.kargo-blue { color: var(--primary); }
-
-    .toggle-btn { cursor: pointer; color: #94a3b8; font-size: 16px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 6px; transition: background 0.2s; }
-    .toggle-btn:hover { background: var(--sidebar-card); color: #fff; }
-
-    .nav-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin: 14px 10px 6px; letter-spacing: 0.5px; }
-    .nav-links { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 8px; color: #94a3b8; font-size: 13.5px; font-weight: 500; text-decoration: none; cursor: pointer; transition: all 0.15s ease; }
-    .nav-item.active { background: var(--sidebar-card); color: #f8fafc; font-weight: 600; border-right: 3px solid var(--primary); }
-    html[dir="ltr"] .nav-item.active { border-right: none; border-left: 3px solid var(--primary); }
-    .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
-
-    .nav-item-content { display: flex; align-items: center; gap: 12px; }
-    .nav-item i { font-size: 16px; width: 20px; text-align: center; }
-
-    .pill-badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
-    .pill-red { background: var(--danger); color: #fff; }
-    .pill-orange { background: var(--warning); color: #0f172a; }
-
-    .sidebar-wallet-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 10px; padding: 12px; margin: 12px 6px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
-    .sidebar-wallet-card:hover { border-color: rgba(245, 158, 11, 0.5); }
-
-    #sidebar-toggle:checked ~ aside.sidebar { width: 72px; padding: 20px 10px; }
-    #sidebar-toggle:checked ~ aside.sidebar .brand-text, #sidebar-toggle:checked ~ aside.sidebar .nav-label, #sidebar-toggle:checked ~ aside.sidebar .item-label, #sidebar-toggle:checked ~ aside.sidebar .pill-badge, #sidebar-toggle:checked ~ aside.sidebar .user-info, #sidebar-toggle:checked ~ aside.sidebar .sidebar-wallet-card { display: none; }
-    #sidebar-toggle:checked ~ aside.sidebar .brand-section { justify-content: center; }
-    #sidebar-toggle:checked ~ aside.sidebar .nav-item { justify-content: center; padding: 12px 0; border: none; }
-    #sidebar-toggle:checked ~ aside.sidebar .nav-item-content { gap: 0; }
-
-    .sidebar-user { background: var(--sidebar-card); padding: 10px; border-radius: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); }
-    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
-
-    .viewport { flex: 1; display: flex; flex-direction: column; overflow-y: auto; position: relative; }
-
-    header.top-nav { background: var(--sidebar-bg); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
-    .search-box { display: flex; align-items: center; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; width: 260px; gap: 10px; }
-    .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; color: var(--text-main); }
-
-    .top-actions { display: flex; align-items: center; gap: 10px; position: relative; }
-    .btn-header { padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+    .brand-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .brand-logo { font-size: 22px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+    .brand-logo i { color: var(--accent); font-size: 24px; filter: drop-shadow(0 0 8px var(--accent-glow)); }
     
-    .btn-lang { background: var(--card-bg); color: var(--text-main); border-color: var(--border); }
-    .btn-lang:hover { background: #334155; }
-    .btn-recipe { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.3); }
-    .btn-recipe:hover { background: rgba(139, 92, 246, 0.25); }
-    .btn-buy { background: var(--primary); color: #0f172a; }
-    .btn-buy:hover { background: #d97706; }
-    .btn-shift-end { background: var(--warning-light); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
-    .btn-shift-end:hover { background: rgba(245, 158, 11, 0.25); }
-    .btn-lock { background: var(--card-bg); color: var(--text-sub); border-color: var(--border); }
-    .btn-lock:hover { background: #334155; color: #fff; }
+    .toggle-btn { cursor: pointer; color: var(--txt-muted); font-size: 18px; padding: 6px; border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+    .toggle-btn:hover { color: #fff; background: var(--card); }
 
-    .wallet-header-pill { background: var(--card-bg); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s; }
-    .wallet-header-pill:hover { background: var(--sidebar-card); border-color: var(--primary); }
+    .sidebar-wallet-card { 
+      background: linear-gradient(145deg, var(--card), #121926); 
+      border: 1px solid var(--accent-light); border-radius: var(--radius-md); 
+      padding: 12px 14px; margin-bottom: 20px; display: flex; flex-direction: column; 
+      gap: 6px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .sidebar-wallet-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 
-    .balance-badge { font-weight: 800; font-size: 13px; }
-    .balance-positive { color: var(--success); }
-    .balance-negative { color: var(--danger); }
+    .nav-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin: 12px 10px 6px; letter-spacing: 0.5px; }
+    .nav-links { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-md); color: var(--txt-muted); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+    .nav-item i { width: 20px; font-size: 16px; text-align: center; transition: color 0.2s; }
+    .nav-item:hover { background: var(--card); color: var(--txt-main); }
+    .nav-item.active { background: var(--accent-light); color: var(--accent); border-right: 3px solid var(--accent); font-weight: 600; }
+    html[dir="ltr"] .nav-item.active { border-right: none; border-left: 3px solid var(--accent); }
+    
+    .pill-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 700; background: var(--bg); color: var(--txt-main); border: 1px solid var(--border); }
+    .pill-red { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+    
+    .user-card { background: var(--card); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
 
-    main.content { padding: 24px; display: flex; flex-direction: column; gap: 20px; }
-    .view-section { display: none; flex-direction: column; gap: 20px; }
+    /* تأثيرات قفل البار الجانبي */
+    #sidebar-toggle:checked ~ aside.sidebar { width: 76px; padding: 24px 10px; }
+    #sidebar-toggle:checked ~ aside.sidebar .brand-text, 
+    #sidebar-toggle:checked ~ aside.sidebar .nav-label, 
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item span:not(.pill-badge), 
+    #sidebar-toggle:checked ~ aside.sidebar .pill-badge,
+    #sidebar-toggle:checked ~ aside.sidebar .sidebar-wallet-card,
+    #sidebar-toggle:checked ~ aside.sidebar .user-info { display: none; }
+    #sidebar-toggle:checked ~ aside.sidebar .brand-section { justify-content: center; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item { justify-content: center; padding: 14px 0; border-radius: 8px; }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item.active { background: var(--accent-light); }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item i { margin: 0; font-size: 18px; }
+    #sidebar-toggle:checked ~ aside.sidebar .user-card { justify-content: center; padding: 10px 0; background: transparent; border-color: transparent; }
+
+    /* --- الهيدر ومساحة العمل --- */
+    .viewport { flex: 1; display: flex; flex-direction: column; overflow-y: auto; position: relative; }
+    header.top-nav { background: rgba(15, 21, 35, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    
+    .search-box { display: flex; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 16px; width: 280px; gap: 10px; transition: border 0.3s; }
+    .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13.5px; color: var(--txt-main); }
+
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .btn { padding: 10px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
+    .btn-outline { background: var(--card); color: var(--txt-main); border-color: var(--border); }
+    .btn-outline:hover { background: var(--card-hover); border-color: var(--txt-muted); }
+    .btn-primary { background: var(--accent); color: #080b12; box-shadow: 0 4px 12px var(--accent-glow); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(56, 189, 248, 0.4); }
+
+    main.content { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+    .view-section { display: none; flex-direction: column; gap: 20px; animation: fadeIn 0.3s ease; }
     .view-section.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     .page-title { display: flex; justify-content: space-between; align-items: center; }
-    .page-title h1 { font-size: 20px; font-weight: 700; color: #f8fafc; }
-    .shift-tag { font-size: 12px; background: var(--card-bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-weight: 500; color: var(--text-main); }
+    .page-title h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .page-title p { color: var(--txt-muted); font-size: 13px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .kpi-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .kpi-head { display: flex; justify-content: space-between; align-items: center; color: var(--text-sub); font-size: 13px; }
-    .kpi-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-    .kpi-val { font-size: 24px; font-weight: 700; color: #f8fafc; }
-    .kpi-sub { font-size: 12px; display: flex; align-items: center; gap: 5px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .kpi-card { background: linear-gradient(145deg, var(--card), #121926); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: transform 0.2s, border 0.2s; }
+    .kpi-card:hover { transform: translateY(-3px); border-color: var(--accent-light); }
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; color: var(--txt-muted); font-size: 13px; font-weight: 500; }
+    .kpi-head i { padding: 8px; border-radius: 8px; background: var(--accent-light); color: var(--accent); }
+    .kpi-val { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
 
-    .layout-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
-    .panel-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .panel-head h2 { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .panel-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    .panel-head h2 { font-size: 16px; font-weight: 600; color: #fff; }
 
-    .shipments-list { display: flex; flex-direction: column; gap: 10px; }
-    .shipment-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; }
-    .shipment-details { display: flex; flex-direction: column; gap: 4px; }
-    .shipment-name { font-weight: 600; font-size: 13.5px; color: #f8fafc; }
-    .shipment-desc { font-size: 12px; color: var(--text-sub); }
+    .table-container { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    .custom-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    html[dir="rtl"] .custom-table th, html[dir="rtl"] .custom-table td { text-align: right; }
+    html[dir="ltr"] .custom-table th, html[dir="ltr"] .custom-table td { text-align: left; }
+    .custom-table th { background: #0f1523; padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--txt-muted); font-weight: 600; }
+    .custom-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--txt-main); }
+    .custom-table tr:hover { background: var(--card-hover); }
 
-    .btn-action-qa { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(245, 158, 11, 0.3); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .status-badge-pending { background: var(--warning-light); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .tag { padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; }
+    .tag-blue { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(56,189,248,0.2); }
+    .tag-green { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+    .tag-amber { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.2); }
 
-    .meter-list { display: flex; flex-direction: column; gap: 14px; }
-    .meter-row { display: flex; flex-direction: column; gap: 6px; }
-    .meter-info { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #f8fafc; }
-    .progress-track { background: #0f172a; height: 8px; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-track { background: #0f1523; height: 8px; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); margin-top: 6px; }
     .progress-fill { height: 100%; border-radius: 99px; }
 
-    .waste-widget { background: #0f172a; border-radius: 10px; padding: 14px; display: flex; justify-content: space-around; border: 1px dashed var(--border); }
-    .waste-item { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
-    .waste-title { font-size: 11px; color: var(--text-sub); font-weight: 500; }
-    .waste-number { font-size: 14px; font-weight: 700; color: #f8fafc; }
-
-    .table-container { overflow-x: auto; background: var(--card-bg); border-radius: 10px; border: 1px solid var(--border); }
-    .custom-table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
-    html[dir="ltr"] .custom-table { text-align: left; }
-    .custom-table th { background: #0f172a; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-sub); font-weight: 600; }
-    .custom-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-main); }
-    .custom-table tr:hover { background: #334155; }
-
-    .badge-waste-std { background: var(--success-light); color: var(--success); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-    .badge-waste-acc { background: var(--danger-light); color: #fca5a5; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-
-    .wallet-hero-banner { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; border-radius: 16px; padding: 24px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(245, 158, 11, 0.3); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
-    .wallet-hero-left { display: flex; flex-direction: column; gap: 6px; }
-    .wallet-hero-actions { display: flex; gap: 12px; }
-
-    .btn-topup { background: var(--success); color: #0b0f19; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s; }
-    .btn-topup:hover { background: #059669; color: #fff; }
-    .btn-pay-due { background: var(--danger); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s; }
-    .btn-pay-due:hover { background: #dc2626; }
-
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(11, 15, 25, 0.8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; }
-    .modal-overlay.active { display: flex; }
-    .modal-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; width: 90%; max-width: 580px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; gap: 18px; max-height: 90vh; overflow-y: auto; color: var(--text-main); }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .modal-header h3 { font-size: 17px; font-weight: 700; }
-    .modal-close { cursor: pointer; color: #94a3b8; font-size: 18px; border: none; background: transparent; }
-
-    .modal-body { display: flex; flex-direction: column; gap: 14px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
-    .form-input, .form-select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; background: #0f172a; color: var(--text-main); }
-    .form-input:focus, .form-select:focus { border-color: var(--primary); }
-
-    .dynamic-row { display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .btn-remove-row { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: none; width: 32px; height: 38px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .btn-add-row { background: #0f172a; color: var(--text-main); border: 1px dashed var(--border); padding: 9px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-add-row:hover { background: var(--border); }
-
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; }
-    .btn-secondary { background: #0f172a; color: var(--text-main); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-
-    .notif-dropdown { position: absolute; top: 50px; left: 10px; width: 320px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); display: none; flex-direction: column; z-index: 50; padding: 12px; gap: 8px; }
-    html[dir="rtl"] .notif-dropdown { left: auto; right: 180px; }
-    .notif-dropdown.show { display: flex; }
-    .notif-item { padding: 10px; border-radius: 8px; font-size: 12px; background: #0f172a; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
-
-    .lock-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0b0f19; z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; gap: 18px; }
-    .lock-screen.active { display: flex; }
-
-    .toast { position: fixed; bottom: 24px; left: 24px; background: var(--primary); color: #0b0f19; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 200; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8, 11, 18, 0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.2s; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 90%; max-width: 500px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-group label { font-size: 12.5px; font-weight: 500; color: var(--txt-muted); }
+    .form-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 13.5px; background: #0f1523; color: #fff; outline: none; transition: 0.2s; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+    
+    .toast { position: fixed; bottom: 24px; left: 24px; background: var(--card); border: 1px solid var(--accent); color: #fff; padding: 14px 20px; border-radius: var(--radius-md); font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; transform: translateY(100px); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 200; box-shadow: 0 10px 25px rgba(56,189,248,0.15); }
     html[dir="rtl"] .toast { left: auto; right: 24px; }
     .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
-  <!-- نفس كود الجافاسكريبت والـ HTML لم يتغير، فقط أضفنا استايلات الـ Dark Mode السابقة -->
+
+  <!-- مفتاح التحكم في البار الجانبي -->
   <input type="checkbox" id="sidebar-toggle">
 
   <aside class="sidebar">
     <div>
       <div class="brand-section">
         <a class="brand-logo" onclick="switchView('dashboardView')">
-          <i class="fa-solid fa-store kargo-blue"></i>
-          <span class="brand-text">K<span class="kargo-blue">argo</span></span>
+          <i class="fa-solid fa-mug-hot"></i>
+          <span class="brand-text">Kargo <span style="color:var(--accent); font-weight:400;">Caffe</span></span>
         </a>
         <label for="sidebar-toggle" class="toggle-btn" title="Toggle Sidebar">
-          <i class="fa-solid fa-bars"></i>
+          <i class="fa-solid fa-bars-staggered"></i>
         </label>
       </div>
 
+      <!-- كارت المحفظة السريع في القائمة -->
       <div class="sidebar-wallet-card" onclick="switchView('walletView')">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:11px; color:#94a3b8;"><i class="fa-solid fa-wallet"></i> <span data-i18n="menu_wallet">المحفظة</span></span>
-          <span style="font-size:10px; background:rgba(245, 158, 11, 0.2); color:var(--primary); padding:2px 6px; border-radius:4px;">Kargo Pay</span>
+          <span style="font-size:11px; color:var(--txt-muted);"><i class="fa-solid fa-wallet"></i> <span data-i18n="menu_wallet">المحفظة</span></span>
+          <span style="font-size:10px; background:var(--accent-light); color:var(--accent); padding:2px 6px; border-radius:4px; font-weight:700;">Kargo Pay</span>
         </div>
-        <div style="font-size:17px; font-weight:800;" id="sidebarWalletBalance" class="balance-positive">EGP 4,250</div>
-        <div style="font-size:10.5px; color:#94a3b8;" data-i18n="wallet_click_hint">انقر لفتح المعاملات والسداد</div>
+        <div style="font-size:18px; font-weight:800; color:var(--success);" id="sidebarWalletBalance">EGP 4,250</div>
       </div>
 
       <div class="nav-label" data-i18n="nav_ops">Operations</div>
       <ul class="nav-links">
-        <li><a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')"><span class="nav-item-content"><i class="fa-solid fa-chart-line"></i><span class="item-label" data-i18n="menu_dashboard">لوحة التحكم</span></span></a></li>
-        <li><a class="nav-item" id="nav-wallet" onclick="switchView('walletView')"><span class="nav-item-content"><i class="fa-solid fa-wallet"></i><span class="item-label" data-i18n="menu_wallet">المحفظة والفواتير</span></span><span class="pill-badge pill-red" id="navDueBadge">1 مستحق</span></a></li>
-        <li><a class="nav-item" onclick="openModal('qaModal')"><span class="nav-item-content"><i class="fa-solid fa-truck-ramp-box"></i><span class="item-label" data-i18n="menu_receiving">استلام التوريدات</span></span><span class="pill-badge pill-red">1 QA</span></a></li>
-        <li><a class="nav-item" onclick="openModal('buyModal')"><span class="nav-item-content"><i class="fa-solid fa-boxes-stacked"></i><span class="item-label" data-i18n="menu_inventory">المخزون الخام</span></span><span class="pill-badge pill-orange" data-i18n="badge_low">2 ناقص</span></a></li>
-        <li><a class="nav-item" onclick="openModal('recipeModal')"><span class="nav-item-content"><i class="fa-solid fa-utensils"></i><span class="item-label" data-i18n="menu_recipes">الوصفات (Recipes)</span></span></a></li>
-        <li><a class="nav-item" id="nav-waste" onclick="switchView('wasteHistoryView')"><span class="nav-item-content"><i class="fa-solid fa-dumpster-fire"></i><span class="item-label" data-i18n="menu_waste">سجل الهدر (History)</span></span></a></li>
-      </ul>
-
-      <div class="nav-label" data-i18n="nav_quick">Quick Log</div>
-      <ul class="nav-links">
-        <li><a class="nav-item" style="color: var(--success);" onclick="openModal('topupModal')"><span class="nav-item-content"><i class="fa-solid fa-circle-arrow-up"></i><span class="item-label" data-i18n="btn_topup">+ شحن المحفظة</span></span></a></li>
-        <li><a class="nav-item" style="color: #fca5a5;" onclick="openModal('wasteModal')"><span class="nav-item-content"><i class="fa-solid fa-triangle-exclamation"></i><span class="item-label" data-i18n="menu_log_waste">+ تسجيل هدر يدوي</span></span></a></li>
+        <li><a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')"><i class="fa-solid fa-chart-line"></i> <span data-i18n="menu_dash">لوحة التحكم</span></a></li>
+        <li><a class="nav-item" id="nav-wallet" onclick="switchView('walletView')"><i class="fa-solid fa-wallet"></i> <span data-i18n="menu_wallet">المحفظة والفواتير</span> <span class="pill-badge pill-red" id="navDueBadge">1</span></a></li>
+        <li><a class="nav-item" id="nav-inventory" onclick="switchView('inventoryView')"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="menu_inv">المخزون الخام</span></a></li>
+        <li><a class="nav-item" id="nav-waste" onclick="switchView('wasteView')"><i class="fa-solid fa-dumpster-fire"></i> <span data-i18n="menu_waste">سجل الهدر</span></a></li>
       </ul>
     </div>
 
-    <div class="sidebar-user">
-      <div class="user-avatar">K</div>
-      <div class="user-info" style="display:flex; flex-direction:column; gap:2px;">
-        <span style="font-size:12px; font-weight:700;" data-i18n="branch_name">Kargo Caffe - فرع 1</span>
-        <span style="font-size:11px; color:#94a3b8;" data-i18n="shift_status">شفت الصباح نشط</span>
+    <div class="user-card">
+      <div style="width:36px; height:36px; border-radius:50%; background:var(--accent-light); color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:14px; flex-shrink:0;"><i class="fa-solid fa-store"></i></div>
+      <div class="user-info" style="display:flex; flex-direction:column; gap:2px; overflow:hidden;">
+        <span style="font-size:12.5px; font-weight:600; color:#fff; white-space:nowrap;" data-i18n="cafe_name">فرع المعادي</span>
+        <span style="font-size:11px; color:var(--txt-muted); white-space:nowrap;" data-i18n="shift_status">شفت الصباح نشط</span>
       </div>
     </div>
   </aside>
 
   <div class="viewport">
+    
     <header class="top-nav">
       <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
-        <input type="text" id="searchInput" placeholder="بحث في Kargo: خامات، أوامر توريد، وصفات...">
+        <i class="fa-solid fa-magnifying-glass" style="color: var(--txt-muted);"></i>
+        <input type="text" data-i18n-ph="search_ph" placeholder="بحث: خامات، أوامر توريد، وصفات...">
       </div>
 
       <div class="top-actions">
-        <div class="wallet-header-pill" onclick="switchView('walletView')">
-          <i class="fa-solid fa-wallet" style="color:var(--primary);"></i>
-          <span style="font-size:12px; font-weight:600;" data-i18n="lbl_wallet">المحفظة:</span>
-          <span class="balance-badge balance-positive" id="headerWalletBalance">EGP 4,250</span>
-        </div>
-
-        <button class="btn-header btn-lang" onclick="toggleLanguage()"><i class="fa-solid fa-globe"></i> <span id="langText">English</span></button>
-        <button class="btn-header btn-recipe" onclick="openModal('recipeModal')"><i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_recipe">إضافة وصفة</span></button>
-        <button class="btn-header btn-shift-end" onclick="openModal('shiftModal')"><i class="fa-solid fa-cash-register"></i> <span data-i18n="btn_end_shift">قفل الشيفت</span></button>
-        <button class="btn-header btn-lock" onclick="toggleLockScreen(true)"><i class="fa-solid fa-lock"></i> <span data-i18n="btn_lock">قفل</span></button>
-
-        <div style="position:relative; cursor:pointer;" onclick="toggleNotifications()">
-          <i class="fa-regular fa-bell" style="font-size: 18px; color: #94a3b8;"></i>
-          <span style="position:absolute; top:-4px; right:-4px; background:var(--danger); width:8px; height:8px; border-radius:50%;"></span>
-        </div>
-
-        <div class="notif-dropdown" id="notifDropdown">
-          <div style="font-weight:700; font-size:13px; border-bottom:1px solid var(--border); padding-bottom:6px;" data-i18n="notif_title">التنبيهات الأخيرة</div>
-          <div class="notif-item" data-i18n="notif_1"><strong>موافقة مورد:</strong> تم قبول استرجاع 4 كراتين حليب وخصم 450 ج.م.</div>
-        </div>
-
-        <button class="btn-header btn-buy" onclick="openModal('buyModal')"><i class="fa-solid fa-cart-shopping"></i> <span data-i18n="btn_buy_stock">طلب بضاعة</span></button>
+        <button class="btn btn-outline" onclick="toggleLanguage()">
+          <i class="fa-solid fa-globe"></i> <span id="langText">English</span>
+        </button>
+        <button class="btn btn-outline" style="border-color:var(--accent-light); color:var(--accent);" onclick="openModal('topupModal')">
+          <i class="fa-solid fa-plus-circle"></i> <span data-i18n="btn_topup">شحن المحفظة</span>
+        </button>
+        <button class="btn btn-primary" onclick="openModal('wasteModal')">
+          <i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="btn_log_waste">تسجيل هدر</span>
+        </button>
       </div>
     </header>
 
     <main class="content">
-      <!-- Dashboard View -->
+      
+      <!-- 1. Dashboard View -->
       <section class="view-section active" id="dashboardView">
         <div class="page-title">
           <div>
-            <h1 data-i18n="page_title">لوحة متابعة المخزون والتشغيل - Kargo Caffe</h1>
-            <p style="font-size: 13px; color: var(--text-sub); margin-top: 3px;" data-i18n="page_subtitle">حالة التوريدات، تنبؤ الأيام المتبقية للمخزون، وتفاصيل الهدر</p>
+            <h1 data-i18n="dash_title">لوحة متابعة تشغيل الكافيه</h1>
+            <p data-i18n="dash_sub">حالة المبيعات الحية، رصيد المحفظة، وفحص الشحنات القادمة</p>
           </div>
-          <span class="shift-tag"><i class="fa-regular fa-clock"></i> <span data-i18n="shift_start_time">الشيفت بدأ: 08:00 ص</span></span>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-head"><span data-i18n="kpi_shift_sales">مبيعات الشيفت الحالي</span><div class="kpi-icon" style="background: var(--success-light); color: var(--success);"><i class="fa-solid fa-receipt"></i></div></div>
-            <div class="kpi-val" id="kpiSales">EGP 8,450</div>
-            <div class="kpi-sub" style="color: var(--success);"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="kpi_cups_sold">142 كوب قهوة مباع</span></div>
+            <div class="kpi-head"><span data-i18n="kpi_sales">مبيعات الشيفت الحالي</span> <i class="fa-solid fa-receipt"></i></div>
+            <div class="kpi-val" style="color:var(--success);">EGP 8,450</div>
           </div>
           <div class="kpi-card" onclick="switchView('walletView')" style="cursor:pointer;">
-            <div class="kpi-head"><span data-i18n="kpi_wallet_balance">رصيد المحفظة المتاح</span><div class="kpi-icon" style="background: rgba(16,185,129,0.15); color: var(--success);"><i class="fa-solid fa-wallet"></i></div></div>
-            <div class="kpi-val balance-positive" id="kpiWalletBalance">EGP 4,250</div>
-            <div class="kpi-sub" style="color: var(--text-sub);" data-i18n="kpi_wallet_sub">الرصيد يغطي المشتريات القادمة</div>
+            <div class="kpi-head"><span data-i18n="kpi_wallet">رصيد المحفظة المتاح</span> <i class="fa-solid fa-wallet"></i></div>
+            <div class="kpi-val" style="color:var(--success);" id="kpiWalletBalance">EGP 4,250</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-head"><span data-i18n="kpi_due_invoices">فواتير موردين مستحقة</span><div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);"><i class="fa-solid fa-file-invoice-dollar"></i></div></div>
-            <div class="kpi-val" id="kpiDueAmount" style="color:var(--danger);">EGP 3,800</div>
-            <div class="kpi-sub" style="color: var(--danger);" data-i18n="kpi_due_sub">مستحق السداد خلال 5 أيام</div>
+            <div class="kpi-head"><span data-i18n="kpi_due">مديونيات للموردين</span> <i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div class="kpi-val" style="color:var(--danger);" id="kpiDueBalance">EGP 3,800</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-head"><span data-i18n="kpi_low_items">خامات أوشكت على النفاد</span><div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);"><i class="fa-solid fa-box-open"></i></div></div>
-            <div class="kpi-val" data-i18n="kpi_items_count">2 أصناف</div>
-            <div class="kpi-sub" style="color: var(--warning);" data-i18n="kpi_items_sub">متبقي أقل من 48 ساعة</div>
+            <div class="kpi-head"><span data-i18n="kpi_low">خامات وشيكة النفاد</span> <i class="fa-solid fa-box-open"></i></div>
+            <div class="kpi-val" style="color:var(--warning);">2 <span style="font-size:14px; color:var(--txt-muted); font-weight:400;" data-i18n="lbl_item">أصناف</span></div>
           </div>
         </div>
 
-        <div class="layout-grid">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+          <!-- شحنات وفحص الاستلام -->
           <div class="panel-box">
             <div class="panel-head">
-              <h2 data-i18n="panel_qa_title">شحنات اليوم وفحص الاستلام (Incoming QA)</h2>
-              <span style="font-size: 12px; color: var(--primary); font-weight: 600; cursor: pointer;" onclick="showToast('تم تحديث قائمة الشحنات')" data-i18n="link_view_all_shipments">سجل التوريدات</span>
+              <h2 data-i18n="qa_head">فحص الشحنات القادمة (Incoming QA)</h2>
             </div>
-            <div class="shipments-list">
-              <div class="shipment-card" id="shipmentRow1">
-                <div class="shipment-details"><span class="shipment-name">شركة الأهرام للبن (#PO-991)</span><span class="shipment-desc">25 كجم حبوب كولومبي • وصل المندوب</span></div>
-                <button class="btn-action-qa" onclick="openModal('qaModal')"><i class="fa-solid fa-clipboard-check"></i> <span>فحص واستلام (QA)</span></button>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <strong style="display:block; color:#fff;" data-i18n="shipment_1_title">شركة الأهرام للبن (#PO-991)</strong>
+                  <span style="font-size:12px; color:var(--txt-muted);" data-i18n="shipment_1_desc">25 كجم حبوب كولومبي • وصل المندوب</span>
+                </div>
+                <button class="btn btn-outline" style="border-color:var(--accent-light); color:var(--accent);" onclick="openModal('qaModal')">
+                  <i class="fa-solid fa-clipboard-check"></i> <span data-i18n="btn_inspect">فحص واستلام</span>
+                </button>
               </div>
             </div>
           </div>
+
+          <!-- تنبؤ المخزون الهيدروليكي -->
           <div class="panel-box">
             <div class="panel-head">
-              <h2 data-i18n="panel_inventory_days">محدد المخزون التنبؤي</h2>
+              <h2 data-i18n="meter_head">المؤشر التنبؤي للمخزون</h2>
             </div>
-            <div class="meter-list">
-              <div class="meter-row">
-                <div class="meter-info"><span>حليب كامل الدسم</span><span style="color: var(--danger);">متبقي 0.8 يوم</span></div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+                  <span data-i18n="item_milk">حليب كامل الدسم</span>
+                  <span style="color:var(--danger);" data-i18n="rem_milk">متبقي 0.8 يوم</span>
+                </div>
                 <div class="progress-track"><div class="progress-fill" style="width: 15%; background: var(--danger);"></div></div>
               </div>
-            </div>
-            <div class="waste-widget" onclick="switchView('wasteHistoryView')" style="cursor: pointer;">
-              <div class="waste-item"><span class="waste-title">هدر الوصفات القياسي</span><span class="waste-number">7.2% / كوب</span></div>
-              <div style="width: 1px; background: var(--border);"></div>
-              <div class="waste-item"><span class="waste-title">هدر عرضي مسجل</span><span class="waste-number" id="accidentalWasteVal" style="color: var(--danger);">EGP 320</span></div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+                  <span data-i18n="item_beans">بن كولومبي فاخر</span>
+                  <span style="color:var(--warning);" data-i18n="rem_beans">متبقي 2.5 يوم</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: 45%; background: var(--warning);"></div></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Wallet View -->
+      <!-- 2. Wallet View -->
       <section class="view-section" id="walletView">
         <div class="page-title">
-          <div><h1 data-i18n="wallet_view_title">المحفظة والفواتير (Kargo Wallet)</h1></div>
+          <div>
+            <h1 data-i18n="wallet_title">المحفظة والفواتير (Kargo Pay)</h1>
+            <p data-i18n="wallet_sub">إدارة الرصيد المتاح وسداد المستحقات للموردين</p>
+          </div>
           <div style="display:flex; gap:10px;">
-            <button class="btn-topup" onclick="openModal('topupModal')"><i class="fa-solid fa-plus-circle"></i> <span>+ شحن المحفظة</span></button>
-            <button class="btn-pay-due" onclick="openModal('payDueModal')"><i class="fa-solid fa-file-invoice-dollar"></i> <span>سداد المديونية</span></button>
+            <button class="btn btn-outline" style="border-color:var(--accent-light); color:var(--accent);" onclick="openModal('topupModal')">
+              <i class="fa-solid fa-plus-circle"></i> <span data-i18n="btn_topup">شحن الرصيد</span>
+            </button>
+            <button class="btn btn-primary" onclick="openModal('payDueModal')">
+              <i class="fa-solid fa-file-invoice-dollar"></i> <span data-i18n="btn_pay_due">سداد المديونية</span>
+            </button>
           </div>
         </div>
-        <div class="wallet-hero-banner">
-          <div class="wallet-hero-left">
-            <span style="font-size:12px; color:#94a3b8; text-transform:uppercase;">الرصيد المتاح للتشغيل والشراء</span>
-            <h2 style="font-size:36px; font-weight:800; display:flex; align-items:center; gap:10px;"><span id="heroWalletBalance" class="balance-positive">EGP 4,250</span></h2>
-          </div>
-          <div class="wallet-hero-actions">
-            <div style="background:rgba(0,0,0,0.2); padding:14px 20px; border-radius:10px; border:1px solid var(--border); text-align:center;">
-              <span style="font-size:11px; color:#94a3b8; display:block;">إجمالي المديونية الحالية (Due)</span>
-              <strong style="font-size:20px; color:#f87171;" id="heroDueAmount">EGP 3,800</strong>
+
+        <div class="panel-box" style="background: linear-gradient(145deg, var(--card), #121926);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+            <div>
+              <span style="font-size:12px; color:var(--txt-muted);" data-i18n="lbl_avail_bal">الرصيد المتاح للعمليات الشراء</span>
+              <h2 style="font-size:32px; font-weight:800; color:var(--success); margin-top:4px;" id="heroWalletBalance">EGP 4,250</h2>
             </div>
+            <div style="background:var(--bg); border:1px solid var(--border); padding:12px 20px; border-radius:var(--radius-md);">
+              <span style="font-size:11px; color:var(--txt-muted); display:block;" data-i18n="lbl_due_bal">إجمالي المستحقات للشركة</span>
+              <strong style="font-size:20px; color:var(--danger);" id="heroDueBalance">EGP 3,800</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head"><h2 data-i18n="trx_history">سجل المعاملات المالية</h2></div>
+          <div class="table-container">
+            <table class="custom-table">
+              <thead><tr><th data-i18n="th_trx_id">رقم المعاملة</th><th data-i18n="th_date">التاريخ</th><th data-i18n="th_type">النوع</th><th data-i18n="th_amount">المبلغ</th><th data-i18n="th_status">الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>#TRX-8821</td><td>2026-10-25 11:20 AM</td><td><span class="tag tag-green" data-i18n="tag_topup">شحن محفظة</span></td><td style="color:var(--success); font-weight:700;">+ EGP 5,000</td><td><span style="color:var(--success);"><i class="fa-solid fa-check-circle"></i> <span data-i18n="st_completed">مكتمل</span></span></td></tr>
+                <tr><td>#TRX-8790</td><td>2026-10-20 04:15 PM</td><td><span class="tag tag-amber" data-i18n="tag_due_pay">سداد فاتورة</span></td><td style="color:var(--danger); font-weight:700;">- EGP 1,200</td><td><span style="color:var(--success);"><i class="fa-solid fa-check-circle"></i> <span data-i18n="st_completed">مكتمل</span></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Inventory View -->
+      <section class="view-section" id="inventoryView">
+        <div class="page-title">
+          <div>
+            <h1 data-i18n="inv_title">مخزون المواد الخام (Raw Inventory)</h1>
+            <p data-i18n="inv_sub">متابعة الكميات المتوفرة للتشغيل اليومي</p>
           </div>
         </div>
         <div class="panel-box">
-          <div class="panel-head"><h2>سجل معاملات المحفظة</h2></div>
           <div class="table-container">
             <table class="custom-table">
-              <thead><tr><th>رقم المعاملة</th><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
-              <tbody id="walletHistoryTableBody">
-                <tr><td>#TRX-8821</td><td>2026-09-28 11:20 ص</td><td><span class="badge-waste-std">شحن محفظة</span></td><td style="color:var(--success); font-weight:700;">+ EGP 5,000</td><td><span style="color:var(--success);"><i class="fa-solid fa-circle-check"></i> مكتمل</span></td></tr>
+              <thead><tr><th>SKU</th><th data-i18n="th_item_name">اسم المادة الخام</th><th data-i18n="th_stock">الرصيد المتبقي</th><th data-i18n="th_unit">الوحدة</th><th data-i18n="th_status">الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>#RAW-01</td><td data-i18n="item_beans">بن كولومبي فاخر</td><td style="font-weight:700; color:var(--accent);">18.5</td><td>كجم</td><td><span class="tag tag-blue" data-i18n="st_good">ممتاز</span></td></tr>
+                <tr><td>#RAW-02</td><td data-i18n="item_milk">حليب كامل الدسم</td><td style="font-weight:700; color:var(--danger);">4</td><td>لتر</td><td><span class="tag tag-amber" data-i18n="st_low">منخفض</span></td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- Waste View -->
-      <section class="view-section" id="wasteHistoryView">
+      <!-- 4. Waste View -->
+      <section class="view-section" id="wasteView">
         <div class="page-title">
-          <div><h1 data-i18n="waste_view_title">سجل وتاريخ الهدر</h1></div>
-          <button class="btn-header btn-shift-end" onclick="openModal('wasteModal')"><i class="fa-solid fa-plus-circle"></i> <span>+ تسجيل هدر جديد</span></button>
+          <div>
+            <h1 data-i18n="waste_title">سجل وتاريخ الهدر (Waste History)</h1>
+            <p data-i18n="waste_sub">متابعة الهدر العرضي وهدر الوصفات القياسي</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('wasteModal')">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_log_waste">تسجيل هدر جديد</span>
+          </button>
         </div>
-        <div class="table-container">
+        <div class="panel-box">
+          <div class="table-container">
             <table class="custom-table">
-              <thead><tr><th>التاريخ</th><th>المادة الخام</th><th>نوع الهدر</th><th>الكمية</th><th>التكلفة</th></tr></thead>
-              <tbody id="wasteHistoryTableBody">
-                <tr><td>2026-09-28 10:15 ص</td><td><strong>حليب كامل الدسم</strong></td><td><span class="badge-waste-acc">عرضي</span></td><td>2 L</td><td style="color:var(--danger); font-weight:700;">EGP 90</td></tr>
+              <thead><tr><th data-i18n="th_date">التاريخ</th><th data-i18n="th_item_name">المادة الخام</th><th data-i18n="th_waste_type">نوع الهدر</th><th data-i18n="th_qty">الكمية</th><th data-i18n="th_cost">التكلفة الإجمالية</th></tr></thead>
+              <tbody id="wasteTableBody">
+                <tr><td>2026-10-26 10:15 AM</td><td data-i18n="item_milk">حليب كامل الدسم</td><td><span class="tag tag-amber" data-i18n="waste_type_acc">عرضي (انسكاب)</span></td><td>2 لتر</td><td style="color:var(--danger); font-weight:700;">EGP 90</td></tr>
               </tbody>
             </table>
           </div>
+        </div>
       </section>
 
     </main>
   </div>
 
-  <!-- Modals -->
+  <!-- Modal 1: شحن المحفظة -->
   <div class="modal-overlay" id="topupModal">
     <div class="modal-card">
-      <div class="modal-header"><h3>شحن رصيد المحفظة</h3><button class="modal-close" onclick="closeModal('topupModal')">&times;</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label>المبلغ المراد شحنه (EGP)</label><input type="number" id="topupAmountInput" class="form-input" value="2000" min="100"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:600;"><i class="fa-solid fa-wallet" style="color:var(--accent);"></i> <span data-i18n="modal_topup_title">شحن رصيد المحفظة</span></h3>
+        <button onclick="closeModal('topupModal')" style="border:none; background:none; font-size:20px; cursor:pointer; color:var(--txt-muted);">&times;</button>
       </div>
-      <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('topupModal')">إلغاء</button><button class="btn-header btn-buy" onclick="confirmTopUp()">تأكيد الشحن</button></div>
+      <div class="form-group">
+        <label data-i18n="lbl_amount">المبلغ المراد شحنه (EGP)</label>
+        <input type="number" id="topupAmountInput" class="form-input" value="2000" min="100">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('topupModal')" data-i18n="btn_cancel">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmTopUp()" data-i18n="btn_confirm">تأكيد الشحن</button>
+      </div>
     </div>
   </div>
 
+  <!-- Modal 2: سداد المستحقات -->
   <div class="modal-overlay" id="payDueModal">
     <div class="modal-card">
-      <div class="modal-header"><h3>سداد المستحقات</h3><button class="modal-close" onclick="closeModal('payDueModal')">&times;</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label>المبلغ المراد سداده الآن (EGP)</label><input type="number" id="payDueAmountInput" class="form-input" value="3800"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:600;"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--accent);"></i> <span data-i18n="modal_pay_title">سداد مديونية للموردين</span></h3>
+        <button onclick="closeModal('payDueModal')" style="border:none; background:none; font-size:20px; cursor:pointer; color:var(--txt-muted);">&times;</button>
       </div>
-      <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('payDueModal')">إلغاء</button><button class="btn-header btn-shift-end" onclick="confirmPayDue()">تأكيد السداد</button></div>
+      <div class="form-group">
+        <label data-i18n="lbl_pay_amount">المبلغ المراد سداده (EGP)</label>
+        <input type="number" id="payDueAmountInput" class="form-input" value="1000">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('payDueModal')" data-i18n="btn_cancel">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmPayDue()" data-i18n="btn_confirm_pay">تأكيد السداد</button>
+      </div>
     </div>
   </div>
 
+  <!-- Modal 3: تسجيل هدر -->
   <div class="modal-overlay" id="wasteModal">
     <div class="modal-card">
-      <div class="modal-header"><h3>تسجيل هدر عرضي جديد</h3><button class="modal-close" onclick="closeModal('wasteModal')">&times;</button></div>
-      <div class="modal-body">
-        <div class="form-group"><label>الكمية</label><input type="number" id="wasteQtyInput" class="form-input" value="1"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i> <span data-i18n="modal_waste_title">تسجيل هدر عرضي</span></h3>
+        <button onclick="closeModal('wasteModal')" style="border:none; background:none; font-size:20px; cursor:pointer; color:var(--txt-muted);">&times;</button>
       </div>
-      <div class="modal-footer"><button class="btn-secondary" onclick="closeModal('wasteModal')">إلغاء</button><button class="btn-header btn-shift-end" onclick="confirmLogWaste()">حفظ الهدر</button></div>
+      <div class="form-group">
+        <label data-i18n="lbl_select_item">اختر المادة الخام</label>
+        <select class="form-input" id="wasteItemSelect">
+          <option value="milk" data-i18n="item_milk">حليب كامل الدسم</option>
+          <option value="beans" data-i18n="item_beans">بن كولومبي فاخر</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_waste_qty">الكمية المهدرة</label>
+        <input type="number" id="wasteQtyInput" class="form-input" value="1" min="1">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('wasteModal')" data-i18n="btn_cancel">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmLogWaste()" data-i18n="btn_save_waste">حفظ الهدر</button>
+      </div>
     </div>
   </div>
 
-  <div class="toast" id="toastBox"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">تم الإجراء بنجاح</span></div>
+  <!-- Modal 4: فحص الشحنة -->
+  <div class="modal-overlay" id="qaModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:600;"><i class="fa-solid fa-clipboard-check" style="color:var(--accent);"></i> <span data-i18n="modal_qa_title">فحص واستلام شحنة (#PO-991)</span></h3>
+        <button onclick="closeModal('qaModal')" style="border:none; background:none; font-size:20px; cursor:pointer; color:var(--txt-muted);">&times;</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <p style="font-size:13px; color:var(--txt-muted);" data-i18n="qa_desc">تأكد من سلامة التغليف وتطابق الوزن قبل الاعتماد النهائي.</p>
+        <div style="background:var(--bg); p:12px; padding:12px; border-radius:8px; border:1px solid var(--border);">
+          <strong style="color:#fff;" data-i18n="item_beans">بن كولومبي فاخر</strong> — 25 كجم
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('qaModal')" data-i18n="btn_cancel">إلغاء</button>
+        <button class="btn btn-primary" onclick="confirmQA()" data-i18n="btn_accept_qa">استلام واعتماد الشحنة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">تم الإجراء بنجاح</span></div>
 
   <script>
-    let currentWalletBalance = 4250;
-    let currentDueAmount = 3800;
+    // --- قاموس الترجمة الشامل لصفحة الكافيه ---
+    const translations = {
+      ar: {
+        langText: "English", nav_ops: "العمليات التشغيلية", menu_dash: "لوحة التحكم", menu_wallet: "المحفظة والفواتير",
+        menu_inv: "المخزون الخام", menu_waste: "سجل الهدر", cafe_name: "فرع المعادي", shift_status: "شفت الصباح نشط",
+        search_ph: "بحث: خامات، أوامر توريد، وصفات...", btn_topup: "شحن المحفظة", btn_log_waste: "تسجيل هدر",
+        
+        dash_title: "لوحة متابعة تشغيل الكافيه", dash_sub: "حالة المبيعات الحية، رصيد المحفظة، وفحص الشحنات القادمة",
+        kpi_sales: "مبيعات الشيفت الحالي", kpi_wallet: "رصيد المحفظة المتاح", kpi_due: "مديونيات للموردين", kpi_low: "خامات وشيكة النفاد", lbl_item: "أصناف",
+        qa_head: "فحص الشحنات القادمة (Incoming QA)", shipment_1_title: "شركة الأهرام للبن (#PO-991)", shipment_1_desc: "25 كجم حبوب كولومبي • وصل المندوب", btn_inspect: "فحص واستلام",
+        meter_head: "المؤشر التنبؤي للمخزون", item_milk: "حليب كامل الدسم", rem_milk: "متبقي 0.8 يوم", item_beans: "بن كولومبي فاخر", rem_beans: "متبقي 2.5 يوم",
+        
+        wallet_title: "المحفظة والفواتير (Kargo Pay)", wallet_sub: "إدارة الرصيد المتاح وسداد المستحقات للموردين", btn_pay_due: "سداد المديونية",
+        lbl_avail_bal: "الرصيد المتاح للعمليات الشراء", lbl_due_bal: "إجمالي المستحقات للشركة", trx_history: "سجل المعاملات المالية",
+        th_trx_id: "رقم المعاملة", th_date: "التاريخ", th_type: "النوع", th_amount: "المبلغ", th_status: "الحالة",
+        tag_topup: "شحن محفظة", tag_due_pay: "سداد فاتورة", st_completed: "مكتمل",
+        
+        inv_title: "مخزون المواد الخام (Raw Inventory)", inv_sub: "متابعة الكميات المتوفرة للتشغيل اليومي",
+        th_item_name: "اسم المادة الخام", th_stock: "الرصيد المتبقي", th_unit: "الوحدة", st_good: "ممتاز", st_low: "منخفض",
+        
+        waste_title: "سجل وتاريخ الهدر (Waste History)", waste_sub: "متابعة الهدر العرضي وهدر الوصفات القياسي",
+        th_waste_type: "نوع الهدر", waste_type_acc: "عرضي (انسكاب)", th_qty: "الكمية", th_cost: "التكلفة الإجمالية",
+        
+        modal_topup_title: "شحن رصيد المحفظة", lbl_amount: "المبلغ المراد شحنه (EGP)", btn_cancel: "إلغاء", btn_confirm: "تأكيد الشحن",
+        modal_pay_title: "سداد مديونية للموردين", lbl_pay_amount: "المبلغ المراد سداده (EGP)", btn_confirm_pay: "تأكيد السداد",
+        modal_waste_title: "تسجيل هدر عرضي", lbl_select_item: "اختر المادة الخام", lbl_waste_qty: "الكمية المهدرة", btn_save_waste: "حفظ الهدر",
+        modal_qa_title: "فحص واستلام شحنة (#PO-991)", qa_desc: "تأكد من سلامة التغليف وتطابق الوزن قبل الاعتماد النهائي.", btn_accept_qa: "استلام واعتماد الشحنة",
+        
+        toast_topup: "تم شحن المحفظة بنجاح", toast_pay: "تم سداد المبلغ المترتب بنجاح", toast_waste: "تم تسجيل الهدر في النظام", toast_qa: "تم استلام واعتماد الشحنة بالمخزون"
+      },
+      en: {
+        langText: "العربية", nav_ops: "Operations", menu_dash: "Dashboard", menu_wallet: "Wallet & Invoices",
+        menu_inv: "Raw Inventory", menu_waste: "Waste Log", cafe_name: "Maadi Branch", shift_status: "Morning Shift Active",
+        search_ph: "Search: raw items, POs, recipes...", btn_topup: "Top-up Wallet", btn_log_waste: "Log Waste",
+        
+        dash_title: "Cafe Operations Dashboard", dash_sub: "Live sales, wallet balance, and incoming shipments QA",
+        kpi_sales: "Current Shift Sales", kpi_wallet: "Available Wallet Balance", kpi_due: "Supplier Due Invoices", kpi_low: "Low Stock Alert", lbl_item: "Item(s)",
+        qa_head: "Incoming QA Inspections", shipment_1_title: "Al-Ahram Coffee Co. (#PO-991)", shipment_1_desc: "25kg Colombian Beans • Courier Arrived", btn_inspect: "Inspect & Receive",
+        meter_head: "Predictive Inventory Meter", item_milk: "Full Cream Milk", rem_milk: "0.8 Days Remaining", item_beans: "Colombian Coffee Beans", rem_beans: "2.5 Days Remaining",
+        
+        wallet_title: "Kargo Pay & Wallet", wallet_sub: "Manage operational balance and pay supplier invoices", btn_pay_due: "Pay Due Invoices",
+        lbl_avail_bal: "Available Balance for Purchases", lbl_due_bal: "Total Company Receivables Due", trx_history: "Financial Transaction History",
+        th_trx_id: "Transaction ID", th_date: "Date", th_type: "Type", th_amount: "Amount", th_status: "Status",
+        tag_topup: "Wallet Top-up", tag_due_pay: "Invoice Payment", st_completed: "Completed",
+        
+        inv_title: "Raw Inventory Stock", inv_sub: "Track daily operational quantities",
+        th_item_name: "Raw Material", th_stock: "Remaining Stock", th_unit: "Unit", st_good: "Good", st_low: "Low",
+        
+        waste_title: "Waste History & Log", waste_sub: "Track accidental spills and standard recipe waste",
+        th_waste_type: "Waste Type", waste_type_acc: "Accidental (Spill)", th_qty: "Quantity", th_cost: "Total Cost",
+        
+        modal_topup_title: "Top-up Wallet Balance", lbl_amount: "Amount to Top-up (EGP)", btn_cancel: "Cancel", btn_confirm: "Confirm Top-up",
+        modal_pay_title: "Pay Supplier Invoice", lbl_pay_amount: "Amount to Pay (EGP)", btn_confirm_pay: "Confirm Payment",
+        modal_waste_title: "Log Accidental Waste", lbl_select_item: "Select Raw Material", lbl_waste_qty: "Wasted Quantity", btn_save_waste: "Save Waste Record",
+        modal_qa_title: "Inspect Shipment (#PO-991)", qa_desc: "Check packaging integrity and weight match before final acceptance.", btn_accept_qa: "Accept & Deposit Shipment",
+        
+        toast_topup: "Wallet topped up successfully", toast_pay: "Due payment processed successfully", toast_waste: "Waste logged successfully", toast_qa: "Shipment accepted and added to raw inventory"
+      }
+    };
+
+    // --- المتغيرات الديناميكية للمحفظة ---
+    let walletBalance = 4250;
+    let dueBalance = 3800;
+    let currentLang = 'ar';
 
     function updateWalletDisplay() {
-      const balanceStr = (currentWalletBalance < 0 ? '- ' : '') + 'EGP ' + Math.abs(currentWalletBalance).toLocaleString();
-      const isNegative = currentWalletBalance < 0;
-      [document.getElementById('headerWalletBalance'), document.getElementById('sidebarWalletBalance'), document.getElementById('kpiWalletBalance'), document.getElementById('heroWalletBalance')].forEach(el => {
-        if(el) { el.textContent = balanceStr; el.className = isNegative ? 'balance-badge balance-negative' : 'balance-badge balance-positive'; }
-      });
-      document.getElementById('kpiDueAmount').textContent = 'EGP ' + currentDueAmount.toLocaleString();
-      document.getElementById('heroDueAmount').textContent = 'EGP ' + currentDueAmount.toLocaleString();
+      const balStr = 'EGP ' + walletBalance.toLocaleString();
+      const dueStr = 'EGP ' + dueBalance.toLocaleString();
+      
+      document.getElementById('sidebarWalletBalance').textContent = balStr;
+      document.getElementById('kpiWalletBalance').textContent = balStr;
+      document.getElementById('heroWalletBalance').textContent = balStr;
+      
+      document.getElementById('kpiDueBalance').textContent = dueStr;
+      document.getElementById('heroDueBalance').textContent = dueStr;
     }
 
-    function confirmTopUp() {
-      const amount = parseFloat(document.getElementById('topupAmountInput').value) || 0;
-      currentWalletBalance += amount;
-      updateWalletDisplay();
-      closeModal('topupModal');
-      showToast(`تم شحن المحفظة بـ EGP ${amount.toLocaleString()}`);
-    }
-
-    function confirmPayDue() {
-      const amount = parseFloat(document.getElementById('payDueAmountInput').value) || 0;
-      currentWalletBalance -= amount;
-      currentDueAmount = Math.max(0, currentDueAmount - amount);
-      updateWalletDisplay();
-      closeModal('payDueModal');
-      showToast(`تم سداد EGP ${amount.toLocaleString()}`);
-    }
-
+    // --- التنقل بين الشاشات ---
     function switchView(viewId) {
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if(event && event.currentTarget && event.currentTarget.classList) {
+        event.currentTarget.classList.add('active');
+      }
     }
 
-    let currentLang = 'ar';
+    // --- الترجمة الحية ---
     function toggleLanguage() {
       currentLang = currentLang === 'ar' ? 'en' : 'ar';
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('langText').textContent = currentLang === 'ar' ? 'English' : 'العربية';
-      showToast(currentLang === 'ar' ? 'تم تحويل الواجهة' : 'Switched to English');
+      document.getElementById('langText').textContent = translations[currentLang].langText;
+      
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (translations[currentLang][key]) el.setAttribute('placeholder', translations[currentLang][key]);
+      });
+    }
+
+    // --- العمليات والقرارات المالية ---
+    function confirmTopUp() {
+      const amount = parseFloat(document.getElementById('topupAmountInput').value) || 0;
+      walletBalance += amount;
+      updateWalletDisplay();
+      closeModal('topupModal');
+      showToast(translations[currentLang].toast_topup);
+    }
+
+    function confirmPayDue() {
+      const amount = parseFloat(document.getElementById('payDueAmountInput').value) || 0;
+      walletBalance -= amount;
+      dueBalance = Math.max(0, dueBalance - amount);
+      updateWalletDisplay();
+      closeModal('payDueModal');
+      showToast(translations[currentLang].toast_pay);
+    }
+
+    function confirmLogWaste() {
+      const qty = document.getElementById('wasteQtyInput').value;
+      closeModal('wasteModal');
+      showToast(translations[currentLang].toast_waste);
+    }
+
+    function confirmQA() {
+      closeModal('qaModal');
+      showToast(translations[currentLang].toast_qa);
     }
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    
     function showToast(msg) {
       const toast = document.getElementById('toastBox');
       document.getElementById('toastMsg').textContent = msg;
@@ -477,14 +610,7 @@
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    let currentAccidentalCost = 320;
-    function confirmLogWaste() {
-      const qty = parseInt(document.getElementById('wasteQtyInput').value) || 1;
-      currentAccidentalCost += qty * 45;
-      document.getElementById('accidentalWasteVal').textContent = `EGP ${currentAccidentalCost}`;
-      closeModal('wasteModal');
-      showToast('تم تسجيل الهدر');
-    }
+    // تهيئة العرض الأول
     updateWalletDisplay();
   </script>
 </body>
