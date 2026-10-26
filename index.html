@@ -3,131 +3,520 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kargo | Smart B2B Supply Chain Network</title>
+  <title>Kargo MasterOS | Enterprise B2B Engine</title>
+  
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap');
 
-   :root {
-  --bg: #0a0e17;
-  --side: #101625;
-  --card: #162032;
-  --border: #26354d;
-  --accent: #4f46e5;
-  --accent-light: rgba(79, 70, 229, 0.15);
-  --accent-glow: rgba(79, 70, 229, 0.3);
-  --accent-secondary: #60a5fa;
-  --txt-main: #f1f5f9;
-  --txt-muted: #94a3b8;
-}
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--txt-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    :root {
+      --bg: #07090e;
+      --side: #0b0e14;
+      --card: #10141d;
+      --card-hover: #151b27;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(59, 130, 246, 0.3);
+      
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: rgba(59, 130, 246, 0.1);
+      
+      --txt-main: #f3f4f6;
+      --txt-muted: #808ea3;
+      --txt-sub: #4b5563;
+      
+      --success: #10b981;
+      --success-light: rgba(16, 185, 129, 0.1);
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --warning-light: rgba(245, 158, 11, 0.1);
+      
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
 
-    header.nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1px solid var(--border); background: rgba(15, 21, 35, 0.8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; }
-    .brand { font-size: 24px; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-    .brand i { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Readex Pro', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--txt-main); display: flex; height: 100vh; overflow: hidden; font-size: 13px; -webkit-font-smoothing: antialiased; }
 
-    .nav-btns { display: flex; gap: 12px; }
-    .btn { padding: 10px 20px; border-radius: var(--radius-md); font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
-    .btn-outline { background: var(--card); color: var(--txt-main); border-color: var(--border); }
-    .btn-outline:hover { background: var(--card-hover); border-color: var(--accent-light); }
-    .btn-primary { background: var(--accent); color: #080b12; box-shadow: 0 4px 14px var(--accent-glow); }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4); }
+    /* --- Sidebar --- */
+    #sidebar-toggle { display: none; }
+    
+    aside.sidebar { 
+      width: 240px; background: var(--side); display: flex; flex-direction: column; 
+      padding: 16px 12px; flex-shrink: 0; justify-content: space-between; 
+      border-left: 1px solid var(--border); z-index: 20; 
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden; white-space: nowrap;
+    }
+    html[dir="ltr"] aside.sidebar { border-left: none; border-right: 1px solid var(--border); }
 
-    main.hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px; max-width: 900px; margin: 0 auto; gap: 24px; }
-    .badge { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); padding: 6px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.5px; }
-    .hero h1 { font-size: 46px; font-weight: 800; line-height: 1.2; color: #fff; }
-    .hero h1 span { color: var(--accent); }
-    .hero p { font-size: 16px; color: var(--txt-muted); max-width: 650px; line-height: 1.6; }
+    .brand-section { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 16px; border-bottom: 1px solid var(--border); }
+    .brand-logo { font-size: 16px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; letter-spacing: -0.3px; }
+    .brand-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #1d4ed8); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
+    
+    .toggle-btn { cursor: pointer; color: var(--txt-muted); font-size: 14px; padding: 6px; border-radius: var(--radius-sm); transition: 0.15s; }
+    .toggle-btn:hover { color: #fff; background: var(--card); }
 
-    .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; margin-top: 20px; }
-    .demo-card { background: linear-gradient(145deg, var(--card), #121926); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; gap: 16px; text-align: right; text-decoration: none; color: var(--txt-main); transition: all 0.3s ease; position: relative; overflow: hidden; }
-    html[dir="ltr"] .demo-card { text-align: left; }
-    .demo-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .card-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--accent-light); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-    .demo-card h3 { font-size: 20px; font-weight: 700; color: #fff; }
-    .demo-card p { font-size: 13px; color: var(--txt-muted); line-height: 1.5; }
-    .card-link { margin-top: auto; font-size: 13px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; margin-top: 16px; }
+    .nav-label { font-size: 10px; font-weight: 600; color: var(--txt-sub); text-transform: uppercase; padding: 6px 10px; letter-spacing: 0.8px; }
+    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius-sm); color: var(--txt-muted); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+    .nav-item i { width: 18px; font-size: 14px; color: var(--txt-muted); transition: 0.15s; }
+    .nav-item:hover { background: var(--card-hover); color: #fff; }
+    .nav-item:hover i { color: #fff; }
+    .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; border: 1px solid var(--border-accent); }
+    .nav-item.active i { color: var(--accent); }
+    
+    .badge-count { font-size: 10px; padding: 1px 6px; border-radius: 99px; font-weight: 600; background: var(--card); color: var(--txt-muted); border: 1px solid var(--border); }
+    
+    .user-profile { background: var(--card); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; background: #1e293b; color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 1px solid var(--border); }
 
-    footer { border-top: 1px solid var(--border); padding: 20px; text-align: center; color: var(--txt-muted); font-size: 12px; }
+    /* Collapse Mode */
+    #sidebar-toggle:checked ~ aside.sidebar { width: 60px; padding: 16px 8px; }
+    #sidebar-toggle:checked ~ aside.sidebar .brand-text, 
+    #sidebar-toggle:checked ~ aside.sidebar .nav-label, 
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item span, 
+    #sidebar-toggle:checked ~ aside.sidebar .badge-count,
+    #sidebar-toggle:checked ~ aside.sidebar .user-info { display: none; }
+    #sidebar-toggle:checked ~ aside.sidebar .brand-section { justify-content: center; padding: 0 0 12px; }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item { justify-content: center; padding: 10px 0; }
+    #sidebar-toggle:checked ~ aside.sidebar .user-profile { justify-content: center; background: transparent; border-color: transparent; }
+
+    /* --- Viewport & Top Nav --- */
+    .viewport { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    header.top-nav { background: rgba(7, 9, 14, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    
+    .search-cmd { display: flex; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; width: 300px; gap: 8px; }
+    .search-cmd input { border: none; background: transparent; outline: none; width: 100%; font-size: 12px; color: var(--txt-main); }
+    .kbd-shortcut { background: #1c2433; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 10px; color: var(--txt-muted); font-family: monospace; }
+
+    .actions-group { display: flex; align-items: center; gap: 8px; }
+    .btn-sm { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--txt-main); transition: 0.15s; }
+    .btn-sm:hover { background: var(--card-hover); border-color: var(--txt-muted); }
+    .btn-primary-sm { background: var(--accent); color: #fff; border-color: transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 8px rgba(59, 130, 246, 0.3); }
+    .btn-primary-sm:hover { background: var(--accent-hover); }
+
+    /* --- Content Grid & Cards --- */
+    main.content { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; max-width: 1400px; margin: 0 auto; width: 100%; }
+    .view-section { display: none; flex-direction: column; gap: 16px; }
+    .view-section.active { display: flex; }
+
+    .section-header { display: flex; justify-content: space-between; align-items: flex-end; }
+    .section-header h1 { font-size: 18px; font-weight: 600; color: #fff; letter-spacing: -0.3px; }
+    .section-header p { color: var(--txt-muted); font-size: 12px; margin-top: 2px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+    .kpi-title { font-size: 11.5px; font-weight: 500; color: var(--txt-muted); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-number { font-size: 22px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .kpi-trend { font-size: 11px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+    .trend-up { color: var(--success); }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .panel-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.01); }
+    .panel-header h2 { font-size: 13px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    /* --- High Density Table --- */
+    .table-wrapper { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; font-size: 12.5px; }
+    html[dir="ltr"] .data-table { text-align: left; }
+    .data-table th { background: #0c1017; padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--txt-muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--txt-main); font-variant-numeric: tabular-nums; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--card-hover); }
+
+    /* --- Status Badges --- */
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    
+    .pill-active { background: var(--success-light); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .pill-active .status-dot { background: var(--success); }
+    
+    .pill-pending { background: var(--warning-light); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .pill-pending .status-dot { background: var(--warning); }
+
+    /* --- Map Overlay --- */
+    #ordersMap { width: 100%; height: 320px; border-radius: 0 0 var(--radius) var(--radius); }
+    .leaflet-popup-content-wrapper { background: var(--card); color: var(--txt-main); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .leaflet-popup-tip { background: var(--card); }
+
+    /* --- Modals & Toasts --- */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-backdrop.active { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 460px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+    
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label { font-size: 11.5px; font-weight: 500; color: var(--txt-muted); }
+    .form-input { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12.5px; background: #0b0e14; color: #fff; outline: none; transition: 0.15s; }
+    .form-input:focus { border-color: var(--accent); }
+
+    .toast-notif { position: fixed; bottom: 20px; left: 20px; background: var(--card); border: 1px solid var(--border-accent); color: #fff; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 8px; transform: translateY(80px); opacity: 0; transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1); z-index: 200; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    html[dir="rtl"] .toast-notif { left: auto; right: 20px; }
+    .toast-notif.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
 
-  <header class="nav-bar">
-    <a href="#" class="brand">
-      <i class="fa-solid fa-cube"></i>
-      <span>Kargo</span>
-    </a>
-    <div class="nav-btns">
-      <button class="btn btn-outline" onclick="toggleLang()"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button>
+  <input type="checkbox" id="sidebar-toggle">
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <a class="brand-logo" onclick="switchView('dashboardView')">
+          <div class="brand-icon"><i class="fa-solid fa-cube"></i></div>
+          <span class="brand-text">Kargo <span style="color:var(--accent); font-weight:400;">Engine</span></span>
+        </a>
+        <label for="sidebar-toggle" class="toggle-btn"><i class="fa-solid fa-indent"></i></label>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label" data-i18n="nav_core">Core Operations</div>
+        <a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')">
+          <div style="display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-chart-simple"></i><span data-i18n="m_dash">نظرة عامة</span></div>
+        </a>
+        <a class="nav-item" id="nav-inventory" onclick="switchView('inventoryView')">
+          <div style="display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-boxes-stacked"></i><span data-i18n="m_inv">مخزون المستودع</span></div>
+        </a>
+        <a class="nav-item" id="nav-orders" onclick="switchView('ordersView')">
+          <div style="display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-route"></i><span data-i18n="m_orders">الطلبات والخريطة</span></div>
+          <span class="badge-count" id="ordersBadge">2</span>
+        </a>
+        <a class="nav-item" id="nav-analytics" onclick="switchView('analyticsView')">
+          <div style="display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-arrow-trend-up"></i><span data-i18n="m_analytics">حركة الأصناف</span></div>
+        </a>
+      </div>
     </div>
-  </header>
 
-  <main class="hero">
-    <div class="badge" data-i18n="badge">Pilot Launch — Maadi Cluster</div>
-    <h1 data-i18n="title">شبكة التوريد الذكية لكافيهات وموردي <span>مصر</span></h1>
-    <p data-i18n="sub">منصة SaaS B2B تربط الكافيهات بالموردين والمستودعات المركزية لتسهيل طلب الخامات، تتبع الشحنات، وتقليل هدر المخزون.</p>
-
-    <div class="demo-grid">
-      <a href="caffe.html" class="demo-card">
-        <div class="card-icon"><i class="fa-solid fa-mug-hot"></i></div>
-        <h3 data-i18n="cafe_title">لوحة الكافيه (Cafe OS)</h3>
-        <p data-i18n="cafe_desc">متابعة الشيفتات الحية، جرد المواد الخام، شحن وحسابات Kargo Wallet، وفحص الشحنات عند الاستلام.</p>
-        <div class="card-link"><span data-i18n="enter">دخول اللوحة</span> <i class="fa-solid fa-arrow-left"></i></div>
-      </a>
-
-      <a href="merchant.html" class="demo-card">
-        <div class="card-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
-        <h3 data-i18n="merchant_title">لوحة المورد (Merchant OS)</h3>
-        <p data-i18n="merchant_desc">إدارة الخزين الحي بالمستودع، خريطة تفاعلية لتتبع طلبات الكافيهات، وتحليل المبيعات والمنتجات الراكدة.</p>
-        <div class="card-link"><span data-i18n="enter">دخول اللوحة</span> <i class="fa-solid fa-arrow-left"></i></div>
-      </a>
+    <div class="user-profile">
+      <div class="avatar">AH</div>
+      <div class="user-info" style="display:flex; flex-direction:column; gap:1px; overflow:hidden;">
+        <span style="font-size:12px; font-weight:600; color:#fff; white-space:nowrap;" data-i18n="u_name">مستودع الأهرام</span>
+        <span style="font-size:10px; color:var(--txt-muted); white-space:nowrap;" data-i18n="u_role">المعادي • مركز رئيسي</span>
+      </div>
     </div>
-  </main>
+  </aside>
 
-  <footer>
-    &copy; 2026 Kargo Ecosystem. All rights reserved.
-  </footer>
+  <div class="viewport">
+    
+    <header class="top-nav">
+      <div class="search-cmd">
+        <i class="fa-solid fa-magnifying-glass" style="color: var(--txt-muted); font-size: 11px;"></i>
+        <input type="text" data-i18n-ph="search_ph" placeholder="ابحث عن أمر توريد، كافيه، أو صنف...">
+        <span class="kbd-shortcut">⌘K</span>
+      </div>
+
+      <div class="actions-group">
+        <button class="btn-sm" onclick="toggleLanguage()">
+          <i class="fa-solid fa-globe"></i> <span id="langText">English</span>
+        </button>
+        <button class="btn-sm btn-primary-sm" onclick="openModal('addStockModal')">
+          <i class="fa-solid fa-plus"></i> <span data-i18n="btn_supply">توريد مخزون</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      
+      <!-- Dashboard View -->
+      <section class="view-section active" id="dashboardView">
+        <div class="section-header">
+          <div>
+            <h1 data-i18n="d_title">مؤشرات الأداء اللحظية</h1>
+            <p data-i18n="d_sub">تتبع العمليات الحية وصافي تدفقات اليوم</p>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-title"><span data-i18n="k_profit">أرباح اليوم الصافية</span> <i class="fa-solid fa-wallet"></i></div>
+            <div class="kpi-number" style="color:var(--success);">EGP 14,850</div>
+            <div class="kpi-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +12% مقارنة بأمس</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title"><span data-i18n="k_units">الوحدات بالمستودع</span> <i class="fa-solid fa-cubes"></i></div>
+            <div class="kpi-number">495</div>
+            <div class="kpi-trend" style="color:var(--txt-muted);">3 أصناف أساسية</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title"><span data-i18n="k_orders">طلبات قيد التنفيذ</span> <i class="fa-solid fa-truck-ramp-box"></i></div>
+            <div class="kpi-number" style="color:var(--accent);">2</div>
+            <div class="kpi-trend trend-up"><i class="fa-solid fa-circle" style="font-size:6px;"></i> جاري التوصيل</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="recent_log"><i class="fa-solid fa-list-check" style="color:var(--accent);"></i> سجل النشاطات الأخير</h2>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th data-i18n="th_event">الحدث</th><th data-i18n="th_desc">التفاصيل</th><th data-i18n="th_time">الوقت</th></tr></thead>
+              <tbody>
+                <tr><td><span class="status-pill pill-active"><span class="status-dot"></span><span data-i18n="e_new">طلب جديد</span></span></td><td data-i18n="e_desc1">أمر توريد #PO-104 من كافيه المعادي</td><td style="color:var(--txt-muted);">10:42 AM</td></tr>
+                <tr><td><span class="status-pill pill-active"><span class="status-dot"></span><span data-i18n="e_stock">إيداع شحنة</span></span></td><td data-i18n="e_desc2">تم إضافة 50 كرتونة حليب للرصيد</td><td style="color:var(--txt-muted);">08:15 AM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory View -->
+      <section class="view-section" id="inventoryView">
+        <div class="section-header">
+          <div>
+            <h1 data-i18n="i_title">كتالوج المخزون المتاح</h1>
+            <p data-i18n="i_sub">إدارة الكميات الفعلية وأسعار التكلفة للوحدات</p>
+          </div>
+          <button class="btn-sm" style="border-color:var(--border-accent); color:var(--accent);" onclick="openModal('addNewProductModal')">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="btn_new_sku">تعريف صنف (SKU)</span>
+          </button>
+        </div>
+        <div class="panel">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>SKU</th><th data-i18n="th_name">اسم الصنف</th><th data-i18n="th_qty">الكمية</th><th data-i18n="th_cost">التكلفة</th><th data-i18n="th_price">سعر البيع</th><th data-i18n="th_margin">الهامش/الوحدة</th></tr></thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders & Map View -->
+      <section class="view-section" id="ordersView">
+        <div class="section-header">
+          <div>
+            <h1 data-i18n="o_title">تتبع الطلبات الجغرافية</h1>
+            <p data-i18n="o_sub">متابعة مسارات التوصيل ومواقع العملاء</p>
+          </div>
+        </div>
+        
+        <div class="panel">
+          <div class="panel-header"><h2 data-i18n="m_head"><i class="fa-solid fa-map-pin" style="color:var(--accent);"></i> الخريطة الحية</h2></div>
+          <div id="ordersMap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th data-i18n="th_po">أمر التوريد</th><th data-i18n="th_client">العميل</th><th data-i18n="th_items">الأصناف</th><th data-i18n="th_val">الإجمالي</th><th data-i18n="th_st">الحالة</th></tr></thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics View -->
+      <section class="view-section" id="analyticsView">
+        <div class="section-header">
+          <div>
+            <h1 data-i18n="a_title">تحليل معدل دوران البضائع</h1>
+            <p data-i18n="a_sub">تحديد المنتجات الأكثر مبيعاً والأصناف الراكدة</p>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="panel" style="padding:16px;">
+            <div style="font-size:12px; font-weight:600; color:var(--success); margin-bottom:12px;"><i class="fa-solid fa-fire"></i> <span data-i18n="top_m">الأعلى طلباً</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><strong data-i18n="item_beans">بن كولومبي فاخر</strong> <span style="color:var(--txt-muted);">420 وحدة</span></div>
+            <div style="background:#0b0e14; height:4px; border-radius:2px; overflow:hidden;"><div style="width:85%; height:100%; background:var(--success);"></div></div>
+          </div>
+          <div class="panel" style="padding:16px;">
+            <div style="font-size:12px; font-weight:600; color:var(--warning); margin-bottom:12px;"><i class="fa-solid fa-hourglass-half"></i> <span data-i18n="slow_m">يحتاج إلى تنشيط</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><strong data-i18n="item_syrup">سيرب كراميل</strong> <span class="status-pill pill-pending">راكد 50 يوم</span></div>
+            <button class="btn-sm" style="width:100%; justify-content:center; color:var(--accent); border-color:var(--border-accent);" data-i18n="btn_promo">تطبيق خصم تلقائي 15%</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="addStockModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:14px; font-weight:600;" data-i18n="m_supply_title">إيداع شحنة مخزون</h3>
+        <button onclick="closeModal('addStockModal')" style="border:none; background:none; color:var(--txt-muted); cursor:pointer;">&times;</button>
+      </div>
+      <div class="form-field">
+        <label data-i18n="l_select">اختر الصنف</label>
+        <select class="form-input" id="supplyItemSelect"></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field"><label data-i18n="l_qty">الكمية</label><input type="number" class="form-input" value="10"></div>
+        <div class="form-field"><label data-i18n="l_cost">إجمالي التكلفة</label><input type="number" class="form-input" value="1000"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="btn-sm" onclick="closeModal('addStockModal')" data-i18n="b_cancel">إلغاء</button>
+        <button class="btn-sm btn-primary-sm" onclick="confirmStock()" data-i18n="b_confirm">إيداع</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addNewProductModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:14px; font-weight:600;" data-i18n="m_sku_title">تعريف صنف جديد (SKU)</h3>
+        <button onclick="closeModal('addNewProductModal')" style="border:none; background:none; color:var(--txt-muted); cursor:pointer;">&times;</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field"><label data-i18n="l_ar">الاسم (عربي)</label><input type="text" id="newProdAr" class="form-input" placeholder="مثال: شاي أحمر"></div>
+        <div class="form-field"><label data-i18n="l_en">الاسم (إنجليزي)</label><input type="text" id="newProdEn" class="form-input" placeholder="e.g. Red Tea"></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <div class="form-field"><label>SKU</label><input type="text" id="newProdSku" class="form-input" placeholder="TEA-01"></div>
+        <div class="form-field"><label data-i18n="th_cost">التكلفة</label><input type="number" id="newProdCost" class="form-input" value="0"></div>
+        <div class="form-field"><label data-i18n="th_price">سعر البيع</label><input type="number" id="newProdPrice" class="form-input" value="0"></div>
+      </div>
+      <div class="form-field"><label data-i18n="l_init">الرصيد الأولي</label><input type="number" id="newProdStock" class="form-input" value="0"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="btn-sm" onclick="closeModal('addNewProductModal')" data-i18n="b_cancel">إلغاء</button>
+        <button class="btn-sm btn-primary-sm" onclick="confirmNewProduct()" data-i18n="b_save">حفظ الصنف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-notif" id="toastBox"><i class="fa-solid fa-circle-check" style="color:var(--success);"></i> <span id="toastMsg">تم الإجراء بنجاح</span></div>
 
   <script>
-    const dict = {
+    const translations = {
       ar: {
-        langTxt: "English",
-        badge: "Pilot Launch — المعادي",
-        title: "شبكة التوريد الذكية لكافيهات وموردي مصر",
-        sub: "منصة SaaS B2B تربط الكافيهات بالموردين والمستودعات المركزية لتسهيل طلب الخامات، تتبع الشحنات، وتقليل هدر المخزون.",
-        cafe_title: "لوحة الكافيه (Cafe OS)",
-        cafe_desc: "متابعة الشيفتات الحية، جرد المواد الخام، شحن وحسابات Kargo Wallet، وفحص الشحنات عند الاستلام.",
-        merchant_title: "لوحة المورد (Merchant OS)",
-        merchant_desc: "إدارة الخزين الحي بالمستودع، خريطة تفاعلية لتتبع طلبات الكافيهات، وتحليل المبيعات والمنتجات الراكدة.",
-        enter: "دخول اللوحة"
+        langText: "English", nav_core: "العمليات الأساسية", m_dash: "نظرة عامة", m_inv: "مخزون المستودع", m_orders: "الطلبات والخريطة", m_analytics: "حركة الأصناف",
+        u_name: "مستودع الأهرام", u_role: "المعادي • مركز رئيسي", search_ph: "ابحث عن أمر توريد، كافيه، أو صنف...", btn_supply: "توريد مخزون",
+        d_title: "مؤشرات الأداء اللحظية", d_sub: "تتبع العمليات الحية وصافي تدفقات اليوم", k_profit: "أرباح اليوم الصافية", k_units: "الوحدات بالمستودع", k_orders: "طلبات قيد التنفيذ",
+        recent_log: "سجل النشاطات الأخير", th_event: "الحدث", th_desc: "التفاصيل", th_time: "الوقت", e_new: "طلب جديد", e_desc1: "أمر توريد #PO-104 من كافيه المعادي", e_stock: "إيداع شحنة", e_desc2: "تم إضافة 50 كرتونة حليب للرصيد",
+        i_title: "كتالوج المخزون المتاح", i_sub: "إدارة الكميات الفعلية وأسعار التكلفة للوحدات", btn_new_sku: "تعريف صنف (SKU)", th_name: "اسم الصنف", th_qty: "الكمية", th_cost: "التكلفة", th_price: "سعر البيع", th_margin: "الهامش/الوحدة",
+        o_title: "تتبع الطلبات الجغرافية", o_sub: "متابعة مسارات التوصيل ومواقع العملاء", m_head: "الخريطة الحية", th_po: "أمر التوريد", th_client: "العميل", th_items: "الأصناف", th_val: "الإجمالي", th_st: "الحالة",
+        a_title: "تحليل معدل دوران البضائع", a_sub: "تحديد المنتجات الأكثر مبيعاً والأصناف الراكدة", top_m: "الأعلى طلباً", item_beans: "بن كولومبي فاخر", slow_m: "يحتاج إلى تنشيط", item_syrup: "سيرب كراميل", btn_promo: "تطبيق خصم تلقائي 15%",
+        m_supply_title: "إيداع شحنة مخزون", l_select: "اختر الصنف", l_qty: "الكمية", l_cost: "إجمالي التكلفة", b_cancel: "إلغاء", b_confirm: "إيداع",
+        m_sku_title: "تعريف صنف جديد (SKU)", l_ar: "الاسم (عربي)", l_en: "الاسم (إنجليزي)", l_init: "الرصيد الأولي", b_save: "حفظ الصنف",
+        toast_stock: "تم تحديث الرصيد بالمستودع", toast_sku: "تمت إضافة SKU جديد للكتالوج", toast_status: "تم تحديث حالة الأمر"
       },
       en: {
-        langTxt: "العربية",
-        badge: "Pilot Launch — Maadi Cluster",
-        title: "Smart Supply Chain Network for Egypt's Cafes & Suppliers",
-        sub: "A B2B SaaS platform connecting cafes with suppliers and central warehouses to streamline raw material ordering, track shipments, and eliminate stock waste.",
-        cafe_title: "Cafe Dashboard (Cafe OS)",
-        cafe_desc: "Track live shifts, raw material inventory, Kargo Wallet payments, and incoming shipment QA.",
-        merchant_title: "Supplier Dashboard (Merchant OS)",
-        merchant_desc: "Manage live warehouse inventory, interactive map for cafe orders, and sales velocity analytics.",
-        enter: "Enter Portal"
+        langText: "العربية", nav_core: "Core Operations", m_dash: "Overview", m_inv: "Inventory", m_orders: "Orders & Map", m_analytics: "Analytics",
+        u_name: "Al-Ahram Warehouse", u_role: "Maadi • Main Hub", search_ph: "Search POs, cafes, items...", btn_supply: "Deposit Stock",
+        d_title: "Live Operations Dashboard", d_sub: "Real-time metrics and daily performance", k_profit: "Net Profit Today", k_units: "Warehouse Stock Units", k_orders: "Processing Orders",
+        recent_log: "Recent Activity Log", th_event: "Event", th_desc: "Details", th_time: "Time", e_new: "New Order", e_desc1: "Supply Order #PO-104 from Maadi Caffe", e_stock: "Stock Deposit", e_desc2: "Added 50 milk cartons to stock",
+        i_title: "Inventory Catalog", i_sub: "Manage stock quantities, cost, and pricing", btn_new_sku: "Create SKU", th_name: "Item Name", th_qty: "Qty", th_cost: "Cost", th_price: "Price", th_margin: "Margin/Unit",
+        o_title: "Geographical Tracking", o_sub: "Monitor active dispatch routes and locations", m_head: "Live Map", th_po: "PO Number", th_client: "Client", th_items: "Items", th_val: "Total", th_st: "Status",
+        a_title: "Inventory Velocity", a_sub: "Identify high-velocity and stagnant SKUs", top_m: "Top Fast-Moving", item_beans: "Colombian Beans Premium", slow_m: "Requires Action", item_syrup: "Caramel Syrup", btn_promo: "Apply 15% Auto-Promo",
+        m_supply_title: "Deposit Stock Inventory", l_select: "Select SKU", l_qty: "Quantity", l_cost: "Total Cost", b_cancel: "Cancel", b_confirm: "Deposit",
+        m_sku_title: "Define New SKU", l_ar: "Name (Arabic)", l_en: "Name (English)", l_init: "Initial Stock", b_save: "Save SKU",
+        toast_stock: "Warehouse inventory updated", toast_sku: "New SKU defined successfully", toast_status: "Order status updated"
       }
     };
 
-    let curLang = 'ar';
-    function toggleLang() {
-      curLang = curLang === 'ar' ? 'en' : 'ar';
-      document.documentElement.lang = curLang;
-      document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('langTxt').textContent = dict[curLang].langTxt;
+    let catalog = [
+      { sku: 'CB-01', nameAr: 'بن كولومبي فاخر (25 كجم)', nameEn: 'Colombian Beans (25kg)', stock: 65, cost: 3600, price: 4800 },
+      { sku: 'MK-12', nameAr: 'حليب كامل الدسم (كرتونة)', nameEn: 'Milk Carton (Full Cream)', stock: 210, cost: 390, price: 480 },
+      { sku: 'SY-09', nameAr: 'سيرب كراميل (1 لتر)', nameEn: 'Caramel Syrup (1L)', stock: 135, cost: 160, price: 230 }
+    ];
 
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[curLang][key]) el.textContent = dict[curLang][key];
+    let activeOrders = [
+      { id: 'PO-101', clientAr: 'Kargo Caffe - المهندسين', clientEn: 'Kargo Caffe - Mohandiseen', itemsAr: 'بن كولومبي x1', itemsEn: 'Colombian Beans x1', val: 4800, statusAr: 'جديد', statusEn: 'New', lat: 30.0444, lng: 31.2357 },
+      { id: 'PO-102', clientAr: 'كافيه بريك هاوس - المعادي', clientEn: 'Break House Caffe - Maadi', itemsAr: 'حليب x5', itemsEn: 'Milk x5', val: 2400, statusAr: 'قيد التجهيز', statusEn: 'Preparing', lat: 29.9600, lng: 31.2700 }
+    ];
+
+    let currentLang = 'ar';
+    let mapInitialized = false;
+    let ordersMap;
+
+    function initMap() {
+      if (mapInitialized) return;
+      ordersMap = L.map('ordersMap').setView([29.9800, 31.2500], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(ordersMap);
+      
+      activeOrders.forEach(ord => {
+        L.marker([ord.lat, ord.lng]).addTo(ordersMap)
+         .bindPopup(`<strong style="color:#000;">${ord.clientAr}</strong><br>طلب: #${ord.id}`);
+      });
+      mapInitialized = true;
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if(event && event.currentTarget && event.currentTarget.classList) {
+        event.currentTarget.classList.add('active');
+      }
+      if(viewId === 'ordersView') {
+        setTimeout(() => { initMap(); if(ordersMap) ordersMap.invalidateSize(); }, 200);
+      }
+    }
+
+    function renderData() {
+      const isEn = currentLang === 'en';
+      const invBody = document.getElementById('inventoryTableBody');
+      const supplySelect = document.getElementById('supplyItemSelect');
+      
+      invBody.innerHTML = '';
+      supplySelect.innerHTML = '';
+      
+      catalog.forEach(item => {
+        const name = isEn ? item.nameEn : item.nameAr;
+        invBody.innerHTML += `<tr><td style="color:var(--txt-muted); font-family:monospace;">#${item.sku}</td><td style="font-weight:600;">${name}</td><td style="color:var(--accent); font-weight:600;">${item.stock}</td><td>EGP ${item.cost.toLocaleString()}</td><td>EGP ${item.price.toLocaleString()}</td><td style="color:var(--success);">+ EGP ${(item.price - item.cost).toLocaleString()}</td></tr>`;
+        supplySelect.innerHTML += `<option value="${item.sku}">${name}</option>`;
+      });
+
+      const ordBody = document.getElementById('ordersTableBody');
+      ordBody.innerHTML = '';
+      activeOrders.forEach(ord => {
+        ordBody.innerHTML += `<tr><td style="font-weight:600; font-family:monospace;">#${ord.id}</td><td>${isEn ? ord.clientEn : ord.clientAr}</td><td style="color:var(--txt-muted);">${isEn ? ord.itemsEn : ord.itemsAr}</td><td style="font-weight:600;">EGP ${ord.val.toLocaleString()}</td><td><span class="status-pill pill-active" style="cursor:pointer;" onclick="showToast('${translations[currentLang].toast_status}')"><span class="status-dot"></span>${isEn ? ord.statusEn : ord.statusAr}</span></td></tr>`;
       });
     }
+
+    function confirmNewProduct() {
+      const sku = document.getElementById('newProdSku').value || ('SK-' + Math.floor(Math.random()*1000));
+      const nameAr = document.getElementById('newProdAr').value || 'صنف جديد';
+      const nameEn = document.getElementById('newProdEn').value || 'New Item';
+      const cost = parseFloat(document.getElementById('newProdCost').value) || 0;
+      const price = parseFloat(document.getElementById('newProdPrice').value) || 0;
+      const stock = parseInt(document.getElementById('newProdStock').value) || 0;
+
+      catalog.push({ sku, nameAr, nameEn, stock, cost, price });
+      closeModal('addNewProductModal');
+      renderData();
+      showToast(translations[currentLang].toast_sku);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('langText').textContent = translations[currentLang].langText;
+      
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (translations[currentLang][key]) el.setAttribute('placeholder', translations[currentLang][key]);
+      });
+
+      renderData();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    
+    function showToast(msg) {
+      const toast = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+    
+    function confirmStock() {
+      closeModal('addStockModal');
+      showToast(translations[currentLang].toast_stock);
+    }
+
+    renderData();
   </script>
 </body>
 </html>
