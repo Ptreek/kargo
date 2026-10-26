@@ -1,217 +1,992 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kargo | Smart Supply Chain for Cafes</title>
-    <!-- مكتبة Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body {
-            background-color: #0b0f19;
-            color: #f8fafc;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 40px 20px;
-            text-align: center;
-        }
-        .container {
-            max-width: 700px;
-            width: 100%;
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(217, 119, 6, 0.15);
-            color: #f59e0b;
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            border: 1px solid rgba(217, 119, 6, 0.3);
-        }
-        h1 {
-            font-size: 2.75rem;
-            font-weight: 800;
-            margin-bottom: 16px;
-            letter-spacing: -0.025em;
-            line-height: 1.2;
-        }
-        h1 span {
-            color: #f59e0b;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 1.15rem;
-            line-height: 1.6;
-            margin-bottom: 35px;
-        }
-        .cta-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 40px;
-        }
-        .btn {
-            display: inline-block;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
-        .btn-primary {
-            background-color: #f59e0b;
-            color: #0b0f19;
-            border: none;
-        }
-        .btn-primary:hover {
-            background-color: #d97706;
-            transform: translateY(-2px);
-        }
-        .btn-secondary {
-            background-color: transparent;
-            color: #f8fafc;
-            border: 1px solid #334155;
-        }
-        .btn-secondary:hover {
-            border-color: #64748b;
-            background-color: rgba(255, 255, 255, 0.03);
-        }
-        
-        #demo-section {
-            display: none;
-            width: 100%;
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 24px;
-            margin-top: 30px;
-            text-align: left;
-        }
-        #demo-section h3 {
-            color: #f59e0b;
-            margin-bottom: 15px;
-            font-size: 1.25rem;
-        }
-        .data-card {
-            background: #0f172a;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            border-left: 4px solid #f59e0b;
-            font-size: 0.95rem;
-        }
-        .data-card span {
-            color: #94a3b8;
-            font-size: 0.85rem;
-            display: block;
-        }
-        footer {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin-top: 20px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kargo - Caffe Operations Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-body: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --sidebar-card: #1e293b;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: row-reverse;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    html[dir="ltr"] body {
+      flex-direction: row;
+    }
+
+    #sidebar-toggle {
+      display: none;
+    }
+
+    aside.sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+      justify-content: space-between;
+      transition: width 0.25s ease, padding 0.25s ease;
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 30;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding: 0 6px;
+    }
+
+    .brand-logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-logo span.kargo-blue { color: #38bdf8; }
+
+    .toggle-btn {
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .toggle-btn:hover { background: var(--sidebar-card); color: #fff; }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      margin: 14px 10px 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item.active { background: var(--sidebar-card); color: #fff; font-weight: 600; }
+    .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
+
+    .nav-item-content { display: flex; align-items: center; gap: 12px; }
+    .nav-item i { font-size: 16px; width: 20px; text-align: center; }
+
+    .pill-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .pill-red { background: var(--danger); color: #fff; }
+    .pill-orange { background: var(--warning); color: #fff; }
+
+    .sidebar-wallet-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .sidebar-wallet-card:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    #sidebar-toggle:checked ~ aside.sidebar {
+      width: 72px;
+      padding: 20px 10px;
+    }
+
+    #sidebar-toggle:checked ~ aside.sidebar .brand-text,
+    #sidebar-toggle:checked ~ aside.sidebar .nav-label,
+    #sidebar-toggle:checked ~ aside.sidebar .item-label,
+    #sidebar-toggle:checked ~ aside.sidebar .pill-badge,
+    #sidebar-toggle:checked ~ aside.sidebar .user-info,
+    #sidebar-toggle:checked ~ aside.sidebar .sidebar-wallet-card {
+      display: none;
+    }
+
+    #sidebar-toggle:checked ~ aside.sidebar .brand-section { justify-content: center; }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item { justify-content: center; padding: 12px 0; }
+    #sidebar-toggle:checked ~ aside.sidebar .nav-item-content { gap: 0; }
+
+    .sidebar-user {
+      background: var(--sidebar-card);
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #38bdf8;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    header.top-nav {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 8px 14px;
+      width: 260px;
+      gap: 10px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .btn-header {
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-lang { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+    .btn-lang:hover { background: #f1f5f9; }
+
+    .btn-recipe { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+    .btn-recipe:hover { background: #ede9fe; }
+
+    .btn-buy { background: var(--primary); color: #fff; }
+    .btn-buy:hover { background: #1d4ed8; }
+
+    .btn-shift-end { background: var(--warning-light); color: #b45309; border-color: #fde68a; }
+    .btn-shift-end:hover { background: #fef3c7; }
+
+    .btn-lock { background: #f1f5f9; color: #475569; border-color: var(--border); }
+    .btn-lock:hover { background: #e2e8f0; color: #0f172a; }
+
+    .wallet-header-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .wallet-header-pill:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .balance-badge { font-weight: 800; font-size: 13px; }
+    .balance-positive { color: var(--success); }
+    .balance-negative { color: var(--danger); }
+
+    main.content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view-section.active { display: flex; }
+
+    .page-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .page-title h1 { font-size: 20px; font-weight: 700; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kpi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .kpi-val { font-size: 24px; font-weight: 700; }
+
+    .kpi-sub {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+    }
+
+    .panel-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 12px;
+    }
+
+    .panel-head h2 { font-size: 15px; font-weight: 700; }
+
+    .shipments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shipment-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafafa;
+    }
+
+    .shipment-details { display: flex; flex-direction: column; gap: 4px; }
+    .shipment-name { font-weight: 600; font-size: 13.5px; }
+    .shipment-desc { font-size: 12px; color: var(--text-sub); }
+
+    .btn-action-qa {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge-pending {
+      background: var(--warning-light);
+      color: #b45309;
+      border: 1px solid #fde68a;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .meter-list { display: flex; flex-direction: column; gap: 14px; }
+    .meter-row { display: flex; flex-direction: column; gap: 6px; }
+    .meter-info { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+
+    .progress-track {
+      background: #f1f5f9;
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill { height: 100%; border-radius: 99px; }
+
+    .waste-widget {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-around;
+      border: 1px dashed var(--border);
+    }
+
+    .waste-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+
+    .waste-title { font-size: 11px; color: var(--text-sub); font-weight: 500; }
+    .waste-number { font-size: 14px; font-weight: 700; }
+
+    .table-container {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+
+    html[dir="ltr"] .custom-table { text-align: left; }
+
+    .custom-table th {
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .custom-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .custom-table tr:hover { background: #fafafa; }
+
+    .badge-waste-std {
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-waste-acc {
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .wallet-hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+    }
+
+    .wallet-hero-left { display: flex; flex-direction: column; gap: 6px; }
+    .wallet-hero-actions { display: flex; gap: 12px; }
+
+    .btn-topup {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-topup:hover { background: #059669; }
+
+    .btn-pay-due {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-pay-due:hover { background: #dc2626; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 580px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .modal-header h3 { font-size: 17px; font-weight: 700; }
+    .modal-close { cursor: pointer; color: #94a3b8; font-size: 18px; border: none; background: transparent; }
+
+    .modal-body { display: flex; flex-direction: column; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12.5px; font-weight: 600; color: var(--text-main); }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--primary); }
+
+    .dynamic-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1.5fr 1fr 34px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ingredient-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr 34px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .btn-remove-row {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 32px;
+      height: 38px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-add-row {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px dashed var(--border);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-add-row:hover { background: #e2e8f0; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notif-dropdown {
+      position: absolute;
+      top: 50px;
+      left: 10px;
+      width: 320px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    html[dir="rtl"] .notif-dropdown { left: auto; right: 180px; }
+    .notif-dropdown.show { display: flex; }
+
+    .notif-item {
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lock-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #0f172a;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      gap: 18px;
+    }
+    .lock-screen.active { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 200;
+    }
+    html[dir="rtl"] .toast { left: auto; right: 24px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="badge">🚀 Maadi Pilot Launch Soon</div>
-        <h1>Powering Cafe Supply Chains with <span>Data</span></h1>
-        <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
-        
-        <div class="cta-group">
-            <!-- شيلنا ال onclick وحطينالها id عشان نربطها بأمان -->
-            <button id="demo-btn" class="btn btn-primary">Try System Demo</button>
-            <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
-        </div>
+  <input type="checkbox" id="sidebar-toggle">
 
-        <div id="demo-section">
-            <h3>Live Pilot Dashboard (Maadi Cluster)</h3>
-            <div id="demo-content">
-                <p style="color: #94a3b8; text-align: center;">Loading system metrics...</p>
-            </div>
+  <!-- القائمة الجانبية للكافيه -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-section">
+        <a class="brand-logo" onclick="switchView('dashboardView')">
+          <i class="fa-solid fa-cube kargo-blue"></i>
+          <span class="brand-text">K<span class="kargo-blue">argo</span></span>
+        </a>
+        <label for="sidebar-toggle" class="toggle-btn" title="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </label>
+      </div>
+
+      <div class="sidebar-wallet-card" onclick="switchView('walletView')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:#94a3b8;"><i class="fa-solid fa-wallet"></i> <span data-i18n="menu_wallet">المحفظة</span></span>
+          <span style="font-size:10px; background:rgba(56,189,248,0.2); color:#38bdf8; padding:2px 6px; border-radius:4px;">Kargo Pay</span>
         </div>
+        <div style="font-size:17px; font-weight:800;" id="sidebarWalletBalance" class="balance-positive">
+          EGP 4,250
+        </div>
+        <div style="font-size:10.5px; color:#94a3b8;" data-i18n="wallet_click_hint">انقر لفتح المعاملات والسداد</div>
+      </div>
+
+      <div class="nav-label" data-i18n="nav_ops">Operations</div>
+      <ul class="nav-links">
+        <li>
+          <a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-chart-line"></i>
+              <span class="item-label" data-i18n="menu_dashboard">لوحة التحكم</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" id="nav-wallet" onclick="switchView('walletView')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-wallet"></i>
+              <span class="item-label" data-i18n="menu_wallet">المحفظة والفواتير</span>
+            </span>
+            <span class="pill-badge pill-red" id="navDueBadge">1 مستحق</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" onclick="openModal('qaModal')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-truck-ramp-box"></i>
+              <span class="item-label" data-i18n="menu_receiving">استلام التوريدات</span>
+            </span>
+            <span class="pill-badge pill-red">1 QA</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" onclick="openModal('buyModal')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span class="item-label" data-i18n="menu_inventory">المخزون الخام</span>
+            </span>
+            <span class="pill-badge pill-orange" data-i18n="badge_low">2 ناقص</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" onclick="openModal('recipeModal')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-utensils"></i>
+              <span class="item-label" data-i18n="menu_recipes">الوصفات (Recipes)</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" id="nav-waste" onclick="switchView('wasteHistoryView')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-dumpster-fire"></i>
+              <span class="item-label" data-i18n="menu_waste">سجل الهدر (History)</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-label" data-i18n="nav_quick">Quick Log</div>
+      <ul class="nav-links">
+        <li>
+          <a class="nav-item" style="color: #10b981;" onclick="openModal('topupModal')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-circle-arrow-up"></i>
+              <span class="item-label" data-i18n="btn_topup">+ شحن المحفظة (Top-up)</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" style="color: #fca5a5;" onclick="openModal('wasteModal')">
+            <span class="nav-item-content">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span class="item-label" data-i18n="menu_log_waste">+ تسجيل هدر يدوي</span>
+            </span>
+          </a>
+        </li>
+      </ul>
     </div>
 
-    <footer>
-        &copy; 2026 Kargo. All rights reserved.
-    </footer>
+    <div class="sidebar-user">
+      <div class="user-avatar">K</div>
+      <div class="user-info" style="display:flex; flex-direction:column; gap:2px;">
+        <span style="font-size:12px; font-weight:700;" data-i18n="branch_name">Kargo Caffe - فرع 1</span>
+        <span style="font-size:11px; color:#94a3b8;" data-i18n="shift_status">شفت الصباح نشط</span>
+      </div>
+    </div>
+  </aside>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
-            const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
-            
-            let supabaseClient = null;
-            try {
-                if (window.supabase) {
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-                }
-            } catch (err) {
-                console.error("Supabase init error:", err);
-            }
+  <!-- مساحة العرض الرئيسية -->
+  <div class="viewport">
+    
+    <header class="top-nav">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
+        <input type="text" id="searchInput" placeholder="بحث في Kargo: خامات، أوامر توريد، وصفات...">
+      </div>
 
-            const demoBtn = document.getElementById("demo-btn");
-            const demoSection = document.getElementById('demo-section');
-            const demoContent = document.getElementById('demo-content');
+      <div class="top-actions">
+        <div class="wallet-header-pill" onclick="switchView('walletView')" title="فتح تفاصيل المحفظة">
+          <i class="fa-solid fa-wallet" style="color:var(--primary);"></i>
+          <span style="font-size:12px; font-weight:600;" data-i18n="lbl_wallet">المحفظة:</span>
+          <span class="balance-badge balance-positive" id="headerWalletBalance">EGP 4,250</span>
+        </div>
 
-            if (demoBtn) {
-                demoBtn.addEventListener("click", async () => {
-                    demoSection.style.display = 'block';
-                    
-                    if (!supabaseClient) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Supabase client failed to initialize.</p>`;
-                        return;
-                    }
+        <button class="btn-header btn-lang" onclick="toggleLanguage()">
+          <i class="fa-solid fa-globe"></i> <span id="langText">English</span>
+        </button>
 
-                    demoContent.innerHTML = `<p style="color: #94a3b8; text-align: center;">Fetching live data from Supabase...</p>`;
-                    
-                    try {
-                        const { data, error } = await supabaseClient
-                            .from('merchants')
-                            .select('*');
+        <button class="btn-header btn-recipe" onclick="openModal('recipeModal')">
+          <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_recipe">إضافة وصفة</span>
+        </button>
 
-                        if (error) throw error;
+        <button class="btn-header btn-shift-end" onclick="openModal('shiftModal')">
+          <i class="fa-solid fa-cash-register"></i> <span data-i18n="btn_end_shift">قفل الشيفت</span>
+        </button>
 
-                        if (!data || data.length === 0) {
-                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">No merchants found in database yet.</p>`;
-                            return;
-                        }
+        <button class="btn-header btn-lock" onclick="toggleLockScreen(true)">
+          <i class="fa-solid fa-lock"></i> <span data-i18n="btn_lock">قفل</span>
+        </button>
 
-                        let htmlCards = '';
-                        data.forEach(merchant => {
-                            const borderColor = merchant.role === 'CAFE' ? '#f59e0b' : '#3b82f6';
-                            htmlCards += `
-                                <div class="data-card" style="border-left-color: ${borderColor};">
-                                    <strong>${merchant.name}</strong>
-                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
-                                </div>
-                            `;
-                        });
+        <div style="position:relative; cursor:pointer;" onclick="toggleNotifications()">
+          <i class="fa-regular fa-bell" style="font-size: 18px; color: #475569;"></i>
+          <span style="position:absolute; top:-4px; right:-4px; background:var(--danger); width:8px; height:8px; border-radius:50%;"></span>
+        </div>
 
-                        demoContent.innerHTML = htmlCards;
+        <div class="notif-dropdown" id="notifDropdown">
+          <div style="font-weight:700; font-size:13px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;" data-i18n="notif_title">التنبيهات الأخيرة</div>
+          <div class="notif-item" data-i18n="notif_1">
+            <strong>موافقة مورد:</strong> تم قبول استرجاع 4 كراتين حليب وخصم 450 ج.م من الفاتورة.
+          </div>
+          <div class="notif-item" data-i18n="notif_2">
+            <strong>تحذير مخزون:</strong> حبوب البن تكفي لأقل من يومين.
+          </div>
+        </div>
 
-                    } catch (error) {
-                        console.error("Error fetching data:", error.message);
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Failed to load system data: ${error.message}</p>`;
-                    }
-                });
-            }
-        });
-    </script>
-</body>
-</html>
+        <button class="btn-header btn-buy" onclick="openModal('buyModal')">
+          <i class="fa-solid fa-cart-shopping"></i> <span data-i18n="btn_buy_stock">طلب بضاعة</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- المشهد الأول: لوحة التحكم الرئيسية -->
+      <section class="view-section active" id="dashboardView">
+        <div class="page-title">
+          <div>
+            <h1 data-i18n="page_title">لوحة متابعة المخزون والتشغيل - Kargo Caffe</h1>
+            <p style="font-size: 13px; color: var(--text-sub); margin-top: 3px;" data-i18n="page_subtitle">حالة التوريدات، تنبؤ الأيام المتبقية للمخزون، وتفاصيل الهدر</p>
+          </div>
+          <span style="font-size: 12px; background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-weight: 500;">
+            <i class="fa-regular fa-clock"></i> <span data-i18n="shift_start_time">الشيفت بدأ: 08:00 ص</span>
+          </span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span data-i18n="kpi_shift_sales">مبيعات الشيفت الحالي</span>
+              <div class="kpi-icon" style="background: var(--success-light); color: var(--success);"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+            <div class="kpi-val" id="kpiSales">EGP 8,450</div>
+            <div class="kpi-sub" style="color: var(--success);"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="kpi_cups_sold">142 كوب قهوة مباع</span></div>
+          </div>
+
+          <div class="kpi-card" onclick="switchView('walletView')" style="cursor:pointer;" title="انقر لفتح المحفظة">
+            <div class="kpi-head">
+              <span data-i18n="kpi_wallet_balance">رصيد المحفظة المتاح</span>
+              <div class="kpi-icon" style="background: #ecfdf5; color: var(--success);"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="kpi-val balance-positive" id="kpiWalletBalance">EGP 4,250</div>
+            <div class="kpi-sub" style="color: var(--text-sub);" data-i18n="kpi_wallet_sub">الرصيد يغطي المشتريات القادمة</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span data-i18n="kpi_due_invoices">فواتير موردين مستحقة (Due)</span>
+              <div class="kpi-icon" style="background: var(--danger-light); color: var(--danger);"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            </div>
+            <div class="kpi-val" id="kpiDueAmount" style="color:var(--danger);">EGP 3,800</div>
+            <div class="kpi-sub" style="color: var(--danger);" data-i18n="kpi_due_sub">مستحق السداد خلال 5 أيام</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span data-i18n="kpi_low_items">خامات أوشكت على النفاد</span>
+              <div class="kpi-icon" style="background: var(--warning-light); color: var(--warning);"><i class="fa-solid fa-box-open"></i></div>
+            </div>
+            <div class="kpi-val" data-i18n="kpi_items_count">2 أصناف</div>
+            <div class="kpi-sub" style="color: var(--warning);" data-i18n="kpi_items_sub">متبقي أقل من 48 ساعة</div>
+          </div>
+        </div>
+
+        <div class="layout-grid">
+          <div class="panel-box">
+            <div class="panel-head">
+              <h2 data-i18n="panel_qa_title">شحنات اليوم وفحص الاستلام (Incoming QA)</h2>
+              <span style="font-size: 12px; color: var(--primary); font-weight: 600; cursor: pointer;" onclick="showToast('تم تحديث قائمة الشحنات')" data-i18n="link_view_all_shipments">سجل التوريدات</span>
+            </div>
+
+            <div class="shipments-list">
+              <div class="shipment-card" id="shipmentRow1">
+                <div class="shipment-details">
+                  <span class="shipment-name" data-i18n="shipment_1_name">شركة الأهرام للبن (أمر شراء #PO-991)</span>
+                  <span class="shipment-desc" data-i18n="shipment_1_desc">25 كجم حبوب كولومبي • وصل المندوب الآن</span>
+                </div>
+                <button class="btn-action-qa" onclick="openModal('qaModal')">
+                  <i class="fa-solid fa-clipboard-check"></i> <span data-i18n="btn_inspect_qa">فحص واستلام (QA)</span>
+                </button>
+              </div>
+
+              <div class="shipment-card" style="border-right: 4px solid var(--warning);">
+                <div class="shipment-details">
+                  <span class="shipment-name" data-i18n="shipment_2_name">مزارع المراعي (أمر شراء #PO-985)</span>
+                  <span class="shipment-desc" data-i18n="shipment_2_desc">تم رفض 4 كراتين حليب (
