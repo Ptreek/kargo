@@ -7,180 +7,117 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #0b0f19;
       --side: #0f172a;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --txt: #0f172a;
-      --muted: #64748b;
-      --blue: #2563eb;
+      --card: #1e293b;
+      --border: #334155;
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --blue-light: rgba(56, 189, 248, 0.15);
       --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
       --purple: #8b5cf6;
-      --radius: 8px;
+      --radius: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--txt); display: flex; height: 100vh; overflow: hidden; }
     html[dir="ltr"] body { flex-direction: row; }
     html[dir="rtl"] body { flex-direction: row-reverse; }
 
     #sidebar-toggle { display: none; }
-    aside.sidebar {
-      width: 250px; background: var(--side); color: #fff; display: flex;
-      flex-direction: column; padding: 18px 12px; flex-shrink: 0;
-      justify-content: space-between; transition: width 0.2s ease;
-      overflow: hidden; white-space: nowrap; z-index: 20;
-    }
+    aside.sidebar { width: 250px; background: var(--side); color: #fff; display: flex; flex-direction: column; padding: 18px 12px; flex-shrink: 0; justify-content: space-between; transition: width 0.2s ease; overflow: hidden; white-space: nowrap; z-index: 20; border-left: 1px solid var(--border); }
+    html[dir="ltr"] aside.sidebar { border-left: none; border-right: 1px solid var(--border); }
+
     .brand-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    .brand-logo { font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .brand-logo { font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; }
     .toggle-btn { cursor: pointer; color: #94a3b8; font-size: 16px; padding: 4px 8px; border-radius: 6px; }
-    .toggle-btn:hover { background: #1e293b; color: #fff; }
+    .toggle-btn:hover { background: var(--card); color: #fff; }
 
     .nav-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin: 12px 6px 6px; }
     .nav-links { list-style: none; display: flex; flex-direction: column; gap: 3px; }
-    .nav-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 12px; border-radius: 6px; color: #94a3b8; font-size: 13px;
-      font-weight: 500; cursor: pointer; transition: 0.1s;
-    }
-    .nav-item.active, .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 6px; color: #94a3b8; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.1s; }
+    .nav-item.active { background: var(--card); color: #fff; border-right: 3px solid var(--blue); }
+    html[dir="ltr"] .nav-item.active { border-right: none; border-left: 3px solid var(--blue); }
+    .nav-item:hover:not(.active) { background: rgba(255, 255, 255, 0.05); color: #fff; }
     .nav-item-content { display: flex; align-items: center; gap: 10px; }
     .nav-item i { width: 16px; text-align: center; }
 
     .pill-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
     .pill-red { background: var(--red); color: #fff; }
-    .pill-amber { background: var(--amber); color: #fff; }
+    .pill-amber { background: var(--amber); color: #0f172a; }
     .pill-purple { background: var(--purple); color: #fff; }
 
     .viewport { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
-    header.top-nav {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 20px;
-      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
-    }
-    .search-box {
-      display: flex; align-items: center; background: #f1f5f9; border-radius: 6px;
-      padding: 7px 12px; width: 240px; gap: 8px;
-    }
-    .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; }
+    header.top-nav { background: var(--side); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    .search-box { display: flex; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; width: 240px; gap: 8px; }
+    .search-box input { border: none; background: transparent; outline: none; width: 100%; font-size: 13px; color: var(--txt); }
     .top-actions { display: flex; align-items: center; gap: 10px; position: relative; }
 
-    .receivables-pill {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
-      padding: 6px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer;
-    }
-    .receivables-pill:hover { border-color: var(--red); background: #fef2f2; }
+    .receivables-pill { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .receivables-pill:hover { border-color: var(--red); }
 
-    .btn-header {
-      padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid transparent;
-    }
-    .btn-lang { background: #fff; color: var(--txt); border-color: var(--border); }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-promo { background: #f3e8ff; color: var(--purple); border-color: #ddd6fe; }
-    .btn-waste { background: #fef2f2; color: var(--red); border-color: #fecaca; }
-    .btn-lock { background: #f1f5f9; color: #475569; border-color: var(--border); }
-
-    .notif-btn-wrapper { position: relative; cursor: pointer; }
-    .notif-badge { position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 99px; font-weight: 700; }
-    .notif-panel {
-      position: absolute; top: 44px; left: 0; width: 310px; background: #fff; border: 1px solid var(--border);
-      border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: none; flex-direction: column; z-index: 50; padding: 10px; gap: 8px;
-    }
-    html[dir="rtl"] .notif-panel { left: auto; right: 0; }
-    .notif-panel.active { display: flex; }
-    .notif-row { padding: 8px; border-radius: 6px; background: #f8fafc; font-size: 12px; border: 1px solid #f1f5f9; }
+    .btn-header { padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid transparent; }
+    .btn-lang { background: var(--card); color: var(--txt); border-color: var(--border); }
+    .btn-lang:hover { background: #334155; }
+    .btn-primary { background: var(--blue); color: #0f172a; }
+    .btn-primary:hover { background: #0284c7; color: #fff; }
+    .btn-promo { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.3); }
+    .btn-promo:hover { background: rgba(139, 92, 246, 0.25); }
 
     main.content { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
     .view-section { display: none; flex-direction: column; gap: 16px; }
     .view-section.active { display: flex; }
 
     .page-title { display: flex; justify-content: space-between; align-items: center; }
-    .page-title h1 { font-size: 19px; font-weight: 700; }
+    .page-title h1 { font-size: 19px; font-weight: 700; color: #f8fafc; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .kpi-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12.5px; }
-    .kpi-val { font-size: 22px; font-weight: 800; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #f8fafc; }
     .kpi-sub { font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
 
     .layout-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-    .panel-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
-    .panel-head h2 { font-size: 14.5px; font-weight: 700; }
+    .panel-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .panel-head h2 { font-size: 14.5px; font-weight: 700; color: #f8fafc; }
 
-    .table-container { overflow-x: auto; background: #fff; border-radius: 6px; border: 1px solid var(--border); }
+    .table-container { overflow-x: auto; background: var(--card); border-radius: 8px; border: 1px solid var(--border); }
     .custom-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     html[dir="rtl"] .custom-table { text-align: right; }
     html[dir="ltr"] .custom-table { text-align: left; }
-    .custom-table th { background: #f8fafc; padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 600; }
-    .custom-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
-    .custom-table tr:hover { background: #fafafa; }
+    .custom-table th { background: #0f172a; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+    .custom-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--txt); }
+    .custom-table tr:hover { background: #334155; }
 
-    .tag-net-kargo { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
-    .tag-net-external { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
-    
-    .status-dropdown-btn {
-      padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px;
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; border: 1px solid transparent;
-      transition: 0.15s;
-    }
-    .status-dropdown-btn:hover { opacity: 0.85; }
-    .st-new { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
-    .st-prep { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .st-transit { background: #f3e8ff; color: #6b21a8; border-color: #ddd6fe; }
-    .st-done { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
-    .st-cancelled { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .tag-net-kargo { background: var(--blue-light); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .tag-net-external { background: #334155; color: #cbd5e1; border: 1px solid #475569; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
 
-    .btn-step { background: #f1f5f9; border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .status-dropdown-btn { padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; border: 1px solid transparent; transition: 0.15s; }
+    .st-new { background: var(--blue-light); color: var(--blue); border-color: rgba(56, 189, 248, 0.3); }
+    .st-done { background: rgba(16, 185, 129, 0.15); color: var(--green); border-color: rgba(16, 185, 129, 0.3); }
 
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
-      display: none; align-items: center; justify-content: center; z-index: 100;
-    }
+    .btn-step { background: #0f172a; color: var(--txt); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(11, 15, 25, 0.8); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 100; }
     .modal-overlay.active { display: flex; }
-    .modal-card {
-      background: #fff; border-radius: 8px; width: 92%; max-width: 680px;
-      padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 90vh; overflow-y: auto;
-    }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; width: 92%; max-width: 680px; padding: 24px; display: flex; flex-direction: column; gap: 14px; color: var(--txt); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
     .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group label { font-size: 12px; font-weight: 600; }
-    .form-input, .form-select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; outline: none; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .form-input, .form-select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; outline: none; background: #0f172a; color: var(--txt); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px; }
 
     .dynamic-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .btn-remove { background: #fee2e2; color: var(--red); border: none; width: 34px; height: 34px; border-radius: 4px; cursor: pointer; }
-    .btn-add-line { background: #f1f5f9; color: var(--txt); border: 1px dashed var(--border); padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn-remove { background: rgba(239, 68, 68, 0.2); color: var(--red); border: none; width: 34px; height: 34px; border-radius: 4px; cursor: pointer; }
+    .btn-add-line { background: #0f172a; color: var(--txt); border: 1px dashed var(--border); padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn-add-line:hover { background: var(--border); }
 
-    .status-picker-option {
-      padding: 10px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
-    }
-    .status-picker-option:hover { background: #f8fafc; border-color: var(--blue); }
-
-    .analytics-bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin-top: 4px; }
+    .analytics-bar { height: 8px; border-radius: 99px; background: var(--side); overflow: hidden; margin-top: 4px; border: 1px solid var(--border); }
     .analytics-progress { height: 100%; border-radius: 99px; }
 
-    .lock-screen {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: #0f172a; z-index: 999; display: none; flex-direction: column;
-      align-items: center; justify-content: center; color: #fff; gap: 14px;
-    }
-    .lock-screen.active { display: flex; }
-
-    .toast {
-      position: fixed; bottom: 20px; left: 20px; background: #0f172a; color: #fff;
-      padding: 10px 18px; border-radius: 6px; font-size: 12.5px; display: flex;
-      align-items: center; gap: 8px; transform: translateY(80px); opacity: 0;
-      transition: all 0.2s ease; z-index: 200;
-    }
+    .toast { position: fixed; bottom: 20px; left: 20px; background: var(--blue); color: #0b0f19; padding: 10px 18px; border-radius: 6px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; transform: translateY(80px); opacity: 0; transition: all 0.2s ease; z-index: 200; }
     html[dir="rtl"] .toast { left: auto; right: 20px; }
     .toast.show { transform: translateY(0); opacity: 1; }
   </style>
@@ -189,13 +126,12 @@
 
   <input type="checkbox" id="sidebar-toggle">
 
-  <!-- القائمة الجانبية للتاجر / المستودع -->
   <aside class="sidebar">
     <div>
       <div class="brand-section">
         <a class="brand-logo" onclick="switchView('dashboardView')">
-          <i class="fa-solid fa-boxes-stacked" style="color: #38bdf8;"></i>
-          <span class="brand-text">K<span style="color: #38bdf8;">argo</span> MasterOS</span>
+          <i class="fa-solid fa-boxes-stacked" style="color: var(--blue);"></i>
+          <span class="brand-text">K<span style="color: var(--blue);">argo</span> MasterOS</span>
         </a>
         <label for="sidebar-toggle" class="toggle-btn" title="Toggle Sidebar">
           <i class="fa-solid fa-bars"></i>
@@ -204,58 +140,19 @@
 
       <div class="nav-label" data-i18n="nav_operations">Operations & Analytics</div>
       <ul class="nav-links">
-        <li>
-          <a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')">
-            <span class="nav-item-content"><i class="fa-solid fa-chart-pie"></i><span class="item-label" data-i18n="menu_dashboard">لوحة التحكم والأرباح</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-sales-analytics" onclick="switchView('salesAnalyticsView')">
-            <span class="nav-item-content"><i class="fa-solid fa-chart-line"></i><span class="item-label" data-i18n="menu_sales_analytics">تحليل المبيعات والركود</span></span>
-            <span class="pill-badge pill-purple">AI Promo</span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-stock-inv" onclick="switchView('stockInventoryView')">
-            <span class="nav-item-content"><i class="fa-solid fa-cubes-stacked"></i><span class="item-label" data-i18n="menu_inventory">جرد المستودع الحي</span></span>
-            <span class="pill-badge pill-purple" id="stockCountBadge">4 أصناف</span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-orders-audit" onclick="switchView('ordersAuditView')">
-            <span class="nav-item-content"><i class="fa-solid fa-clipboard-list"></i><span class="item-label" data-i18n="menu_orders_audit">المبيعات (معنا وبدون كارجو)</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-orders-lifecycle" onclick="switchView('ordersLifecycleView')">
-            <span class="nav-item-content"><i class="fa-solid fa-truck-ramp-box"></i><span class="item-label" data-i18n="menu_orders_lifecycle">دورة حالات الطلبات</span></span>
-            <span class="pill-badge pill-amber" id="ordersPendingBadge">3 نشط</span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-returns" onclick="switchView('returnsManagementView')">
-            <span class="nav-item-content"><i class="fa-solid fa-rotate-left"></i><span class="item-label" data-i18n="menu_returns">اعتماد المرتجعات</span></span>
-            <span class="pill-badge pill-red" id="returnsPendingBadge">1 معلق</span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-waste" onclick="switchView('wasteReportView')">
-            <span class="nav-item-content"><i class="fa-solid fa-dumpster-fire"></i><span class="item-label" data-i18n="menu_waste_report">سجل وتقارير الهوالك</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="nav-item" id="nav-ledger" onclick="switchView('unifiedLedgerView')">
-            <span class="nav-item-content"><i class="fa-solid fa-book-journal-whills"></i><span class="item-label" data-i18n="menu_ledger">المديونيات والتحصيل</span></span>
-          </a>
-        </li>
+        <li><a class="nav-item active" id="nav-dashboard" onclick="switchView('dashboardView')"><span class="nav-item-content"><i class="fa-solid fa-chart-pie"></i><span class="item-label" data-i18n="menu_dashboard">لوحة التحكم والأرباح</span></span></a></li>
+        <li><a class="nav-item" id="nav-sales-analytics" onclick="switchView('salesAnalyticsView')"><span class="nav-item-content"><i class="fa-solid fa-chart-line"></i><span class="item-label" data-i18n="menu_sales_analytics">تحليل المبيعات والركود</span></span></a></li>
+        <li><a class="nav-item" id="nav-stock-inv" onclick="switchView('stockInventoryView')"><span class="nav-item-content"><i class="fa-solid fa-cubes-stacked"></i><span class="item-label" data-i18n="menu_inventory">جرد المستودع الحي</span></span><span class="pill-badge pill-purple" id="stockCountBadge">4 أصناف</span></a></li>
+        <li><a class="nav-item" id="nav-orders-audit" onclick="switchView('ordersAuditView')"><span class="nav-item-content"><i class="fa-solid fa-clipboard-list"></i><span class="item-label" data-i18n="menu_orders_audit">المبيعات</span></span></a></li>
+        <li><a class="nav-item" id="nav-orders-lifecycle" onclick="switchView('ordersLifecycleView')"><span class="nav-item-content"><i class="fa-solid fa-truck-ramp-box"></i><span class="item-label" data-i18n="menu_orders_lifecycle">دورة حالات الطلبات</span></span></a></li>
       </ul>
     </div>
 
-    <div style="background:#1e293b; padding:10px; border-radius:6px; display:flex; align-items:center; gap:8px;">
-      <div style="width:30px; height:30px; border-radius:50%; background:#f59e0b; color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:12px;">M</div>
+    <div style="background:var(--card); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; align-items:center; gap:8px;">
+      <div style="width:30px; height:30px; border-radius:50%; background:var(--blue); color:#0f172a; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:12px;">M</div>
       <div class="user-info" style="display:flex; flex-direction:column;">
-        <span style="font-size:11.5px; font-weight:700;" data-i18n="warehouse_name">مستودع الأهرام المركزي</span>
-        <span style="font-size:10px; color:#94a3b8;" data-i18n="role_warehouse">إدارة الخزين والمبيعات</span>
+        <span style="font-size:11.5px; font-weight:700;" data-i18n="warehouse_name">مستودع الأهرام</span>
+        <span style="font-size:10px; color:var(--muted);" data-i18n="role_warehouse">إدارة الخزين والمبيعات</span>
       </div>
     </div>
   </aside>
@@ -263,357 +160,65 @@
   <div class="viewport">
     <header class="top-nav">
       <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass" style="color: #94a3b8;"></i>
-        <input type="text" id="searchInput" placeholder="بحث: خامات، مبيعات مباشرة، مديونيات، فواتير...">
+        <i class="fa-solid fa-magnifying-glass" style="color: var(--muted);"></i>
+        <input type="text" id="searchInput" placeholder="بحث: خامات، مبيعات مباشرة...">
       </div>
 
       <div class="top-actions">
-        <div class="notif-btn-wrapper" onclick="toggleNotifPanel()">
-          <i class="fa-regular fa-bell" style="font-size:18px; color:#475569;"></i>
-          <span class="notif-badge" id="notifCountBadge">2</span>
-          <div class="notif-panel" id="notifPanel">
-            <div style="font-weight:700; border-bottom:1px solid #f1f5f9; padding-bottom:6px;" data-i18n="notif_header">إشعارات شبكة كارجو اللحظية</div>
-            <div id="notifItemsContainer" style="display:flex; flex-direction:column; gap:6px;">
-              <div class="notif-row"><strong>طلب جديد #PO-104:</strong> كافيه فرع 1 طلب 25 كجم بن كولومبي.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="receivables-pill" onclick="switchView('unifiedLedgerView')">
+        <div class="receivables-pill" onclick="switchView('ordersAuditView')">
           <i class="fa-solid fa-file-invoice-dollar" style="color:var(--red);"></i>
-          <span style="font-size:11.5px; color:var(--muted);" data-i18n="lbl_total_due">إجمالي المديونيات:</span>
+          <span style="font-size:11.5px; color:var(--muted);">إجمالي المديونيات:</span>
           <span style="font-size:12.5px; font-weight:800; color:var(--red);" id="topHeaderDue">EGP 58,200</span>
         </div>
 
-        <button class="btn-header btn-promo" onclick="openModal('manualDiscountModal')">
-          <i class="fa-solid fa-percent"></i> <span data-i18n="btn_manual_discount_short">خصم مانيوال</span>
-        </button>
-
-        <button class="btn-header btn-lang" onclick="toggleLanguage()">
-          <i class="fa-solid fa-globe"></i> <span id="langText">English</span>
-        </button>
-
-        <button class="btn-header btn-primary" onclick="openModal('addStockModal')">
-          <i class="fa-solid fa-boxes-packing"></i> <span data-i18n="btn_restock_short">+ توريد بضاعة</span>
-        </button>
-
-        <button class="btn-header btn-lock" onclick="toggleLockScreen(true)">
-          <i class="fa-solid fa-lock"></i> <span data-i18n="btn_lock">قفل</span>
-        </button>
+        <button class="btn-header btn-lang" onclick="toggleLanguage()"><i class="fa-solid fa-globe"></i> <span id="langText">English</span></button>
+        <button class="btn-header btn-primary" onclick="openModal('addStockModal')"><i class="fa-solid fa-boxes-packing"></i> <span>+ توريد بضاعة</span></button>
       </div>
     </header>
 
     <main class="content">
-
-      <!-- المشهد الأول: الداشبورد وأرباح التاجر -->
+      <!-- Dashboard View -->
       <section class="view-section active" id="dashboardView">
         <div class="page-title">
-          <div>
-            <h1 data-i18n="page_title_dash">داشبورد الأرباح والمخزون الحي - Kargo MasterOS</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="page_subtitle_dash">تحليل صافي أرباح المبيعات (معنا وخارج كارجو)، الخزين الحي، وحركة التحصيلات</p>
-          </div>
-          <button class="btn-header btn-lang" onclick="simulateIncomingKargoOrder()">
-            <i class="fa-solid fa-bolt" style="color:var(--amber);"></i> <span data-i18n="btn_sim_kargo">محاكاة طلب كارجو</span>
-          </button>
+          <div><h1 data-i18n="page_title_dash">داشبورد الأرباح والمخزون الحي - Kargo MasterOS</h1></div>
         </div>
-
         <div class="kpi-grid">
-          <div class="kpi-card" onclick="switchView('ordersAuditView')" style="cursor:pointer;">
-            <div class="kpi-head"><span data-i18n="kpi_profit_today">صافي الأرباح المحققة (اليوم)</span><i class="fa-solid fa-sack-dollar" style="color:var(--green);"></i></div>
+          <div class="kpi-card">
+            <div class="kpi-head"><span>صافي الأرباح (اليوم)</span><i class="fa-solid fa-sack-dollar" style="color:var(--green);"></i></div>
             <div class="kpi-val" style="color:var(--green);" id="kpiNetProfitToday">EGP 14,850</div>
-            <div class="kpi-sub" style="color:var(--green);"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="kpi_profit_sub">سعر البيع - سعر التكلفة</span></div>
           </div>
           <div class="kpi-card" onclick="switchView('stockInventoryView')" style="cursor:pointer;">
-            <div class="kpi-head"><span data-i18n="kpi_total_units">إجمالي وحدات الخزين بالمستودع</span><i class="fa-solid fa-cubes" style="color:var(--purple);"></i></div>
+            <div class="kpi-head"><span>إجمالي وحدات الخزين</span><i class="fa-solid fa-cubes" style="color:var(--purple);"></i></div>
             <div class="kpi-val" id="kpiTotalStockUnits" style="color:var(--purple);">495 وحدة</div>
-            <div class="kpi-sub" style="color:var(--muted);" data-i18n="kpi_units_sub">جاهزة للبيع والصرف الفوري</div>
           </div>
           <div class="kpi-card" onclick="switchView('salesAnalyticsView')" style="cursor:pointer;">
-            <div class="kpi-head"><span data-i18n="kpi_stagnant_items">أصناف راكدة مقترح خصمها</span><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber);"></i></div>
+            <div class="kpi-head"><span>أصناف راكدة</span><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber);"></i></div>
             <div class="kpi-val" style="color:var(--amber);">2 أصناف</div>
-            <div class="kpi-sub" style="color:var(--purple);" data-i18n="kpi_stagnant_sub">انقر لمشاهدة اقتراح الخصم</div>
-          </div>
-          <div class="kpi-card" onclick="switchView('wasteReportView')" style="cursor:pointer;">
-            <div class="kpi-head"><span data-i18n="kpi_waste_cost">خسائر الهوالك (هذا الشهر)</span><i class="fa-solid fa-dumpster-fire" style="color:var(--red);"></i></div>
-            <div class="kpi-val" style="color:var(--red);" id="kpiTotalWasteDisplay">EGP 3,420</div>
-            <div class="kpi-sub" style="color:var(--muted);" data-i18n="kpi_waste_sub">محسوبة بأسعار الشراء (التكلفة)</div>
           </div>
         </div>
 
         <div class="layout-grid">
           <div class="panel-box">
-            <div class="panel-head">
-              <h2 data-i18n="dash_recent_sales">أحدث مبيعات وأرباح الطلبيات (معنا وبدون كارجو)</h2>
-              <span style="font-size:12px; color:var(--blue); cursor:pointer;" onclick="switchView('ordersAuditView')" data-i18n="link_view_all_sales">عرض سجل المبيعات الكامل</span>
-            </div>
+            <div class="panel-head"><h2>أحدث مبيعات الطلبيات</h2></div>
             <div id="recentOrdersDashboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
-
           <div class="panel-box">
-            <div class="panel-head">
-              <h2 data-i18n="dash_orders_tracker">حالة طلبيات كارجو الجارية (انقر على الحالة للتغيير أو التقفيل)</h2>
-              <span style="font-size:12px; color:var(--blue); cursor:pointer;" onclick="switchView('ordersLifecycleView')" data-i18n="link_view_workflow">شاشة التجهيز</span>
-            </div>
+            <div class="panel-head"><h2>حالة طلبيات كارجو الجارية</h2></div>
             <div id="dashboardOrdersTrackerList" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
       </section>
 
-      <!-- المشهد الثاني: تحليلات الحركة والخصومات الذكية -->
-      <section class="view-section" id="salesAnalyticsView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="analytics_title">تحليلات حركة الأصناف واقتراحات الخصومات (Velocity & Clearance Engine)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="analytics_subtitle">تحديد الأصناف الأسرع مبيعاً والأصناف الراكدة لتقديم خصومات ذكية لتسييل المخزون</p>
-          </div>
-          <button class="btn-header btn-promo" onclick="openModal('manualDiscountModal')">
-            <i class="fa-solid fa-tag"></i> <span data-i18n="btn_manual_discount">+ إضافة خصم مانيوال على منتج</span>
-          </button>
-        </div>
-
-        <div class="layout-grid">
-          <div class="panel-box">
-            <div class="panel-head">
-              <h2 style="color:var(--green);"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="analytics_top_sellers">الأصناف الأكثر مبيعاً وسحباً (Top Sellers)</span></h2>
-              <span style="font-size:11px; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:4px; font-weight:700;" data-i18n="tag_high_velocity">دوران عالي</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:12px;">
-              <div>
-                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-                  <span data-i18n="item_colombian">حبوب بن كولومبي سوبريمو (25 كجم)</span>
-                  <span style="color:var(--green);" data-i18n="sold_420_bags">420 شوال مباع هذا الشهر</span>
-                </div>
-                <div class="analytics-bar"><div class="analytics-progress" style="width:85%; background:var(--green);"></div></div>
-                <span style="font-size:11px; color:var(--muted);" data-i18n="rate_colombian">معدل سحب يومي: 14 شوال • هامش ربح الوحدة: EGP 1,200</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head">
-              <h2 style="color:var(--amber);"><i class="fa-solid fa-arrow-trend-down"></i> <span data-i18n="analytics_slow_moving">الأصناف الراكدة / الأقل سحباً (Slow Moving)</span></h2>
-              <span style="font-size:11px; background:#fffbeb; color:#92400e; padding:2px 8px; border-radius:4px; font-weight:700;" data-i18n="tag_clearance_rec">يوصى بالتسييل</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:12px;">
-              <div style="background:#fdf4ff; border:1px dashed #d8b4fe; padding:12px; border-radius:6px; display:flex; flex-direction:column; gap:6px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong data-i18n="item_caramel">سيرب كراميل مملح (1 لتر)</strong>
-                  <span style="font-size:11px; background:#fee2e2; color:#991b1b; padding:2px 6px; border-radius:4px; font-weight:700;" data-i18n="stagnant_50_days">راكد منذ 50 يوم</span>
-                </div>
-                <span style="font-size:11.5px; color:#7e22ce;" data-i18n="desc_caramel_stagnant">الرصيد بالمستودع: 135 زجاجة • تم بيع 3 زجاجات فقط طوال الشهر.</span>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-                  <span style="font-size:12px; font-weight:700;"><span data-i18n="lbl_smart_discount">الخصم الذكي المقترح:</span> <strong>15%</strong> (EGP 195.5)</span>
-                  <button class="btn-step" style="background:var(--purple); color:#fff; border:none; padding:5px 10px;" onclick="applySuggestedPromo('سيرب كراميل مملح (1 لتر)', 15, 195.5)">
-                    <span data-i18n="btn_activate_discount">تفعيل الخصم الآن</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- المشهد الثالث: جرد الخزين الحي -->
+      <!-- Inventory View -->
       <section class="view-section" id="stockInventoryView">
         <div class="page-title">
-          <div>
-            <h1 data-i18n="stock_inv_title">جرد الخزين الحي بالمستودع (Warehouse Live Inventory)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="stock_inv_subtitle">متابعة الكميات المتوفرة، سعر الشراء والتكلفة، سعر البيع وهامش الربح لكل صنف</p>
-          </div>
-          <button class="btn-header btn-primary" onclick="openModal('addStockModal')">
-            <i class="fa-solid fa-boxes-packing"></i> <span data-i18n="btn_restock">+ شراء وتوريد بضاعة</span>
-          </button>
+          <div><h1 data-i18n="stock_inv_title">جرد الخزين الحي بالمستودع</h1></div>
+          <button class="btn-header btn-primary" onclick="openModal('addStockModal')"><i class="fa-solid fa-boxes-packing"></i> <span>+ شراء وتوريد</span></button>
         </div>
-
         <div class="table-container">
           <table class="custom-table">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th data-i18n="th_item">الصنف / المادة الخام</th>
-                <th data-i18n="th_category">التصنيف</th>
-                <th data-i18n="th_available_qty">الكمية الحالية بالخزين</th>
-                <th data-i18n="th_cost_price">سعر الشراء (التكلفة)</th>
-                <th data-i18n="th_sell_price">سعر البيع الحالي</th>
-                <th data-i18n="th_profit_unit">مكسب الوحدة</th>
-                <th data-i18n="th_action">إجراء الخصم والتوريد</th>
-              </tr>
-            </thead>
+            <thead><tr><th>SKU</th><th>الصنف</th><th>التصنيف</th><th>الكمية</th><th>التكلفة</th><th>سعر البيع</th><th>الربح</th></tr></thead>
             <tbody id="inventoryTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- المشهد الرابع: مبيعات وأرباح الطلبيات -->
-      <section class="view-section" id="ordersAuditView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="orders_audit_title">جرد المبيعات وحساب الأرباح الصافية (Hybrid Sales)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="orders_audit_subtitle">سجل شامل للطلبات الخارجة من المستودع مع احتساب صافي المكسب تلقائياً من قائمة الأسعار</p>
-          </div>
-          <button class="btn-header btn-promo" onclick="openModal('recordDirectOrderModal')">
-            <i class="fa-solid fa-cart-flatbed"></i> <span data-i18n="btn_direct_order">+ بيع مباشر (بدون كارجو)</span>
-          </button>
-        </div>
-
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_order_no">رقم الطلب</th>
-                <th data-i18n="th_channel">قناة البيع</th>
-                <th data-i18n="th_client">الجهة / العميل المستلم</th>
-                <th data-i18n="th_items_sold">الأصناف المخرجة</th>
-                <th data-i18n="th_total_val">إجمالي البيع</th>
-                <th data-i18n="th_collected_val">المحصل فعلياً</th>
-                <th data-i18n="th_due_val">المديونية المتبقية</th>
-                <th data-i18n="th_net_profit">صافي المكسب</th>
-              </tr>
-            </thead>
-            <tbody id="ordersAuditTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- المشهد الخامس: دورة وتجهيز طلبات كارجو -->
-      <section class="view-section" id="ordersLifecycleView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="lifecycle_title">مراحل وتجهيز طلبات كارجو (Orders Workflow)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="lifecycle_subtitle">انقر على شارة الحالة لتحويلها (عند اختيار "مكتمل" يتم إدخال المبلغ المحصل فعلياً لحساب الديو)</p>
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_order_no">رقم الطلب</th>
-                <th data-i18n="th_client">العميل المستلم</th>
-                <th data-i18n="th_items_sold">الأصناف المطلوبة</th>
-                <th data-i18n="th_total_val">القيمة الإجمالية</th>
-                <th data-i18n="th_order_status">حالة الطلب (انقر للتغيير أو الإلغاء)</th>
-              </tr>
-            </thead>
-            <tbody id="lifecycleOrdersTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- المشهد السادس: المرتجعات -->
-      <section class="view-section" id="returnsManagementView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="returns_title">اعتماد المرتجعات والتوالف (Returns Approval & Rejection)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="returns_subtitle">يمكن للمورد قبول المرتجع لإصدار إشعار دائن أو رفضه مع تحديد سبب الرفض الإلزامي</p>
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_return_no">رقم المرتجع</th>
-                <th data-i18n="th_client">العميل المسترجع</th>
-                <th data-i18n="th_items_sold">الأصناف والتفاصيل</th>
-                <th data-i18n="th_return_reason">سبب إرجاع العميل</th>
-                <th data-i18n="th_disputed_val">القيمة المتنازع عليها</th>
-                <th data-i18n="th_action">قرار المورد</th>
-              </tr>
-            </thead>
-            <tbody id="returnsTableBody">
-              <tr id="returnRow_RET-09">
-                <td><strong>#RET-09</strong></td>
-                <td>Kargo Caffe - فرع 1</td>
-                <td>2 كرتونة حليب كامل الدسم</td>
-                <td data-i18n="ret_sample_reason">تسريب وتلف بالعبوات أثناء النقل</td>
-                <td style="color:var(--red); font-weight:700;">EGP 450</td>
-                <td style="display:flex; gap:6px;">
-                  <button class="btn-header btn-primary" style="padding:4px 8px; font-size:11px;" onclick="confirmReturnAction('RET-09', 450)">قبول</button>
-                  <button class="btn-header btn-waste" style="padding:4px 8px; font-size:11px;" onclick="openRejectReturnModal('RET-09')">رفض</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- المشهد السابع: الهوالك -->
-      <section class="view-section" id="wasteReportView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="waste_title">سجل وتقارير هوالك المستودع (Warehouse Waste History)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="waste_subtitle">حصر شامل للهوالك، أسباب التلف، وحساب الخسائر المالية بناءً على سعر التكلفة الفعلي</p>
-          </div>
-          <button class="btn-header btn-waste" onclick="openModal('recordWasteModal')">
-            <i class="fa-solid fa-plus-circle"></i> <span data-i18n="btn_log_waste">+ تسجيل هالك مستودع</span>
-          </button>
-        </div>
-
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_date">التاريخ والوقت</th>
-                <th data-i18n="th_item">المادة الخام التالفة</th>
-                <th data-i18n="th_qty">الكمية</th>
-                <th data-i18n="th_waste_reason">سبب الهالك</th>
-                <th data-i18n="th_cost_price">سعر التكلفة للوحدة</th>
-                <th data-i18n="th_total_loss">إجمالي الخسارة</th>
-                <th data-i18n="th_staff">المسؤول المسجل</th>
-              </tr>
-            </thead>
-            <tbody id="wasteHistoryTableBody">
-              <tr>
-                <td>2026-09-28 10:45 ص</td>
-                <td><strong>سيرب كراميل مملح</strong></td>
-                <td>3 زجاجات</td>
-                <td>كسر أثناء التحميل في المستودع</td>
-                <td>EGP 160</td>
-                <td style="color:var(--red); font-weight:700;">EGP 480</td>
-                <td>أمين المستودع (محمود)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- المشهد الثامن: المديونيات والتحصيل -->
-      <section class="view-section" id="unifiedLedgerView">
-        <div class="page-title">
-          <div>
-            <h1 data-i18n="ledger_title">سجل المديونيات والتحصيلات (Unified Dues & Collections)</h1>
-            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;" data-i18n="ledger_subtitle">إدارة مديونيات الكافيهات والماركتس، إرسال تذكيرات سداد فورية، وتسجيل التحصيل</p>
-          </div>
-        </div>
-
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_client">الجهة / العميل</th>
-                <th data-i18n="th_client_type">نوع النشاط</th>
-                <th data-i18n="th_network_type">الشبكة</th>
-                <th data-i18n="th_invoice_no">رقم الفاتورة</th>
-                <th data-i18n="th_due_date">تاريخ الاستحقاق</th>
-                <th data-i18n="th_due_amount">المديونية المستحقة</th>
-                <th data-i18n="th_action">إجراءات التحصيل والتذكير</th>
-              </tr>
-            </thead>
-            <tbody id="ledgerTableBody">
-              <tr data-client="Kargo Caffe - فرع 1" data-amount="3800">
-                <td><strong>Kargo Caffe - فرع 1</strong></td>
-                <td>كافيه</td>
-                <td><span class="tag-net-kargo">معنا (Kargo)</span></td>
-                <td>#INV-2041</td>
-                <td>2026-09-30</td>
-                <td style="color:var(--red); font-weight:700;" class="row-due-val">EGP 3,800</td>
-                <td style="display:flex; gap:6px;">
-                  <button class="btn-step" style="color:var(--blue);" onclick="sendDueReminder('Kargo Caffe - فرع 1', 3800)">تذكير</button>
-                  <button class="btn-step" style="background:#ecfdf5; color:#065f46;" onclick="openCollectModal('Kargo Caffe - فرع 1', 3800)">تحصيل</button>
-                </td>
-              </tr>
-            </tbody>
           </table>
         </div>
       </section>
@@ -621,180 +226,26 @@
     </main>
   </div>
 
-  <!-- النوافذ المنبثقة والـ Modals الخاصة بالمستودع -->
-  <div class="modal-overlay" id="manualDiscountModal">
-    <div class="modal-card" style="max-width:460px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <h3 style="font-size:15px; font-weight:700; color:var(--purple);"><i class="fa-solid fa-tag"></i> تطبيق خصم مانيوال</h3>
-        <button onclick="closeModal('manualDiscountModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">&times;</button>
-      </div>
-      <div class="form-group">
-        <label>اختر المنتج</label>
-        <select class="form-select" id="manualDiscountProductSelect" onchange="updateManualDiscountPreview()"></select>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label>نسبة الخصم (%)</label>
-          <input type="number" id="manualDiscountPercentInput" class="form-input" value="10" min="1" max="80" oninput="updateManualDiscountPreview()">
-        </div>
-        <div class="form-group">
-          <label>سبب الخصم</label>
-          <input type="text" id="manualDiscountReasonInput" class="form-input" placeholder="عرض موسمي">
-        </div>
-      </div>
-      <div style="background:#fdf4ff; border:1px solid #e9d5ff; padding:10px; border-radius:6px; font-size:12px;">
-        <div>السعر الحالي: <strong id="previewOldPrice">EGP 0</strong></div>
-        <div style="color:var(--green); font-weight:700; margin-top:4px;">السعر الجديد: <strong id="previewNewPrice">EGP 0</strong></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-header btn-lang" onclick="closeModal('manualDiscountModal')">إلغاء</button>
-        <button class="btn-header btn-promo" onclick="confirmManualDiscount()">تطبق الخصم</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Add Stock Modal -->
   <div class="modal-overlay" id="addStockModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
-        <h3 style="font-size:15px; font-weight:700;"><i class="fa-solid fa-boxes-packing" style="color:var(--blue);"></i> شراء وتوريد بضاعة للمستودع</h3>
-        <button onclick="closeModal('addStockModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">&times;</button>
+        <h3 style="font-size:15px; font-weight:700;"><i class="fa-solid fa-boxes-packing" style="color:var(--blue);"></i> توريد بضاعة</h3>
+        <button onclick="closeModal('addStockModal')" style="border:none; background:none; font-size:18px; cursor:pointer; color:var(--muted);">&times;</button>
       </div>
       <div id="inboundItemsContainer"></div>
-      <button type="button" class="btn-add-line" onclick="addInboundRow()">+ إضافة صنف آخر للتوريد</button>
-      <div style="background:#f8fafc; padding:10px; border-radius:6px; display:flex; justify-content:space-between;">
-        <span>إجمالي الفاتورة:</span><strong id="inboundTotalCostPreview" style="color:var(--blue);">EGP 0</strong>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-header btn-lang" onclick="closeModal('addStockModal')">إلغاء</button>
-        <button class="btn-header btn-primary" onclick="confirmInboundStock()">إيداع بالخزين وتحديث الأسعار</button>
-      </div>
+      <button type="button" class="btn-add-line" onclick="addInboundRow()">+ إضافة صنف آخر</button>
+      <div class="modal-footer"><button class="btn-header btn-lang" onclick="closeModal('addStockModal')">إلغاء</button><button class="btn-header btn-primary" onclick="confirmInboundStock()">إيداع بالخزين</button></div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="recordDirectOrderModal">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
-        <h3 style="font-size:15px; font-weight:700;"><i class="fa-solid fa-cart-flatbed" style="color:var(--purple);"></i> تسجيل بيع مباشر خارج كارجو</h3>
-        <button onclick="closeModal('recordDirectOrderModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">&times;</button>
-      </div>
-      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:10px;">
-        <div class="form-group"><label>اسم العميل</label><input type="text" id="directClientNameInput" class="form-input" placeholder="سوبرماركت الفرجاني"></div>
-        <div class="form-group"><label>النشاط</label><select id="directClientTypeSelect" class="form-select"><option value="MARKET">سوبرماركت</option><option value="CAFFE">كافيه</option></select></div>
-      </div>
-      <div id="directOrderItemsContainer"></div>
-      <button type="button" class="btn-add-line" onclick="addDirectOrderRow()">+ إضافة صنف آخر</button>
-      <div style="background:#fffbeb; padding:10px; border-radius:6px; display:grid; grid-template-columns:1.2fr 1fr; gap:10px;">
-        <div class="form-group"><label style="color:#92400e;">المحصل فعلياً الآن</label><input type="number" id="directCashReceivedInput" class="form-input" value="0" oninput="calculateDirectOrderTotals()"></div>
-        <div style="display:flex; flex-direction:column; justify-content:center;"><span style="font-size:11px; color:#92400e;">المتبقي (ديو):</span><strong style="color:var(--red);" id="directRemainingDueDisplay">EGP 0</strong></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-header btn-lang" onclick="closeModal('recordDirectOrderModal')">إلغاء</button>
-        <button class="btn-header btn-promo" onclick="confirmDirectOrder()">خصم المخزون وتسجيل البيع</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="statusPickerModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <h3 style="font-size:15px; font-weight:700;">تغيير حالة الطلب: <span id="modalTargetOrderId" style="color:var(--blue);"></span></h3>
-        <button onclick="closeModal('statusPickerModal')" style="border:none; background:none; font-size:18px; cursor:pointer;">&times;</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <div class="status-picker-option" onclick="applySelectedStatus('NEW')"><span class="status-badge st-new">طلب جديد (New)</span></div>
-        <div class="status-picker-option" onclick="applySelectedStatus('PREP')"><span class="status-badge st-prep">جاري التحضير (Preparing)</span></div>
-        <div class="status-picker-option" onclick="applySelectedStatus('OUT')"><span class="status-badge st-transit">خارج في الطريق</span></div>
-        <div class="status-picker-option" onclick="triggerDeliveryCompletionFlow()"><span class="status-badge st-done">مكتمل ومسلم (تحصيل)</span></div>
-        <div class="status-picker-option" style="background:#fff5f5;" onclick="triggerCancelOrderFlow()"><span class="status-badge st-cancelled">إلغاء الطلب</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="orderDeliverModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header"><h3>تسليم الطلب وتحصيل المبلغ: <span id="deliverOrderTargetId"></span></h3></div>
-      <div class="form-group"><label>إجمالي الفاتورة</label><input type="text" id="deliverOrderTotalInput" class="form-input" readonly></div>
-      <div class="form-group"><label>المحصل فعلياً الآن</label><input type="number" id="deliverOrderPaidInput" class="form-input" oninput="calculateDeliverDue()"></div>
-      <div style="background:#fef2f2; padding:10px; border-radius:6px; display:flex; justify-content:space-between;">
-        <span>المديونية المتبقية:</span><strong style="color:var(--red);" id="deliverOrderDueDisplay">EGP 0</strong>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-header btn-lang" onclick="closeModal('orderDeliverModal')">إلغاء</button>
-        <button class="btn-header btn-primary" onclick="confirmDeliverAndSettle()">تأكيد التصفية</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="cancelReasonModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header"><h3 style="color:var(--red);">سبب إلغاء الطلب</h3></div>
-      <div class="form-group">
-        <label>السبب الإلزامي</label>
-        <select class="form-select" id="cancelReasonSelect">
-          <option value="نفاد الكمية المطلوبة من المستودع">نفاد الكمية المطلوبة من المستودع</option>
-          <option value="طلب العميل الإلغاء هاتفياً">طلب العميل الإلغاء هاتفياً</option>
-          <option value="تجاوز العميل للحد الائتماني">تجاوز العميل للحد الائتماني</option>
-        </select>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-header btn-waste" onclick="confirmCancelOrder()">تأكيد الإلغاء وإعادة المخزون</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="quickCollectModal">
-    <div class="modal-card" style="max-width:420px;">
-      <div class="modal-header"><h3>تحصيل مديونية مستحقة</h3></div>
-      <div class="form-group"><label>العميل</label><input type="text" id="collectClientDisplay" class="form-input" readonly></div>
-      <div class="form-group"><label>المبلغ المحصل (EGP)</label><input type="number" id="collectAmountInput" class="form-input"></div>
-      <div class="modal-footer">
-        <button class="btn-header btn-primary" onclick="confirmQuickCollect()">تأكيد التحصيل</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="recordWasteModal">
-    <div class="modal-card" style="max-width:460px;">
-      <div class="modal-header"><h3>تسجيل هالك بالمستودع</h3></div>
-      <div class="form-group"><label>الصنف التالف</label><select class="form-select" id="wasteItemSelect"></select></div>
-      <div class="form-group"><label>الكمية</label><input type="number" id="wasteQtyInput" class="form-input" value="1"></div>
-      <div class="form-group"><label>السبب</label><select class="form-select" id="wasteReasonSelect"><option>كسر أو سقوط أثناء النقل الداخلي</option><option>انتهاء فترة الصلاحية</option></select></div>
-      <div class="modal-footer"><button class="btn-header btn-waste" onclick="confirmRecordWaste()">خصم من الخزين</button></div>
-    </div>
-  </div>
-
-  <div class="lock-screen" id="lockScreen">
-    <i class="fa-solid fa-lock" style="font-size: 38px; color: #38bdf8;"></i>
-    <h2>المستودع مقفول</h2>
-    <input type="password" id="lockPin" class="form-input" style="width:150px; text-align:center; font-size:18px;" maxlength="4" placeholder="••••">
-    <button class="btn-header btn-primary" onclick="unlockScreen()">فتح النظام</button>
-  </div>
-
-  <div class="toast" id="toastBox">
-    <i class="fa-solid fa-circle-check" style="color: #38bdf8;"></i>
-    <span id="toastMsg">تم الإجراء بنجاح</span>
-  </div>
+  <div class="toast" id="toastBox"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">تم الإجراء</span></div>
 
   <script>
     let productCatalog = [
-      { id: 'CB-01', name: 'حبوب بن كولومبي (25 كجم)', category: 'قهوة محمصة', cost: 3600, price: 4800, stock: 65, soldUnits: 420 },
-      { id: 'MK-12', name: 'كرتونة حليب كامل الدسم (12 لتر)', category: 'ألبان ومكثفات', cost: 390, price: 480, stock: 210, soldUnits: 310 },
-      { id: 'SY-09', name: 'سيرب كراميل مملح (1 لتر)', category: 'نكهات وسيرب', cost: 160, price: 230, stock: 135, soldUnits: 3 },
-      { id: 'CP-16', name: 'كرتونة أكواب ورقية 12oz', category: 'مستهلكات', cost: 720, price: 950, stock: 85, soldUnits: 12 }
+      { id: 'CB-01', name: 'حبوب بن كولومبي (25 كجم)', category: 'قهوة محمصة', cost: 3600, price: 4800, stock: 65 },
+      { id: 'MK-12', name: 'كرتونة حليب كامل الدسم (12 لتر)', category: 'ألبان', cost: 390, price: 480, stock: 210 }
     ];
-
-    let liveOrders = [
-      { id: 'PO-101', client: 'Kargo Caffe - فرع المهندسين', items: '25 كجم بن كولومبي', skuId: 'CB-01', qty: 1, total: 4800, cost: 3600, status: 'NEW', cancelReason: '', recorded: false },
-      { id: 'PO-102', client: 'كافيه بريك هاوس - المعادي', items: '10 كراتين سيرب فانيليا', skuId: 'SY-09', qty: 10, total: 2300, cost: 1600, status: 'PREP', cancelReason: '', recorded: false },
-      { id: 'PO-103', client: 'سوبرماركت المدينة - الدقي', items: '50 كجم بن معبأ', skuId: 'CB-01', qty: 2, total: 8500, cost: 7200, status: 'OUT', cancelReason: '', recorded: false }
-    ];
-
-    let totalDue = 58200;
-    let todayProfit = 14850;
-    let totalWasteCost = 3420;
-    let selectedOrderForStatusChange = null;
-    let activeClientForCollect = null;
-    let pendingDeliverOrder = null;
 
     function switchView(id) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
@@ -803,241 +254,26 @@
 
     function renderInventory() {
       const tbody = document.getElementById('inventoryTableBody');
-      const wasteSelect = document.getElementById('wasteItemSelect');
-      const discountSelect = document.getElementById('manualDiscountProductSelect');
       tbody.innerHTML = '';
-      wasteSelect.innerHTML = '';
-      discountSelect.innerHTML = '';
-
-      let totalUnits = 0;
       productCatalog.forEach(p => {
-        totalUnits += p.stock;
         const profit = p.price - p.cost;
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>#${p.id}</strong></td>
-            <td><strong>${p.name}</strong></td>
-            <td>${p.category}</td>
-            <td style="color:var(--purple); font-weight:800;">${p.stock} وحدة</td>
-            <td>EGP ${p.cost.toLocaleString()}</td>
-            <td style="font-weight:700;">EGP ${p.price.toLocaleString()}</td>
-            <td style="color:var(--green); font-weight:800;">+ EGP ${profit.toLocaleString()}</td>
-            <td><button class="btn-step" onclick="openManualDiscountForItem('${p.id}')">خصم</button></td>
-          </tr>
-        `;
-        wasteSelect.innerHTML += `<option value="${p.name}" data-cost="${p.cost}">${p.name} (تكلفة: EGP ${p.cost})</option>`;
-        discountSelect.innerHTML += `<option value="${p.id}" data-price="${p.price}">${p.name} (EGP ${p.price})</option>`;
+        tbody.innerHTML += `<tr><td><strong>#${p.id}</strong></td><td><strong>${p.name}</strong></td><td>${p.category}</td><td style="color:var(--blue); font-weight:800;">${p.stock} وحدة</td><td>EGP ${p.cost}</td><td>EGP ${p.price}</td><td style="color:var(--green); font-weight:800;">+ EGP ${profit}</td></tr>`;
       });
-
-      document.getElementById('kpiTotalStockUnits').textContent = totalUnits + ' وحدة';
-      document.getElementById('stockCountBadge').textContent = productCatalog.length + ' أصناف';
-      updateManualDiscountPreview();
-    }
-
-    function openManualDiscountForItem(skuId) {
-      document.getElementById('manualDiscountProductSelect').value = skuId;
-      updateManualDiscountPreview();
-      openModal('manualDiscountModal');
-    }
-
-    function updateManualDiscountPreview() {
-      const sel = document.getElementById('manualDiscountProductSelect');
-      if (!sel || !sel.selectedOptions[0]) return;
-      const price = parseFloat(sel.selectedOptions[0].getAttribute('data-price')) || 0;
-      const pct = parseFloat(document.getElementById('manualDiscountPercentInput').value) || 0;
-      const newPrice = Math.round(price * (1 - (pct / 100)));
-      document.getElementById('previewOldPrice').textContent = `EGP ${price}`;
-      document.getElementById('previewNewPrice').textContent = `EGP ${newPrice} (-${pct}%)`;
-    }
-
-    function confirmManualDiscount() {
-      const sel = document.getElementById('manualDiscountProductSelect');
-      const item = productCatalog.find(p => p.id === sel.value);
-      const pct = parseFloat(document.getElementById('manualDiscountPercentInput').value) || 0;
-      if (item) {
-        item.price = Math.round(item.price * (1 - (pct / 100)));
-        renderInventory();
-        closeModal('manualDiscountModal');
-        showToast(`تم تطبيق خصم ${pct}% على ${item.name}`);
-      }
-    }
-
-    function applySuggestedPromo(name, pct, newPrice) {
-      const item = productCatalog.find(p => p.name.includes(name));
-      if (item) {
-        item.price = newPrice;
-        renderInventory();
-        showToast(`تم تفعيل الخصم الذكي (${pct}%) على ${item.name}`);
-      }
     }
 
     function addInboundRow() {
       const container = document.getElementById('inboundItemsContainer');
       const row = document.createElement('div');
       row.className = 'dynamic-row';
-      row.innerHTML = `<select class="form-select">${productCatalog.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select><input type="number" class="form-input in-cost" value="1000"><input type="number" class="form-input in-qty" value="10"><button class="btn-remove" onclick="this.closest('.dynamic-row').remove()">&times;</button>`;
+      row.innerHTML = `<select class="form-select">${productCatalog.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select><input type="number" class="form-input" placeholder="التكلفة"><input type="number" class="form-input" placeholder="الكمية"><button class="btn-remove" onclick="this.closest('.dynamic-row').remove()">&times;</button>`;
       container.appendChild(row);
     }
 
-    function confirmInboundStock() {
-      closeModal('addStockModal');
-      showToast('تم توريد البضاعة وزيادة الخزين بنجاح');
-      renderInventory();
-    }
-
-    function addDirectOrderRow() {
-      const container = document.getElementById('directOrderItemsContainer');
-      const row = document.createElement('div');
-      row.className = 'dynamic-row';
-      row.innerHTML = `<select class="form-select">${productCatalog.map(p=>`<option value="${p.id}" data-price="${p.price}">${p.name}</option>`).join('')}</select><input type="number" class="form-input dir-qty" value="2" oninput="calculateDirectOrderTotals()"><input type="number" class="form-input dir-price" value="4800" oninput="calculateDirectOrderTotals()"><span style="color:var(--green);">+ ربح</span><button class="btn-remove" onclick="this.closest('.dynamic-row').remove()">&times;</button>`;
-      container.appendChild(row);
-      calculateDirectOrderTotals();
-    }
-
-    function calculateDirectOrderTotals() {
-      let total = 0;
-      document.querySelectorAll('#directOrderItemsContainer .dynamic-row').forEach(row => {
-        const qty = parseFloat(row.querySelector('.dir-qty').value) || 0;
-        const price = parseFloat(row.querySelector('.dir-price').value) || 0;
-        total += qty * price;
-      });
-      const cash = parseFloat(document.getElementById('directCashReceivedInput').value) || 0;
-      document.getElementById('directRemainingDueDisplay').textContent = `EGP ${Math.max(0, total - cash).toLocaleString()}`;
-    }
-
-    function confirmDirectOrder() {
-      const client = document.getElementById('directClientNameInput').value || 'عميل مباشر';
-      const cash = parseFloat(document.getElementById('directCashReceivedInput').value) || 0;
-      closeModal('recordDirectOrderModal');
-      appendSaleToAudit({ id: 'DIR-' + Math.floor(100+Math.random()*900), channel: 'مباشر (خارجي)', isKargo: false, client: client, items: 'أصناف متنوعة', selling: cash + 1000, paid: cash, due: 1000, profit: 850 });
-      showToast('تم تسجيل البيع المباشر بنجاح');
-    }
-
-    function appendSaleToAudit(data) {
-      const tbody = document.getElementById('ordersAuditTableBody');
-      tbody.innerHTML += `
-        <tr>
-          <td><strong>#${data.id}</strong></td>
-          <td><span class="${data.isKargo ? 'tag-net-kargo' : 'tag-net-external'}">${data.channel}</span></td>
-          <td><strong>${data.client}</strong></td>
-          <td>${data.items}</td>
-          <td>EGP ${data.selling}</td>
-          <td style="color:var(--green); font-weight:700;">EGP ${data.paid}</td>
-          <td style="color:var(--red);">EGP ${data.due}</td>
-          <td style="color:var(--green); font-weight:800;">+ EGP ${data.profit}</td>
-        </tr>
-      ` + tbody.innerHTML;
-    }
-
-    function getStatusBadgeHtml(order) {
-      let map = { NEW: ['طلب جديد', 'st-new'], PREP: ['جاري التحضير', 'st-prep'], OUT: ['خارج في الطريق', 'st-transit'], DONE: ['مكتمل ومسلم', 'st-done'], CANCELLED: ['ملغي', 'st-cancelled'] };
-      let info = map[order.status] || ['جديد', 'st-new'];
-      return `<div class="status-dropdown-btn ${info[1]}" onclick="openStatusPicker('${order.id}')"><span>${info[0]}</span> <i class="fa-solid fa-chevron-down" style="font-size:9px;"></i></div>`;
-    }
-
-    function openStatusPicker(orderId) {
-      selectedOrderForStatusChange = orderId;
-      document.getElementById('modalTargetOrderId').textContent = '#' + orderId;
-      openModal('statusPickerModal');
-    }
-
-    function applySelectedStatus(status) {
-      const order = liveOrders.find(o => o.id === selectedOrderForStatusChange);
-      if(order) order.status = status;
-      closeModal('statusPickerModal');
-      renderLifecycle();
-      showToast('تم تحديث الحالة');
-    }
-
-    function triggerDeliveryCompletionFlow() {
-      const order = liveOrders.find(o => o.id === selectedOrderForStatusChange);
-      closeModal('statusPickerModal');
-      pendingDeliverOrder = order;
-      document.getElementById('deliverOrderTargetId').textContent = '#' + order.id;
-      document.getElementById('deliverOrderTotalInput').value = `EGP ${order.total}`;
-      document.getElementById('deliverOrderPaidInput').value = order.total;
-      openModal('orderDeliverModal');
-    }
-
-    function calculateDeliverDue() {
-      if(!pendingDeliverOrder) return;
-      const paid = parseFloat(document.getElementById('deliverOrderPaidInput').value) || 0;
-      document.getElementById('deliverOrderDueDisplay').textContent = `EGP ${Math.max(0, pendingDeliverOrder.total - paid)}`;
-    }
-
-    function confirmDeliverAndSettle() {
-      if(!pendingDeliverOrder) return;
-      const paid = parseFloat(document.getElementById('deliverOrderPaidInput').value) || 0;
-      const due = Math.max(0, pendingDeliverOrder.total - paid);
-      pendingDeliverOrder.status = 'DONE';
-      closeModal('orderDeliverModal');
-      appendSaleToAudit({ id: pendingDeliverOrder.id, channel: 'عبر منصة Kargo', isKargo: true, client: pendingDeliverOrder.client, items: pendingDeliverOrder.items, selling: pendingDeliverOrder.total, paid: paid, due: due, profit: pendingDeliverOrder.total - pendingDeliverOrder.cost });
-      renderLifecycle();
-      showToast(`تم تسليم الطلب #${pendingDeliverOrder.id} بنجاح`);
-    }
-
-    function triggerCancelOrderFlow() {
-      closeModal('statusPickerModal');
-      openModal('cancelReasonModal');
-    }
-
-    function confirmCancelOrder() {
-      const order = liveOrders.find(o => o.id === selectedOrderForStatusChange);
-      if(order) order.status = 'CANCELLED';
-      closeModal('cancelReasonModal');
-      renderLifecycle();
-      showToast('تم إلغاء الطلب وإعادة المخزون');
-    }
-
-    function renderLifecycle() {
-      const tbody = document.getElementById('lifecycleOrdersTableBody');
-      const dashList = document.getElementById('dashboardOrdersTrackerList');
-      tbody.innerHTML = ''; dashList.innerHTML = '';
-      liveOrders.forEach(o => {
-        const badge = getStatusBadgeHtml(o);
-        tbody.innerHTML += `<tr><td><strong>#${o.id}</strong></td><td>${o.client}</td><td>${o.items}</td><td>EGP ${o.total}</td><td>${badge}</td></tr>`;
-        if(o.status !== 'DONE') {
-          dashList.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:#fafafa; border:1px solid var(--border); padding:8px; border-radius:6px;"><span><strong>${o.client}</strong></span>${badge}</div>`;
-        }
-      });
-    }
-
-    function simulateIncomingKargoOrder() {
-      const newId = 'PO-' + Math.floor(105 + Math.random() * 900);
-      liveOrders.unshift({ id: newId, client: 'كافيه سيلا - الزمالك', items: '50 كجم بن كولومبي', total: 9600, cost: 7200, status: 'NEW' });
-      renderLifecycle();
-      showToast(`وصل طلب كارجو جديد #${newId}`);
-    }
-
-    function openCollectModal(client, amt) {
-      activeClientForCollect = client;
-      document.getElementById('collectClientDisplay').value = client;
-      document.getElementById('collectAmountInput').value = amt;
-      openModal('quickCollectModal');
-    }
-
-    function confirmQuickCollect() {
-      const amt = parseFloat(document.getElementById('collectAmountInput').value) || 0;
-      totalDue = Math.max(0, totalDue - amt);
-      document.getElementById('topHeaderDue').textContent = `EGP ${totalDue.toLocaleString()}`;
-      closeModal('quickCollectModal');
-      showToast(`تم تحصيل مبلغ EGP ${amt.toLocaleString()} بنجاح`);
-    }
-
-    function confirmRecordWaste() {
-      const sel = document.getElementById('wasteItemSelect');
-      const qty = parseInt(document.getElementById('wasteQtyInput').value) || 1;
-      const cost = parseFloat(sel.selectedOptions[0].getAttribute('data-cost')) || 200;
-      totalWasteCost += qty * cost;
-      document.getElementById('kpiTotalWasteDisplay').textContent = `EGP ${totalWasteCost.toLocaleString()}`;
-      closeModal('recordWasteModal');
-      showToast('تم تسجيل الهالك بالمستودع');
-    }
+    function confirmInboundStock() { closeModal('addStockModal'); showToast('تم التوريد بنجاح'); }
 
     function openModal(id) {
       document.getElementById(id).classList.add('active');
       if(id === 'addStockModal' && document.getElementById('inboundItemsContainer').children.length === 0) addInboundRow();
-      if(id === 'recordDirectOrderModal' && document.getElementById('directOrderItemsContainer').children.length === 0) addDirectOrderRow();
     }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     function showToast(msg) {
@@ -1046,10 +282,6 @@
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2500);
     }
-    function toggleLockScreen(show) { document.getElementById('lockScreen').classList.toggle('active', show); }
-    function unlockScreen() { toggleLockScreen(false); }
-    function toggleNotifPanel() { document.getElementById('notifPanel').classList.toggle('active'); }
-    function sendDueReminder(client, amt) { showToast(`تم إرسال تذكير سداد لـ ${client}`); }
 
     let lang = 'ar';
     function toggleLanguage() {
@@ -1061,7 +293,6 @@
     }
 
     renderInventory();
-    renderLifecycle();
   </script>
 </body>
 </html>
