@@ -134,7 +134,6 @@
         <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
         
         <div class="cta-group">
-            <!-- شيلنا ال onclick وحطينالها id عشان نربطها بأمان -->
             <button id="demo-btn" class="btn btn-primary">Try System Demo</button>
             <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
         </div>
@@ -198,7 +197,7 @@
                             htmlCards += `
                                 <div class="data-card" style="border-left-color: ${borderColor};">
                                     <strong>${merchant.name}</strong>
-                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
+                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'} | Location: [${merchant.latitude || 'N/A'}, ${merchant.longitude || 'N/A'}]</span>
                                 </div>
                             `;
                         });
