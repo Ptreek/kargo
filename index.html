@@ -86,11 +86,6 @@
             color: #f8fafc;
             border: 1px solid #334155;
         }
-        .btn-secondary:hover {
-            border-color: #64748b;
-            background-color: rgba(255, 255, 255, 0.03);
-        }
-        
         #demo-section {
             display: none;
             width: 100%;
@@ -173,7 +168,7 @@
                     demoSection.style.display = 'block';
                     
                     if (!supabaseClient) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Supabase client failed to initialize.</p>`;
+                        demoContent.innerHTML = `<p style="color: #ef4444;">Error: Supabase client failed to initialize.</p>`;
                         return;
                     }
 
@@ -184,10 +179,14 @@
                             .from('merchants')
                             .select('*');
 
-                        if (error) throw error;
+                        if (error) {
+                            // عرض الخطأ بالحرف على الشاشة لنتأكد منه
+                            demoContent.innerHTML = `<p style="color: #ef4444;">Supabase Error: ${error.message} (Code: ${error.code})</p>`;
+                            return;
+                        }
 
                         if (!data || data.length === 0) {
-                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">No merchants found in database yet.</p>`;
+                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">Connected, but table 'merchants' returned 0 rows.</p>`;
                             return;
                         }
 
@@ -197,16 +196,15 @@
                             htmlCards += `
                                 <div class="data-card" style="border-left-color: ${borderColor};">
                                     <strong>${merchant.name}</strong>
-                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'} | Location: [${merchant.latitude || 'N/A'}, ${merchant.longitude || 'N/A'}]</span>
+                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
                                 </div>
                             `;
                         });
 
                         demoContent.innerHTML = htmlCards;
 
-                    } catch (error) {
-                        console.error("Error fetching data:", error.message);
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Failed to load system data: ${error.message}</p>`;
+                    } catch (err) {
+                        demoContent.innerHTML = `<p style="color: #ef4444;">JS Exception: ${err.message}</p>`;
                     }
                 });
             }
