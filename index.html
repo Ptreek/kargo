@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kargo | Smart Supply Chain for Cafes</title>
-    <!-- مكتبة Supabase لازم تكون في الهيد أو الأول -->
+    <!-- مكتبة Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
@@ -134,7 +134,8 @@
         <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
         
         <div class="cta-group">
-            <button class="btn btn-primary" onclick="loadDemoData()">Try System Demo</button>
+            <!-- شيلنا ال onclick وحطينالها id عشان نربطها بأمان -->
+            <button id="demo-btn" class="btn btn-primary">Try System Demo</button>
             <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
         </div>
 
@@ -151,65 +152,66 @@
     </footer>
 
     <script>
-        // التأكد من تحميل المكتبة وتجنب أخطاء التعريف
-        const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
-        
-        let supabaseClient = null;
-        try {
-            if (window.supabase) {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        document.addEventListener("DOMContentLoaded", () => {
+            const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
+            const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
+            
+            let supabaseClient = null;
+            try {
+                if (window.supabase) {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                }
+            } catch (err) {
+                console.error("Supabase init error:", err);
             }
-        } catch (err) {
-            console.error("Supabase init error:", err);
-        }
 
-        async function loadDemoData() {
+            const demoBtn = document.getElementById("demo-btn");
             const demoSection = document.getElementById('demo-section');
             const demoContent = document.getElementById('demo-content');
-            
-            demoSection.style.display = 'block';
-            
-            if (!supabaseClient) {
-                demoContent.innerHTML = `<p style="color: #ef4444;">Supabase client failed to initialize.</p>`;
-                return;
-            }
 
-            demoContent.innerHTML = `<p style="color: #94a3b8; text-align: center;">Fetching live data from Supabase...</p>`;
-            
-            try {
-                const { data, error } = await supabaseClient
-                    .from('merchants')
-                    .select('*');
+            if (demoBtn) {
+                demoBtn.addEventListener("click", async () => {
+                    demoSection.style.display = 'block';
+                    
+                    if (!supabaseClient) {
+                        demoContent.innerHTML = `<p style="color: #ef4444;">Supabase client failed to initialize.</p>`;
+                        return;
+                    }
 
-                if (error) {
-                    throw error;
-                }
+                    demoContent.innerHTML = `<p style="color: #94a3b8; text-align: center;">Fetching live data from Supabase...</p>`;
+                    
+                    try {
+                        const { data, error } = await supabaseClient
+                            .from('merchants')
+                            .select('*');
 
-                if (!data || data.length === 0) {
-                    demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">No merchants found in database yet.</p>`;
-                    return;
-                }
+                        if (error) throw error;
 
-                let htmlCards = '';
-                data.forEach(merchant => {
-                    const borderColor = merchant.role === 'CAFE' ? '#f59e0b' : '#3b82f6';
-                    htmlCards += `
-                        <div class="data-card" style="border-left-color: ${borderColor};">
-                            <strong>${merchant.name}</strong>
-                            <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
-                        </div>
-                    `;
+                        if (!data || data.length === 0) {
+                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">No merchants found in database yet.</p>`;
+                            return;
+                        }
+
+                        let htmlCards = '';
+                        data.forEach(merchant => {
+                            const borderColor = merchant.role === 'CAFE' ? '#f59e0b' : '#3b82f6';
+                            htmlCards += `
+                                <div class="data-card" style="border-left-color: ${borderColor};">
+                                    <strong>${merchant.name}</strong>
+                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
+                                </div>
+                            `;
+                        });
+
+                        demoContent.innerHTML = htmlCards;
+
+                    } catch (error) {
+                        console.error("Error fetching data:", error.message);
+                        demoContent.innerHTML = `<p style="color: #ef4444;">Failed to load system data: ${error.message}</p>`;
+                    }
                 });
-
-                demoContent.innerHTML = htmlCards;
-
-            } thecatch_error => {} // للوقاية
-            catch (error) {
-                console.error("Error fetching data:", error.message);
-                demoContent.innerHTML = `<p style="color: #ef4444;">Failed to load system data: ${error.message}</p>`;
             }
-        }
+        });
     </script>
 </body>
 </html>
