@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kargo | Smart Supply Chain for Cafes</title>
-    <!-- مكتبة Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -19,28 +19,29 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             padding: 40px 20px;
             text-align: center;
         }
         .container {
-            max-width: 700px;
+            max-width: 800px;
             width: 100%;
         }
         .badge {
             display: inline-block;
             background: rgba(217, 119, 6, 0.15);
             color: #f59e0b;
-            padding: 6px 14px;
+            padding: 6px 16px;
             border-radius: 50px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             border: 1px solid rgba(217, 119, 6, 0.3);
+            letter-spacing: 0.5px;
         }
         h1 {
-            font-size: 2.75rem;
+            font-size: 3rem;
             font-weight: 800;
             margin-bottom: 16px;
             letter-spacing: -0.025em;
@@ -49,11 +50,14 @@
         h1 span {
             color: #f59e0b;
         }
-        p {
+        p.subtitle {
             color: #94a3b8;
             font-size: 1.15rem;
             line-height: 1.6;
-            margin-bottom: 35px;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .cta-group {
             display: flex;
@@ -64,7 +68,7 @@
         }
         .btn {
             display: inline-block;
-            padding: 12px 28px;
+            padding: 14px 32px;
             border-radius: 8px;
             font-size: 1rem;
             font-weight: 600;
@@ -76,139 +80,168 @@
             background-color: #f59e0b;
             color: #0b0f19;
             border: none;
+            box-shadow: 0 4px 14px 0 rgba(245, 158, 11, 0.39);
         }
         .btn-primary:hover {
             background-color: #d97706;
             transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.23);
         }
         .btn-secondary {
             background-color: transparent;
             color: #f8fafc;
             border: 1px solid #334155;
         }
+        .btn-secondary:hover {
+            border-color: #64748b;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* قسم اختيار الصلاحية (الديمو) */
         #demo-section {
             display: none;
             width: 100%;
+            margin-top: 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        #demo-section h3 {
+            color: #f8fafc;
+            margin-bottom: 24px;
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .role-card {
             background: #1e293b;
             border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 24px;
-            margin-top: 30px;
-            text-align: left;
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-decoration: none;
+            color: #f8fafc;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
         }
-        #demo-section h3 {
-            color: #f59e0b;
-            margin-bottom: 15px;
-            font-size: 1.25rem;
+        
+        /* تأثيرات الإضاءة عند الوقوف على الكارت */
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            transition: all 0.3s ease;
         }
-        .data-card {
+
+        .role-card:hover {
+            transform: translateY(-5px);
             background: #0f172a;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            border-left: 4px solid #f59e0b;
+        }
+
+        .role-card.cafe:hover {
+            border-color: #f59e0b;
+            box-shadow: 0 15px 30px -10px rgba(245, 158, 11, 0.2);
+        }
+        .role-card.cafe::before { background: #f59e0b; opacity: 0; }
+        .role-card.cafe:hover::before { opacity: 1; }
+
+        .role-card.merchant:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 15px 30px -10px rgba(56, 189, 248, 0.2);
+        }
+        .role-card.merchant::before { background: #38bdf8; opacity: 0; }
+        .role-card.merchant:hover::before { opacity: 1; }
+
+        .role-icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        .role-card.cafe .role-icon { color: #f59e0b; }
+        .role-card.merchant .role-icon { color: #38bdf8; }
+
+        .role-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .role-desc {
             font-size: 0.95rem;
-        }
-        .data-card span {
             color: #94a3b8;
-            font-size: 0.85rem;
-            display: block;
+            line-height: 1.5;
         }
+
         footer {
-            color: #64748b;
+            color: #475569;
             font-size: 0.9rem;
-            margin-top: 20px;
+            margin-top: 60px;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <div class="badge">🚀 Maadi Pilot Launch Soon</div>
+        <div class="badge">🚀 Pilot Launch: Maadi Cluster</div>
         <h1>Powering Cafe Supply Chains with <span>Data</span></h1>
-        <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
+        <p class="subtitle">Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified central suppliers in Egypt.</p>
         
         <div class="cta-group">
-            <button id="demo-btn" class="btn btn-primary">Try System Demo</button>
+            <!-- الزرار اللي هيفتح قسم الاختيار -->
+            <button id="demo-btn" class="btn btn-primary" onclick="showDemoSelection()">Try System Demo</button>
             <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
         </div>
 
+        <!-- قسم اختيار الصلاحية (مخفي في البداية) -->
         <div id="demo-section">
-            <h3>Live Pilot Dashboard (Maadi Cluster)</h3>
-            <div id="demo-content">
-                <p style="color: #94a3b8; text-align: center;">Loading system metrics...</p>
+            <h3>Select your workspace to continue:</h3>
+            
+            <div class="roles-grid">
+                <!-- كارت الكافيه (بينقل لـ caffe.html) -->
+                <a href="caffe.html" class="role-card cafe">
+                    <i class="fa-solid fa-store role-icon"></i>
+                    <div class="role-title">Caffe POS & Inventory</div>
+                    <div class="role-desc">Manage daily shift sales, live recipes waste, and track incoming Kargo deliveries.</div>
+                </a>
+
+                <!-- كارت المورد/المستودع (بينقل لـ merchant.html) -->
+                <a href="merchant.html" class="role-card merchant">
+                    <i class="fa-solid fa-boxes-stacked role-icon"></i>
+                    <div class="role-title">Merchant MasterOS</div>
+                    <div class="role-desc">Analyze warehouse velocity, manage clearance promos, and fulfill wholesale POs.</div>
+                </a>
             </div>
         </div>
     </div>
 
     <footer>
-        &copy; 2026 Kargo. All rights reserved.
+        &copy; 2026 Kargo Supply Chain. All rights reserved.
     </footer>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
-            const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
-            
-            let supabaseClient = null;
-            try {
-                if (window.supabase) {
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-                }
-            } catch (err) {
-                console.error("Supabase init error:", err);
-            }
-
-            const demoBtn = document.getElementById("demo-btn");
-            const demoSection = document.getElementById('demo-section');
-            const demoContent = document.getElementById('demo-content');
-
-            if (demoBtn) {
-                demoBtn.addEventListener("click", async () => {
-                    demoSection.style.display = 'block';
-                    
-                    if (!supabaseClient) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Error: Supabase client failed to initialize.</p>`;
-                        return;
-                    }
-
-                    demoContent.innerHTML = `<p style="color: #94a3b8; text-align: center;">Fetching live data from Supabase...</p>`;
-                    
-                    try {
-                        const { data, error } = await supabaseClient
-                            .from('merchants')
-                            .select('*');
-
-                        if (error) {
-                            // عرض الخطأ بالحرف على الشاشة لنتأكد منه
-                            demoContent.innerHTML = `<p style="color: #ef4444;">Supabase Error: ${error.message} (Code: ${error.code})</p>`;
-                            return;
-                        }
-
-                        if (!data || data.length === 0) {
-                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">Connected, but table 'merchants' returned 0 rows.</p>`;
-                            return;
-                        }
-
-                        let htmlCards = '';
-                        data.forEach(merchant => {
-                            const borderColor = merchant.role === 'CAFE' ? '#f59e0b' : '#3b82f6';
-                            htmlCards += `
-                                <div class="data-card" style="border-left-color: ${borderColor};">
-                                    <strong>${merchant.name}</strong>
-                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
-                                </div>
-                            `;
-                        });
-
-                        demoContent.innerHTML = htmlCards;
-
-                    } catch (err) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">JS Exception: ${err.message}</p>`;
-                    }
-                });
-            }
-        });
+        function showDemoSelection() {
+            // إخفاء زرار الديمو الأساسي عشان الشاشة تبقى أنظف
+            document.getElementById('demo-btn').style.display = 'none';
+            // إظهار شبكة الاختيار بحركة ناعمة
+            document.getElementById('demo-section').style.display = 'block';
+        }
     </script>
 </body>
 </html>
