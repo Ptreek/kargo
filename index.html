@@ -1,214 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kargo | Smart Supply Chain for Cafes</title>
+    <title>Kargo Test</title>
     <!-- مكتبة Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body {
-            background-color: #0b0f19;
-            color: #f8fafc;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 40px 20px;
-            text-align: center;
-        }
-        .container {
-            max-width: 700px;
-            width: 100%;
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(217, 119, 6, 0.15);
-            color: #f59e0b;
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            border: 1px solid rgba(217, 119, 6, 0.3);
-        }
-        h1 {
-            font-size: 2.75rem;
-            font-weight: 800;
-            margin-bottom: 16px;
-            letter-spacing: -0.025em;
-            line-height: 1.2;
-        }
-        h1 span {
-            color: #f59e0b;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 1.15rem;
-            line-height: 1.6;
-            margin-bottom: 35px;
-        }
-        .cta-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 40px;
-        }
-        .btn {
-            display: inline-block;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
-        .btn-primary {
-            background-color: #f59e0b;
-            color: #0b0f19;
-            border: none;
-        }
-        .btn-primary:hover {
-            background-color: #d97706;
-            transform: translateY(-2px);
-        }
-        .btn-secondary {
-            background-color: transparent;
-            color: #f8fafc;
-            border: 1px solid #334155;
-        }
-        #demo-section {
-            display: none;
-            width: 100%;
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 24px;
-            margin-top: 30px;
-            text-align: left;
-        }
-        #demo-section h3 {
-            color: #f59e0b;
-            margin-bottom: 15px;
-            font-size: 1.25rem;
-        }
-        .data-card {
-            background: #0f172a;
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            border-left: 4px solid #f59e0b;
-            font-size: 0.95rem;
-        }
-        .data-card span {
-            color: #94a3b8;
-            font-size: 0.85rem;
-            display: block;
-        }
-        footer {
-            color: #64748b;
-            font-size: 0.9rem;
-            margin-top: 20px;
-        }
+        body { background: #0b0f19; color: #fff; font-family: sans-serif; padding: 40px; text-align: center; }
+        .box { background: #1e293b; padding: 20px; border-radius: 8px; max-width: 600px; margin: 20px auto; text-align: left; }
+        .item { background: #0f172a; padding: 10px; margin: 8px 0; border-radius: 4px; border-left: 4px solid #f59e0b; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="badge">🚀 Maadi Pilot Launch Soon</div>
-        <h1>Powering Cafe Supply Chains with <span>Data</span></h1>
-        <p>Kargo automates inventory tracking, predicts stockouts, and seamlessly connects local cafes with verified suppliers in Egypt.</p>
-        
-        <div class="cta-group">
-            <button id="demo-btn" class="btn btn-primary">Try System Demo</button>
-            <a href="https://wa.me/201000000000" class="btn btn-secondary" target="_blank">Contact Founders</a>
-        </div>
+    <h1>Kargo System Direct Test</h1>
+    <p>Loading database records automatically...</p>
 
-        <div id="demo-section">
-            <h3>Live Pilot Dashboard (Maadi Cluster)</h3>
-            <div id="demo-content">
-                <p style="color: #94a3b8; text-align: center;">Loading system metrics...</p>
-            </div>
-        </div>
+    <div class="box" id="result-box">
+        Connecting to Supabase...
     </div>
 
-    <footer>
-        &copy; 2026 Kargo. All rights reserved.
-    </footer>
-
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
-            const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
-            
-            let supabaseClient = null;
+        const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
+
+        async function testSupabase() {
+            const box = document.getElementById('result-box');
             try {
-                if (window.supabase) {
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                if (!window.supabase) {
+                    box.innerHTML = "<p style='color:red;'>Error: Supabase JS library failed to load.</p>";
+                    return;
                 }
-            } catch (err) {
-                console.error("Supabase init error:", err);
-            }
 
-            const demoBtn = document.getElementById("demo-btn");
-            const demoSection = document.getElementById('demo-section');
-            const demoContent = document.getElementById('demo-content');
+                const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                
+                // جلب البيانات من جدول merchants
+                const { data, error } = await client.from('merchants').select('*');
 
-            if (demoBtn) {
-                demoBtn.addEventListener("click", async () => {
-                    demoSection.style.display = 'block';
-                    
-                    if (!supabaseClient) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">Error: Supabase client failed to initialize.</p>`;
-                        return;
-                    }
+                if (error) {
+                    box.innerHTML = `<p style='color:red;'>Database Error: ${error.message}</p>`;
+                    return;
+                }
 
-                    demoContent.innerHTML = `<p style="color: #94a3b8; text-align: center;">Fetching live data from Supabase...</p>`;
-                    
-                    try {
-                        const { data, error } = await supabaseClient
-                            .from('merchants')
-                            .select('*');
+                if (!data || data.length === 0) {
+                    box.innerHTML = `<p style='color:orange;'>Connected successfully, but the 'merchants' table is completely empty!</p>`;
+                    return;
+                }
 
-                        if (error) {
-                            // عرض الخطأ بالحرف على الشاشة لنتأكد منه
-                            demoContent.innerHTML = `<p style="color: #ef4444;">Supabase Error: ${error.message} (Code: ${error.code})</p>`;
-                            return;
-                        }
-
-                        if (!data || data.length === 0) {
-                            demoContent.innerHTML = `<p style="color: #f59e0b; text-align: center;">Connected, but table 'merchants' returned 0 rows.</p>`;
-                            return;
-                        }
-
-                        let htmlCards = '';
-                        data.forEach(merchant => {
-                            const borderColor = merchant.role === 'CAFE' ? '#f59e0b' : '#3b82f6';
-                            htmlCards += `
-                                <div class="data-card" style="border-left-color: ${borderColor};">
-                                    <strong>${merchant.name}</strong>
-                                    <span>Role: ${merchant.role} | Phone: ${merchant.phone_number || 'N/A'}</span>
-                                </div>
-                            `;
-                        });
-
-                        demoContent.innerHTML = htmlCards;
-
-                    } catch (err) {
-                        demoContent.innerHTML = `<p style="color: #ef4444;">JS Exception: ${err.message}</p>`;
-                    }
+                let html = `<h3 style="color:#f59e0b;">Found ${data.length} records:</h3>`;
+                data.forEach(m => {
+                    html += `<div class="item"><strong>${m.name}</strong><br><small>Role: ${m.role} | Phone: ${m.phone_number || 'N/A'}</small></div>`;
                 });
+                box.innerHTML = html;
+
+            } catch (err) {
+                box.innerHTML = `<p style='color:red;'>Exception: ${err.message}</p>`;
             }
-        });
+        }
+
+        // تشغيل الفحص فور فتح الصفحة
+        window.onload = testSupabase;
     </script>
 </body>
 </html>
