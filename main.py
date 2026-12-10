@@ -25,9 +25,14 @@ MAX_CSV_BYTES = 5 * 1024 * 1024
 
 
 def get_client():
-    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY")
+    """This script runs server-side, so it uses the service-role key (bypasses RLS).
+    With only the publishable key, Row Level Security hides every row and nothing is read or written."""
+    url = os.getenv("SUPABASE_URL")
+    key = os.getenv("SUPABASE_SERVICE_KEY") or os.getenv("SUPABASE_KEY")
     if not url or not key:
-        raise RuntimeError("SUPABASE_URL and SUPABASE_KEY must be set (see .env.example)")
+        raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_KEY must be set (see .env.example)")
+    if not os.getenv("SUPABASE_SERVICE_KEY"):
+        log.warning("SUPABASE_SERVICE_KEY not set - using SUPABASE_KEY; Row Level Security will likely block access.")
     return create_client(url, key)
 
 
@@ -57,10 +62,11 @@ def calculate_daily_consumption(cafe_id: str, sales_csv_path: str, log_date: str
     db = get_client()
 
     recipes = (db.table("recipe_ingredients")
-                 .select("quantity, menu_items(item_name), raw_materials(id, name)")
+                 .select("quantity, menu_items!inner(item_name, cafe_id), raw_materials(id, name)")
+                 .eq("menu_items.cafe_id", cafe_id)   # only THIS cafe's menu, not every cafe's
                  .execute().data or [])
     if not recipes:
-        log.warning("No recipes found in database.")
+        log.warning("No recipes found for cafe %s.", cafe_id)
         return 0
 
     by_item: dict[str, list] = {}
