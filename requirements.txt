@@ -1,5 +1,3 @@
-fastapi
-uvicorn
-supabase
-pydantic
-python-dotenv
+supabase>=2.0
+pandas>=2.0
+python-dotenv>=1.0

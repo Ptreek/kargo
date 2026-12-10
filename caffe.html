@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kargo Caffe | Operations & POS OS</title>
   
@@ -548,9 +550,9 @@
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      if(event && event.currentTarget && event.currentTarget.classList) {
-        event.currentTarget.classList.add('active');
-      }
+      const navMap = { dashboardView: 'nav-dashboard', walletView: 'nav-wallet', inventoryView: 'nav-inventory', wasteView: 'nav-waste' };
+      const navEl = document.getElementById(navMap[viewId]);
+      if (navEl) navEl.classList.add('active');
     }
 
     // --- الترجمة الحية ---
@@ -562,7 +564,7 @@
       
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
+        if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
       });
 
       document.querySelectorAll('[data-i18n-ph]').forEach(el => {
@@ -571,31 +573,98 @@
       });
     }
 
+    // --- State, validation & helpers ---
+    const fmtEGP = n => 'EGP ' + Number(n).toLocaleString('en-US');
+    const inventory = {
+      beans: { sku: '#RAW-01', stock: 18.5, unit: 'كجم', unitEn: 'kg', unitCost: 180, min: 5 },
+      milk:  { sku: '#RAW-02', stock: 4,    unit: 'لتر', unitEn: 'L',  unitCost: 45,  min: 10 }
+    };
+    let shipmentReceived = false;
+    let trxCounter = 8821;
+    const errMsg = {
+      ar: { invalid: 'أدخل مبلغاً صحيحاً أكبر من صفر', funds: 'الرصيد غير كافٍ', over: 'المبلغ أكبر من المديونية المستحقة', stock: 'الكمية أكبر من المخزون المتاح', min: 'الحد الأدنى للشحن 100 جنيه', max: 'الحد الأقصى للعملية 100,000 جنيه' },
+      en: { invalid: 'Enter a valid amount greater than zero', funds: 'Insufficient wallet balance', over: 'Amount exceeds outstanding due balance', stock: 'Quantity exceeds available stock', min: 'Minimum top-up is EGP 100', max: 'Maximum per transaction is EGP 100,000' }
+    };
+    const readNum = id => { const v = Number(document.getElementById(id).value); return Number.isFinite(v) ? v : NaN; };
+    const fail = key => showToast(errMsg[currentLang][key], true);
+
+    function addTransaction(typeKey, tagClass, amount, sign) {
+      trxCounter++;
+      const tr = document.createElement('tr');
+      const cells = [ '#TRX-' + trxCounter, new Date().toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-GB') ];
+      cells.forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+      const tdType = document.createElement('td'); const tag = document.createElement('span');
+      tag.className = 'tag ' + tagClass; tag.dataset.i18n = typeKey; tag.textContent = translations[currentLang][typeKey]; tdType.appendChild(tag); tr.appendChild(tdType);
+      const tdAmt = document.createElement('td'); tdAmt.style.cssText = 'font-weight:700;color:var(--' + (sign > 0 ? 'success' : 'danger') + ')';
+      tdAmt.textContent = (sign > 0 ? '+ ' : '- ') + fmtEGP(amount); tr.appendChild(tdAmt);
+      const tdSt = document.createElement('td'); tdSt.innerHTML = '<span style="color:var(--success);"><i class="fa-solid fa-check-circle"></i> <span data-i18n="st_completed"></span></span>';
+      tdSt.querySelector('[data-i18n]').textContent = translations[currentLang].st_completed; tr.appendChild(tdSt);
+      document.querySelector('#walletView tbody').prepend(tr);
+    }
+
+    function updateDueBadge() { document.getElementById('navDueBadge').style.display = dueBalance > 0 ? '' : 'none'; }
+
+    function renderInventory() {
+      const rows = document.querySelectorAll('#inventoryView tbody tr');
+      Object.values(inventory).forEach((it, i) => {
+        const cells = rows[i].children; const low = it.stock <= it.min;
+        cells[2].textContent = it.stock; cells[2].style.color = low ? 'var(--danger)' : 'var(--accent)';
+        const tag = cells[4].firstElementChild; tag.className = 'tag ' + (low ? 'tag-amber' : 'tag-blue');
+        tag.dataset.i18n = low ? 'st_low' : 'st_good'; tag.textContent = translations[currentLang][tag.dataset.i18n];
+      });
+      const lowCount = Object.values(inventory).filter(i => i.stock <= i.min).length;
+      document.querySelector('#dashboardView .kpi-card:nth-child(4) .kpi-val').firstChild.textContent = lowCount + ' ';
+    }
+
     // --- العمليات والقرارات المالية ---
     function confirmTopUp() {
-      const amount = parseFloat(document.getElementById('topupAmountInput').value) || 0;
+      const amount = readNum('topupAmountInput');
+      if (!(amount > 0)) return fail('invalid');
+      if (amount < 100) return fail('min');
+      if (amount > 100000) return fail('max');
       walletBalance += amount;
-      updateWalletDisplay();
-      closeModal('topupModal');
+      addTransaction('tag_topup', 'tag-green', amount, +1);
+      updateWalletDisplay(); closeModal('topupModal');
       showToast(translations[currentLang].toast_topup);
     }
 
     function confirmPayDue() {
-      const amount = parseFloat(document.getElementById('payDueAmountInput').value) || 0;
-      walletBalance -= amount;
-      dueBalance = Math.max(0, dueBalance - amount);
-      updateWalletDisplay();
-      closeModal('payDueModal');
+      const amount = readNum('payDueAmountInput');
+      if (!(amount > 0)) return fail('invalid');
+      if (amount > walletBalance) return fail('funds');
+      if (amount > dueBalance) return fail('over');
+      walletBalance -= amount; dueBalance -= amount;
+      addTransaction('tag_due_pay', 'tag-amber', amount, -1);
+      updateWalletDisplay(); updateDueBadge(); closeModal('payDueModal');
       showToast(translations[currentLang].toast_pay);
     }
 
     function confirmLogWaste() {
-      const qty = document.getElementById('wasteQtyInput').value;
-      closeModal('wasteModal');
+      const key = document.getElementById('wasteItemSelect').value;
+      const qty = readNum('wasteQtyInput'); const it = inventory[key];
+      if (!it) return fail('invalid');
+      if (!(qty > 0)) return fail('invalid');
+      if (qty > it.stock) return fail('stock');
+      it.stock = Math.round((it.stock - qty) * 100) / 100;
+      const tr = document.createElement('tr');
+      const tdDate = document.createElement('td'); tdDate.textContent = new Date().toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-GB');
+      const tdItem = document.createElement('td'); tdItem.dataset.i18n = 'item_' + key; tdItem.textContent = translations[currentLang]['item_' + key];
+      const tdType = document.createElement('td'); tdType.innerHTML = '<span class="tag tag-amber" data-i18n="waste_type_acc"></span>'; tdType.firstChild.textContent = translations[currentLang].waste_type_acc;
+      const tdQty = document.createElement('td'); tdQty.textContent = qty + ' ' + (currentLang === 'ar' ? it.unit : it.unitEn);
+      const tdCost = document.createElement('td'); tdCost.style.cssText = 'color:var(--danger);font-weight:700'; tdCost.textContent = fmtEGP(Math.round(qty * it.unitCost));
+      [tdDate, tdItem, tdType, tdQty, tdCost].forEach(td => tr.appendChild(td));
+      document.getElementById('wasteTableBody').prepend(tr);
+      renderInventory(); closeModal('wasteModal');
       showToast(translations[currentLang].toast_waste);
     }
 
     function confirmQA() {
+      if (shipmentReceived) return closeModal('qaModal');
+      shipmentReceived = true;
+      inventory.beans.stock += 25;
+      renderInventory();
+      const card = document.querySelector('#dashboardView .panel-box [onclick="openModal(\'qaModal\')"]');
+      if (card) card.closest('div[style*="background:var(--bg)"]').remove();
       closeModal('qaModal');
       showToast(translations[currentLang].toast_qa);
     }
@@ -603,15 +672,18 @@
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     
-    function showToast(msg) {
+    function showToast(msg, isError) {
       const toast = document.getElementById('toastBox');
       document.getElementById('toastMsg').textContent = msg;
+      toast.style.borderColor = isError ? 'var(--danger)' : 'var(--accent)';
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
+    document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); }));
     // تهيئة العرض الأول
-    updateWalletDisplay();
+    updateWalletDisplay(); updateDueBadge(); renderInventory();
   </script>
 </body>
 </html>

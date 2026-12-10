@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kargo Merchant | Modern OS</title>
   
@@ -9,8 +11,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <!-- مكتبة Leaflet للخريطة (Interactive Map) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
@@ -365,8 +367,8 @@
         </select>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-        <div class="form-group"><label data-i18n="lbl_qty">الكمية المضافة</label><input type="number" class="form-input"></div>
-        <div class="form-group"><label data-i18n="lbl_total_cost">تكلفة الشحنة (EGP)</label><input type="number" class="form-input"></div>
+        <div class="form-group"><label data-i18n="lbl_qty">الكمية المضافة</label><input type="number" id="supplyQty" class="form-input" min="1" step="1"></div>
+        <div class="form-group"><label data-i18n="lbl_total_cost">تكلفة الشحنة (EGP)</label><input type="number" id="supplyCost" class="form-input" min="0"></div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
         <button class="btn btn-outline" onclick="closeModal('addStockModal')" data-i18n="btn_cancel">إلغاء</button>
@@ -465,6 +467,13 @@
       { id: 'PO-102', clientAr: 'كافيه بريك هاوس - المعادي', clientEn: 'Break House Caffe - Maadi', itemsAr: 'حليب x5', itemsEn: 'Milk x5', val: 2400, statusAr: 'جاري التجهيز', statusEn: 'Preparing', lat: 29.9600, lng: 31.2700 }
     ];
 
+    const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const statusFlow = [ { ar: 'جديد', en: 'New' }, { ar: 'جاري التجهيز', en: 'Preparing' }, { ar: 'تم الشحن', en: 'Shipped' }, { ar: 'تم التسليم', en: 'Delivered' } ];
+    const errMsg = {
+      ar: { name: 'أدخل اسم الصنف', neg: 'القيم لا يمكن أن تكون سالبة', price: 'سعر البيع يجب ألا يقل عن التكلفة', dup: 'رقم SKU مستخدم بالفعل', qty: 'أدخل كمية صحيحة أكبر من صفر', cost: 'أدخل تكلفة صحيحة' },
+      en: { name: 'Enter a product name', neg: 'Values cannot be negative', price: 'Selling price must not be below cost', dup: 'SKU already exists', qty: 'Enter a valid quantity greater than zero', cost: 'Enter a valid cost' }
+    };
+    const fail = k => showToast(errMsg[currentLang][k], true);
     let currentLang = 'ar';
     let mapInitialized = false;
     let ordersMap;
@@ -485,7 +494,7 @@
       // إضافة العلامات (Markers) للطلبات النشطة
       activeOrders.forEach(ord => {
         L.marker([ord.lat, ord.lng]).addTo(ordersMap)
-         .bindPopup(`<strong style="color:#0f1523;">${ord.clientAr}</strong><br>طلب: #${ord.id}<br>القيمة: EGP ${ord.val}`);
+         .bindPopup(`<strong style="color:#0f1523;">${esc(ord.clientAr)}</strong><br>#${esc(ord.id)}<br>EGP ${Number(ord.val).toLocaleString()}`);
       });
 
       mapInitialized = true;
@@ -496,9 +505,8 @@
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      if(event && event.currentTarget.classList) {
-        event.currentTarget.classList.add('active');
-      }
+      const navEl = document.getElementById('nav-' + viewId.replace('View', ''));
+      if (navEl) navEl.classList.add('active');
 
       // إذا تم فتح شاشة الطلبات والخريطة، ننتظر لحظة لتأكيد ظهور الحاوية (Div) ثم نبني الخريطة
       if(viewId === 'ordersView') {
@@ -521,44 +529,44 @@
       
       catalog.forEach(item => {
         const name = isEn ? item.nameEn : item.nameAr;
-        invBody.innerHTML += `<tr><td style="color:var(--txt-muted);">#${item.sku}</td><td style="font-weight:600;">${name}</td><td style="color:var(--accent); font-weight:700;">${item.stock}</td><td>EGP ${item.cost.toLocaleString()}</td><td>EGP ${item.price.toLocaleString()}</td><td style="color:var(--success);">+ EGP ${(item.price - item.cost).toLocaleString()}</td></tr>`;
-        supplySelect.innerHTML += `<option value="${item.sku}">${name}</option>`;
+        invBody.innerHTML += `<tr><td style="color:var(--txt-muted);">#${esc(item.sku)}</td><td style="font-weight:600;">${esc(name)}</td><td style="color:var(--accent); font-weight:700;">${item.stock}</td><td>EGP ${item.cost.toLocaleString()}</td><td>EGP ${item.price.toLocaleString()}</td><td style="color:var(--success);">+ EGP ${(item.price - item.cost).toLocaleString()}</td></tr>`;
+        supplySelect.innerHTML += `<option value="${esc(item.sku)}">${esc(name)}</option>`;
       });
 
       // تحديث جدول الطلبات
       const ordBody = document.getElementById('ordersTableBody');
       ordBody.innerHTML = '';
       activeOrders.forEach(ord => {
-        const statusClass = (ord.statusEn === 'New') ? 'tag-blue' : 'tag-amber';
-        ordBody.innerHTML += `<tr><td style="font-weight:600;">#${ord.id}</td><td>${isEn ? ord.clientEn : ord.clientAr}</td><td style="color:var(--txt-muted);">${isEn ? ord.itemsEn : ord.itemsAr}</td><td style="font-weight:600;">EGP ${ord.val.toLocaleString()}</td><td><span class="tag ${statusClass}" style="cursor:pointer;" onclick="showToast('${translations[currentLang].toast_status}')">${isEn ? ord.statusEn : ord.statusAr} <i class="fa-solid fa-chevron-down" style="font-size:10px; margin:0 4px;"></i></span></td></tr>`;
+        const statusClass = ord.statusEn === 'New' ? 'tag-blue' : ord.statusEn === 'Delivered' ? 'tag-green' : 'tag-amber';
+        ordBody.innerHTML += `<tr><td style="font-weight:600;">#${esc(ord.id)}</td><td>${esc(isEn ? ord.clientEn : ord.clientAr)}</td><td style="color:var(--txt-muted);">${esc(isEn ? ord.itemsEn : ord.itemsAr)}</td><td style="font-weight:600;">EGP ${ord.val.toLocaleString()}</td><td><span class="tag ${statusClass}" style="cursor:pointer;" onclick="advanceOrder('${esc(ord.id)}')">${esc(isEn ? ord.statusEn : ord.statusAr)} <i class="fa-solid fa-chevron-down" style="font-size:10px; margin:0 4px;"></i></span></td></tr>`;
       });
       
-      document.getElementById('ordersNavBadge').textContent = activeOrders.length;
+      document.getElementById('ordersNavBadge').textContent = activeOrders.filter(o => o.statusEn !== 'Delivered').length;
     }
 
     // --- إضافة صنف جديد بالكامل ---
     function confirmNewProduct() {
-      const sku = document.getElementById('newProdSku').value || ('SK-' + Math.floor(Math.random()*1000));
-      const nameAr = document.getElementById('newProdAr').value || 'صنف جديد';
-      const nameEn = document.getElementById('newProdEn').value || 'New Product';
-      const cost = parseFloat(document.getElementById('newProdCost').value) || 0;
-      const price = parseFloat(document.getElementById('newProdPrice').value) || 0;
-      const stock = parseInt(document.getElementById('newProdStock').value) || 0;
-
-      // إضافة الصنف الجديد للكتالوج
-      catalog.push({ sku: sku, nameAr: nameAr, nameEn: nameEn, stock: stock, cost: cost, price: price });
-      
-      closeModal('addNewProductModal');
-      renderData(); // تحديث الجدول اللحظي
+      const val = id => document.getElementById(id).value.trim();
+      const nameAr = val('newProdAr').slice(0, 80), nameEn = val('newProdEn').slice(0, 80);
+      const sku = (val('newProdSku') || 'SK-' + Date.now().toString().slice(-5)).toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
+      const cost = Number(val('newProdCost')), price = Number(val('newProdPrice')), stock = Number(val('newProdStock'));
+      if (!nameAr && !nameEn) return fail('name');
+      if (![cost, price, stock].every(Number.isFinite) || cost < 0 || price < 0 || stock < 0 || !Number.isInteger(stock)) return fail('neg');
+      if (price < cost) return fail('price');
+      if (catalog.some(i => i.sku === sku)) return fail('dup');
+      catalog.push({ sku, nameAr: nameAr || nameEn, nameEn: nameEn || nameAr, stock, cost, price });
+      closeModal('addNewProductModal'); renderData();
       showToast(translations[currentLang].toast_new_prod);
-      
-      // تفريغ الحقول للمرة القادمة
-      document.getElementById('newProdSku').value = '';
-      document.getElementById('newProdAr').value = '';
-      document.getElementById('newProdEn').value = '';
-      document.getElementById('newProdCost').value = '0';
-      document.getElementById('newProdPrice').value = '0';
-      document.getElementById('newProdStock').value = '0';
+      ['newProdSku', 'newProdAr', 'newProdEn'].forEach(id => document.getElementById(id).value = '');
+      ['newProdCost', 'newProdPrice', 'newProdStock'].forEach(id => document.getElementById(id).value = '0');
+    }
+
+    function advanceOrder(id) {
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
+      const i = statusFlow.findIndex(st => st.en === o.statusEn);
+      if (i >= statusFlow.length - 1) return;
+      o.statusAr = statusFlow[i + 1].ar; o.statusEn = statusFlow[i + 1].en;
+      renderData(); showToast(translations[currentLang].toast_status);
     }
 
     // --- الترجمة الحية ---
@@ -570,7 +578,7 @@
       
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
+        if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
       });
 
       document.querySelectorAll('[data-i18n-ph]').forEach(el => {
@@ -584,20 +592,29 @@
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     
-    function showToast(msg) {
+    function showToast(msg, isError) {
       const toast = document.getElementById('toastBox');
       document.getElementById('toastMsg').textContent = msg;
+      toast.style.borderColor = isError ? 'var(--danger)' : 'var(--accent)';
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
     
     function confirmStock() {
-      closeModal('addStockModal');
+      const item = catalog.find(i => i.sku === document.getElementById('supplyItemSelect').value);
+      const qty = Number(document.getElementById('supplyQty').value);
+      const cost = Number(document.getElementById('supplyCost').value);
+      if (!item || !Number.isInteger(qty) || qty <= 0) return fail('qty');
+      if (!Number.isFinite(cost) || cost < 0) return fail('cost');
+      item.stock += qty;
+      document.getElementById('supplyQty').value = ''; document.getElementById('supplyCost').value = '';
+      closeModal('addStockModal'); renderData();
       showToast(translations[currentLang].toast_stock);
     }
 
     // تهيئة البيانات الافتراضية
     renderData();
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
   </script>
 </body>
 </html>
