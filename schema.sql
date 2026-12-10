@@ -242,3 +242,14 @@ do $$ declare t text; begin
 end $$;
 drop policy if exists admin_update_orders on orders;
 create policy admin_update_orders on orders for update to authenticated using (is_admin()) with check (is_admin());
+
+-- ---------------------------------------------------------------- API role privileges
+-- Newer Supabase projects do NOT auto-grant table access to the API roles. Without these grants every request
+-- fails with 403 (permission denied) even though the RLS policies are correct. RLS then limits rows per user.
+revoke all on all tables in schema public from anon, authenticated;
+grant select on profiles, wallets, wallet_transactions to authenticated;                       -- read-only from the browser
+grant select, insert, update, delete on products, raw_materials, menu_items, recipe_ingredients, inventory_logs to authenticated;
+grant select, insert on orders to authenticated;
+grant update (status) on orders to authenticated;                                              -- only the status may change
+grant select, insert, update, delete on all tables in schema public to service_role;           -- main.py (server-side key)
+grant usage, select on all sequences in schema public to service_role;
