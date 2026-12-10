@@ -1,0 +1,385 @@
+From 6ee7398e9a17eeb87ab4d21e3b85b96c71e31193 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 12:22:23 +0000
+Subject: [PATCH] Align Supabase schema with app and main.py; scope recipes per
+ cafe; untrack db.env
+
+---
+ .env.example                     |   4 +
+ .gitignore                       |   4 +
+ README.md                        |   6 +-
+ __pycache__/main.cpython-312.pyc | Bin 6060 -> 0 bytes
+ db.env                           |   2 -
+ main.py                          |  14 ++-
+ supabase/schema.sql              | 147 +++++++++++++++++++++++++++----
+ 7 files changed, 152 insertions(+), 25 deletions(-)
+ create mode 100644 .env.example
+ create mode 100644 .gitignore
+ delete mode 100644 __pycache__/main.cpython-312.pyc
+ delete mode 100644 db.env
+
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..309d656
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,4 @@
++# Copy to .env (never commit .env). Used by main.py only - the web app has its own publishable key in kargo.js.
++SUPABASE_URL=https://nsvrjmnhbwrnblzwfdlk.supabase.co
++# Supabase Dashboard > Project Settings > API Keys > "service_role" / secret key. Server-side ONLY.
++SUPABASE_SERVICE_KEY=
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..5493cc3
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,4 @@
++.env
++db.env
++__pycache__/
++*.pyc
+diff --git a/README.md b/README.md
+index f7a4756..7a629a9 100644
+--- a/README.md
++++ b/README.md
+@@ -4,18 +4,18 @@ Static front-end (`index.html`, `caffe.html`, `merchant.html`) + a Python script
+ 
+ ## Run
+ - Front-end: open `index.html` (or serve with `python -m http.server`).
+-- Backend script: `pip install -r requirements.txt`, copy `.env.example` to `.env`, then
++- Backend script: `pip install -r requirements.txt`, copy `.env.example` to `.env` and fill in `SUPABASE_SERVICE_KEY` (server-side secret key, never in the browser), then
+   `python main.py <cafe_uuid> sales.csv 2026-06-06` (CSV columns: `item_name,quantity_sold`).
+ 
+ ## Setup (Supabase)
+-1. Run `supabase/schema.sql` in Supabase > SQL Editor (tables, Row Level Security, wallet functions).
++1. Run `supabase/schema.sql` in Supabase > SQL Editor (tables for the web app AND `main.py`, Row Level Security, signup trigger, wallet functions). It is idempotent, so re-running is safe.
+ 2. Authentication > Providers > Email: keep enabled. For testing you can turn off "Confirm email".
+ 3. Authentication > URL Configuration: add your site URL.
+ 4. Open `login.html`, create a **Cafe** account and a **Supplier** account. Each is sent to its own dashboard.
+ 5. Optional test data: `update wallets set due = 3800 where owner_id = '<cafe user id>';`
+ 
+ ## Security notes
+-- **Rotate the Supabase key** - the old `db.env` stays in git history.
++- **Rotate the Supabase key** - the old `db.env` stays in git history (it is now untracked and git-ignored).
+ - Page guards (`requireAuth`) are only for UX. Real protection is Row Level Security: users can read only their own rows, and wallet balances can only change through `wallet_topup` / `wallet_pay_due`.
+ - `wallet_topup` is **demo only**: before real money, call it from a payment-gateway webhook with the service role and revoke it from `authenticated`.
+ - Still local demo data: cafe inventory, waste log, shipment QA, supplier dashboard KPIs and analytics. They need their own tables.
+diff --git a/__pycache__/main.cpython-312.pyc b/__pycache__/main.cpython-312.pyc
+deleted file mode 100644
+index 71d0a9b9a44691406167e8281edc413e112dcdbc..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 6060
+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
+IC!?hNf9->Y<^TWy
+
+diff --git a/db.env b/db.env
+deleted file mode 100644
+index c9c0a10..0000000
+--- a/db.env
++++ /dev/null
+@@ -1,2 +0,0 @@
+-SUPABASE_URL=https://nsvrjmhbwrnblzwfdlk.supabase.co
+-SUPABASE_KEY=sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM
+diff --git a/main.py b/main.py
+index 21454b5..0cc02c4 100644
+--- a/main.py
++++ b/main.py
+@@ -25,9 +25,14 @@ MAX_CSV_BYTES = 5 * 1024 * 1024
+ 
+ 
+ def get_client():
+-    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY")
++    """This script runs server-side, so it uses the service-role key (bypasses RLS).
++    With only the publishable key, Row Level Security hides every row and nothing is read or written."""
++    url = os.getenv("SUPABASE_URL")
++    key = os.getenv("SUPABASE_SERVICE_KEY") or os.getenv("SUPABASE_KEY")
+     if not url or not key:
+-        raise RuntimeError("SUPABASE_URL and SUPABASE_KEY must be set (see .env.example)")
++        raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_KEY must be set (see .env.example)")
++    if not os.getenv("SUPABASE_SERVICE_KEY"):
++        log.warning("SUPABASE_SERVICE_KEY not set - using SUPABASE_KEY; Row Level Security will likely block access.")
+     return create_client(url, key)
+ 
+ 
+@@ -57,10 +62,11 @@ def calculate_daily_consumption(cafe_id: str, sales_csv_path: str, log_date: str
+     db = get_client()
+ 
+     recipes = (db.table("recipe_ingredients")
+-                 .select("quantity, menu_items(item_name), raw_materials(id, name)")
++                 .select("quantity, menu_items!inner(item_name, cafe_id), raw_materials(id, name)")
++                 .eq("menu_items.cafe_id", cafe_id)   # only THIS cafe's menu, not every cafe's
+                  .execute().data or [])
+     if not recipes:
+-        log.warning("No recipes found in database.")
++        log.warning("No recipes found for cafe %s.", cafe_id)
+         return 0
+ 
+     by_item: dict[str, list] = {}
+diff --git a/supabase/schema.sql b/supabase/schema.sql
+index 4e32e56..faa432c 100644
+--- a/supabase/schema.sql
++++ b/supabase/schema.sql
+@@ -1,4 +1,9 @@
+--- Kargo schema. Run once in Supabase > SQL Editor. Safe to re-run.
++-- Kargo schema. Run once in Supabase > SQL Editor. Safe to re-run (idempotent).
++-- Covers BOTH halves of the project:
++--   * web app  (login.html / caffe.html / merchant.html): profiles, wallets, products, orders
++--   * main.py  (consumption calculator): raw_materials, menu_items, recipe_ingredients, inventory_logs
++
++-- ---------------------------------------------------------------- web app tables
+ create table if not exists profiles (
+   id uuid primary key references auth.users on delete cascade,
+   role text not null check (role in ('cafe','merchant')),
+@@ -29,6 +34,15 @@ create table if not exists products (
+   created_at timestamptz default now(),
+   unique (merchant_id, sku)
+ );
++
++-- An older prototype had a different `orders` table (supplier_id/PENDING/...). Keep it, renamed, instead of dropping it.
++do $$ begin
++  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='orders' and column_name='supplier_id')
++     and to_regclass('public.orders_legacy') is null then
++    alter table public.orders rename to orders_legacy;
++  end if;
++end $$;
++
+ create table if not exists orders (
+   id uuid primary key default gen_random_uuid(),
+   code_no bigint generated always as identity,
+@@ -43,41 +57,140 @@ create table if not exists orders (
+   created_at timestamptz default now()
+ );
+ 
+--- Row Level Security: every user sees only their own rows
+-alter table profiles enable row level security;
+-alter table wallets enable row level security;
++-- ---------------------------------------------------------------- main.py tables
++create table if not exists raw_materials (
++  id uuid primary key default gen_random_uuid(),
++  supplier_id uuid references auth.users on delete set null,
++  name varchar not null,
++  unit varchar not null check (unit in ('liter','kg','piece','box')),
++  price numeric not null,
++  created_at timestamptz default now()
++);
++create table if not exists menu_items (
++  id uuid primary key default gen_random_uuid(),
++  cafe_id uuid references auth.users on delete cascade,
++  item_name varchar not null,
++  created_at timestamptz default now()
++);
++create table if not exists recipe_ingredients (
++  id uuid primary key default gen_random_uuid(),
++  menu_item_id uuid references menu_items on delete cascade,
++  material_id  uuid references raw_materials on delete cascade,
++  quantity numeric not null
++);
++create table if not exists inventory_logs (
++  id uuid primary key default gen_random_uuid(),
++  cafe_id uuid references auth.users on delete cascade,
++  material_id uuid references raw_materials on delete cascade,
++  log_date date not null,
++  consumed_quantity  numeric default 0,
++  predicted_quantity numeric default 0,
++  created_at timestamptz default now(),
++  unique (cafe_id, material_id, log_date)      -- required by main.py's upsert
++);
++
++-- Older prototype pointed these at a standalone `merchants` table; point them at auth.users like the rest of the app.
++do $$
++declare r record;
++begin
++  for r in select * from (values
++      ('menu_items','cafe_id','menu_items_cafe_id_fkey','cascade'),
++      ('inventory_logs','cafe_id','inventory_logs_cafe_id_fkey','cascade'),
++      ('raw_materials','supplier_id','raw_materials_supplier_id_fkey','set null')) v(t,c,n,act)
++  loop
++    if exists (select 1 from pg_constraint where conname = r.n and conrelid = ('public.'||r.t)::regclass
++               and confrelid <> 'auth.users'::regclass) then
++      execute format('alter table public.%I drop constraint %I', r.t, r.n);
++      execute format('alter table public.%I add constraint %I foreign key (%I) references auth.users(id) on delete %s',
++                     r.t, r.n, r.c, r.act);
++    end if;
++  end loop;
++end $$;
++
++-- indexes on foreign keys / filters
++create index if not exists idx_orders_merchant      on orders(merchant_id);
++create index if not exists idx_orders_cafe          on orders(cafe_id);
++create index if not exists idx_wallet_trx_owner     on wallet_transactions(owner_id);
++create index if not exists idx_menu_items_cafe      on menu_items(cafe_id);
++create index if not exists idx_raw_materials_sup    on raw_materials(supplier_id);
++create index if not exists idx_recipe_menu_item     on recipe_ingredients(menu_item_id);
++create index if not exists idx_recipe_material      on recipe_ingredients(material_id);
++create index if not exists idx_inv_logs_material    on inventory_logs(material_id);
++
++-- ---------------------------------------------------------------- Row Level Security
++alter table profiles            enable row level security;
++alter table wallets             enable row level security;
+ alter table wallet_transactions enable row level security;
+-alter table products enable row level security;
+-alter table orders enable row level security;
++alter table products            enable row level security;
++alter table orders              enable row level security;
++alter table raw_materials       enable row level security;
++alter table menu_items          enable row level security;
++alter table recipe_ingredients  enable row level security;
++alter table inventory_logs      enable row level security;
+ 
+ drop policy if exists own_profile on profiles;
+-create policy own_profile on profiles for select to authenticated using (id = auth.uid());
++create policy own_profile on profiles for select to authenticated using (id = (select auth.uid()));
+ drop policy if exists own_wallet on wallets;
+-create policy own_wallet on wallets for select to authenticated using (owner_id = auth.uid());   -- no write policy: balances change only via the functions below
++create policy own_wallet on wallets for select to authenticated using (owner_id = (select auth.uid()));   -- no write policy: balances change only via the functions below
+ drop policy if exists own_trx on wallet_transactions;
+-create policy own_trx on wallet_transactions for select to authenticated using (owner_id = auth.uid());
++create policy own_trx on wallet_transactions for select to authenticated using (owner_id = (select auth.uid()));
+ drop policy if exists own_products on products;
+-create policy own_products on products for all to authenticated using (merchant_id = auth.uid()) with check (merchant_id = auth.uid());
++create policy own_products on products for all to authenticated using (merchant_id = (select auth.uid())) with check (merchant_id = (select auth.uid()));
++
+ drop policy if exists merchant_orders on orders;
+-create policy merchant_orders on orders for select to authenticated using (merchant_id = auth.uid() or cafe_id = auth.uid());
++create policy merchant_orders on orders for select to authenticated using (merchant_id = (select auth.uid()) or cafe_id = (select auth.uid()));
+ drop policy if exists merchant_update_orders on orders;
+-create policy merchant_update_orders on orders for update to authenticated using (merchant_id = auth.uid()) with check (merchant_id = auth.uid());
++create policy merchant_update_orders on orders for update to authenticated using (merchant_id = (select auth.uid())) with check (merchant_id = (select auth.uid()));
+ drop policy if exists cafe_insert_orders on orders;
+-create policy cafe_insert_orders on orders for insert to authenticated with check (cafe_id = auth.uid());
++create policy cafe_insert_orders on orders for insert to authenticated with check (cafe_id = (select auth.uid()));
++
++drop policy if exists read_materials on raw_materials;
++create policy read_materials on raw_materials for select to authenticated using (true);                    -- supplier catalogue is visible to signed-in users
++drop policy if exists own_materials on raw_materials;
++create policy own_materials on raw_materials for all to authenticated using (supplier_id = (select auth.uid())) with check (supplier_id = (select auth.uid()));
++drop policy if exists own_menu on menu_items;
++create policy own_menu on menu_items for all to authenticated using (cafe_id = (select auth.uid())) with check (cafe_id = (select auth.uid()));
++drop policy if exists own_recipes on recipe_ingredients;
++create policy own_recipes on recipe_ingredients for all to authenticated
++  using      (exists (select 1 from menu_items m where m.id = menu_item_id and m.cafe_id = (select auth.uid())))
++  with check (exists (select 1 from menu_items m where m.id = menu_item_id and m.cafe_id = (select auth.uid())));
++drop policy if exists own_inventory on inventory_logs;
++create policy own_inventory on inventory_logs for all to authenticated using (cafe_id = (select auth.uid())) with check (cafe_id = (select auth.uid()));
++
++-- Defense in depth: table privileges, on top of RLS.
++revoke all on profiles, wallets, wallet_transactions, products, orders, raw_materials, menu_items, recipe_ingredients, inventory_logs from anon;
++revoke insert, update, delete on profiles, wallets, wallet_transactions from authenticated;   -- read-only from the browser
++revoke update on orders from authenticated;
++grant  update (status) on orders to authenticated;                                            -- a supplier may only change an order's status, never its value/items
+ 
++-- The old prototype's public read policy exposed supplier/cafe phone numbers to anonymous visitors.
++do $$ begin
++  if to_regclass('public.merchants') is not null then
++    drop policy if exists "Enable read access for all users" on public.merchants;
++    revoke all on public.merchants from anon;
++  end if;
++end $$;
++
++-- ---------------------------------------------------------------- signup trigger
+ -- New user -> profile + wallet. Role is limited to cafe/merchant (never admin).
+ create or replace function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
+ declare r text := coalesce(new.raw_user_meta_data->>'role','cafe');
+ begin
+   if r not in ('cafe','merchant') then r := 'cafe'; end if;
+-  insert into profiles(id, role, org_name) values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100));
+-  insert into wallets(owner_id) values (new.id);
++  insert into profiles(id, role, org_name) values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100)) on conflict do nothing;
++  insert into wallets(owner_id) values (new.id) on conflict do nothing;
+   return new;
+ end $$;
+ drop trigger if exists on_auth_user_created on auth.users;
+ create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+ 
+--- Atomic money operations
++-- Users created before the trigger existed get their profile + wallet now.
++insert into profiles(id, role, org_name)
++  select id, case when raw_user_meta_data->>'role' in ('cafe','merchant') then raw_user_meta_data->>'role' else 'cafe' end,
++         left(coalesce(raw_user_meta_data->>'org_name',''),100) from auth.users on conflict do nothing;
++insert into wallets(owner_id) select id from auth.users on conflict do nothing;
++
++-- ---------------------------------------------------------------- atomic money / stock operations
+ -- DEMO ONLY: in production wallet_topup must be called by a payment-gateway webhook (service role), not by the user.
+ create or replace function wallet_topup(p_amount numeric) returns void language plpgsql security definer set search_path = public as $$
+ begin
+@@ -102,3 +215,5 @@ $$;
+ 
+ revoke all on function wallet_topup(numeric), wallet_pay_due(numeric), add_stock(uuid, integer) from public, anon;
+ grant execute on function wallet_topup(numeric), wallet_pay_due(numeric), add_stock(uuid, integer) to authenticated;
++-- handle_new_user() only runs as a trigger; nobody should call it through the API.
++revoke all on function handle_new_user() from public, anon, authenticated;
+-- 
+2.43.0
+
