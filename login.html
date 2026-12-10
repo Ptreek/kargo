@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kargo | Login</title>
+  <style>
+    :root{--bg:#080b12;--card:#161e2e;--border:#26334d;--accent:#38bdf8;--txt:#f8fafc;--muted:#94a3b8;--danger:#ef4444;--ok:#10b981}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
+    body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
+    h1{font-size:22px} .sub{color:var(--muted);font-size:13px}
+    label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+    input,select{padding:12px;border-radius:10px;border:1px solid var(--border);background:#0f1523;color:#fff;font-size:14px;outline:none}
+    input:focus,select:focus{border-color:var(--accent)}
+    button{padding:12px;border-radius:10px;border:0;background:var(--accent);color:#080b12;font-weight:700;font-size:14px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    .link{background:none;color:var(--accent);font-weight:500;font-size:13px;padding:4px}
+    #msg{font-size:13px;min-height:18px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="title">تسجيل الدخول إلى Kargo</h1>
+    <p class="sub">Kargo — Smart B2B Supply Chain</p>
+    <label>البريد الإلكتروني / Email <input id="email" type="email" autocomplete="email" required></label>
+    <label>كلمة المرور / Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+    <div id="signupOnly" hidden style="display:none;flex-direction:column;gap:14px">
+      <label>نوع الحساب / Account type
+        <select id="role"><option value="cafe">كافيه / Cafe</option><option value="merchant">مورد / Supplier</option></select>
+      </label>
+      <label>اسم المنشأة / Business name <input id="org" type="text" maxlength="100"></label>
+    </div>
+    <button id="go">دخول / Login</button>
+    <button class="link" id="toggle" type="button">ليس لديك حساب؟ سجّل الآن / Create account</button>
+    <div id="msg" role="alert"></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="kargo.js"></script>
+  <script>
+    let signup = false;
+    const $ = id => document.getElementById(id);
+    const say = (t, ok) => { $('msg').textContent = t; $('msg').style.color = ok ? 'var(--ok)' : 'var(--danger)'; };
+    $('toggle').onclick = () => {
+      signup = !signup;
+      $('signupOnly').style.display = signup ? 'flex' : 'none';
+      $('go').textContent = signup ? 'إنشاء حساب / Sign up' : 'دخول / Login';
+      $('password').autocomplete = signup ? 'new-password' : 'current-password';
+      say('');
+    };
+    async function redirectByRole() {
+      const { data: p } = await sb.from('profiles').select('role').single();
+      if (p) location.replace(HOME[p.role]);
+    }
+    $('go').onclick = async () => {
+      const email = $('email').value.trim(), password = $('password').value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) return say('بريد إلكتروني غير صالح / Invalid email');
+      if (password.length < 8) return say('كلمة المرور 8 أحرف على الأقل / Password must be 8+ characters');
+      $('go').disabled = true;
+      try {
+        if (signup) {
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { role: $('role').value, org_name: $('org').value.trim().slice(0, 100) } } });
+          if (error) return say(error.message);
+          if (!data.session) return say('تحقق من بريدك لتأكيد الحساب / Check your email to confirm your account', true);
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) return say('بيانات الدخول غير صحيحة / Invalid email or password');
+        }
+        await redirectByRole();
+      } finally { $('go').disabled = false; }
+    };
+    sb.auth.getSession().then(({ data }) => { if (data.session) redirectByRole(); });
+  </script>
+</body>
+</html>

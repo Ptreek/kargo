@@ -467,6 +467,8 @@
 
   <div class="toast" id="toastBox"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">تم الإجراء بنجاح</span></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="kargo.js"></script>
   <script>
     // --- قاموس الترجمة الشامل لصفحة الكافيه ---
     const translations = {
@@ -679,6 +681,48 @@
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
+
+    // ===== Supabase persistence (overrides the demo functions above) =====
+    async function loadWallet() {
+      const { data, error } = await sb.from('wallets').select('balance, due').single();
+      if (error) return showToast(error.message, true);
+      walletBalance = Number(data.balance); dueBalance = Number(data.due);
+      updateWalletDisplay(); updateDueBadge();
+    }
+    async function loadTransactions() {
+      const { data, error } = await sb.from('wallet_transactions').select('id, type, amount, created_at').order('created_at', { ascending: false }).limit(50);
+      if (error) return showToast(error.message, true);
+      const body = document.querySelector('#walletView tbody'); body.replaceChildren();
+      data.forEach(t => {
+        const topup = t.type === 'topup', key = topup ? 'tag_topup' : 'tag_due_pay';
+        const tr = document.createElement('tr');
+        [ '#TRX-' + t.id, new Date(t.created_at).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-GB') ].forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td); });
+        const a = document.createElement('td'), tag = document.createElement('span');
+        tag.className = 'tag ' + (topup ? 'tag-green' : 'tag-amber'); tag.dataset.i18n = key; tag.textContent = translations[currentLang][key]; a.appendChild(tag); tr.appendChild(a);
+        const m = document.createElement('td'); m.style.cssText = 'font-weight:700;color:var(--' + (topup ? 'success' : 'danger') + ')'; m.textContent = (topup ? '+ ' : '- ') + fmtEGP(t.amount); tr.appendChild(m);
+        const st = document.createElement('td'); st.innerHTML = '<span style="color:var(--success);"><i class="fa-solid fa-check-circle"></i> <span data-i18n="st_completed"></span></span>'; st.querySelector('[data-i18n]').textContent = translations[currentLang].st_completed; tr.appendChild(st);
+        body.appendChild(tr);
+      });
+    }
+    const dbErr = { ar: 'تعذر تنفيذ العملية', en: 'Operation failed' };
+    async function confirmTopUp() {
+      const amount = readNum('topupAmountInput');
+      if (!(amount > 0)) return fail('invalid'); if (amount < 100) return fail('min'); if (amount > 100000) return fail('max');
+      const { error } = await sb.rpc('wallet_topup', { p_amount: amount });
+      if (error) return showToast(dbErr[currentLang], true);
+      await Promise.all([loadWallet(), loadTransactions()]); closeModal('topupModal'); showToast(translations[currentLang].toast_topup);
+    }
+    async function confirmPayDue() {
+      const amount = readNum('payDueAmountInput');
+      if (!(amount > 0)) return fail('invalid'); if (amount > walletBalance) return fail('funds'); if (amount > dueBalance) return fail('over');
+      const { error } = await sb.rpc('wallet_pay_due', { p_amount: amount });
+      if (error) return showToast(dbErr[currentLang], true);
+      await Promise.all([loadWallet(), loadTransactions()]); closeModal('payDueModal'); showToast(translations[currentLang].toast_pay);
+    }
+    requireAuth('cafe').then(p => {
+      document.querySelectorAll('[data-i18n="cafe_name"]').forEach(el => { if (p.org_name) { el.removeAttribute('data-i18n'); el.textContent = p.org_name; } });
+      loadWallet(); loadTransactions();
+    });
 
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
     document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); }));

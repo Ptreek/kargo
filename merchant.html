@@ -404,6 +404,8 @@
 
   <div class="toast" id="toastBox"><i class="fa-solid fa-circle-check"></i> <span id="toastMsg">تم الإجراء بنجاح</span></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="kargo.js"></script>
   <script>
     // --- قاموس الترجمة المحدث ---
     const translations = {
@@ -456,17 +458,8 @@
     };
 
     // --- قاعدة بيانات افتراضية ---
-    let catalog = [
-      { sku: 'CB-01', nameAr: 'حبوب بن كولومبي (25 كجم)', nameEn: 'Colombian Beans (25kg)', stock: 65, cost: 3600, price: 4800 },
-      { sku: 'MK-12', nameAr: 'كرتونة حليب كامل الدسم', nameEn: 'Full Cream Milk Carton', stock: 210, cost: 390, price: 480 },
-      { sku: 'SY-09', nameAr: 'سيرب كراميل مملح (1 لتر)', nameEn: 'Salted Caramel Syrup (1L)', stock: 135, cost: 160, price: 230 }
-    ];
-
-    let activeOrders = [
-      { id: 'PO-101', clientAr: 'Kargo Caffe - المهندسين', clientEn: 'Kargo Caffe - Mohandiseen', itemsAr: 'بن كولومبي x1', itemsEn: 'Colombian Beans x1', val: 4800, statusAr: 'جديد', statusEn: 'New', lat: 30.0444, lng: 31.2357 },
-      { id: 'PO-102', clientAr: 'كافيه بريك هاوس - المعادي', clientEn: 'Break House Caffe - Maadi', itemsAr: 'حليب x5', itemsEn: 'Milk x5', val: 2400, statusAr: 'جاري التجهيز', statusEn: 'Preparing', lat: 29.9600, lng: 31.2700 }
-    ];
-
+    let catalog = [];
+    let activeOrders = [];
     const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const statusFlow = [ { ar: 'جديد', en: 'New' }, { ar: 'جاري التجهيز', en: 'Preparing' }, { ar: 'تم الشحن', en: 'Shipped' }, { ar: 'تم التسليم', en: 'Delivered' } ];
     const errMsg = {
@@ -492,7 +485,7 @@
       }).addTo(ordersMap);
 
       // إضافة العلامات (Markers) للطلبات النشطة
-      activeOrders.forEach(ord => {
+      activeOrders.filter(o => o.lat != null && o.lng != null).forEach(ord => {
         L.marker([ord.lat, ord.lng]).addTo(ordersMap)
          .bindPopup(`<strong style="color:#0f1523;">${esc(ord.clientAr)}</strong><br>#${esc(ord.id)}<br>EGP ${Number(ord.val).toLocaleString()}`);
       });
@@ -614,7 +607,55 @@
 
     // تهيئة البيانات الافتراضية
     renderData();
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
+      // ===== Supabase persistence (overrides the demo functions above) =====
+    async function loadData() {
+      const [p, o] = await Promise.all([
+        sb.from('products').select('*').order('created_at'),
+        sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100)
+      ]);
+      if (p.error || o.error) return showToast((p.error || o.error).message, true);
+      catalog.length = 0;
+      p.data.forEach(r => catalog.push({ id: r.id, sku: r.sku, nameAr: r.name_ar, nameEn: r.name_en, stock: r.stock, cost: Number(r.cost), price: Number(r.price) }));
+      activeOrders.length = 0;
+      o.data.forEach(r => { const st = statusFlow.find(x => x.en === r.status) || statusFlow[0];
+        activeOrders.push({ uid: r.id, id: 'PO-' + r.code_no, clientAr: r.client_name, clientEn: r.client_name, itemsAr: r.items, itemsEn: r.items, val: Number(r.value), statusAr: st.ar, statusEn: st.en, lat: r.lat, lng: r.lng }); });
+      renderData();
+    }
+    async function confirmNewProduct() {
+      const val = id => document.getElementById(id).value.trim();
+      const nameAr = val('newProdAr').slice(0, 80), nameEn = val('newProdEn').slice(0, 80);
+      const sku = (val('newProdSku') || 'SK-' + Date.now().toString().slice(-5)).toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
+      const cost = Number(val('newProdCost')), price = Number(val('newProdPrice')), stock = Number(val('newProdStock'));
+      if (!nameAr && !nameEn) return fail('name');
+      if (![cost, price, stock].every(Number.isFinite) || cost < 0 || price < 0 || stock < 0 || !Number.isInteger(stock)) return fail('neg');
+      if (price < cost) return fail('price');
+      const { error } = await sb.from('products').insert({ sku, name_ar: nameAr || nameEn, name_en: nameEn || nameAr, stock, cost, price });
+      if (error) return error.code === '23505' ? fail('dup') : showToast(error.message, true);
+      closeModal('addNewProductModal'); await loadData(); showToast(translations[currentLang].toast_new_prod);
+      ['newProdSku', 'newProdAr', 'newProdEn'].forEach(id => document.getElementById(id).value = '');
+      ['newProdCost', 'newProdPrice', 'newProdStock'].forEach(id => document.getElementById(id).value = '0');
+    }
+    async function confirmStock() {
+      const item = catalog.find(i => i.sku === document.getElementById('supplyItemSelect').value);
+      const qty = Number(document.getElementById('supplyQty').value);
+      if (!item || !Number.isInteger(qty) || qty <= 0) return fail('qty');
+      const { error } = await sb.rpc('add_stock', { p_product: item.id, p_qty: qty });
+      if (error) return showToast(error.message, true);
+      document.getElementById('supplyQty').value = ''; document.getElementById('supplyCost').value = '';
+      closeModal('addStockModal'); await loadData(); showToast(translations[currentLang].toast_stock);
+    }
+    async function advanceOrder(id) {
+      const o = activeOrders.find(x => x.id === id); if (!o) return;
+      const i = statusFlow.findIndex(st => st.en === o.statusEn); if (i >= statusFlow.length - 1) return;
+      const { error } = await sb.from('orders').update({ status: statusFlow[i + 1].en }).eq('id', o.uid);
+      if (error) return showToast(error.message, true);
+      await loadData(); showToast(translations[currentLang].toast_status);
+    }
+    requireAuth('merchant').then(p => {
+      document.querySelectorAll('[data-i18n="user_name"]').forEach(el => { if (p.org_name) { el.removeAttribute('data-i18n'); el.textContent = p.org_name; } });
+      loadData();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
   </script>
 </body>
 </html>
