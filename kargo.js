@@ -3,7 +3,7 @@
 const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const HOME = { cafe: "caffe.html", merchant: "merchant.html" };
+const HOME = { cafe: "caffe.html", merchant: "merchant.html", admin: "admin.html" };
 
 // UX guard only (real protection = RLS). Resolves with the user's profile or redirects to login.
 async function requireAuth(role) {
@@ -12,7 +12,7 @@ async function requireAuth(role) {
   if (!session) { location.replace("login.html"); return new Promise(() => {}); }
   const { data: profile, error } = await sb.from("profiles").select("role, org_name").single();
   if (error || !profile) { await sb.auth.signOut(); location.replace("login.html"); return new Promise(() => {}); }
-  if (role && profile.role !== role) { location.replace(HOME[profile.role]); return new Promise(() => {}); }
+  if (role && profile.role !== role) { location.replace(HOME[profile.role] || "login.html"); return new Promise(() => {}); }
   document.documentElement.style.visibility = "";
   addLogoutButton();
   return profile;

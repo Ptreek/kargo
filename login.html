@@ -60,7 +60,7 @@
       $('go').disabled = true;
       try {
         if (signup) {
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { role: $('role').value, org_name: $('org').value.trim().slice(0, 100) } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL('login.html', location.href).href, data: { role: $('role').value, org_name: $('org').value.trim().slice(0, 100) } } });
           if (error) return say(error.message);
           if (!data.session) return say('تحقق من بريدك لتأكيد الحساب / Check your email to confirm your account', true);
         } else {
