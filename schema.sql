@@ -253,3 +253,53 @@ grant select, insert on orders to authenticated;
 grant update (status) on orders to authenticated;                                              -- only the status may change
 grant select, insert, update, delete on all tables in schema public to service_role;           -- main.py (server-side key)
 grant usage, select on all sequences in schema public to service_role;
+
+-- ---------------------------------------------------------------- v2: wallet removed, catalogue + server-side ordering
+drop function if exists wallet_topup(numeric);
+drop function if exists wallet_pay_due(numeric);
+drop table if exists wallet_transactions;
+drop table if exists wallets;
+
+create or replace function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
+declare r text := coalesce(new.raw_user_meta_data->>'role','cafe');
+begin
+  if r not in ('cafe','merchant') then r := 'cafe'; end if;
+  insert into profiles(id, role, org_name) values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100)) on conflict do nothing;
+  return new;
+end $$;
+revoke all on function handle_new_user() from public, anon, authenticated;
+
+-- Supplier catalogue for cafes: no cost column, only in-stock items, includes the supplier's name.
+create or replace view catalog with (security_invoker = false) as
+  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, pr.org_name as supplier
+  from products p join profiles pr on pr.id = p.merchant_id
+  where p.stock > 0;
+revoke all on catalog from public, anon;
+grant select on catalog to authenticated;
+
+-- Orders are created ONLY here: price and stock are checked in the database, never trusted from the browser.
+create or replace function place_order(p_merchant uuid, p_items jsonb) returns uuid language plpgsql security definer set search_path = public as $$
+declare it jsonb; q int; r record; total numeric := 0; txt text := ''; cafe text; oid uuid;
+begin
+  select org_name into cafe from profiles where id = auth.uid() and role = 'cafe';
+  if not found then raise exception 'only cafes can place orders'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 30 then raise exception 'invalid items'; end if;
+  for it in select * from jsonb_array_elements(p_items) loop
+    q := (it->>'qty')::int;
+    if q is null or q < 1 or q > 1000 then raise exception 'invalid quantity'; end if;
+    update products set stock = stock - q
+      where id = (it->>'id')::uuid and merchant_id = p_merchant and stock >= q
+      returning name_en, price into r;
+    if not found then raise exception 'item unavailable or not enough stock'; end if;
+    total := total + r.price * q;
+    txt := txt || r.name_en || ' x' || q || ', ';
+  end loop;
+  insert into orders(merchant_id, cafe_id, client_name, items, value)
+    values (p_merchant, auth.uid(), coalesce(nullif(cafe,''),'Cafe'), left(rtrim(txt, ', '), 300), total)
+    returning id into oid;
+  return oid;
+end $$;
+revoke all on function place_order(uuid, jsonb) from public, anon;
+grant execute on function place_order(uuid, jsonb) to authenticated;
+drop policy if exists cafe_insert_orders on orders;
+revoke insert on orders from authenticated;
