@@ -10,7 +10,7 @@ async function requireAuth(role) {
   document.documentElement.style.visibility = "hidden";
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { location.replace("login.html"); return new Promise(() => {}); }
-  const { data: profile, error } = await sb.from("profiles").select("role, org_name").single();
+  const { data: profile, error } = await sb.from("profiles").select("role, org_name").eq("id", session.user.id).single();   // admins can read every profile, so filter to our own row
   if (error || !profile) { await sb.auth.signOut(); location.replace("login.html"); return new Promise(() => {}); }
   if (role && profile.role !== role) { location.replace(HOME[profile.role] || "login.html"); return new Promise(() => {}); }
   document.documentElement.style.visibility = "";

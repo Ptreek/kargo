@@ -50,8 +50,10 @@
       say('');
     };
     async function redirectByRole() {
-      const { data: p } = await sb.from('profiles').select('role').single();
-      if (p) location.replace(HOME[p.role]);
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { data: p } = await sb.from('profiles').select('role').eq('id', session.user.id).single();   // admins can read every profile
+      if (p && HOME[p.role]) location.replace(HOME[p.role]);
     }
     $('go').onclick = async () => {
       const email = $('email').value.trim(), password = $('password').value;
