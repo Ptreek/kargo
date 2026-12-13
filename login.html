@@ -1,78 +1,121 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kargo | Login</title>
-  <style>
-    :root{--bg:#080b12;--card:#161e2e;--border:#26334d;--accent:#38bdf8;--txt:#f8fafc;--muted:#94a3b8;--danger:#ef4444;--ok:#10b981}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif}
-    body{background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-    .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
-    h1{font-size:22px} .sub{color:var(--muted);font-size:13px}
-    label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
-    input,select{padding:12px;border-radius:10px;border:1px solid var(--border);background:#0f1523;color:#fff;font-size:14px;outline:none}
-    input:focus,select:focus{border-color:var(--accent)}
-    button{padding:12px;border-radius:10px;border:0;background:var(--accent);color:#080b12;font-weight:700;font-size:14px;cursor:pointer}
-    button:disabled{opacity:.6;cursor:wait}
-    .link{background:none;color:var(--accent);font-weight:500;font-size:13px;padding:4px}
-    #msg{font-size:13px;min-height:18px}
-  </style>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kargo | تسجيل الدخول</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+body{display:grid;grid-template-columns:1fr;background:var(--bg)}
+@media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
+.side{display:none;padding:48px;background:radial-gradient(700px 500px at 20% 10%,rgba(99,102,241,.35),transparent),radial-gradient(600px 500px at 90% 90%,rgba(56,189,248,.25),transparent),var(--bg2);flex-direction:column;justify-content:space-between;border-inline-end:1px solid var(--border)}
+@media(min-width:900px){.side{display:flex}}
+.side h2{font-size:36px;line-height:1.25;font-weight:800;margin:0 0 14px}
+.side p{color:var(--muted);max-width:420px}
+.pts{list-style:none;display:grid;gap:12px;margin-top:26px}
+.pts li{display:flex;gap:12px;align-items:center;color:#dbe7f7}.pts i{color:var(--accent)}
+.main{display:grid;place-items:center;padding:28px 20px}
+.box{width:100%;max-width:410px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+h1{font-size:28px;font-weight:800;margin-bottom:6px}.hint{color:var(--muted);margin-bottom:22px;font-size:14.5px}
+.f{display:grid;gap:15px}
+label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--txt);font:400 15px 'Cairo',system-ui,sans-serif}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+#go{width:100%;justify-content:center;padding:13px;font-size:15px;margin-top:4px}
+#go:disabled{opacity:.6;cursor:wait}
+#msg{min-height:22px;font-size:13.5px;margin-top:12px;text-align:center}
+.sw{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
+.sw button{background:none;border:0;color:var(--accent);font:600 14px 'Cairo',system-ui,sans-serif;cursor:pointer}
+#signupOnly{display:none;gap:15px}
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1 id="title">تسجيل الدخول إلى Kargo</h1>
-    <p class="sub">Kargo — Smart B2B Supply Chain</p>
-    <label>البريد الإلكتروني / Email <input id="email" type="email" autocomplete="email" required></label>
-    <label>كلمة المرور / Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
-    <div id="signupOnly" hidden style="display:none;flex-direction:column;gap:14px">
-      <label>نوع الحساب / Account type
-        <select id="role"><option value="cafe">كافيه / Cafe</option><option value="merchant">مورد / Supplier</option></select>
-      </label>
-      <label>اسم المنشأة / Business name <input id="org" type="text" maxlength="100"></label>
-    </div>
-    <button id="go">دخول / Login</button>
-    <button class="link" id="toggle" type="button">ليس لديك حساب؟ سجّل الآن / Create account</button>
-    <div id="msg" role="alert"></div>
+<aside class="side">
+  <a href="index.html" class="brand"><i class="fa-solid fa-cube"></i>Kargo</a>
+  <div>
+    <h2 data-i="sh">توريد أذكى للكافيهات والموردين</h2>
+    <p data-i="sp">اطلب، تتبّع، وسدّد من مكان واحد.</p>
+    <ul class="pts">
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">تتبّع الطلبات لحظة بلحظة</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">محفظة Kargo ومعاملات واضحة</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">بياناتك خاصة بك فقط</span></li>
+    </ul>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="kargo.js"></script>
-  <script>
-    let signup = false;
-    const $ = id => document.getElementById(id);
-    const say = (t, ok) => { $('msg').textContent = t; $('msg').style.color = ok ? 'var(--ok)' : 'var(--danger)'; };
-    $('toggle').onclick = () => {
-      signup = !signup;
-      $('signupOnly').style.display = signup ? 'flex' : 'none';
-      $('go').textContent = signup ? 'إنشاء حساب / Sign up' : 'دخول / Login';
-      $('password').autocomplete = signup ? 'new-password' : 'current-password';
-      say('');
-    };
-    async function redirectByRole() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
-      const { data: p } = await sb.from('profiles').select('role').eq('id', session.user.id).single();   // admins can read every profile
-      if (p && HOME[p.role]) location.replace(HOME[p.role]);
+  <small style="color:var(--muted)">&copy; 2026 Kargo</small>
+</aside>
+<main class="main"><div class="box">
+  <div class="top">
+    <a href="index.html" class="brand" style="font-size:18px"><i class="fa-solid fa-cube"></i>Kargo</a>
+    <button class="btn" id="lang" type="button" style="padding:8px 14px"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button>
+  </div>
+  <h1 id="ttl" data-i="t_in">أهلاً بعودتك</h1>
+  <p class="hint" id="hnt" data-i="h_in">سجّل الدخول للمتابعة إلى لوحتك.</p>
+  <div class="f">
+    <label><span data-i="email">البريد الإلكتروني</span><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr"></label>
+    <label><span data-i="pass">كلمة المرور</span><input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+    <div id="signupOnly">
+      <label><span data-i="role">نوع الحساب</span><select id="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد</option></select></label>
+      <label><span data-i="org">اسم المنشأة</span><input id="org" type="text" maxlength="100"></label>
+    </div>
+    <button class="btn btn-primary" id="go" type="button" data-i="b_in">دخول</button>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="sw"><span id="swq" data-i="q_in">ليس لديك حساب؟</span> <button id="toggle" type="button" data-i="sw_in">إنشاء حساب</button></div>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="kargo.js"></script>
+<script>
+const D={ar:{sh:"توريد أذكى للكافيهات والموردين",sp:"اطلب، تتبّع، وسدّد من مكان واحد.",p1:"تتبّع الطلبات لحظة بلحظة",p2:"محفظة Kargo ومعاملات واضحة",p3:"بياناتك خاصة بك فقط",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
+ t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"دخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
+ t_up:"أنشئ حسابك",h_up:"ابدأ مع Kargo في دقيقة.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا"},
+en:{sh:"Smarter supply for cafes and suppliers",sp:"Order, track, and pay from one place.",p1:"Track orders in real time",p2:"Kargo Wallet with clear transactions",p3:"Your data stays yours only",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
+ t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
+ t_up:"Create your account",h_up:"Get started with Kargo in a minute.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later"}};
+let L='ar',signup=false;
+try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
+const $=id=>document.getElementById(id);
+const t=k=>D[L][k];
+function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('langTxt').textContent=t('langTxt');
+ const s=signup?'up':'in';
+ $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);$('go').textContent=t('b_'+s);$('swq').textContent=t('q_'+s);$('toggle').textContent=t('sw_'+s);
+ $('signupOnly').style.display=signup?'grid':'none';$('password').autocomplete=signup?'new-password':'current-password';
+ document.title='Kargo | '+t('t_'+s)}
+const say=(k,ok)=>{$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--danger)'};
+$('lang').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
+$('toggle').onclick=()=>{signup=!signup;say('');apply()};
+async function redirectByRole(){
+  const{data:{session}}=await sb.auth.getSession();if(!session)return;
+  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).single();   // admins can read every profile
+  if(p&&HOME[p.role])location.replace(HOME[p.role])}
+$('go').onclick=async()=>{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
+  if(password.length<8)return say('short');
+  $('go').disabled=true;say('');
+  try{
+    if(signup){
+      const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:new URL('login.html',location.href).href,data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
+      if(error){$('msg').textContent=error.status===429?t('wait'):error.message;$('msg').style.color='var(--danger)';return}
+      if(!data.session)return say('check',true)
+    }else{
+      const{error}=await sb.auth.signInWithPassword({email,password});
+      if(error)return say(error.status===429?'wait':'bad_login')
     }
-    $('go').onclick = async () => {
-      const email = $('email').value.trim(), password = $('password').value;
-      if (!/^\S+@\S+\.\S+$/.test(email)) return say('بريد إلكتروني غير صالح / Invalid email');
-      if (password.length < 8) return say('كلمة المرور 8 أحرف على الأقل / Password must be 8+ characters');
-      $('go').disabled = true;
-      try {
-        if (signup) {
-          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL('login.html', location.href).href, data: { role: $('role').value, org_name: $('org').value.trim().slice(0, 100) } } });
-          if (error) return say(error.message);
-          if (!data.session) return say('تحقق من بريدك لتأكيد الحساب / Check your email to confirm your account', true);
-        } else {
-          const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) return say('بيانات الدخول غير صحيحة / Invalid email or password');
-        }
-        await redirectByRole();
-      } finally { $('go').disabled = false; }
-    };
-    sb.auth.getSession().then(({ data }) => { if (data.session) redirectByRole(); });
-  </script>
+    await redirectByRole()
+  }finally{$('go').disabled=false}
+};
+['email','password','org'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()}));
+sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()});
+apply();
+</script>
 </body>
 </html>
