@@ -13,3 +13,9 @@ function toast(m,bad){const e=$('toast');e.textContent=m;e.style.borderColor=bad
 const NEXT={New:'Preparing',Preparing:'Shipped',Shipped:'Delivered'};
 function row(tb,cells){const tr=el('tr');cells.forEach(c=>{const td=el('td');if(c instanceof Node)td.appendChild(c);else td.textContent=c;tr.appendChild(td)});tb.appendChild(tr);return tr}
 const SHELL=(sub)=>`<header class="top"><div style="display:flex;align-items:center"><a href="index.html" class="brand" style="font-size:19px"><i class="fa-solid fa-cube"></i>Kargo</a><span class="who" id="who"></span></div><div class="top-actions"><button class="btn" id="lang" type="button"><i class="fa-solid fa-globe"></i> <span id="langTxt"></span></button></div></header>`;
+
+function chart(id,type,labels,data,label,color){const c=$(id);if(!c||!window.Chart)return;if(c._c)c._c.destroy();
+ Chart.defaults.color='#9fb0c8';Chart.defaults.font.family='Cairo,system-ui,sans-serif';
+ c._c=new Chart(c,{type,data:{labels,datasets:[{label,data,borderColor:color||'#38bdf8',backgroundColor:(color||'#38bdf8')+'66',borderRadius:6,tension:.35,fill:type==='line'}]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#22304a'}}}}})}
+const cover=d=>d==null?'—':d<3?'bad':d<7?'warn':'ok';

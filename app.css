@@ -36,3 +36,14 @@ input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bor
 input:focus{outline:none;border-color:var(--accent)}
 .sm{padding:6px 12px;font-size:12.5px}.empty{color:var(--muted);text-align:center;padding:26px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9;background:var(--card);border:1px solid var(--accent);padding:11px 18px;border-radius:12px;font-size:14px;display:none}
+
+.cols{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:980px){.cols.two{grid-template-columns:1.4fr 1fr}}
+.chartbox{position:relative;height:240px}
+.pill.bad{color:var(--danger);border-color:var(--danger)}.pill.warn{color:#fbbf24;border-color:#fbbf24}.pill.ok{color:var(--ok);border-color:var(--ok)}
+.up{color:var(--ok)}.down{color:var(--danger)}.hint{color:var(--muted);font-size:13px;margin:-6px 0 12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head h2{margin:30px 0 14px}
+select{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--txt);font:400 14px 'Cairo',system-ui,sans-serif;width:100%}
+.rc{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:10px}.rc b{display:block;margin-bottom:6px}
+.chip{display:inline-flex;gap:8px;align-items:center;margin:3px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--border);font-size:12.5px}
+.chip button{background:none;border:0;color:var(--danger);cursor:pointer;font-size:14px}
+@media(max-width:640px){main{padding:18px 12px 60px}.top{padding:10px 12px}.top .who{display:none}.kpi b{font-size:22px}th,td{padding:9px 7px;font-size:13px}}

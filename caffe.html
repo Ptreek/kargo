@@ -8,39 +8,73 @@
 <body><div id="shell"></div>
 <main>
  <div class="kpis"><div class="kpi"><small data-i="k_open">طلبات جارية</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_del">طلبات مستلمة</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_sp">إجمالي المشتريات (ج.م)</small><b id="k3">–</b></div></div>
+ <h2 class="head"><span><i class="fa-solid fa-chart-line"></i> <span data-i="sug">اقتراحات الطلب الذكية</span></span><button class="btn btn-primary sm" id="addall" type="button" data-i="addall">أضف كل الاقتراحات للسلة</button></h2>
+ <p class="hint" data-i="sug_h">من الاستهلاك الفعلي (الكاشير × الوصفات) خلال 14 يوم. الكمية المقترحة تغطي 7 أيام + مخزون أمان.</p>
+ <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر لديك</th><th data-i="avg">متوسط/يوم</th><th data-i="tr">الاتجاه</th><th data-i="dc">أيام التغطية</th><th data-i="sg">المقترح</th><th></th></tr></thead><tbody id="ins"></tbody></table></div>
+ <div class="panel"><b data-i="cov_t">أيام التغطية لكل خامة</b><div class="chartbox"><canvas id="ch"></canvas></div></div></div>
  <h2><i class="fa-solid fa-store"></i><span data-i="cat">كتالوج الموردين</span></h2>
  <div class="pgrid" id="cat"></div>
  <div class="cart" id="cart" style="display:none"><div><b id="cn"></b> <span id="ct" style="color:var(--accent);font-weight:800"></span></div><button class="btn btn-primary" id="buy" type="button" data-i="order">إرسال الطلب</button></div>
+ <h2><i class="fa-solid fa-mug-hot"></i><span data-i="rec">المنيو والوصفات</span></h2>
+ <p class="hint" data-i="rec_h">عرّف كل مشروب وما يستهلكه من خامات الموردين. الكاشير يربط المبيعات بهذه الوصفات.</p>
+ <div class="cols two"><div class="panel"><div class="form"><label><span data-i="mi">اسم الصنف (نفس اسمه في الكاشير)</span><input id="mn" maxlength="80"></label><button class="btn btn-primary" id="addm" type="button" data-i="addm">إضافة صنف</button></div>
+ <div class="form" style="margin-top:12px"><label><span data-i="mi2">الصنف</span><select id="ms"></select></label><label><span data-i="mat">الخامة</span><select id="ps"></select></label><label><span data-i="qty">الكمية لكل وحدة</span><input id="rq" type="number" min="0.001" step="0.001"></label><button class="btn" id="addr" type="button" data-i="addr">إضافة مكوّن</button></div></div>
+ <div class="panel" id="recipes"></div></div>
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="mine">طلباتي</span></h2>
  <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th></tr></thead><tbody id="ord"></tbody></table></div>
 </main><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
 <script src="kargo.js"></script><script src="ui.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',cat:'كتالوج الموردين',order:'إرسال الطلب',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف'},
-en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',cat:'Supplier catalog',order:'Place order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items'}};
-const t=k=>(D[L]&&D[L][k])||k;let cat=[],orders=[],cart={};
+const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',cat:'كتالوج الموردين',order:'إرسال الطلب',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',sug:'اقتراحات الطلب الذكية',addall:'أضف كل الاقتراحات للسلة',sug_h:'من الاستهلاك الفعلي (الكاشير × الوصفات) خلال 14 يوم. الكمية المقترحة تغطي 7 أيام + مخزون أمان.',mat:'الخامة',sup:'المورد',oh:'المتوفر لديك',avg:'متوسط/يوم',tr:'الاتجاه',dc:'أيام التغطية',sg:'المقترح',cov_t:'أيام التغطية لكل خامة',rec:'المنيو والوصفات',rec_h:'عرّف كل مشروب وما يستهلكه من خامات الموردين. الكاشير يربط المبيعات بهذه الوصفات.',mi:'اسم الصنف (نفس اسمه في الكاشير)',mi2:'الصنف',qty:'الكمية لكل وحدة',addm:'إضافة صنف',addr:'إضافة مكوّن',add:'أضف',nosug:'لا توجد بيانات استهلاك بعد — اربط الكاشير بـ cashier_sync.py',norec:'لا توجد وصفات بعد',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف'},
+en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',cat:'Supplier catalog',order:'Place order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',sug:'Smart order suggestions',addall:'Add all suggestions to cart',sug_h:'Based on real usage (cashier × recipes) over 14 days. The suggested quantity covers 7 days plus safety stock.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define each drink and the supplier materials it uses. The cashier link maps sales onto these recipes.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items'}};
+const t=k=>(D[L]&&D[L][k])||k;let cat=[],orders=[],cart={},ins=[],menu=[],uid=null;
 function render(){
   const g=$('cat');g.replaceChildren();
   if(!cat.length)g.appendChild(el('div','empty',t('none')));
-  cat.forEach(p=>{const c=el('div','pc');c.append(el('h3','',L==='ar'?p.name_ar:p.name_en),el('div','s',p.supplier+' · '+p.stock+' '+t('inst')),el('div','pr',egp(p.price)+' ج.م'));
+  cat.forEach(p=>{const c=el('div','pc');c.append(el('h3','',L==='ar'?p.name_ar:p.name_en),el('div','s',p.supplier+' · '+(p.stock>0?p.stock+' '+t('inst'):'—')),el('div','pr',egp(p.price)+' ج.م'));
     const m=el('div','m'),q=el('div','q'),n=el('b','',cart[p.id]||0),mn=el('button','','−'),pl=el('button','','+');
     mn.type=pl.type='button';mn.onclick=()=>{set(p,-1)};pl.onclick=()=>{set(p,1)};q.append(mn,n,pl);m.appendChild(q);c.appendChild(m);g.appendChild(c)});
   const lines=cat.filter(p=>cart[p.id]),tot=lines.reduce((a,p)=>a+p.price*cart[p.id],0),cnt=lines.reduce((a,p)=>a+cart[p.id],0);
   $('cart').style.display=cnt?'flex':'none';$('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=egp(tot)+' ج.م';
   const b=$('ord');b.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=5;tr.appendChild(td);b.appendChild(tr)}
   orders.forEach(o=>row(b,['PO-'+o.code_no,o.items.length>46?o.items.slice(0,46)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB')]));
+  renderIns();renderRec();
   $('k1').textContent=orders.filter(o=>o.status!=='Delivered').length;
   const d=orders.filter(o=>o.status==='Delivered');$('k2').textContent=d.length;$('k3').textContent=egp(orders.reduce((a,o)=>a+Number(o.value),0));
 }
 function set(p,d){const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));if(v)cart[p.id]=v;else delete cart[p.id];render()}
+
+function renderIns(){
+  const b=$('ins');b.replaceChildren();
+  if(!ins.length){const tr=el('tr'),td=el('td','empty',t('nosug'));td.colSpan=8;tr.appendChild(td);b.appendChild(tr)}
+  ins.forEach(r=>{const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;oh.style.width='84px';
+    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock').upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});if(error)return toast(error.message,true);load()};
+    const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',(r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
+    const s=Math.min(r.suggested_qty,r.supplier_stock),a=el('button','btn btn-primary sm',t('add')+' '+s);a.type='button';a.disabled=!s;a.onclick=()=>{cart[r.product_id]=s;render()};
+    row(b,[L==='ar'?r.name_ar:r.name_en,r.supplier,oh,r.avg_daily,tr,el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),r.suggested_qty+(r.suggested_qty>r.supplier_stock?' ('+r.supplier_stock+')':''),a])});
+  const top=ins.slice(0,8);chart('ch','bar',top.map(r=>L==='ar'?r.name_ar:r.name_en),top.map(r=>r.days_cover||0),t('dc'),'#38bdf8')}
+function renderRec(){
+  const ms=$('ms'),ps=$('ps'),keep=ms.value;ms.replaceChildren();ps.replaceChildren();
+  menu.forEach(m=>{const o=el('option','',m.item_name);o.value=m.id;ms.appendChild(o)});if(keep)ms.value=keep;
+  cat.forEach(p=>{const o=el('option','',(L==='ar'?p.name_ar:p.name_en)+' — '+p.supplier);o.value=p.id;ps.appendChild(o)});
+  const r=$('recipes');r.replaceChildren();if(!menu.length)r.appendChild(el('div','empty',t('norec')));
+  menu.forEach(m=>{const d=el('div','rc');d.appendChild(el('b','',m.item_name));
+    (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id),c=el('span','chip',(p?(L==='ar'?p.name_ar:p.name_en):'?')+' × '+i.quantity),x=el('button','','×');x.type='button';
+      x.onclick=async()=>{const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);if(error)return toast(error.message,true);load()};c.appendChild(x);d.appendChild(c)});
+    r.appendChild(d)})}
+$('addm').onclick=async()=>{const n=$('mn').value.trim();if(!n)return;const{error}=await sb.from('menu_items').insert({item_name:n});if(error)return toast(error.message,true);$('mn').value='';load()};
+$('addr').onclick=async()=>{const q=parseFloat($('rq').value);if(!$('ms').value||!$('ps').value||!(q>0))return;
+  const{error}=await sb.from('recipe_ingredients').insert({menu_item_id:$('ms').value,material_id:$('ps').value,quantity:q});if(error)return toast(error.message,true);$('rq').value='';load()};
+$('addall').onclick=()=>{ins.forEach(r=>{const s=Math.min(r.suggested_qty,r.supplier_stock);if(s)cart[r.product_id]=s});render()};
 async function load(){
-  const[c,o]=await Promise.all([sb.from('catalog').select('*').order('name_en'),sb.from('orders').select('code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100)]);
-  if(c.error||o.error)return toast((c.error||o.error).message,true);cat=c.data;orders=o.data;render()}
+  const[c,o,i,m]=await Promise.all([sb.from('catalog').select('*').order('name_en'),sb.from('orders').select('code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.rpc('cafe_insights'),sb.from('menu_items').select('id,item_name,recipe_ingredients(id,material_id,quantity)').order('created_at')]);
+  const e=c.error||o.error||i.error||m.error;if(e)return toast(e.message,true);cat=c.data;orders=o.data;ins=i.data;menu=m.data;render()}
 $('buy').onclick=async()=>{
   $('buy').disabled=true;const by={};cat.filter(p=>cart[p.id]).forEach(p=>(by[p.merchant_id]=by[p.merchant_id]||[]).push({id:p.id,qty:cart[p.id]}));
   try{for(const m in by){const{error}=await sb.rpc('place_order',{p_merchant:m,p_items:by[m]});if(error)throw error}
    cart={};toast(t('sent'))}catch(e){toast(e.message,true)}finally{$('buy').disabled=false;load()}};
-requireAuth('cafe').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';load()});
+requireAuth('cafe').then(async p=>{uid=(await sb.auth.getSession()).data.session.user.id;i18n(D,render);$('who').textContent=p.org_name||'';load()});
 </script></body></html>

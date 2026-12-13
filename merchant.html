@@ -10,6 +10,10 @@
  <div class="kpis"><div class="kpi"><small data-i="k_new">طلبات جديدة</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_rev">إيرادات (ج.م)</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_pr">المنتجات</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_low">مخزون منخفض</small><b id="k4">–</b></div></div>
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="ords">الطلبات الواردة</span></h2>
  <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <h2><i class="fa-solid fa-chart-line"></i><span data-i="dem">توقع الطلب من الكافيهات</span></h2>
+ <p class="hint" data-i="dem_h">مجمَّع من استهلاك الكافيهات الفعلي (دون كشف هويتها). الكمية المقترحة تغطي 14 يوم.</p>
+ <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="name">الاسم</th><th data-i="stock">المخزون</th><th data-i="cafes">كافيهات</th><th data-i="cd">طلب يومي</th><th data-i="dl">أيام المخزون</th><th data-i="o30">طُلب (30 يوم)</th><th data-i="rs">أعد التخزين</th></tr></thead><tbody id="dem"></tbody></table></div>
+ <div class="panel"><b data-i="dl">أيام المخزون</b><div class="chartbox"><canvas id="ch"></canvas></div></div></div>
  <h2><i class="fa-solid fa-boxes-stacked"></i><span data-i="prods">منتجاتي</span></h2>
  <div class="panel"><div class="form">
   <label><span data-i="sku">الكود</span><input id="sku" maxlength="20" dir="ltr"></label><label><span data-i="nar">الاسم عربي</span><input id="nar" maxlength="80"></label><label><span data-i="nen">الاسم إنجليزي</span><input id="nen" maxlength="80" dir="ltr"></label>
@@ -19,12 +23,13 @@
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
 <script src="kargo.js"></script><script src="ui.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',name:'الاسم',mg:'الهامش',restock:'تزويد المخزون',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',noo:'لا توجد طلبات بعد',nop:'أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة'},
-en:{k_new:'New orders',k_rev:'Revenue (EGP)',k_pr:'Products',k_low:'Low stock',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',name:'Name',mg:'Margin',restock:'Restock',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',noo:'No orders yet',nop:'Add your first product',saved:'Saved',bad:'Check the values: price must not be below cost'}};
-const t=k=>(D[L]&&D[L][k])||k;let orders=[],prods=[];
+const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',name:'الاسم',mg:'الهامش',restock:'تزويد المخزون',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',dem:'توقع الطلب من الكافيهات',dem_h:'مجمَّع من استهلاك الكافيهات الفعلي (دون كشف هويتها). الكمية المقترحة تغطي 14 يوم.',cafes:'كافيهات',cd:'طلب يومي',dl:'أيام المخزون',o30:'طُلب (30 يوم)',rs:'أعد التخزين',nod:'لا توجد بيانات استهلاك بعد',noo:'لا توجد طلبات بعد',nop:'أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة'},
+en:{k_new:'New orders',k_rev:'Revenue (EGP)',k_pr:'Products',k_low:'Low stock',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',name:'Name',mg:'Margin',restock:'Restock',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',dem:'Demand forecast from cafes',dem_h:'Aggregated from real cafe usage (cafes stay anonymous). Suggested restock covers 14 days.',cafes:'Cafes',cd:'Daily demand',dl:'Days of stock',o30:'Ordered (30d)',rs:'Restock',nod:'No cafe usage data yet',noo:'No orders yet',nop:'Add your first product',saved:'Saved',bad:'Check the values: price must not be below cost'}};
+const t=k=>(D[L]&&D[L][k])||k;let orders=[],prods=[],dem=[];
 function render(){
   const ob=$('ord');ob.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=6;tr.appendChild(td);ob.appendChild(tr)}
   orders.forEach(o=>{const a=NEXT[o.status]?el('button','btn btn-primary sm','→ '+t(NEXT[o.status])):'';
@@ -35,12 +40,15 @@ function render(){
     b.onclick=async()=>{const{error}=await sb.rpc('add_stock',{p_product:p.id,p_qty:parseInt(i.value,10)||0});if(error)return toast(error.message,true);toast(t('saved'));load()};
     const w=el('div','q');w.append(i,b);
     row(pb,[p.sku,L==='ar'?p.name_ar:p.name_en,p.stock,egp(p.cost),egp(p.price),egp(p.price-p.cost),w])});
+  const db=$('dem');db.replaceChildren();if(!dem.length){const tr=el('tr'),td=el('td','empty',t('nod'));td.colSpan=7;tr.appendChild(td);db.appendChild(tr)}
+  dem.forEach(d=>row(db,[L==='ar'?d.name_ar:d.name_en,d.stock,d.cafes,d.cafe_daily,el('span','pill '+cover(d.days_left),d.days_left==null?'—':d.days_left+'d'),d.ordered_30d,d.restock_qty?el('b','up','+'+d.restock_qty):'—']));
+  const tp=dem.filter(d=>d.days_left!=null).slice(0,8);chart('ch','bar',tp.map(d=>L==='ar'?d.name_ar:d.name_en),tp.map(d=>d.days_left),t('dl'),'#a78bfa');
   $('k1').textContent=orders.filter(o=>o.status==='New').length;
   $('k2').textContent=egp(orders.filter(o=>o.status==='Delivered').reduce((a,o)=>a+Number(o.value),0));
   $('k3').textContent=prods.length;$('k4').textContent=prods.filter(p=>p.stock<10).length}
 async function load(){
-  const[o,p]=await Promise.all([sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price').order('created_at',{ascending:false})]);
-  if(o.error||p.error)return toast((o.error||p.error).message,true);orders=o.data;prods=p.data;render()}
+  const[o,p,dm]=await Promise.all([sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price').order('created_at',{ascending:false}),sb.rpc('merchant_demand')]);
+  const e=o.error||p.error||dm.error;if(e)return toast(e.message,true);orders=o.data;prods=p.data;dem=dm.data;render()}
 $('add').onclick=async()=>{
   const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),stock:parseInt($('stock').value,10)||0,cost:parseFloat($('cost').value),price:parseFloat($('price').value)};
   if(!r.sku||!r.name_ar||!r.name_en||isNaN(r.cost)||isNaN(r.price)||r.price<r.cost)return toast(t('bad'),true);
