@@ -1,5 +1,5 @@
 // Shared Supabase client + auth guard. Load AFTER the supabase-js CDN script.
-// Only the publishable key lives here; security comes from Row Level Security (supabase/schema.sql).
+// Only the publishable key lives here; security comes from Row Level Security (root schema.sql).
 const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);

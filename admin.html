@@ -23,8 +23,8 @@
 <script src="kargo.js"></script><script src="ui.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_c:'كافيهات',k_m:'موردون',k_o:'الطلبات',k_v:'قيمة الطلبات (ج.م)',k_p:'المنتجات',ords:'كل الطلبات',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',acc:'الحسابات',biz:'المنشأة',role:'النوع',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr30:'الطلبات يوميًا (30 يوم)',tp:'الأكثر طلبًا',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',sup:'المورد',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا'},
-en:{k_c:'Cafes',k_m:'Suppliers',k_o:'Orders',k_v:'Orders value (EGP)',k_p:'Products',ords:'All orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',acc:'Accounts',biz:'Business',role:'Role',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr30:'Orders per day (30 days)',tp:'Top ordered products',risk:'Stock-out risk (under 3 days)',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now'}};
+const D={ar:{k_c:'كافيهات',k_m:'موردون',k_o:'الطلبات',k_v:'قيمة الطلبات (ج.م)',k_p:'المنتجات',ords:'كل الطلبات',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',acc:'الحسابات',biz:'المنشأة',role:'النوع',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr30:'الطلبات يوميًا (30 يوم)',tp:'الأكثر طلبًا',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',sup:'المورد',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا'},
+en:{k_c:'Cafes',k_m:'Suppliers',k_o:'Orders',k_v:'Orders value (EGP)',k_p:'Products',ords:'All orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',acc:'Accounts',biz:'Business',role:'Role',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr30:'Orders per day (30 days)',tp:'Top ordered products',risk:'Stock-out risk (under 3 days)',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now'}};
 const t=k=>(D[L]&&D[L][k])||k;let data=null;
 function render(){if(!data)return;const{pr,od,pc}=data;
   $('k1').textContent=pr.filter(u=>u.role==='cafe').length;$('k2').textContent=pr.filter(u=>u.role==='merchant').length;
@@ -42,7 +42,11 @@ function render(){if(!data)return;const{pr,od,pc}=data;
     row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a])});
   const ub=$('usr');ub.replaceChildren();pr.forEach(u=>row(ub,[u.org_name||'—',t(u.role==='cafe'?'cafe_r':u.role),new Date(u.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB')]))}
 async function load(){
-  const[p,o,c,it,rk]=await Promise.all([sb.from('profiles').select('role,org_name,created_at').order('created_at',{ascending:false}),sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(200),sb.from('products').select('id',{count:'exact',head:true}),sb.from('order_items').select('qty,products(name_ar,name_en)').limit(2000),sb.rpc('admin_risk')]);
-  const e=p.error||o.error||c.error||it.error||rk.error;if(e)return toast(e.message,true);data={pr:p.data,od:o.data,pc:c.count||0,it:it.data,rk:rk.data};render()}
+  const[p,o,c,it,rk]=await Promise.allSettled([sb.from('profiles').select('role,org_name,created_at').order('created_at',{ascending:false}),sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(200),sb.from('products').select('id',{count:'exact',head:true}),sb.from('order_items').select('qty,products(name_ar,name_en)').limit(2000),sb.rpc('admin_risk')]);
+  const ok=r=>r.status==='fulfilled'&&!r.value.error;
+  const val=(r,d)=>ok(r)?r.value.data:d;
+  data={pr:val(p,[]),od:val(o,[]),pc:ok(c)?(c.value.count||0):0,it:val(it,[]),rk:val(rk,[])};render();
+  const bad=[p,o,c,it,rk].find(r=>!ok(r));
+  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
 requireAuth('admin').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';load()});
 </script></body></html>
