@@ -41,7 +41,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <p data-i="sp">اطلب، تتبّع، وسدّد من مكان واحد.</p>
     <ul class="pts">
       <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">تتبّع الطلبات لحظة بلحظة</span></li>
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">محفظة Kargo ومعاملات واضحة</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">اقتراحات طلب ذكية من استهلاكك الفعلي</span></li>
       <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">بياناتك خاصة بك فقط</span></li>
     </ul>
   </div>
@@ -64,20 +64,21 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <button class="btn btn-primary" id="go" type="button" data-i="b_in">دخول</button>
   </div>
   <div id="msg" role="status" aria-live="polite"></div>
+  <div class="sw" id="forgotWrap"><button id="forgot" type="button" data-i="forgot">نسيت كلمة المرور؟</button></div>
   <div class="sw"><span id="swq" data-i="q_in">ليس لديك حساب؟</span> <button id="toggle" type="button" data-i="sw_in">إنشاء حساب</button></div>
 </div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="kargo.js"></script>
 <script>
-const D={ar:{sh:"توريد أذكى للكافيهات والموردين",sp:"اطلب، تتبّع، وسدّد من مكان واحد.",p1:"تتبّع الطلبات لحظة بلحظة",p2:"محفظة Kargo ومعاملات واضحة",p3:"بياناتك خاصة بك فقط",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
+const D={ar:{sh:"توريد أذكى للكافيهات والموردين",sp:"اطلب وتتبّع من مكان واحد.",p1:"تتبّع الطلبات لحظة بلحظة",p2:"اقتراحات طلب ذكية من استهلاكك الفعلي",p3:"بياناتك خاصة بك فقط",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"دخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
  t_up:"أنشئ حسابك",h_up:"ابدأ مع Kargo في دقيقة.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
- bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا"},
-en:{sh:"Smarter supply for cafes and suppliers",sp:"Order, track, and pay from one place.",p1:"Track orders in real time",p2:"Kargo Wallet with clear transactions",p3:"Your data stays yours only",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم"},
+en:{sh:"Smarter supply for cafes and suppliers",sp:"Order and track from one place.",p1:"Track orders in real time",p2:"Smart order suggestions from your real usage",p3:"Your data stays yours only",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
  t_up:"Create your account",h_up:"Get started with Kargo in a minute.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
- bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later"}};
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support"}};
 let L='ar',signup=false;
 try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
 const $=id=>document.getElementById(id);
@@ -87,15 +88,20 @@ function apply(){document.documentElement.lang=L;document.documentElement.dir=L=
  $('langTxt').textContent=t('langTxt');
  const s=signup?'up':'in';
  $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);$('go').textContent=t('b_'+s);$('swq').textContent=t('q_'+s);$('toggle').textContent=t('sw_'+s);
- $('signupOnly').style.display=signup?'grid':'none';$('password').autocomplete=signup?'new-password':'current-password';
+ $('signupOnly').style.display=signup?'grid':'none';$('forgotWrap').style.display=signup?'none':'block';$('password').autocomplete=signup?'new-password':'current-password';
  document.title='Kargo | '+t('t_'+s)}
 const say=(k,ok)=>{$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--danger)'};
+$('forgot').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
+  await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('login.html',location.href).href});
+  say('reset_sent',true)};
 $('lang').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
 $('toggle').onclick=()=>{signup=!signup;say('');apply()};
 async function redirectByRole(){
   const{data:{session}}=await sb.auth.getSession();if(!session)return;
-  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).single();   // admins can read every profile
-  if(p&&HOME[p.role])location.replace(HOME[p.role])}
+  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();   // admins can read every profile
+  if(p&&HOME[p.role])location.replace(HOME[p.role]);else say('no_profile')}
 $('go').onclick=async()=>{
   const email=$('email').value.trim(),password=$('password').value;
   if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
@@ -104,7 +110,7 @@ $('go').onclick=async()=>{
   try{
     if(signup){
       const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:new URL('login.html',location.href).href,data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
-      if(error){$('msg').textContent=error.status===429?t('wait'):error.message;$('msg').style.color='var(--danger)';return}
+      if(error)return say(error.status===429?'wait':'bad_signup')
       if(!data.session)return say('check',true)
     }else{
       const{error}=await sb.auth.signInWithPassword({email,password});

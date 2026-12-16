@@ -9,7 +9,7 @@
 <main>
  <div class="kpis"><div class="kpi"><small data-i="k_new">طلبات جديدة</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_rev">إيرادات (ج.م)</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_pr">المنتجات</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_low">مخزون منخفض</small><b id="k4">–</b></div></div>
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="ords">الطلبات الواردة</span></h2>
- <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th></th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
  <h2><i class="fa-solid fa-chart-line"></i><span data-i="dem">توقع الطلب من الكافيهات</span></h2>
  <p class="hint" data-i="dem_h">مجمَّع من استهلاك الكافيهات الفعلي (دون كشف هويتها). الكمية المقترحة تغطي 14 يوم.</p>
  <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="name">الاسم</th><th data-i="stock">المخزون</th><th data-i="cafes">كافيهات</th><th data-i="cd">طلب يومي</th><th data-i="dl">أيام المخزون</th><th data-i="o30">طُلب (30 يوم)</th><th data-i="rs">أعد التخزين</th></tr></thead><tbody id="dem"></tbody></table></div>
@@ -27,14 +27,16 @@
 <script src="kargo.js"></script><script src="ui.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',name:'الاسم',mg:'الهامش',restock:'تزويد المخزون',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',dem:'توقع الطلب من الكافيهات',dem_h:'مجمَّع من استهلاك الكافيهات الفعلي (دون كشف هويتها). الكمية المقترحة تغطي 14 يوم.',cafes:'كافيهات',cd:'طلب يومي',dl:'أيام المخزون',o30:'طُلب (30 يوم)',rs:'أعد التخزين',nod:'لا توجد بيانات استهلاك بعد',noo:'لا توجد طلبات بعد',nop:'أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة'},
-en:{k_new:'New orders',k_rev:'Revenue (EGP)',k_pr:'Products',k_low:'Low stock',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',name:'Name',mg:'Margin',restock:'Restock',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',dem:'Demand forecast from cafes',dem_h:'Aggregated from real cafe usage (cafes stay anonymous). Suggested restock covers 14 days.',cafes:'Cafes',cd:'Daily demand',dl:'Days of stock',o30:'Ordered (30d)',rs:'Restock',nod:'No cafe usage data yet',noo:'No orders yet',nop:'Add your first product',saved:'Saved',bad:'Check the values: price must not be below cost'}};
+const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',name:'الاسم',mg:'الهامش',restock:'تزويد المخزون',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',dem:'توقع الطلب من الكافيهات',dem_h:'مجمَّع من استهلاك الكافيهات الفعلي (دون كشف هويتها). الكمية المقترحة تغطي 14 يوم.',cafes:'كافيهات',cd:'طلب يومي',dl:'أيام المخزون',o30:'طُلب (30 يوم)',rs:'أعد التخزين',nod:'لا توجد بيانات استهلاك بعد',noo:'لا توجد طلبات بعد',nop:'أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة'},
+en:{k_new:'New orders',k_rev:'Revenue (EGP)',k_pr:'Products',k_low:'Low stock',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',name:'Name',mg:'Margin',restock:'Restock',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',dem:'Demand forecast from cafes',dem_h:'Aggregated from real cafe usage (cafes stay anonymous). Suggested restock covers 14 days.',cafes:'Cafes',cd:'Daily demand',dl:'Days of stock',o30:'Ordered (30d)',rs:'Restock',nod:'No cafe usage data yet',noo:'No orders yet',nop:'Add your first product',saved:'Saved',bad:'Check the values: price must not be below cost'}};
 const t=k=>(D[L]&&D[L][k])||k;let orders=[],prods=[],dem=[];
 function render(){
-  const ob=$('ord');ob.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=6;tr.appendChild(td);ob.appendChild(tr)}
+  const ob=$('ord');ob.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=7;tr.appendChild(td);ob.appendChild(tr)}
   orders.forEach(o=>{const a=NEXT[o.status]?el('button','btn btn-primary sm','→ '+t(NEXT[o.status])):'';
     if(a){a.type='button';a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);if(error)return toast(error.message,true);toast(t('saved'));load()}}
-    row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a])});
+    let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
+      x.onclick=async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});if(error)return toast(error.message,true);toast(t('saved'));load()}}
+    row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a,x])});
   const pb=$('prod');pb.replaceChildren();if(!prods.length){const tr=el('tr'),td=el('td','empty',t('nop'));td.colSpan=7;tr.appendChild(td);pb.appendChild(tr)}
   prods.forEach(p=>{const i=el('input');i.type='number';i.min=1;i.value=10;i.style.width='80px';const b=el('button','btn sm','+');b.type='button';
     b.onclick=async()=>{const{error}=await sb.rpc('add_stock',{p_product:p.id,p_qty:parseInt(i.value,10)||0});if(error)return toast(error.message,true);toast(t('saved'));load()};
@@ -47,11 +49,14 @@ function render(){
   $('k2').textContent=egp(orders.filter(o=>o.status==='Delivered').reduce((a,o)=>a+Number(o.value),0));
   $('k3').textContent=prods.length;$('k4').textContent=prods.filter(p=>p.stock<10).length}
 async function load(){
-  const[o,p,dm]=await Promise.all([sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price').order('created_at',{ascending:false}),sb.rpc('merchant_demand')]);
-  const e=o.error||p.error||dm.error;if(e)return toast(e.message,true);orders=o.data;prods=p.data;dem=dm.data;render()}
+  const[o,p,dm]=await Promise.allSettled([sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price').order('created_at',{ascending:false}),sb.rpc('merchant_demand')]);
+  const ok=r=>r.status==='fulfilled'&&!r.value.error;
+  if(ok(o))orders=o.value.data;if(ok(p))prods=p.value.data;if(ok(dm))dem=dm.value.data;
+  const bad=[o,p,dm].find(r=>!ok(r));render();
+  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
 $('add').onclick=async()=>{
-  const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),stock:parseInt($('stock').value,10)||0,cost:parseFloat($('cost').value),price:parseFloat($('price').value)};
-  if(!r.sku||!r.name_ar||!r.name_en||isNaN(r.cost)||isNaN(r.price)||r.price<r.cost)return toast(t('bad'),true);
+  const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),stock:Number($('stock').value),cost:parseFloat($('cost').value),price:parseFloat($('price').value)};
+  if(!/^[A-Z0-9_-]{1,20}$/.test(r.sku)||!r.name_ar||!r.name_en||!Number.isInteger(r.stock)||r.stock<0||!isFinite(r.cost)||!isFinite(r.price)||r.cost<0||r.price<r.cost)return toast(t('bad'),true);
   const{error}=await sb.from('products').insert(r);if(error)return toast(error.message,true);
   ['sku','nar','nen','cost','price'].forEach(k=>$(k).value='');toast(t('saved'));load()};
 requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';load()});

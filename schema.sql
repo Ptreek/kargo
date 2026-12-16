@@ -1,27 +1,29 @@
--- Kargo schema. Run once in Supabase > SQL Editor. Safe to re-run (idempotent).
--- Covers BOTH halves of the project:
---   * web app  (login.html / caffe.html / merchant.html): profiles, wallets, products, orders
---   * main.py  (consumption calculator): raw_materials, menu_items, recipe_ingredients, inventory_logs
+-- Kargo canonical schema (v3). Run in Supabase > SQL Editor.
+--
+-- This is the ONLY schema file. supabase/schema.sql is a deprecated stub that
+-- refuses to run. Safe to re-run on an existing project, with two caveats:
+--   * Back up first. Legacy recipe/inventory rows that reference the old
+--     raw_materials table (instead of products) are removed when the foreign
+--     keys are retargeted below, because they cannot be mapped to a product.
+--   * Wallet TABLES are intentionally not dropped here (that would destroy
+--     balances). The wallet FUNCTIONS are dropped and table access is revoked;
+--     drop the tables manually once you have confirmed nothing needs them.
+--
+-- Canonical data model: a "material" a cafe consumes IS a supplier product.
+-- recipe_ingredients.material_id, inventory_logs.material_id and
+-- cafe_stock.product_id all reference products(id). raw_materials is legacy
+-- and no longer used by the app.
 
--- ---------------------------------------------------------------- web app tables
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------- tables
 create table if not exists profiles (
   id uuid primary key references auth.users on delete cascade,
   role text not null check (role in ('cafe','merchant','admin')),
   org_name text not null default '' check (char_length(org_name) <= 100),
   created_at timestamptz default now()
 );
-create table if not exists wallets (
-  owner_id uuid primary key references auth.users on delete cascade,
-  balance numeric(12,2) not null default 0 check (balance >= 0),
-  due     numeric(12,2) not null default 0 check (due >= 0)
-);
-create table if not exists wallet_transactions (
-  id bigint generated always as identity primary key,
-  owner_id uuid not null references auth.users on delete cascade,
-  type text not null check (type in ('topup','due_payment')),
-  amount numeric(12,2) not null check (amount > 0),
-  created_at timestamptz default now()
-);
+
 create table if not exists products (
   id uuid primary key default gen_random_uuid(),
   merchant_id uuid not null default auth.uid() references auth.users on delete cascade,
@@ -35,7 +37,7 @@ create table if not exists products (
   unique (merchant_id, sku)
 );
 
--- An older prototype had a different `orders` table (supplier_id/PENDING/...). Keep it, renamed, instead of dropping it.
+-- An older prototype had a different `orders` table; keep it renamed, not dropped.
 do $$ begin
   if exists (select 1 from information_schema.columns where table_schema='public' and table_name='orders' and column_name='supplier_id')
      and to_regclass('public.orders_legacy') is null then
@@ -51,13 +53,63 @@ create table if not exists orders (
   client_name text not null check (char_length(client_name) <= 100),
   items text not null check (char_length(items) <= 300),
   value numeric(12,2) not null check (value >= 0),
-  status text not null default 'New' check (status in ('New','Preparing','Shipped','Delivered')),
+  status text not null default 'New' check (status in ('New','Preparing','Shipped','Delivered','Cancelled')),
+  idempotency_key uuid,
   lat double precision check (lat between -90 and 90),
   lng double precision check (lng between -180 and 180),
   created_at timestamptz default now()
 );
+alter table orders add column if not exists idempotency_key uuid;
+alter table orders drop constraint if exists orders_status_check;
+alter table orders add constraint orders_status_check
+  check (status in ('New','Preparing','Shipped','Delivered','Cancelled'));
+create unique index if not exists idx_orders_idempotency
+  on orders(cafe_id, merchant_id, idempotency_key) where idempotency_key is not null;
 
--- ---------------------------------------------------------------- main.py tables
+create table if not exists order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders on delete cascade,
+  product_id uuid not null references products,
+  qty integer not null check (qty > 0),
+  unit_price numeric(12,2) not null check (unit_price >= 0),  -- price snapshot at order time
+  created_at timestamptz default now(),
+  unique (order_id, product_id)
+);
+
+create table if not exists menu_items (
+  id uuid primary key default gen_random_uuid(),
+  cafe_id uuid not null default auth.uid() references auth.users on delete cascade,
+  item_name varchar not null check (char_length(item_name) between 1 and 80),
+  created_at timestamptz default now()
+);
+
+create table if not exists recipe_ingredients (
+  id uuid primary key default gen_random_uuid(),
+  menu_item_id uuid not null references menu_items on delete cascade,
+  material_id  uuid not null references products on delete cascade,
+  quantity numeric not null check (quantity > 0)
+);
+
+create table if not exists inventory_logs (
+  id uuid primary key default gen_random_uuid(),
+  cafe_id uuid not null references auth.users on delete cascade,
+  material_id uuid not null references products on delete cascade,
+  log_date date not null,
+  consumed_quantity  numeric not null default 0 check (consumed_quantity >= 0),
+  predicted_quantity numeric not null default 0 check (predicted_quantity >= 0),
+  created_at timestamptz default now(),
+  unique (cafe_id, material_id, log_date)
+);
+
+create table if not exists cafe_stock (
+  cafe_id uuid not null references auth.users on delete cascade,
+  product_id uuid not null references products on delete cascade,
+  on_hand numeric not null default 0 check (on_hand >= 0),
+  updated_at timestamptz default now(),
+  primary key (cafe_id, product_id)
+);
+
+-- Legacy only; the app no longer reads or writes this table.
 create table if not exists raw_materials (
   id uuid primary key default gen_random_uuid(),
   supplier_id uuid references auth.users on delete set null,
@@ -66,240 +118,482 @@ create table if not exists raw_materials (
   price numeric not null,
   created_at timestamptz default now()
 );
-create table if not exists menu_items (
-  id uuid primary key default gen_random_uuid(),
-  cafe_id uuid references auth.users on delete cascade,
-  item_name varchar not null,
-  created_at timestamptz default now()
-);
-create table if not exists recipe_ingredients (
-  id uuid primary key default gen_random_uuid(),
-  menu_item_id uuid references menu_items on delete cascade,
-  material_id  uuid references raw_materials on delete cascade,
-  quantity numeric not null
-);
-create table if not exists inventory_logs (
-  id uuid primary key default gen_random_uuid(),
-  cafe_id uuid references auth.users on delete cascade,
-  material_id uuid references raw_materials on delete cascade,
-  log_date date not null,
-  consumed_quantity  numeric default 0,
-  predicted_quantity numeric default 0,
-  created_at timestamptz default now(),
-  unique (cafe_id, material_id, log_date)      -- required by main.py's upsert
-);
 
--- Older prototype pointed these at a standalone `merchants` table; point them at auth.users like the rest of the app.
+-- Retarget legacy foreign keys that pointed at raw_materials to products.
+-- Rows that reference a raw material with no matching product cannot be
+-- mapped and are deleted (back up before running on a live project).
 do $$
 declare r record;
 begin
   for r in select * from (values
-      ('menu_items','cafe_id','menu_items_cafe_id_fkey','cascade'),
-      ('inventory_logs','cafe_id','inventory_logs_cafe_id_fkey','cascade'),
-      ('raw_materials','supplier_id','raw_materials_supplier_id_fkey','set null')) v(t,c,n,act)
+      ('recipe_ingredients','material_id'),
+      ('inventory_logs','material_id')) v(t,c)
   loop
-    if exists (select 1 from pg_constraint where conname = r.n and conrelid = ('public.'||r.t)::regclass
-               and confrelid <> 'auth.users'::regclass) then
-      execute format('alter table public.%I drop constraint %I', r.t, r.n);
-      execute format('alter table public.%I add constraint %I foreign key (%I) references auth.users(id) on delete %s',
-                     r.t, r.n, r.c, r.act);
+    if exists (select 1 from pg_constraint
+               where conrelid = ('public.'||r.t)::regclass and contype = 'f'
+                 and confrelid = 'public.raw_materials'::regclass) then
+      execute format('delete from public.%I x where not exists (select 1 from public.products p where p.id = x.%I)', r.t, r.c);
+      execute format('alter table public.%I drop constraint %I', r.t,
+        (select conname from pg_constraint
+          where conrelid = ('public.'||r.t)::regclass and contype = 'f'
+            and confrelid = 'public.raw_materials'::regclass limit 1));
+      execute format('alter table public.%I add constraint %I foreign key (%I) references public.products(id) on delete cascade',
+                     r.t, r.t||'_'||r.c||'_fkey', r.c);
     end if;
   end loop;
 end $$;
 
--- indexes on foreign keys / filters
-create index if not exists idx_orders_merchant      on orders(merchant_id);
-create index if not exists idx_orders_cafe          on orders(cafe_id);
-create index if not exists idx_wallet_trx_owner     on wallet_transactions(owner_id);
-create index if not exists idx_menu_items_cafe      on menu_items(cafe_id);
-create index if not exists idx_raw_materials_sup    on raw_materials(supplier_id);
-create index if not exists idx_recipe_menu_item     on recipe_ingredients(menu_item_id);
-create index if not exists idx_recipe_material      on recipe_ingredients(material_id);
-create index if not exists idx_inv_logs_material    on inventory_logs(material_id);
-
--- ---------------------------------------------------------------- Row Level Security
-alter table profiles            enable row level security;
-alter table wallets             enable row level security;
-alter table wallet_transactions enable row level security;
-alter table products            enable row level security;
-alter table orders              enable row level security;
-alter table raw_materials       enable row level security;
-alter table menu_items          enable row level security;
-alter table recipe_ingredients  enable row level security;
-alter table inventory_logs      enable row level security;
-
-drop policy if exists own_profile on profiles;
-create policy own_profile on profiles for select to authenticated using (id = (select auth.uid()));
-drop policy if exists own_wallet on wallets;
-create policy own_wallet on wallets for select to authenticated using (owner_id = (select auth.uid()));   -- no write policy: balances change only via the functions below
-drop policy if exists own_trx on wallet_transactions;
-create policy own_trx on wallet_transactions for select to authenticated using (owner_id = (select auth.uid()));
-drop policy if exists own_products on products;
-create policy own_products on products for all to authenticated using (merchant_id = (select auth.uid())) with check (merchant_id = (select auth.uid()));
-
-drop policy if exists merchant_orders on orders;
-create policy merchant_orders on orders for select to authenticated using (merchant_id = (select auth.uid()) or cafe_id = (select auth.uid()));
-drop policy if exists merchant_update_orders on orders;
-create policy merchant_update_orders on orders for update to authenticated using (merchant_id = (select auth.uid())) with check (merchant_id = (select auth.uid()));
-drop policy if exists cafe_insert_orders on orders;
-create policy cafe_insert_orders on orders for insert to authenticated with check (cafe_id = (select auth.uid()));
-
-drop policy if exists read_materials on raw_materials;
-create policy read_materials on raw_materials for select to authenticated using (true);                    -- supplier catalogue is visible to signed-in users
-drop policy if exists own_materials on raw_materials;
-create policy own_materials on raw_materials for all to authenticated using (supplier_id = (select auth.uid())) with check (supplier_id = (select auth.uid()));
-drop policy if exists own_menu on menu_items;
-create policy own_menu on menu_items for all to authenticated using (cafe_id = (select auth.uid())) with check (cafe_id = (select auth.uid()));
-drop policy if exists own_recipes on recipe_ingredients;
-create policy own_recipes on recipe_ingredients for all to authenticated
-  using      (exists (select 1 from menu_items m where m.id = menu_item_id and m.cafe_id = (select auth.uid())))
-  with check (exists (select 1 from menu_items m where m.id = menu_item_id and m.cafe_id = (select auth.uid())));
-drop policy if exists own_inventory on inventory_logs;
-create policy own_inventory on inventory_logs for all to authenticated using (cafe_id = (select auth.uid())) with check (cafe_id = (select auth.uid()));
-
--- Defense in depth: table privileges, on top of RLS.
-revoke all on profiles, wallets, wallet_transactions, products, orders, raw_materials, menu_items, recipe_ingredients, inventory_logs from anon;
-revoke insert, update, delete on profiles, wallets, wallet_transactions from authenticated;   -- read-only from the browser
-revoke update on orders from authenticated;
-grant  update (status) on orders to authenticated;                                            -- a supplier may only change an order's status, never its value/items
-
--- The old prototype's public read policy exposed supplier/cafe phone numbers to anonymous visitors.
+-- One row per (menu item, product); merge duplicates by summing quantities.
 do $$ begin
-  if to_regclass('public.merchants') is not null then
-    drop policy if exists "Enable read access for all users" on public.merchants;
-    revoke all on public.merchants from anon;
+  if not exists (select 1 from pg_indexes where schemaname='public' and indexname='idx_recipe_unique') then
+    with dup as (
+      select menu_item_id, material_id, sum(quantity) as q, min(id::text)::uuid as keep_id
+      from recipe_ingredients group by menu_item_id, material_id having count(*) > 1
+    ), upd as (
+      update recipe_ingredients ri set quantity = dup.q from dup where ri.id = dup.keep_id returning ri.id
+    )
+    delete from recipe_ingredients ri using dup
+     where ri.menu_item_id = dup.menu_item_id and ri.material_id = dup.material_id and ri.id <> dup.keep_id;
+    create unique index idx_recipe_unique on recipe_ingredients(menu_item_id, material_id);
   end if;
 end $$;
 
--- ---------------------------------------------------------------- signup trigger
--- New user -> profile + wallet. Role is limited to cafe/merchant (never admin).
-create or replace function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
-declare r text := coalesce(new.raw_user_meta_data->>'role','cafe');
-begin
-  if r not in ('cafe','merchant') then r := 'cafe'; end if;
-  insert into profiles(id, role, org_name) values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100)) on conflict do nothing;
-  insert into wallets(owner_id) values (new.id) on conflict do nothing;
-  return new;
-end $$;
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
+create index if not exists idx_orders_merchant   on orders(merchant_id);
+create index if not exists idx_orders_cafe       on orders(cafe_id);
+create index if not exists idx_order_items_order on order_items(order_id);
+create index if not exists idx_order_items_prod  on order_items(product_id);
+create index if not exists idx_menu_items_cafe   on menu_items(cafe_id);
+create index if not exists idx_recipe_menu_item  on recipe_ingredients(menu_item_id);
+create index if not exists idx_recipe_material   on recipe_ingredients(material_id);
+create index if not exists idx_inv_logs_cafe_day on inventory_logs(cafe_id, log_date);
+create index if not exists idx_cafe_stock_cafe   on cafe_stock(cafe_id);
 
--- Users created before the trigger existed get their profile + wallet now.
-insert into profiles(id, role, org_name)
-  select id, case when raw_user_meta_data->>'role' in ('cafe','merchant') then raw_user_meta_data->>'role' else 'cafe' end,
-         left(coalesce(raw_user_meta_data->>'org_name',''),100) from auth.users on conflict do nothing;
-insert into wallets(owner_id) select id from auth.users on conflict do nothing;
-
--- ---------------------------------------------------------------- atomic money / stock operations
--- DEMO ONLY: in production wallet_topup must be called by a payment-gateway webhook (service role), not by the user.
-create or replace function wallet_topup(p_amount numeric) returns void language plpgsql security definer set search_path = public as $$
-begin
-  if p_amount is null or p_amount < 100 or p_amount > 100000 then raise exception 'invalid amount'; end if;
-  update wallets set balance = balance + p_amount where owner_id = auth.uid();
-  if not found then raise exception 'wallet not found'; end if;
-  insert into wallet_transactions(owner_id, type, amount) values (auth.uid(), 'topup', p_amount);
-end $$;
-
-create or replace function wallet_pay_due(p_amount numeric) returns void language plpgsql security definer set search_path = public as $$
-begin
-  if p_amount is null or p_amount <= 0 then raise exception 'invalid amount'; end if;
-  update wallets set balance = balance - p_amount, due = due - p_amount
-   where owner_id = auth.uid() and balance >= p_amount and due >= p_amount;
-  if not found then raise exception 'insufficient balance or amount exceeds due'; end if;
-  insert into wallet_transactions(owner_id, type, amount) values (auth.uid(), 'due_payment', p_amount);
-end $$;
-
-create or replace function add_stock(p_product uuid, p_qty integer) returns void language sql set search_path = public as $$
-  update products set stock = stock + p_qty where id = p_product and merchant_id = auth.uid() and p_qty > 0;
+-- ---------------------------------------------------------------- helpers
+create or replace function my_role() returns text
+language sql stable security definer set search_path = public as $$
+  select role from profiles where id = auth.uid();
 $$;
-
-revoke all on function wallet_topup(numeric), wallet_pay_due(numeric), add_stock(uuid, integer) from public, anon;
-grant execute on function wallet_topup(numeric), wallet_pay_due(numeric), add_stock(uuid, integer) to authenticated;
--- handle_new_user() only runs as a trigger; nobody should call it through the API.
-revoke all on function handle_new_user() from public, anon, authenticated;
-
--- ---------------------------------------------------------------- roles: cafe / merchant / admin
--- Older projects were created with a CHECK that only allowed cafe/merchant; widen it to include admin.
-alter table profiles drop constraint if exists profiles_role_check;
-alter table profiles add constraint profiles_role_check check (role in ('cafe','merchant','admin'));
-
--- True when the signed-in user is an admin. SECURITY DEFINER so it can read profiles without recursing into RLS.
-create or replace function is_admin() returns boolean language sql stable security definer set search_path = public as $$
+create or replace function is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
 $$;
-revoke all on function is_admin() from public, anon;
-grant execute on function is_admin() to authenticated;
+revoke all on function my_role(), is_admin() from public, anon;
+grant execute on function my_role(), is_admin() to authenticated;
 
--- Admins can read everything and move orders along. Nobody can become admin through the API:
--- signup clamps the role to cafe/merchant (handle_new_user) and profiles has no write grant for authenticated.
--- To promote someone (run in the SQL Editor):  update profiles set role = 'admin' where id = '<user uuid>';
+-- ---------------------------------------------------------------- RLS
+alter table profiles            enable row level security;
+alter table products            enable row level security;
+alter table orders              enable row level security;
+alter table order_items         enable row level security;
+alter table menu_items          enable row level security;
+alter table recipe_ingredients  enable row level security;
+alter table inventory_logs      enable row level security;
+alter table cafe_stock          enable row level security;
+alter table raw_materials       enable row level security;
+
+-- Role AND ownership are both checked: a cafe cannot create products,
+-- a merchant cannot create menu items / cafe stock.
+drop policy if exists own_profile on profiles;
+create policy own_profile on profiles for select to authenticated
+  using (id = (select auth.uid()) or is_admin());
+
+drop policy if exists own_products on products;
+create policy own_products on products for all to authenticated
+  using (merchant_id = (select auth.uid()) and my_role() = 'merchant')
+  with check (merchant_id = (select auth.uid()) and my_role() = 'merchant');
+drop policy if exists admin_read_products on products;
+create policy admin_read_products on products for select to authenticated using (is_admin());
+
+drop policy if exists orders_select on orders;
+create policy orders_select on orders for select to authenticated
+  using (merchant_id = (select auth.uid()) or cafe_id = (select auth.uid()) or is_admin());
+drop policy if exists merchant_update_orders on orders;
+create policy merchant_update_orders on orders for update to authenticated
+  using ((merchant_id = (select auth.uid()) and my_role() = 'merchant') or is_admin())
+  with check ((merchant_id = (select auth.uid()) and my_role() = 'merchant') or is_admin());
+-- No insert policy: orders are created only by place_order()/place_orders().
+drop policy if exists cafe_insert_orders on orders;
+drop policy if exists merchant_orders on orders;
+drop policy if exists admin_update_orders on orders;
+drop policy if exists admin_read on orders;
+
+drop policy if exists order_items_select on order_items;
+create policy order_items_select on order_items for select to authenticated
+  using (is_admin() or exists (select 1 from orders o where o.id = order_id
+          and (o.merchant_id = (select auth.uid()) or o.cafe_id = (select auth.uid()))));
+
+drop policy if exists own_menu on menu_items;
+create policy own_menu on menu_items for all to authenticated
+  using (cafe_id = (select auth.uid()) and my_role() = 'cafe')
+  with check (cafe_id = (select auth.uid()) and my_role() = 'cafe');
+
+drop policy if exists own_recipes on recipe_ingredients;
+create policy own_recipes on recipe_ingredients for all to authenticated
+  using (my_role() = 'cafe' and exists (select 1 from menu_items m
+          where m.id = menu_item_id and m.cafe_id = (select auth.uid())))
+  with check (my_role() = 'cafe' and exists (select 1 from menu_items m
+          where m.id = menu_item_id and m.cafe_id = (select auth.uid())));
+
+drop policy if exists own_inventory on inventory_logs;
+create policy own_inventory on inventory_logs for select to authenticated
+  using (cafe_id = (select auth.uid()) or is_admin());
+-- Writes go through apply_consumption() (service role); no client write policy.
+
+drop policy if exists own_cafe_stock on cafe_stock;
+create policy own_cafe_stock on cafe_stock for all to authenticated
+  using (cafe_id = (select auth.uid()) and my_role() = 'cafe')
+  with check (cafe_id = (select auth.uid()) and my_role() = 'cafe');
+
+drop policy if exists read_materials on raw_materials;
+drop policy if exists own_materials on raw_materials;
+create policy own_materials on raw_materials for all to authenticated
+  using (supplier_id = (select auth.uid()) or is_admin())
+  with check (supplier_id = (select auth.uid()));
+
+-- Admin read access to the remaining tables.
 do $$ declare t text; begin
-  foreach t in array array['profiles','wallets','wallet_transactions','products','orders',
-                           'raw_materials','menu_items','recipe_ingredients','inventory_logs'] loop
+  foreach t in array array['menu_items','recipe_ingredients','inventory_logs','cafe_stock'] loop
     execute format('drop policy if exists admin_read on %I', t);
     execute format('create policy admin_read on %I for select to authenticated using (is_admin())', t);
   end loop;
 end $$;
-drop policy if exists admin_update_orders on orders;
-create policy admin_update_orders on orders for update to authenticated using (is_admin()) with check (is_admin());
 
--- ---------------------------------------------------------------- API role privileges
--- Newer Supabase projects do NOT auto-grant table access to the API roles. Without these grants every request
--- fails with 403 (permission denied) even though the RLS policies are correct. RLS then limits rows per user.
+-- Table privileges (defense in depth on top of RLS).
 revoke all on all tables in schema public from anon, authenticated;
-grant select on profiles, wallets, wallet_transactions to authenticated;                       -- read-only from the browser
-grant select, insert, update, delete on products, raw_materials, menu_items, recipe_ingredients, inventory_logs to authenticated;
-grant select, insert on orders to authenticated;
-grant update (status) on orders to authenticated;                                              -- only the status may change
-grant select, insert, update, delete on all tables in schema public to service_role;           -- main.py (server-side key)
+grant select on profiles to authenticated;
+grant select, insert, update, delete on products, menu_items, recipe_ingredients, cafe_stock, raw_materials to authenticated;
+grant select on orders, order_items, inventory_logs to authenticated;
+grant update (status) on orders to authenticated;  -- status only; transitions enforced by trigger below
+grant select, insert, update, delete on all tables in schema public to service_role;
 grant usage, select on all sequences in schema public to service_role;
 
--- ---------------------------------------------------------------- v2: wallet removed, catalogue + server-side ordering
+-- Wallet: functions dropped, tables locked down but NOT dropped (see header).
 drop function if exists wallet_topup(numeric);
 drop function if exists wallet_pay_due(numeric);
-drop table if exists wallet_transactions;
-drop table if exists wallets;
+do $$ begin
+  if to_regclass('public.wallets') is not null then
+    revoke all on public.wallets from public, anon, authenticated;
+  end if;
+  if to_regclass('public.wallet_transactions') is not null then
+    revoke all on public.wallet_transactions from public, anon, authenticated;
+  end if;
+end $$;
 
-create or replace function handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
+-- The old prototype's public read policy exposed phone numbers to anonymous visitors.
+do $$ begin
+  if to_regclass('public.merchants') is not null then
+    drop policy if exists "Enable read access for all users" on public.merchants;
+    revoke all on public.merchants from anon, authenticated;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------- signup
+create or replace function handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
 declare r text := coalesce(new.raw_user_meta_data->>'role','cafe');
 begin
   if r not in ('cafe','merchant') then r := 'cafe'; end if;
-  insert into profiles(id, role, org_name) values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100)) on conflict do nothing;
+  insert into profiles(id, role, org_name)
+    values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100))
+  on conflict do nothing;
   return new;
 end $$;
 revoke all on function handle_new_user() from public, anon, authenticated;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function handle_new_user();
+insert into profiles(id, role, org_name)
+  select id,
+         case when raw_user_meta_data->>'role' in ('cafe','merchant')
+              then raw_user_meta_data->>'role' else 'cafe' end,
+         left(coalesce(raw_user_meta_data->>'org_name',''),100)
+  from auth.users on conflict do nothing;
 
--- Supplier catalogue for cafes: no cost column, only in-stock items, includes the supplier's name.
+-- ---------------------------------------------------------------- catalogue
 create or replace view catalog with (security_invoker = false) as
-  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, pr.org_name as supplier
-  from products p join profiles pr on pr.id = p.merchant_id
+  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price,
+         pr.org_name as supplier
+  from products p join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
   where p.stock > 0;
 revoke all on catalog from public, anon;
 grant select on catalog to authenticated;
 
--- Orders are created ONLY here: price and stock are checked in the database, never trusted from the browser.
-create or replace function place_order(p_merchant uuid, p_items jsonb) returns uuid language plpgsql security definer set search_path = public as $$
-declare it jsonb; q int; r record; total numeric := 0; txt text := ''; cafe text; oid uuid;
+-- ---------------------------------------------------------------- ordering
+-- Status may only move forward (or to Cancelled from New/Preparing).
+create or replace function enforce_order_transition() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.status = old.status then return new; end if;
+  if (old.status, new.status) in (('New','Preparing'), ('New','Cancelled'),
+                                  ('Preparing','Shipped'), ('Preparing','Cancelled'),
+                                  ('Shipped','Delivered')) then
+    return new;
+  end if;
+  raise exception 'invalid order status transition % -> %', old.status, new.status;
+end $$;
+drop trigger if exists orders_transition on orders;
+create trigger orders_transition before update of status on orders
+  for each row execute function enforce_order_transition();
+
+-- Orders are created ONLY here: merchant role, prices and stock are checked in
+-- the database, never trusted from the browser. Quantities are whole units.
+-- p_idempotency_key makes retries safe: the same key returns the same order.
+create or replace function place_order(p_merchant uuid, p_items jsonb,
+                                       p_idempotency_key uuid default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  cafe text; oid uuid; total numeric := 0; txt text := '';
+  line record; prod record;
 begin
   select org_name into cafe from profiles where id = auth.uid() and role = 'cafe';
   if not found then raise exception 'only cafes can place orders'; end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 30 then raise exception 'invalid items'; end if;
-  for it in select * from jsonb_array_elements(p_items) loop
-    q := (it->>'qty')::int;
-    if q is null or q < 1 or q > 1000 then raise exception 'invalid quantity'; end if;
-    update products set stock = stock - q
-      where id = (it->>'id')::uuid and merchant_id = p_merchant and stock >= q
-      returning name_en, price into r;
-    if not found then raise exception 'item unavailable or not enough stock'; end if;
-    total := total + r.price * q;
-    txt := txt || r.name_en || ' x' || q || ', ';
+  if not exists (select 1 from profiles where id = p_merchant and role = 'merchant') then
+    raise exception 'merchant not found';
+  end if;
+  if p_idempotency_key is not null then
+    select id into oid from orders
+     where cafe_id = auth.uid() and merchant_id = p_merchant
+       and idempotency_key = p_idempotency_key;
+    if found then return oid; end if;
+  end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 30 then
+    raise exception 'invalid items';
+  end if;
+
+  if exists (select 1 from jsonb_array_elements(p_items) e
+             where e->>'id' !~ '^[0-9a-fA-F-]{36}$' or e->>'qty' !~ '^[0-9]+$') then
+    raise exception 'invalid items';
+  end if;
+
+  -- Aggregate duplicate product lines, validate, and lock in id order.
+  for line in
+    select (e->>'id')::uuid as pid, sum((e->>'qty')::int) as qty
+    from jsonb_array_elements(p_items) e
+    where e->>'id' ~ '^[0-9a-fA-F-]{36}$' and e->>'qty' ~ '^[0-9]+$'
+    group by 1 order by 1
+  loop
+    if line.qty < 1 or line.qty > 1000 then raise exception 'invalid quantity'; end if;
+    select id, name_en, price, stock into prod from products
+     where id = line.pid and merchant_id = p_merchant for update;
+    if not found or prod.stock < line.qty then
+      raise exception 'item unavailable or not enough stock';
+    end if;
+    total := total + prod.price * line.qty;
+    txt := txt || prod.name_en || ' x' || line.qty || ', ';
   end loop;
-  insert into orders(merchant_id, cafe_id, client_name, items, value)
-    values (p_merchant, auth.uid(), coalesce(nullif(cafe,''),'Cafe'), left(rtrim(txt, ', '), 300), total)
-    returning id into oid;
+  if txt = '' then raise exception 'invalid items'; end if;
+
+  begin
+    insert into orders(merchant_id, cafe_id, client_name, items, value, idempotency_key)
+      values (p_merchant, auth.uid(), coalesce(nullif(cafe,''),'Cafe'),
+              left(rtrim(txt, ', '), 300), total, p_idempotency_key)
+      returning id into oid;
+  exception when unique_violation then
+    -- Concurrent retry with the same key: return the original order.
+    select id into oid from orders
+     where cafe_id = auth.uid() and merchant_id = p_merchant
+       and idempotency_key = p_idempotency_key;
+    return oid;
+  end;
+
+  for line in
+    select (e->>'id')::uuid as pid, sum((e->>'qty')::int) as qty
+    from jsonb_array_elements(p_items) e
+    where e->>'id' ~ '^[0-9a-fA-F-]{36}$' and e->>'qty' ~ '^[0-9]+$'
+    group by 1 order by 1
+  loop
+    update products set stock = stock - line.qty where id = line.pid;
+    insert into order_items(order_id, product_id, qty, unit_price)
+      select oid, line.pid, line.qty, price from products where id = line.pid;
+  end loop;
   return oid;
 end $$;
+
+-- Whole-cart checkout: one transaction across merchants, so a failure on the
+-- second merchant cannot leave the first order committed (and duplicated on
+-- retry). p_cart = [{"merchant_id": uuid, "items": [{"id": uuid, "qty": int}]}]
+create or replace function place_orders(p_cart jsonb, p_idempotency_key uuid default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare entry jsonb; ids jsonb := '[]'::jsonb;
+begin
+  if jsonb_typeof(p_cart) <> 'array' or jsonb_array_length(p_cart) not between 1 and 20 then
+    raise exception 'invalid cart';
+  end if;
+  for entry in select * from jsonb_array_elements(p_cart) loop
+    ids := ids || to_jsonb(place_order((entry->>'merchant_id')::uuid,
+                                       entry->'items', p_idempotency_key));
+  end loop;
+  return ids;
+end $$;
+
+-- Cancel (cafe, merchant, or admin) with restock, only before shipping.
+create or replace function cancel_order(p_order uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  select * into o from orders where id = p_order for update;
+  if not found then raise exception 'order not found'; end if;
+  if not (o.cafe_id = auth.uid() or o.merchant_id = auth.uid() or is_admin()) then
+    raise exception 'not your order';
+  end if;
+  if o.status not in ('New','Preparing') then
+    raise exception 'order can no longer be cancelled';
+  end if;
+  update products p set stock = p.stock + oi.qty
+    from order_items oi where oi.order_id = p_order and p.id = oi.product_id;
+  update orders set status = 'Cancelled' where id = p_order;
+end $$;
+
+create or replace function add_stock(p_product uuid, p_qty integer) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_qty is null or p_qty <= 0 then raise exception 'invalid quantity'; end if;
+  update products set stock = stock + p_qty
+   where id = p_product and merchant_id = auth.uid() and my_role() = 'merchant';
+  if not found then raise exception 'product not found'; end if;
+end $$;
+
+revoke all on function place_order(uuid, jsonb, uuid), place_orders(jsonb, uuid),
+  cancel_order(uuid), add_stock(uuid, integer) from public, anon;
+grant execute on function place_order(uuid, jsonb, uuid), place_orders(jsonb, uuid),
+  cancel_order(uuid), add_stock(uuid, integer) to authenticated;
+-- Keep the old 2-arg signature callable during rollout.
+create or replace function place_order(p_merchant uuid, p_items jsonb) returns uuid
+language sql security definer set search_path = public as $$
+  select place_order(p_merchant, p_items, null::uuid);
+$$;
 revoke all on function place_order(uuid, jsonb) from public, anon;
 grant execute on function place_order(uuid, jsonb) to authenticated;
-drop policy if exists cafe_insert_orders on orders;
-revoke insert on orders from authenticated;
+
+-- ---------------------------------------------------------------- insights
+-- Per-product usage for the signed-in cafe over the last 14 days.
+create or replace function cafe_insights()
+returns table(product_id uuid, name_ar text, name_en text, supplier text,
+              supplier_stock integer, on_hand numeric, avg_daily numeric,
+              trend_pct numeric, days_cover numeric, suggested_qty integer)
+language sql stable security definer set search_path = public as $$
+  with usage as (
+    select material_id,
+           sum(consumed_quantity) as total14,
+           sum(consumed_quantity) filter (where log_date > current_date - 7) as last7,
+           sum(consumed_quantity) filter (where log_date <= current_date - 7) as prior7
+    from inventory_logs
+    where cafe_id = auth.uid() and log_date > current_date - 14
+    group by material_id
+  )
+  select p.id, p.name_ar, p.name_en, pr.org_name, p.stock,
+         coalesce(cs.on_hand, 0),
+         round(u.total14 / 14.0, 2),
+         case when coalesce(u.prior7,0) > 0
+              then round((coalesce(u.last7,0) - u.prior7) / u.prior7 * 100, 1) end,
+         case when u.total14 > 0
+              then round(coalesce(cs.on_hand,0) / (u.total14 / 14.0), 1) end,
+         greatest(0, ceil(u.total14 / 14.0 * 7 * 1.2 - coalesce(cs.on_hand,0)))::int
+  from usage u
+  join products p on p.id = u.material_id
+  join profiles pr on pr.id = p.merchant_id
+  left join cafe_stock cs on cs.cafe_id = auth.uid() and cs.product_id = p.id
+  where u.total14 > 0
+  order by 9 nulls first;
+$$;
+
+-- Aggregated, anonymised demand for the signed-in merchant's own products.
+create or replace function merchant_demand()
+returns table(product_id uuid, name_ar text, name_en text, stock integer,
+              cafes bigint, cafe_daily numeric, days_left numeric,
+              ordered_30d bigint, restock_qty integer)
+language sql stable security definer set search_path = public as $$
+  with usage as (
+    select il.material_id, count(distinct il.cafe_id) as cafes,
+           sum(il.consumed_quantity) / 14.0 as daily
+    from inventory_logs il
+    where il.log_date > current_date - 14
+    group by il.material_id
+  ), ordered as (
+    select oi.product_id, sum(oi.qty) as qty
+    from order_items oi join orders o on o.id = oi.order_id
+    where o.merchant_id = auth.uid() and o.created_at > now() - interval '30 days'
+      and o.status <> 'Cancelled'
+    group by oi.product_id
+  )
+  select p.id, p.name_ar, p.name_en, p.stock,
+         coalesce(u.cafes, 0), round(coalesce(u.daily,0), 2),
+         case when coalesce(u.daily,0) > 0 then round(p.stock / u.daily, 1) end,
+         coalesce(o.qty, 0),
+         greatest(0, ceil(coalesce(u.daily,0) * 14 - p.stock))::int
+  from products p
+  left join usage u on u.material_id = p.id
+  left join ordered o on o.product_id = p.id
+  where p.merchant_id = auth.uid() and my_role() = 'merchant'
+  order by 7 nulls last;
+$$;
+
+-- Cafes at risk of running out (< 3 days of cover). Admin only.
+create or replace function admin_risk()
+returns table(cafe text, product text, supplier text, on_hand numeric,
+              avg_daily numeric, days_cover numeric)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return query
+  with usage as (
+    select cafe_id, material_id, sum(consumed_quantity) / 14.0 as daily
+    from inventory_logs where log_date > current_date - 14
+    group by cafe_id, material_id
+  )
+  select cp.org_name, p.name_en, mp.org_name, coalesce(cs.on_hand,0),
+         round(u.daily, 2), round(coalesce(cs.on_hand,0) / u.daily, 1)
+  from usage u
+  join products p on p.id = u.material_id
+  join profiles cp on cp.id = u.cafe_id
+  join profiles mp on mp.id = p.merchant_id
+  left join cafe_stock cs on cs.cafe_id = u.cafe_id and cs.product_id = p.id
+  where u.daily > 0 and coalesce(cs.on_hand,0) / u.daily < 3
+  order by 6;
+end $$;
+
+revoke all on function cafe_insights(), merchant_demand(), admin_risk() from public, anon;
+grant execute on function cafe_insights(), merchant_demand(), admin_risk() to authenticated;
+
+-- ---------------------------------------------------------------- cashier sync
+-- Atomic consumption write for cashier_sync.py (service role only): upserts the
+-- day's inventory log and deducts only the delta from cafe_stock, in one
+-- transaction, so a crash/retry cannot double-deduct or lose a deduction.
+create or replace function apply_consumption(p_cafe uuid, p_day date, p_used jsonb)
+returns integer language plpgsql security definer set search_path = public as $$
+declare line record; old_q numeric; delta numeric; n integer := 0;
+begin
+  if not exists (select 1 from profiles where id = p_cafe and role = 'cafe') then
+    raise exception 'cafe not found';
+  end if;
+  if jsonb_typeof(p_used) <> 'array' then raise exception 'invalid usage payload'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_cafe::text || ':' || p_day::text));
+  for line in
+    select (e->>'material_id')::uuid as pid, (e->>'quantity')::numeric as qty
+    from jsonb_array_elements(p_used) e
+  loop
+    if line.qty is null or line.qty < 0 or line.qty = 'NaN'::numeric then
+      raise exception 'invalid quantity';
+    end if;
+    if not exists (select 1 from products where id = line.pid) then
+      raise exception 'unknown product %', line.pid;
+    end if;
+    select consumed_quantity into old_q from inventory_logs
+     where cafe_id = p_cafe and material_id = line.pid and log_date = p_day
+     for update;
+    delta := line.qty - coalesce(old_q, 0);
+    insert into inventory_logs(cafe_id, material_id, log_date, consumed_quantity, predicted_quantity)
+      values (p_cafe, line.pid, p_day, round(line.qty,3), round(line.qty * 1.15, 3))
+    on conflict (cafe_id, material_id, log_date) do update
+      set consumed_quantity = excluded.consumed_quantity,
+          predicted_quantity = excluded.predicted_quantity;
+    insert into cafe_stock(cafe_id, product_id, on_hand, updated_at)
+      values (p_cafe, line.pid, greatest(0, -delta), now())
+    on conflict (cafe_id, product_id) do update
+      set on_hand = greatest(0, cafe_stock.on_hand - delta), updated_at = now();
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function apply_consumption(uuid, date, jsonb) from public, anon, authenticated;
+grant execute on function apply_consumption(uuid, date, jsonb) to service_role;
