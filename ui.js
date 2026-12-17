@@ -331,3 +331,11 @@ window.kargoBusy=kargoBusy;
  if(typeof navigator!=='undefined'&&!navigator.onLine)
   document.addEventListener('DOMContentLoaded',show);
 })();
+
+// Press "/" anywhere (outside a field) to jump to the page search.
+document.addEventListener('keydown',e=>{
+ if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey)return;
+ const a=document.activeElement;
+ if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+ const q=document.querySelector('input[type="search"]');
+ if(q){e.preventDefault();q.focus();q.select()}});
