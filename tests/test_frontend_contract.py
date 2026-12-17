@@ -93,3 +93,14 @@ class NightRound1(unittest.TestCase):
         self.assertIn("mode')==='signup'", read("login.html"))
     def test_password_length_not_on_login(self):
         self.assertIn("if(signup&&password.length<8)", read("login.html"))
+
+class NightRound2(unittest.TestCase):
+    def test_demo_never_alerts_merchant(self):
+        s = read("merchant.html")
+        self.assertIn("const rows=dem,out=[]", s)
+        self.assertIn("$('k5').textContent=dem.reduce", s)
+    def test_cairo_day_key(self):
+        self.assertIn("Africa/Cairo", read("ui.js"))
+        self.assertIn("kargoDayKey(o.created_at)", read("admin.html"))
+    def test_add_stock_validates_qty(self):
+        self.assertIn("qty<1", read("merchant.html"))

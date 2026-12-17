@@ -27,7 +27,11 @@ function chartColor(color){
  return v||'#0891B2'}
 function chart(id,type,labels,data,label,color){
  chartRegistry[id]=[id,type,labels,data,label,color];
- const c=$(id);if(!c||!window.Chart)return;if(c._c)c._c.destroy();
+ const c=$(id);if(!c)return;
+ if(!window.Chart){const box=c.closest('.chartbox')||c.parentElement;
+  if(box&&!box.querySelector('.chart-fallback'))box.appendChild(
+   el('div','hint chart-fallback',L==='ar'?'تعذر تحميل الرسم البياني، الأرقام في الجداول لسه متاحة.':'Chart could not load; the numbers in the tables are still available.'));
+  return}if(c._c)c._c.destroy();
  const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
  Chart.defaults.color=tok('muted')||'#5C7186';
  Chart.defaults.font.family='"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif';
@@ -39,6 +43,13 @@ function chart(id,type,labels,data,label,color){
           y:{beginAtZero:true,grid:{color:tok('chart-grid')},ticks:{color:tok('muted')}}}}})}
 document.addEventListener('kargo-theme-change',()=>{
  Object.values(chartRegistry).forEach(args=>chart(...args))});
+// Day key in Africa/Cairo (business timezone), not UTC: orders at
+// 00:30 Cairo belong to that Cairo day, not yesterday UTC.
+const _dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',
+ year:'numeric',month:'2-digit',day:'2-digit'});
+function kargoDayKey(d){const dt=d instanceof Date?d:new Date(d);
+ return isNaN(dt)?'':_dayFmt.format(dt)}
+window.kargoDayKey=kargoDayKey;
 const cover=d=>d==null?'—':d<3?'bad':d<7?'warn':'ok';
 
 // ---- Subscription plan: single source of truth for pricing copy ----

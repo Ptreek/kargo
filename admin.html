@@ -268,8 +268,8 @@ function renderHealth(){
 
 function forecast(po){
   const days=+$('period').value||30,byDay={},dates=[];
-  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);dates.push(d);byDay[d]=0}
-  po.forEach(o=>{const d=(o.created_at||'').slice(0,10);if(d in byDay)byDay[d]++});
+  for(let i=days-1;i>=0;i--){const d=kargoDayKey(Date.now()-i*864e5);dates.push(d);byDay[d]=0}
+  po.forEach(o=>{const d=kargoDayKey(o.created_at);if(d in byDay)byDay[d]++});
   const series=dates.map(d=>byDay[d]),box=$('fc');box.replaceChildren();
   if(!series.some(v=>v>0)){box.appendChild(el('span','hint',t('fc_none')));return}
   let r=null;const F=window.KargoForecast;
@@ -662,9 +662,9 @@ function render(){
   if(!data)return;
   const po=periodOrders(),live=po.filter(o=>o.status!=='Cancelled');
   const gmv=live.reduce((a,o)=>a+Number(o.value),0);
-  const today=new Date().toISOString().slice(0,10);
+  const today=kargoDayKey(Date.now());
   $('k1').textContent=egp(gmv);
-  $('k2').textContent=data.od.filter(o=>(o.created_at||'').slice(0,10)===today).length;
+  $('k2').textContent=data.od.filter(o=>kargoDayKey(o.created_at)===today).length;
   $('k3').textContent=data.od.filter(o=>Date.now()-new Date(o.created_at)<7*864e5).length;
   $('k4').textContent=new Set(po.map(o=>o.cafe_id)).size;
   $('k5').textContent=new Set([...po.map(o=>o.merchant_id),
@@ -677,9 +677,9 @@ function render(){
   $('samplenote').textContent=fmt('sample',{o:data.od.length,ot:data.oc,i:data.it.length,
     p:data.products.length,pt:data.pc});
   const days=+$('period').value||30,byDay={},labels=[];
-  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);
+  for(let i=days-1;i>=0;i--){const d=kargoDayKey(Date.now()-i*864e5);
     byDay[d]=0;labels.push(d.slice(5))}
-  po.forEach(o=>{const d=(o.created_at||'').slice(0,10);if(d in byDay)byDay[d]++});
+  po.forEach(o=>{const d=kargoDayKey(o.created_at);if(d in byDay)byDay[d]++});
   chart('ch','line',labels,Object.values(byDay),t('ords'),'accent');
   const tot={};data.it.forEach(i=>{const n=i.products?pname(i.products):'?';tot[n]=(tot[n]||0)+Number(i.qty)});
   const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,6);
