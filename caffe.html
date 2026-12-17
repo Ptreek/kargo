@@ -206,7 +206,7 @@ dlord:'Export orders CSV',details:'Details',print:'Print',reorder:'Reorder',re_a
 set_t:'Cafe settings (local)',set_h:'Cover days, lead time and safety above are saved on this device and applied every time you open the dashboard. The alert limit decides when we warn you a material is running low.',set_alert:'Warn me when cover drops below (days)',set_reset:'Reset defaults',set_saved:'Settings saved on this device',
 rev_t:'Review order before sending',rev_h:'Check items, quantities and the total per supplier. Quantity zero removes the item. A separate order per supplier is created in one operation.',rev_total:'Grand total',rev_send:'Send order',rev_back:'Back to editing',rev_empty:'Cart is empty',subtotal:'Supplier total',needname:'Type the item name first',needcat:'No catalog materials to link to the recipe',needmenu:'Add a menu item first'}};
 const t=k=>(D[L]&&D[L][k])||k;
-let cat=[],orders=[],cart={},ins=[],menu=[],daily=[],daily60=[],orderItems=[],stockRows=[],uid=null,checkoutKey=null,lastSync=null,loaded=false;
+let cat=[],orders=[],cart={},ins=[],menu=[],daily=[],daily60=[],orderItems=[],stockRows=[],uid=null,checkoutKey=null,orderInFlight=false,lastSync=null,loaded=false;
 const secErr={};let fcRows=[],alertItems=[],orderChanges=[],notifs=[];
 const $j=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const setj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -488,7 +488,7 @@ function renderCatalog(){
   $('cart').style.display=cnt?'flex':'none';
   $('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=egp(tot)+' ج.م';
   saveCart()}
-function setQty(p,d){checkoutKey=null;
+function setQty(p,d){if(orderInFlight)return;checkoutKey=null;
   const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));
   if(v)cart[p.id]=v;else delete cart[p.id];render()}
 function renderReview(){
@@ -508,24 +508,27 @@ function renderReview(){
         el('div','mini',egp(p.price)+' ج.م'+(p.unit?' '+t('per')+' '+p.unit:'')+' · '+p.stock+' '+t('inst')));
       const q=el('input');q.type='number';q.min=0;q.max=p.stock;q.step=1;q.value=cart[p.id];
       q.setAttribute('aria-label',nm(p));
-      q.onchange=()=>{checkoutKey=null;const v=Math.max(0,Math.min(p.stock,Math.floor(+q.value)||0));
+      q.onchange=()=>{if(orderInFlight){q.value=cart[p.id]||0;return}checkoutKey=null;const v=Math.max(0,Math.min(p.stock,Math.floor(+q.value)||0));
         if(v)cart[p.id]=v;else delete cart[p.id];render();renderReview()};
       const lt=el('b','',egp(p.price*cart[p.id])+' ج.م');
       line.append(left,q,lt);body.appendChild(line)})});
   $('reviewgrand').textContent=egp(grand)+' ج.م'}
 async function placeOrder(){
+  if(orderInFlight)return;
   const lines=cat.filter(p=>cart[p.id]);if(!lines.length)return;
-  $('buy').disabled=true;
+  orderInFlight=true;
+  $('buy').disabled=true;$('buy').setAttribute('aria-busy','true');
+  document.querySelectorAll('#reviewbody input,#clearcart,#reviewclose').forEach(e=>e.disabled=true);
   const by={};lines.forEach(p=>(by[p.merchant_id]=by[p.merchant_id]||[]).push({id:p.id,qty:cart[p.id]}));
   // One atomic, idempotent checkout across merchants. The key is kept until
   // success, so retrying after a network failure cannot duplicate orders.
-  checkoutKey=checkoutKey||crypto.randomUUID();
+  checkoutKey=checkoutKey||(crypto.randomUUID?crypto.randomUUID():'k-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   const payload=Object.keys(by).map(m=>({merchant_id:m,items:by[m]}));
   try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
     if(error)throw error;
     cart={};checkoutKey=null;saveCart();$('reviewwrap').classList.remove('open');toast(t('sent'))}
   catch(e){toast(kargoErr(e),true)}
-  finally{$('buy').disabled=false;load()}}
+  finally{orderInFlight=false;$('buy').disabled=false;$('buy').removeAttribute('aria-busy');document.querySelectorAll('#clearcart,#reviewclose').forEach(e=>e.disabled=false);load()}}
 
 /* ---------- orders ---------- */
 function orderLines(o){return orderItems.filter(i=>i.order_id===o.id)}
@@ -905,10 +908,10 @@ async function refreshNotifs(){
   if(error||!data)return;
   const before=JSON.stringify(notifs);
   notifs=data;
-  if(JSON.stringify(notifs)!==before)renderAlerts()}
+  if(JSON.stringify(notifs)!==before){renderAlerts();load()}}
 requireAuth('cafe').then(async p=>{
   uid=(await sb.auth.getSession()).data.session.user.id;
   applySettings();wire();i18n(D,render);
   $('who').textContent=p.org_name||'';load();
-  setInterval(refreshNotifs,60000)});
+  setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
