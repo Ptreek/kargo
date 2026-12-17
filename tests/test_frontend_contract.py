@@ -46,7 +46,8 @@ class ContractTest(unittest.TestCase):
         for icon in manifest["icons"]:
             self.assertTrue((ROOT / icon["src"]).exists(), icon["src"])
             if icon["type"] == "image/png":
-                self.assertEqual(f.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", icon["src"])
+                self.assertEqual((ROOT / icon["src"]).read_bytes()[:8],
+                                 b"\x89PNG\r\n\x1a\n", icon["src"])
         for name, html in self.pages.items():
             self.assertIn('rel="manifest"', html, name)
         sw = (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -57,6 +58,17 @@ class ContractTest(unittest.TestCase):
         self.assertTrue((ROOT / "offline.html").exists())
         ui = (ROOT / "ui.js").read_text(encoding="utf-8")
         self.assertIn("serviceWorker.register('sw.js')", ui)
+
+    def test_cart_draft_persistence_contract(self):
+        cafe = self.pages["caffe.html"]
+        # Per-account draft key, restore only after catalog load, clamp to
+        # current stock, 7-day expiry, bilingual restore notice.
+        for token in ("kargo_cafe_cart_'+uid", "function restoreCart()",
+                      "function saveCart()", "function clampCart()",
+                      "7*86400000", "cart_restored", "cart_adjusted",
+                      "if(cartReady){clampCart();saveCart()}else restoreCart()"):
+            self.assertIn(token, cafe, token)
+        self.assertEqual(cafe.count("cart_restored:"), 2)  # ar + en
 
     def test_no_workflows_or_secrets(self):
         self.assertFalse((ROOT / ".github" / "workflows").exists())

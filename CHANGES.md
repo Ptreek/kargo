@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Cafe cart draft survives reloads
+
+- An unsent cafe cart is now saved on the device (per account, so a
+  shared device never mixes two cafes' carts) and restored on the next
+  visit with a bilingual notice, instead of vanishing on reload or tab
+  close. Restore happens only after the catalog loads and clamps
+  quantities to current supplier stock, dropping unavailable items;
+  drafts older than 7 days are discarded, a failed catalog load leaves
+  the draft untouched, and sending or clearing the cart clears it.
+  Local only — no schema, data, key, or RLS change.
+- Also fixed a latent bug in the PWA contract test (undefined variable
+  on the PNG-icon branch) and added a cart-draft contract test.
+
 ## 2026-12-17 — Installable PWA with offline fallback
 
 - `manifest.webmanifest` (Kargo name/logo, standalone display, Nile
