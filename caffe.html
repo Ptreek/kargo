@@ -10,6 +10,8 @@
  <div class="kpis"><div class="kpi"><small data-i="k_open">طلبات جارية</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_del">طلبات مستلمة</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_sp">إجمالي المشتريات (ج.م)</small><b id="k3">–</b></div></div>
  <h2 class="head"><span><i class="fa-solid fa-chart-line"></i> <span data-i="sug">اقتراحات الطلب الذكية</span></span><button class="btn btn-primary sm" id="addall" type="button" data-i="addall">أضف كل الاقتراحات للسلة</button></h2>
  <p class="hint" data-i="sug_h">من الاستهلاك الفعلي (الكاشير × الوصفات) خلال 14 يوم. الكمية المقترحة تغطي 7 أيام + مخزون أمان.</p>
+ <div class="panel" id="demobar" style="display:none;margin-bottom:14px"><b data-i="demo_t">بيانات تجريبية</b> <span class="hint" data-i="demo_h">لسه مفيش بيانات استهلاك حقيقية، فبنعرض بيانات تجريبية عشان تشوف شكل المنصة. دي مش بتتكتب في قاعدة البيانات، وأول ما الكاشير يتربط هتختفي لوحدها.</span>
+ <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary sm" id="demooff" type="button" data-i="demo_off">إخفاء البيانات التجريبية</button><a class="btn sm" href="#syncsetup" data-i="demo_setup">ربط الكاشير دلوقتي</a></div></div>
  <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر لديك</th><th data-i="avg">متوسط/يوم</th><th data-i="tr">الاتجاه</th><th data-i="dc">أيام التغطية</th><th data-i="sg">المقترح</th><th></th></tr></thead><tbody id="ins"></tbody></table></div>
  <div class="panel"><b data-i="cov_t">أيام التغطية لكل خامة</b><div class="chartbox"><canvas id="ch"></canvas></div></div></div>
  <h2><i class="fa-solid fa-store"></i><span data-i="cat">كتالوج الموردين</span></h2>
@@ -20,16 +22,42 @@
  <div class="cols two"><div class="panel"><div class="form"><label><span data-i="mi">اسم الصنف (نفس اسمه في الكاشير)</span><input id="mn" maxlength="80"></label><button class="btn btn-primary" id="addm" type="button" data-i="addm">إضافة صنف</button></div>
  <div class="form" style="margin-top:12px"><label><span data-i="mi2">الصنف</span><select id="ms"></select></label><label><span data-i="mat">الخامة</span><select id="ps"></select></label><label><span data-i="qty">الكمية لكل وحدة</span><input id="rq" type="number" min="0.001" step="0.001"></label><button class="btn" id="addr" type="button" data-i="addr">إضافة مكوّن</button></div></div>
  <div class="panel" id="recipes"></div></div>
+ <h2 id="syncsetup"><i class="fa-solid fa-plug"></i><span data-i="sync_t">ربط الكاشير (kargo sync)</span></h2>
+ <p class="hint" data-i="sync_h">اربط مبيعات الكاشير عشان الاستهلاك والاقتراحات يبقوا حقيقيين. املأ البيانات دي هنا، نزّل ملف الإعدادات وملف مبيعات تجريبي، وشغّل cashier_sync.py على جهاز الكاشير.</p>
+ <div class="panel">
+  <p><span data-i="sync_status">حالة الربط</span>: <span class="pill warn" id="syncst">—</span> <span class="hint" id="synclast"></span></p>
+  <div class="form" style="margin-top:12px">
+   <label><span data-i="sync_cafe">معرّف الكافيه (Cafe ID)</span><input id="syncid" readonly dir="ltr"></label>
+   <label><span data-i="sync_name">اسم الكاشير / الفرع</span><input id="syncname" maxlength="60"></label>
+   <label><span data-i="sync_folder">مجلد تصدير المبيعات</span><input id="syncfolder" maxlength="120" dir="ltr" placeholder="./exports"></label>
+   <label><span data-i="sync_key">مفتاح الربط (Sync key)</span><input id="synckey" readonly dir="ltr"></label>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn sm" id="genkey" type="button" data-i="sync_gen">توليد مفتاح ربط</button>
+   <button class="btn sm" id="copyid" type="button" data-i="sync_copy">نسخ معرّف الكافيه</button>
+   <button class="btn sm" id="dlenv" type="button" data-i="sync_env">تنزيل ملف الإعدادات (.env)</button>
+   <button class="btn sm" id="dlcsv" type="button" data-i="sync_csv">تنزيل مبيعات تجريبية (CSV)</button>
+   <button class="btn btn-primary sm" id="loaddemo" type="button" data-i="demo_on">عرض البيانات التجريبية</button>
+  </div>
+  <ol class="hint" style="margin-top:14px;padding-inline-start:20px;line-height:2">
+   <li data-i="sync_s1">عرّف أصناف المنيو ووصفاتها فوق بنفس أسماء الكاشير.</li>
+   <li data-i="sync_s2">على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt وحط ملف .env اللي نزلته جنب cashier_sync.py واملأ SUPABASE_SERVICE_KEY فيه (على الجهاز ده بس، ما تشاركهوش).</li>
+   <li><span data-i="sync_s3">جرّب بالمبيعات التجريبية:</span> <code dir="ltr" id="synccmd1">python cashier_sync.py &lt;cafe_id&gt; sample_sales.csv</code></li>
+   <li><span data-i="sync_s4">وللربط المستمر مع مجلد التصدير:</span> <code dir="ltr" id="synccmd2">python cashier_sync.py &lt;cafe_id&gt; --watch ./exports --every 300</code></li>
+  </ol>
+  <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);margin-top:10px"><span data-i="sync_preview">معاينة ملف مبيعات CSV قبل الربط (مش بيترفع ولا بيتحفظ)</span><input id="csvfile" type="file" accept=".csv"></label>
+  <div class="hint" id="csvout" style="margin-top:8px"></div>
+ </div>
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="mine">طلباتي</span></h2>
  <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
 </main><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="kargo.js"></script><script src="ui.js"></script>
+<script src="kargo.js"></script><script src="ui.js"></script><script src="demo.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',cat:'كتالوج الموردين',order:'إرسال الطلب',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',sug:'اقتراحات الطلب الذكية',addall:'أضف كل الاقتراحات للسلة',sug_h:'من الاستهلاك الفعلي (الكاشير × الوصفات) خلال 14 يوم. الكمية المقترحة تغطي 7 أيام + مخزون أمان.',mat:'الخامة',sup:'المورد',oh:'المتوفر لديك',avg:'متوسط/يوم',tr:'الاتجاه',dc:'أيام التغطية',sg:'المقترح',cov_t:'أيام التغطية لكل خامة',rec:'المنيو والوصفات',rec_h:'عرّف كل مشروب وما يستهلكه من خامات الموردين. الكاشير يربط المبيعات بهذه الوصفات.',mi:'اسم الصنف (نفس اسمه في الكاشير)',mi2:'الصنف',qty:'الكمية لكل وحدة',addm:'إضافة صنف',addr:'إضافة مكوّن',add:'أضف',nosug:'لا توجد بيانات استهلاك بعد — اربط الكاشير بـ cashier_sync.py',norec:'لا توجد وصفات بعد',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف'},
-en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',cat:'Supplier catalog',order:'Place order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',sug:'Smart order suggestions',addall:'Add all suggestions to cart',sug_h:'Based on real usage (cashier × recipes) over 14 days. The suggested quantity covers 7 days plus safety stock.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define each drink and the supplier materials it uses. The cashier link maps sales onto these recipes.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items'}};
+const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',cat:'كتالوج الموردين',order:'إرسال الطلب',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',sug:'اقتراحات الطلب الذكية',addall:'أضف كل الاقتراحات للسلة',sug_h:'من الاستهلاك الفعلي (الكاشير × الوصفات) خلال 14 يوم. الكمية المقترحة تغطي 7 أيام + مخزون أمان.',mat:'الخامة',sup:'المورد',oh:'المتوفر لديك',avg:'متوسط/يوم',tr:'الاتجاه',dc:'أيام التغطية',sg:'المقترح',cov_t:'أيام التغطية لكل خامة',rec:'المنيو والوصفات',rec_h:'عرّف كل مشروب وما يستهلكه من خامات الموردين. الكاشير يربط المبيعات بهذه الوصفات.',mi:'اسم الصنف (نفس اسمه في الكاشير)',mi2:'الصنف',qty:'الكمية لكل وحدة',addm:'إضافة صنف',addr:'إضافة مكوّن',add:'أضف',nosug:'لا توجد بيانات استهلاك بعد — اربط الكاشير بـ cashier_sync.py',norec:'لا توجد وصفات بعد',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف',demo_t:'بيانات تجريبية',demo_h:'لسه مفيش بيانات استهلاك حقيقية، فبنعرض بيانات تجريبية عشان تشوف شكل المنصة. دي مش بتتكتب في قاعدة البيانات، وأول ما الكاشير يتربط هتختفي لوحدها.',demo_off:'إخفاء البيانات التجريبية',demo_on:'عرض البيانات التجريبية',demo_setup:'ربط الكاشير دلوقتي',sync_t:'ربط الكاشير (kargo sync)',sync_h:'اربط مبيعات الكاشير عشان الاستهلاك والاقتراحات يبقوا حقيقيين. املأ البيانات دي هنا، نزّل ملف الإعدادات وملف مبيعات تجريبي، وشغّل cashier_sync.py على جهاز الكاشير.',sync_status:'حالة الربط',sync_cafe:'معرّف الكافيه (Cafe ID)',sync_name:'اسم الكاشير / الفرع',sync_folder:'مجلد تصدير المبيعات',sync_key:'مفتاح الربط (Sync key)',sync_gen:'توليد مفتاح ربط',sync_copy:'نسخ معرّف الكافيه',sync_env:'تنزيل ملف الإعدادات (.env)',sync_csv:'تنزيل مبيعات تجريبية (CSV)',sync_s1:'عرّف أصناف المنيو ووصفاتها فوق بنفس أسماء الكاشير.',sync_s2:'على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt وحط ملف .env اللي نزلته جنب cashier_sync.py واملأ SUPABASE_SERVICE_KEY فيه (على الجهاز ده بس، ما تشاركهوش).',sync_s3:'جرّب بالمبيعات التجريبية:',sync_s4:'وللربط المستمر مع مجلد التصدير:',sync_preview:'معاينة ملف مبيعات CSV قبل الربط (مش بيترفع ولا بيتحفظ)',sync_connected:'متصل — بيانات حقيقية',sync_waiting:'لسه مش متصل',sync_last:'آخر مزامنة: ',sync_copied:'اتنسخ',sync_rows:'سطر مبيعات',sync_badcsv:'الملف لازم يكون CSV فيه item_name و quantity_sold'},
+en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',cat:'Supplier catalog',order:'Place order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',sug:'Smart order suggestions',addall:'Add all suggestions to cart',sug_h:'Based on real usage (cashier × recipes) over 14 days. The suggested quantity covers 7 days plus safety stock.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define each drink and the supplier materials it uses. The cashier link maps sales onto these recipes.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items',demo_t:'Sample data',demo_h:'No real usage data yet, so we show sample data so you can see how the platform looks. It is never written to the database and disappears once the cashier is connected.',demo_off:'Hide sample data',demo_on:'Show sample data',demo_setup:'Connect the cashier now',sync_t:'Connect the cashier (kargo sync)',sync_h:'Connect cashier sales so usage and suggestions become real. Fill this in, download the config and a sample sales file, then run cashier_sync.py on the cashier machine.',sync_status:'Connection status',sync_cafe:'Cafe ID',sync_name:'Cashier / branch name',sync_folder:'Sales export folder',sync_key:'Sync key',sync_gen:'Generate sync key',sync_copy:'Copy cafe ID',sync_env:'Download config (.env)',sync_csv:'Download sample sales (CSV)',sync_s1:'Define menu items and recipes above with the exact cashier names.',sync_s2:'On the cashier machine: install Python, run pip install -r requirements.txt, put the downloaded .env next to cashier_sync.py and fill in SUPABASE_SERVICE_KEY there only (never share it).',sync_s3:'Try it with the sample sales:',sync_s4:'For continuous sync from the export folder:',sync_preview:'Preview a sales CSV before connecting (not uploaded or saved)',sync_connected:'Connected — real data',sync_waiting:'Not connected yet',sync_last:'Last sync: ',sync_copied:'Copied',sync_rows:'sales rows',sync_badcsv:'File must be a CSV with item_name and quantity_sold'}};
 const t=k=>(D[L]&&D[L][k])||k;let cat=[],orders=[],cart={},ins=[],menu=[],uid=null,checkoutKey=null;
 function render(){
   const g=$('cat');g.replaceChildren();
@@ -49,20 +77,26 @@ function render(){
 }
 function set(p,d){checkoutKey=null;const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));if(v)cart[p.id]=v;else delete cart[p.id];render()}
 
+let lastSync=null;
+function shownIns(){return ins.length?ins:(KARGO_DEMO.demoOn()?KARGO_DEMO.cafeInsights:[])}
 function renderIns(){
+  const demo=!ins.length&&KARGO_DEMO.demoOn(),rows=shownIns();
+  $('demobar').style.display=demo?'block':'none';
+  const st=$('syncst');if(st){st.textContent=ins.length?t('sync_connected'):t('sync_waiting');st.className='pill '+(ins.length?'ok':'warn')}
+  const sl=$('synclast');if(sl)sl.textContent=lastSync?t('sync_last')+lastSync:'';
   const b=$('ins');b.replaceChildren();
-  if(!ins.length){const tr=el('tr'),td=el('td','empty',t('nosug'));td.colSpan=8;tr.appendChild(td);b.appendChild(tr)}
-  ins.forEach(r=>{const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;oh.style.width='84px';
+  if(!rows.length){const tr=el('tr'),td=el('td','empty',t('nosug'));td.colSpan=8;tr.appendChild(td);b.appendChild(tr)}
+  rows.forEach(r=>{const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;oh.style.width='84px';oh.disabled=demo;
     oh.onchange=async()=>{const{error}=await sb.from('cafe_stock').upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});if(error)return toast(error.message,true);load()};
     const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',(r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
-    const s=Math.min(r.suggested_qty,r.supplier_stock),a=el('button','btn btn-primary sm',t('add')+' '+s);a.type='button';a.disabled=!s;a.onclick=()=>{checkoutKey=null;cart[r.product_id]=s;render()};
+    const s=Math.min(r.suggested_qty,r.supplier_stock),a=el('button','btn btn-primary sm',t('add')+' '+s);a.type='button';a.disabled=demo||!s;a.onclick=()=>{checkoutKey=null;cart[r.product_id]=s;render()};
     row(b,[L==='ar'?r.name_ar:r.name_en,r.supplier,oh,r.avg_daily,tr,el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),r.suggested_qty+(r.suggested_qty>r.supplier_stock?' ('+r.supplier_stock+')':''),a])});
-  const top=ins.slice(0,8);chart('ch','bar',top.map(r=>L==='ar'?r.name_ar:r.name_en),top.map(r=>r.days_cover||0),t('dc'),'#38bdf8')}
+  const top=rows.slice(0,8);chart('ch','bar',top.map(r=>L==='ar'?r.name_ar:r.name_en),top.map(r=>r.days_cover||0),t('dc'),'#38bdf8')}
 function renderRec(){
   const ms=$('ms'),ps=$('ps'),keep=ms.value;ms.replaceChildren();ps.replaceChildren();
   menu.forEach(m=>{const o=el('option','',m.item_name);o.value=m.id;ms.appendChild(o)});if(keep)ms.value=keep;
   cat.forEach(p=>{const o=el('option','',(L==='ar'?p.name_ar:p.name_en)+' — '+p.supplier);o.value=p.id;ps.appendChild(o)});
-  const r=$('recipes');r.replaceChildren();if(!menu.length)r.appendChild(el('div','empty',t('norec')));
+  const r=$('recipes');r.replaceChildren();if(!menu.length){if(KARGO_DEMO.demoOn())KARGO_DEMO.menu.forEach(m=>{const d=el('div','rc');d.appendChild(el('b','',m.item_name));m.recipe.forEach(i=>d.appendChild(el('span','chip',i[0]+' × '+i[1])));r.appendChild(d)});else r.appendChild(el('div','empty',t('norec')))}
   menu.forEach(m=>{const d=el('div','rc');d.appendChild(el('b','',m.item_name));
     (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id),c=el('span','chip',(p?(L==='ar'?p.name_ar:p.name_en):'?')+' × '+i.quantity),x=el('button','','×');x.type='button';
       x.onclick=async()=>{const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);if(error)return toast(error.message,true);load()};c.appendChild(x);d.appendChild(c)});
@@ -73,9 +107,10 @@ $('addr').onclick=async()=>{const q=parseFloat($('rq').value);if(!$('ms').value|
 $('addall').onclick=()=>{checkoutKey=null;ins.forEach(r=>{const s=Math.min(r.suggested_qty,r.supplier_stock);if(s)cart[r.product_id]=s});render()};
 async function load(){
   // Degrade per section: one failing query must not blank the whole dashboard.
-  const[c,o,i,m]=await Promise.allSettled([sb.from('catalog').select('*').order('name_en'),sb.from('orders').select('id,code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.rpc('cafe_insights'),sb.from('menu_items').select('id,item_name,recipe_ingredients(id,material_id,quantity)').order('created_at')]);
+  const[c,o,i,m,ls]=await Promise.allSettled([sb.from('catalog').select('*').order('name_en'),sb.from('orders').select('id,code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.rpc('cafe_insights'),sb.from('menu_items').select('id,item_name,recipe_ingredients(id,material_id,quantity)').order('created_at'),sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1)]);
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   if(ok(c))cat=c.value.data;if(ok(o))orders=o.value.data;if(ok(i))ins=i.value.data;if(ok(m))menu=m.value.data;
+  if(ok(ls)&&ls.value.data.length)lastSync=ls.value.data[0].log_date;
   const bad=[c,o,i,m].find(r=>!ok(r));render();
   if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
 $('buy').onclick=async()=>{
@@ -86,5 +121,27 @@ $('buy').onclick=async()=>{
   const payload=Object.keys(by).map(m=>({merchant_id:m,items:by[m]}));
   try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});if(error)throw error;
    cart={};checkoutKey=null;toast(t('sent'))}catch(e){toast(e.message,true)}finally{$('buy').disabled=false;load()}};
-requireAuth('cafe').then(async p=>{uid=(await sb.auth.getSession()).data.session.user.id;i18n(D,render);$('who').textContent=p.org_name||'';load()});
+function wireSetup(){
+  const setup=KARGO_DEMO.loadSetup();
+  $('syncid').value=uid||'';$('syncname').value=setup.cashier||'';$('syncfolder').value=setup.folder||'./exports';$('synckey').value=setup.key||'';
+  const cmd=()=>{const f=$('syncfolder').value.trim()||'./exports';
+    $('synccmd1').textContent='python cashier_sync.py '+(uid||'<cafe_id>')+' sample_sales.csv';
+    $('synccmd2').textContent='python cashier_sync.py '+(uid||'<cafe_id>')+' --watch '+f+' --every 300'};
+  cmd();
+  $('syncname').onchange=()=>KARGO_DEMO.saveSetup({cashier:$('syncname').value.trim()});
+  $('syncfolder').onchange=()=>{KARGO_DEMO.saveSetup({folder:$('syncfolder').value.trim()});cmd()};
+  $('genkey').onclick=()=>{$('synckey').value=KARGO_DEMO.saveSetup({key:KARGO_DEMO.newSyncKey()}).key};
+  $('copyid').onclick=async()=>{try{await navigator.clipboard.writeText(uid||'');toast(t('sync_copied'))}catch(e){$('syncid').select()}};
+  $('dlenv').onclick=()=>KARGO_DEMO.download('.env',KARGO_DEMO.syncEnv(uid,KARGO_DEMO.saveSetup({cashier:$('syncname').value.trim(),folder:$('syncfolder').value.trim()})));
+  $('dlcsv').onclick=()=>KARGO_DEMO.download('sample_sales.csv',KARGO_DEMO.sampleSalesCsv(),'text/csv;charset=utf-8');
+  $('loaddemo').onclick=()=>{KARGO_DEMO.setDemo(true);render();document.getElementById('demobar').scrollIntoView({behavior:'smooth'})};
+  $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
+  $('csvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();
+    const lines=txt.trim().split(/\r?\n/),head=(lines[0]||'').split(',').map(x=>x.trim());
+    if(!head.includes('item_name')||!head.includes('quantity_sold')){$('csvout').textContent=t('sync_badcsv');return}
+    const ni=head.indexOf('item_name'),qi=head.indexOf('quantity_sold'),tot={};let n=0;
+    lines.slice(1).forEach(l=>{const c=l.split(',');const q=parseFloat(c[qi]);if(c[ni]&&isFinite(q)){tot[c[ni].trim()]=(tot[c[ni].trim()]||0)+q;n++}});
+    $('csvout').textContent=n+' '+t('sync_rows')+': '+Object.keys(tot).map(k=>k+' × '+tot[k]).join(' · ')};
+}
+requireAuth('cafe').then(async p=>{uid=(await sb.auth.getSession()).data.session.user.id;i18n(D,render);$('who').textContent=p.org_name||'';wireSetup();load()});
 </script></body></html>

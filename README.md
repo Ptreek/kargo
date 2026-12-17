@@ -7,15 +7,64 @@ into product consumption logs in Supabase.
 A "material" a cafe consumes **is** a supplier product: recipes, inventory
 logs and cafe stock all reference `products`. There is no wallet.
 
-## Run
-- Front-end: open `index.html` (or serve with `python -m http.server`).
-- Cashier connector: `pip install -r requirements.txt`, copy `.env.example`
-  to `.env`, then:
-  - `python cashier_sync.py <cafe_uuid> sales.csv` (CSV columns:
-    `item_name,quantity_sold[,date]`)
-  - `python cashier_sync.py <cafe_uuid> --watch ./exports --every 300`
-  - `python main.py <cafe_uuid> sales.csv 2026-06-06` still works; it is a
-    thin wrapper around the same sync.
+## Run locally
+
+### What you need to install
+- **A browser** (Chrome/Edge/Firefox) — the front-end is plain HTML/CSS/JS,
+  no Node.js and no build step.
+- **Python 3.10 or newer** (https://www.python.org/downloads/) — only needed
+  to serve the pages locally and to run the cashier connector. Check with
+  `python --version` (Windows) or `python3 --version` (macOS/Linux).
+- **Git** (https://git-scm.com/) to clone the repo — or just download the ZIP
+  from GitHub.
+- Python packages for the connector only, from `requirements.txt`:
+  `supabase>=2.0,<3` and `python-dotenv>=1.0,<2` (installed below).
+
+### 1) Front-end (the platform UI)
+```sh
+git clone https://github.com/Ptreek/kargo.git
+cd kargo
+python -m http.server 8000        # Windows; use python3 on macOS/Linux
+```
+Then open http://localhost:8000 in the browser (`index.html` is the landing
+page, `login.html` signs in, cafes land on `caffe.html`, suppliers on
+`merchant.html`). Serving over http is recommended over opening the files
+directly, so login redirects and relative links behave like production.
+Stop the server with Ctrl+C. Nothing to install for this part.
+
+The UI talks to the live Supabase project using the publishable key in
+`kargo.js`. Until real consumption data exists, the cafe and supplier
+dashboards show clearly-labelled **sample/demo data** (client-side only,
+never written to the database); it disappears automatically once real
+cashier data arrives, and can be hidden with the button on the dashboard.
+
+### 2) Cashier connector (real consumption data)
+Easiest path: sign in as a cafe, open **ربط الكاشير (kargo sync)** on the
+dashboard, fill in the cashier name/export folder, generate a sync key, and
+download the ready-made `.env` config plus a 14-day `sample_sales.csv` from
+the UI. The dashboard also shows your Cafe ID, connection status, last sync
+date, and the exact commands to run. Then, on the cashier machine:
+
+```sh
+cd kargo
+python -m venv .venv              # optional but recommended
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+```
+Put the downloaded `.env` next to `cashier_sync.py` (or copy `.env.example`
+to `.env`) and fill in `SUPABASE_SERVICE_KEY` in it — that secret lives on
+the sync machine only, never in the web app or in git. Then:
+- Try it with sample data: `python cashier_sync.py <cafe_uuid> sample_sales.csv`
+  (CSV columns: `item_name,quantity_sold[,date]`; item names must match the
+  menu items/recipes defined in the dashboard)
+- Continuous sync: `python cashier_sync.py <cafe_uuid> --watch ./exports --every 300`
+- `python main.py <cafe_uuid> sales.csv 2026-06-06` still works; it is a
+  thin wrapper around the same sync.
+
+### 3) Tests
+```sh
+python -m unittest discover -s tests -v
+```
 
 Re-running a sync for the same day is safe: only the change since the last
 run is deducted from cafe stock, atomically, via the `apply_consumption`
