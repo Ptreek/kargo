@@ -202,7 +202,18 @@ function renderPlan(){
  $('planPrice').textContent=p.price.toLocaleString('en-EG');
  $('planName').textContent=L==='ar'?p.name_ar:p.name_en;
  $('planFeat').replaceChildren(...(L==='ar'?p.features_ar:p.features_en)
-  .map(f=>el('li',null,f)))}
+  .map(f=>el('li',null,f)));
+ // Trial/price mentions in CTAs and FAQ also come from KARGO_PLAN,
+ // so a price change can never leave stale numbers on the page.
+ const price=p.price.toLocaleString('en-EG');
+ document.querySelectorAll('[data-i="start"]').forEach(e=>e.textContent=
+  L==='ar'?`ابدأ تجربة ${p.trialDays} يوم مجانًا`:`Start a free ${p.trialDays}-day trial`);
+ document.querySelectorAll('[data-i="a1"]').forEach(e=>e.textContent=
+  L==='ar'?`بتسجّل حسابك وبتجرّب السيستم ${p.trialDays} يوم على بيانات منشأتك، من غير دفع ومن غير بطاقة. بعد التجربة، الاشتراك في ${p.name_ar} ${price} جنيه شهريًا.`
+          :`Sign up and try the system for ${p.trialDays} days on your business data, with no payment and no card. After the trial, the ${p.name_en} is ${price} EGP per month.`);
+ document.querySelectorAll('[data-i="fin_s"]').forEach(e=>e.textContent=
+  L==='ar'?`جرّب ${p.trialDays} يوم مجانًا، وشوف أول طلب مقترح من بياناتك.`
+          :`Try it free for ${p.trialDays} days and see your first suggested order from your own data.`)}
 i18n(D,()=>{renderPlan();
  document.title=L==='ar'?'Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي'
   :'Kargo | Cafe supply, calculated from your real usage'});
