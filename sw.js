@@ -10,9 +10,10 @@ const SHELL = [
   './', './index.html', './login.html', './caffe.html', './merchant.html',
   './admin.html', './offline.html', './shared.css', './app.css',
   './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js',
-  './logo.svg', './favicon.svg', './manifest.webmanifest'
+  './logo.svg', './favicon.svg', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
-const STATIC_RE = /\.(?:html|css|js|svg|webmanifest)$/;
+const STATIC_RE = /\.(?:html|css|js|svg|png|webmanifest)$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -38,8 +39,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(request).then((hit) => hit || caches.match('./offline.html')))

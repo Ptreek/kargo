@@ -10,6 +10,8 @@
   shell or bilingual `offline.html` as fallback. Supabase/API/CDN
   traffic is never intercepted or cached, so live data, auth and
   orders always come from the network. No schema/data change.
+- PNG icons (192/512/maskable + Apple touch) rasterised from the exact
+  K logo path on its light-blue tile, so Chrome/iOS install prompts work.
 - Registered from shared `ui.js`; contract test covers manifest,
   registration, and the same-origin/GET-only safety rules.
 
