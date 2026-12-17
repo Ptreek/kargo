@@ -74,6 +74,10 @@ class FakeQuery:
     def in_(self, *a):
         return self
 
+    def order(self, *a):
+        self.orders = getattr(self, "orders", []) + list(a)
+        return self
+
     def range(self, start, end):
         self._slice = (start, end + 1)
         return self
@@ -185,6 +189,67 @@ class WatchAndArgsTest(unittest.TestCase):
         a = cashier_sync.resolve_args(["--watch"], env=env)
         self.assertEqual((a.cafe_id, a.watch), ("cafe-1", "./exp"))
 
+
+class CashierAuditFixes(unittest.TestCase):
+    CAFE = "00000000-0000-0000-0000-000000000001"
+
+    def test_pagination_queries_have_deterministic_order(self):
+        src = Path(cashier_sync.__file__).read_text(encoding="utf-8")
+        self.assertIn('.eq("cafe_id", cafe_id).order("id")', src)
+        self.assertIn('.order("menu_item_id").order("material_id")', src)
+
+    def test_watch_newest_correction_wins_and_stale_file_skipped(self):
+        import os, time
+        with tempfile.TemporaryDirectory() as d:
+            old = Path(d, "a_old.csv"); new = Path(d, "z_new.csv")
+            old.write_text("item_name,quantity_sold\nLatte,1\n")
+            new.write_text("item_name,quantity_sold\nLatte,9\n")
+            now = time.time()
+            os.utime(old, (now - 100, now - 100))
+            os.utime(new, (now, now))
+            db, seen, failures = FakeDB(), {}, {}
+            cashier_sync.watch_once(db, self.CAFE, d, seen, failures,
+                                   "2026-12-12", settle=0)
+            qtys = [c[1]["p_used"][0]["quantity"] for c in db.rpc_calls]
+            self.assertEqual(qtys, [0.2, 1.8])  # oldest first, correction last
+            # A stale copy dropped in later must not overwrite the correction.
+            stale = Path(d, "stale.csv")
+            stale.write_text("item_name,quantity_sold\nLatte,1\n")
+            os.utime(stale, (now - 50, now - 50))
+            cashier_sync.watch_once(db, self.CAFE, d, seen, failures,
+                                   "2026-12-12", settle=0)
+            self.assertEqual(len(db.rpc_calls), 2)
+
+    def test_token_mode_uses_scoped_rpcs(self):
+        path = write_csv("item_name,quantity_sold\nLatte,10\n")
+        db = FakeDB()
+        orig_rpc = db.rpc
+        def rpc(name, params):
+            if name == "sync_menu":
+                return types.SimpleNamespace(execute=lambda: types.SimpleNamespace(data={
+                    "cafe_id": self.CAFE,
+                    "menu": [{"id": "m1", "item_name": "Latte",
+                              "ingredients": [{"material_id": "p1", "quantity": 0.2}]}]}))
+            return orig_rpc(name, params)
+        db.rpc = rpc
+        os.environ["KARGO_SYNC_TOKEN"] = "kargo_sync_test"
+        try:
+            self.assertEqual(cashier_sync.sync(db, self.CAFE, path, "2026-12-12"), 1)
+        finally:
+            del os.environ["KARGO_SYNC_TOKEN"]
+        self.assertEqual(db.rpc_calls[0][0], "apply_consumption_token")
+        self.assertEqual(db.rpc_calls[0][1]["p_token"], "kargo_sync_test")
+        self.assertNotIn("p_cafe", db.rpc_calls[0][1])
+
+    def test_proposed_token_schema_is_marked_not_applied(self):
+        sql = (Path(cashier_sync.__file__).parent
+               / "supabase" / "proposed_cashier_tokens.sql").read_text(encoding="utf-8")
+        self.assertIn("NOT APPLIED TO LIVE", sql)
+        self.assertIn("cafe_sync_tokens", sql)
+        self.assertIn("apply_consumption_token", sql)
+        # The live schema must not silently gain the proposal.
+        live = (Path(cashier_sync.__file__).parent / "schema.sql").read_text(encoding="utf-8")
+        self.assertNotIn("cafe_sync_tokens", live)
 
 if __name__ == "__main__":
     unittest.main()
