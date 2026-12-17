@@ -134,3 +134,17 @@ class NightRound5(unittest.TestCase):
 class NightRound6(unittest.TestCase):
     def test_truncated_tables_disclose_counts(self):
         self.assertIn("countRow(ob,Math.min(list.length,100)", read("admin.html"))
+
+class NightRound7(unittest.TestCase):
+    def test_stock_edit_validates(self):
+        s = read("caffe.html")
+        self.assertIn("bad_stock", s)
+        self.assertNotIn("Math.max(0,parseFloat(oh.value)||0)", s)
+    def test_forecast_chart_empty_history(self):
+        self.assertIn("Math.max(hist.length-1,0)", read("caffe.html"))
+
+class NightRound8(unittest.TestCase):
+    def test_cafe_partial_renders(self):
+        s = read("caffe.html")
+        self.assertIn("$('catq').oninput=()=>renderCatalog()", s)
+        self.assertIn("delete cart[p.id];renderCatalog()", s)
