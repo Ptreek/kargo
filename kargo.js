@@ -2,6 +2,12 @@
 // Only the publishable key lives here; security comes from Row Level Security (root schema.sql).
 const SUPABASE_URL = "https://nsvrjmnhbwrnblzwfdlk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
+if (typeof supabase === "undefined") {
+  // CDN failed (offline reload): show a clear retry screen instead of
+  // a rendered-but-dead dashboard.
+  document.addEventListener("DOMContentLoaded", () => authErrorScreen());
+  throw new Error("supabase-js failed to load");
+}
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const HOME = { cafe: "caffe.html", merchant: "merchant.html", admin: "admin.html" };
 
@@ -56,7 +62,7 @@ function addLogoutButton() {
   const b = document.createElement("button");
   b.className = "btn btn-outline"; b.title = "Logout"; b.setAttribute("aria-label", "Logout");
   b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
-  b.onclick = async () => { await sb.auth.signOut(); location.replace("login.html"); };
+  b.onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} finally { location.replace("login.html"); } };
   bar.appendChild(b);
 }
 

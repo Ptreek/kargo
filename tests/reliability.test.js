@@ -20,3 +20,9 @@ for(const p of ['caffe.html','merchant.html','admin.html']){
  assert(!s.includes('error.message:String'),p+' raw settled toast');
 }
 console.log('reliability tests passed');
+const kargo2=fs.readFileSync('kargo.js','utf8');
+assert(kargo2.includes('supabase-js failed to load'),'CDN guard');
+const caffe=fs.readFileSync('caffe.html','utf8'),merch=fs.readFileSync('merchant.html','utf8');
+assert(caffe.includes('orderInFlight'),'checkout in-flight guard');
+assert(merch.includes(".eq('status',o.status)"),'merchant status predicate');
+console.log('p1 guards ok');

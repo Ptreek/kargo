@@ -195,12 +195,14 @@ function renderOrders(){
   list.forEach(o=>{
     const det=el('button','btn sm',t('details'));det.type='button';det.onclick=()=>showDetail(o);
     let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
-      a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
-        if(error)return toast(kargoErr(error),true);toast(t('saved'));load()}}
+      a.onclick=()=>kargoBusy(a,async()=>{const{data,error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id).eq('status',o.status).select('id');
+        if(error)return toast(kargoErr(error),true);
+        if(!data||!data.length)return toast(L==='ar'?'الطلب اتغيّر من مكان تاني، بنحدّث.':'Order already changed elsewhere — refreshing.',true),load();
+        toast(t('saved'));load()})}
     let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
-      x.onclick=async()=>{if(!confirm(fmt('cancel_q',{})+' PO-'+o.code_no))return;
-        const{error}=await sb.rpc('cancel_order',{p_order:o.id});
-        if(error)return toast(kargoErr(error),true);toast(t('saved'));load()}}
+      x.onclick=()=>{if(!confirm(fmt('cancel_q',{})+' PO-'+o.code_no))return;
+        kargoBusy(x,async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});
+        if(error)return toast(kargoErr(error),true);toast(t('saved'));load()})}}
     row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
       new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
       el('span','pill '+o.status,t(o.status)),det,a,x])});
@@ -442,9 +444,9 @@ async function refreshNotifs(){
   if(error||!data)return;
   const before=JSON.stringify(notifs);
   notifs=data;
-  if(JSON.stringify(notifs)!==before){renderAlerts();notifyOut(buildAlerts())}}
+  if(JSON.stringify(notifs)!==before){renderAlerts();notifyOut(buildAlerts());load()}}
 requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
   $('win').onchange=()=>load();load();
-  setInterval(refreshNotifs,60000)});
+  setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>

@@ -112,7 +112,7 @@ check('cafe page fetches its notifications and polls the bell', () => {
   assert.ok(cafe.includes("sb.from('notifications')"),
     'cafe must query the notifications table');
   assert.ok(cafe.includes('kargoNotifItem'), 'cafe must render via helper');
-  assert.ok(cafe.includes('setInterval(refreshNotifs'),
+  assert.ok(cafe.includes('refreshNotifs().catch'),
     'cafe bell must refresh without reload');
   assert.ok(cafe.includes("markread:'تعليم الكل كمقروء'"));
 });
@@ -122,7 +122,7 @@ check('merchant renders admin messages via helper, not order template', () => {
   assert.ok(merchant.includes('kargoNotifItem'));
   assert.ok(!merchant.includes("fmt('n_status'"),
     'admin_message must not fall through to the order-status template');
-  assert.ok(merchant.includes('setInterval(refreshNotifs'));
+  assert.ok(merchant.includes('refreshNotifs().catch'));
 });
 
 console.log(`\n${passed} passed`);
