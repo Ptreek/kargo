@@ -362,7 +362,7 @@ function drawForecastChart(){
   if(c._c)c._c.destroy();
   if(!x){$('fcmeta').textContent='';return}
   const hist=x.values.slice(-21),hdates=x.dates.slice(-21).map(d=>d.slice(5));
-  const pad=a=>Array(hist.length-1).fill(null).concat(a);
+  const pad=a=>Array(Math.max(hist.length-1,0)).fill(null).concat(a);
   const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
   Chart.defaults.color=tok('muted')||'#5C7186';
   const main=chartColor('accent'),ok=chartColor('ok'),warn=chartColor('warn');

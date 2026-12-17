@@ -56,6 +56,13 @@ class NothingSynced(RuntimeError):
     """Raised when a sync matched nothing, so callers exit non-zero."""
 
 
+class PartialSync(RuntimeError):
+    """Some items synced but others matched no recipe. Raised after the
+    writes so watch mode does not mark the file seen: once the recipe
+    is fixed the file is retried (apply_consumption is delta-based,
+    so re-running never double-deducts)."""
+
+
 def client():
     url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_KEY")
     if not url or not key:
@@ -178,14 +185,17 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
             recipes[r["menu_item_id"]].append((r["material_id"], qty))
 
     synced = 0
+    unmatched = []
     for day, items in sorted(sales.items()):
         used = defaultdict(float)
         for name, sold in items.items():
             if name not in by_name:
                 log.warning("%s: no recipe for '%s' - skipped", day, name)
+                unmatched.append(name)
                 continue
             if not recipes[by_name[name]]:
                 log.warning("%s: '%s' has an empty recipe - skipped", day, name)
+                unmatched.append(name)
                 continue
             for material_id, qty in recipes[by_name[name]]:
                 used[material_id] += qty * sold
@@ -203,6 +213,11 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
                 f"apply_consumption {day}")
             log.info("%s: synced %d product(s)", day, len(payload))
         synced += len(payload)
+    if unmatched and synced:
+        raise PartialSync(
+            f"Synced {synced} product-day row(s) but {len(unmatched)} item(s) "
+            f"matched no recipe ({', '.join(sorted(set(unmatched))[:5])}); "
+            "fix the menu/recipes and re-run - re-running is safe")
     if synced == 0:
         raise NothingSynced(
             "No sales matched a menu recipe - check that CSV item names match "

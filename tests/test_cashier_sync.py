@@ -113,8 +113,8 @@ class SyncTest(unittest.TestCase):
         path = write_csv("item_name,quantity_sold\nLATTE,10\nUnknown,3\n")
         db = FakeDB()
         cafe = "00000000-0000-0000-0000-000000000001"
-        synced = cashier_sync.sync(db, cafe, path, "2026-12-12")
-        self.assertEqual(synced, 1)
+        with self.assertRaises(cashier_sync.PartialSync):
+            cashier_sync.sync(db, cafe, path, "2026-12-12")
         self.assertEqual(db.rpc_calls, [("apply_consumption", {
             "p_cafe": cafe, "p_day": "2026-12-12",
             "p_used": [{"material_id": "p1", "quantity": 2.0}],
