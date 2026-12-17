@@ -43,6 +43,10 @@ class ContractTest(unittest.TestCase):
         manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifest["display"], "standalone")
         self.assertTrue(manifest["icons"])
+        for icon in manifest["icons"]:
+            self.assertTrue((ROOT / icon["src"]).exists(), icon["src"])
+            if icon["type"] == "image/png":
+                self.assertEqual(f.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", icon["src"])
         for name, html in self.pages.items():
             self.assertIn('rel="manifest"', html, name)
         sw = (ROOT / "sw.js").read_text(encoding="utf-8")
