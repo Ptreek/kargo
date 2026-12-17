@@ -326,13 +326,13 @@ function renderOrders(){
     let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
       a.onclick=()=>{if(!confirm(fmt('next_q',{code:o.code_no,st:t(NEXT[o.status])})))return;
         busy(a,async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
-          if(error)return toast(error.message,true);toast(t('saved'));await load()})}}
+          if(error)return toast(kargoErr(error),true);toast(t('saved'));await load()})}}
     let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
       x.onclick=()=>{if(!confirm(t('cancel_q')+' PO-'+o.code_no))return;
         // Cancellation goes through cancel_order() only, never a direct
         // status update, so stock is restored atomically by the DB.
         busy(x,async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});
-          if(error)return toast(error.message,true);toast(t('saved'));await load()})}}
+          if(error)return toast(kargoErr(error),true);toast(t('saved'));await load()})}}
     row(ob,['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),
       o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
       new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
@@ -391,7 +391,7 @@ async function saveAccEdit(btn){
   await busy(btn,async()=>{
     const{error}=await sb.rpc('admin_set_profile',
       {p_user:u.id,p_role:role,p_org_name:org});
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
     toast(t('saved'));editAccId=null;$('accedit').style.display='none';await load()})}
 
 function visibleProducts(){
@@ -416,12 +416,12 @@ function renderCatalog(){
       busy(vis,async()=>{const{error}=await sb.rpc('admin_update_product',
         {p_product:p.id,p_price:Number(p.price),p_stock:Number(p.stock),
          p_min_stock:Number(p.min_stock??10),p_is_active:p.is_active===false});
-        if(error)return toast(error.message,true);toast(t('saved'));await load()})};
+        if(error)return toast(kargoErr(error),true);toast(t('saved'));await load()})};
     const arc=el('button','btn sm',t('archive'));arc.type='button';arc.disabled=!data.pr9;
     arc.onclick=()=>{if(!confirm(fmt('archive_q',{name:pname(p)})))return;
       // Archive only (soft); there is no hard delete anywhere in this UI.
       busy(arc,async()=>{const{error}=await sb.rpc('admin_archive_product',{p_product:p.id});
-        if(error)return toast(error.message,true);toast(t('saved'));await load()})};
+        if(error)return toast(kargoErr(error),true);toast(t('saved'));await load()})};
     acts.append(ed,vis,arc);
     row(cb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
       orgName(p.merchant_id),
@@ -448,7 +448,7 @@ async function saveProdEdit(btn){
     const{error}=await sb.rpc('admin_update_product',
       {p_product:p.id,p_price:price,p_stock:stock,p_min_stock:min,
        p_is_active:$('peactive').value==='1'});
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
     toast(t('saved'));editProdId=null;$('prodedit').style.display='none';await load()})}
 
 function renderCafePicker(){
@@ -481,7 +481,7 @@ async function loadCafeDetail(cafeId){
     recipes=rr.error?[]:rr.data}
   cafeDetail={stock:ok(st)?st.value.data:[],menu,recipes,logs:ok(il)?il.value.data:[]};
   const bad=[st,mi,il].find(r=>!ok(r));
-  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true);
+  if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true);
   renderCafeDetail()}
 function renderCafeDetail(){
   const sb1=$('cafestock'),mn=$('cafemenu'),cn=$('cafecons');
@@ -498,7 +498,7 @@ function renderCafeDetail(){
       if(!data.pr9)return schemaWaitToast();
       busy(sv,async()=>{const{error}=await sb.rpc('admin_set_cafe_stock',
         {p_cafe:cafeDetailId,p_product:s.product_id,p_on_hand:v});
-        if(error)return toast(error.message,true);
+        if(error)return toast(kargoErr(error),true);
         toast(t('saved'));s.on_hand=v})};
     row(sb1,[(pname(p)||'?')+(p.unit?' ('+p.unit+')':''),
       orgName(p.merchant_id),inp,sv])});
@@ -549,7 +549,7 @@ async function updateSub(btn,s,patch,confirmText){
     const{error}=await sb.from('subscriptions')
       .update(Object.assign({},patch,{updated_at:new Date().toISOString()}))
       .eq('id',s.id);
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
     toast(t('saved'));await load()})}
 function renderSubs(){
   const tb=$('sublist');tb.replaceChildren();
@@ -725,7 +725,7 @@ async function load(){
       .order('created_at',{ascending:false}).limit(500);
     products=r2.error?[]:r2.data;prodOk=!r2.error}
   const healthOf=(name,r,optional)=>({name,ok:ok(r),optional:!!optional,
-    error:ok(r)?'':(r.status==='fulfilled'?r.value.error.message:String(r.reason))});
+    error:ok(r)?'':kargoErr(r.status==='fulfilled'?r.value.error:r.reason)});
   const pr9Profiles=ok(alp)&&Array.isArray(alp.value.data);
   const audit=ok(au)?au.value.data:null;   // null = PR9 schema not applied yet
   data={pr:pr9Profiles?alp.value.data:val(p,[]),od:val(o,[]),pc:num(c,products.length),
@@ -747,7 +747,7 @@ async function load(){
   const cafeId=$('cafesel').value||null;
   if(cafeId)loadCafeDetail(cafeId);
   const bad=[p,o,it,rk].find(r=>!ok(r));
-  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
+  if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
 
 $('plsave').onclick=async()=>{
   const slug=$('plslug').value;
@@ -758,7 +758,7 @@ $('plsave').onclick=async()=>{
     return toast(t('bad_plan'),true);
   if(data&&data.plans){
     const{error}=await sb.from('subscription_plans').upsert(rec,{onConflict:'slug'});
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
   }else{
     const local=lsGet('kargo_plans_local',{});local[slug]=rec;lsSet('kargo_plans_local',local)}
   toast(t('saved'));load()};
@@ -771,7 +771,7 @@ $('subsave').onclick=async()=>{
     updated_at:new Date().toISOString()};
   if(!rec.org_id)return toast(t('bad_plan'),true);
   const{error}=await sb.from('subscriptions').upsert(rec,{onConflict:'org_id'});
-  if(error)return toast(error.message,true);
+  if(error)return toast(kargoErr(error),true);
   toast(t('saved'));load()};
 $('plslug').addEventListener('change',fillPlanForm);
 $('ocsv').onclick=()=>csvOut('kargo-admin-orders.csv',
@@ -826,7 +826,7 @@ $('nsend').onclick=e=>{
   busy(e.currentTarget,async()=>{
     const{data:n,error}=await sb.rpc('admin_send_notification',
       {p_audience:audience,p_user:user,p_title:title,p_body:body});
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
     toast(fmt('sent_n',{n:n??0}));
     $('ntitle').value='';$('nbody').value='';await load()})};
 ['oq','aq','cq','sq','nq','auq'].forEach(id=>$(id).addEventListener('input',render));

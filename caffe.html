@@ -434,7 +434,7 @@ function renderAlerts(){
       .update({read_at:new Date().toISOString()}).is('read_at',null);
       if(uid)q=q.eq('user_id',uid);
       const{error}=await q;
-      if(error)return toast(error.message,true);
+      if(error)return toast(kargoErr(error),true);
       notifs.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
       renderAlerts()};
     box.appendChild(b)}
@@ -524,7 +524,7 @@ async function placeOrder(){
   try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
     if(error)throw error;
     cart={};checkoutKey=null;saveCart();$('reviewwrap').classList.remove('open');toast(t('sent'))}
-  catch(e){toast(e.message,true)}
+  catch(e){toast(kargoErr(e),true)}
   finally{$('buy').disabled=false;load()}}
 
 /* ---------- orders ---------- */
@@ -546,7 +546,7 @@ function renderOrders(){
       const cx=el('button','btn sm',t('cancel'));cx.type='button';
       cx.onclick=async()=>{cx.disabled=true;
         const{error}=await sb.rpc('cancel_order',{p_order:o.id});
-        if(error){cx.disabled=false;return toast(error.message,true)}load()};
+        if(error){cx.disabled=false;return toast(kargoErr(error),true)}load()};
       btns.appendChild(cx)}
     const tr=row(b,['PO-'+o.code_no,o.items.length>46?o.items.slice(0,46)+'…':o.items,
       egp(o.value)+' ج.م',el('span','pill '+o.status,t(o.status)),
@@ -602,7 +602,7 @@ function renderInventory(){
     oh.style.width='92px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
     oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
       .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
-      if(error)return toast(error.message,true);load()};
+      if(error)return toast(kargoErr(error),true);load()};
     const minI=el('input');minI.type='number';minI.min=0;minI.step='0.1';
     minI.value=mn[r.product_id]??'';minI.style.width='92px';minI.disabled=demo;
     minI.onchange=()=>{const m=mins(),v=parseFloat(minI.value);
@@ -641,7 +641,7 @@ function renderIns(){
     oh.style.width='84px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
     oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
       .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
-      if(error)return toast(error.message,true);load()};
+      if(error)return toast(kargoErr(error),true);load()};
     const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',
       (r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
     const s=Math.min(r.suggested_qty,r.supplier_stock),
@@ -706,11 +706,11 @@ function renderRec(){
       if(menu.some(x=>x.id!==m.id&&x.item_name.trim().toLowerCase()===n.toLowerCase()))
         return toast(t('dup'),true);
       const{error}=await sb.from('menu_items').update({item_name:n}).eq('id',m.id);
-      if(error)return toast(error.message,true);load()};
+      if(error)return toast(kargoErr(error),true);load()};
     const del=el('button','btn sm',t('del'));del.type='button';
     del.onclick=async()=>{if(!confirm(t('del')+': '+m.item_name+'?'))return;
       const{error}=await sb.from('menu_items').delete().eq('id',m.id);
-      if(error)return toast(error.message,true);load()};
+      if(error)return toast(kargoErr(error),true);load()};
     head.append(name,save,del);d.appendChild(head);
     (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id);
       const c=el('span','chip',(p?nm(p):'?')+' × ');
@@ -721,10 +721,10 @@ function renderRec(){
       sv.onclick=async()=>{const v=parseFloat(q.value);
         if(!(v>0)||v>100000)return toast(t('badq'),true);
         const{error}=await sb.from('recipe_ingredients').update({quantity:v}).eq('id',i.id);
-        if(error)return toast(error.message,true);load()};
+        if(error)return toast(kargoErr(error),true);load()};
       const x=el('button','','×');x.type='button';x.title=t('del');
       x.onclick=async()=>{const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);
-        if(error)return toast(error.message,true);load()};
+        if(error)return toast(kargoErr(error),true);load()};
       c.append(q,u,sv,x);d.appendChild(c)});
     r.appendChild(d)})}
 function renderPlan(){
@@ -800,7 +800,7 @@ async function load(){
   loaded=true;render();
   $('refresh').disabled=false;
   const bad=[c,o,i,m].find(r=>!ok(r));
-  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
+  if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
 function saveSettings(){
   setj(SET_KEY,{win:+$('win').value||14,cover:+$('coverd').value||0,
     lead:+$('leadd').value||0,safety:+$('safety').value||0,
@@ -843,7 +843,7 @@ function wire(){
     if(menu.some(x=>x.item_name.trim().toLowerCase()===n.toLowerCase()))
       return toast(t('dup'),true);
     const{error}=await sb.from('menu_items').insert({item_name:n});
-    if(error)return toast(error.message,true);$('mn').value='';load()};
+    if(error)return toast(kargoErr(error),true);$('mn').value='';load()};
   $('mn').addEventListener('keydown',e=>{if(e.key==='Enter')$('addm').click()});
   $('addr').onclick=async()=>{
     if(!menu.length)return toast(t('needmenu'),true);
@@ -852,7 +852,7 @@ function wire(){
     if(!$('ms').value||!$('ps').value||!(q>0)||q>100000)return toast(t('badq'),true);
     const{error}=await sb.from('recipe_ingredients').upsert({menu_item_id:$('ms').value,material_id:$('ps').value,quantity:q,unit:$('ru').value},
         {onConflict:'menu_item_id,material_id'});
-    if(error)return toast(error.message,true);$('rq').value='';load()};
+    if(error)return toast(kargoErr(error),true);$('rq').value='';load()};
   $('rq').addEventListener('keydown',e=>{if(e.key==='Enter')$('addr').click()});
   const setup=KARGO_DEMO.loadSetup();
   $('syncid').value=uid||'';$('syncname').value=setup.cashier||'';

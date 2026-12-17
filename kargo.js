@@ -59,3 +59,17 @@ function addLogoutButton() {
   b.onclick = async () => { await sb.auth.signOut(); location.replace("login.html"); };
   bar.appendChild(b);
 }
+
+// If the session dies mid-work (expired/revoked), say so clearly
+// instead of letting every button fail silently.
+if (typeof sb !== "undefined" && sb.auth && sb.auth.onAuthStateChange) {
+  sb.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT" && !/login\.html$/.test(location.pathname)) {
+      let ar = true;
+      try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
+      if (typeof toast === "function" && document.getElementById("toast"))
+        toast(ar ? "جلستك انتهت، هنحوّلك لتسجيل الدخول." : "Session ended — redirecting to sign in.", true);
+      setTimeout(() => location.replace("login.html"), 1200);
+    }
+  });
+}
