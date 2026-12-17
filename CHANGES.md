@@ -1,5 +1,15 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Aurora background + frosted glass
+
+- Subtle static aurora glows (cyan/blue with a hint of green, Nile Signal
+  palette) behind every page in both light and dark modes; no animation.
+- Selected windows are now frosted glass with backdrop blur: KPI cards,
+  dashboard header, cart bar and toast, landing cards/badge, and the login
+  box. Dense surfaces (tables, forms, product cards) stay solid for
+  readability. Falls back to solid surfaces without `backdrop-filter`
+  support and under `prefers-reduced-transparency`. No logic changed.
+
 ## 2026-12-17 — Nile Signal light/dark theme
 
 - New `theme.js` + token system in `shared.css`: every page (landing,
