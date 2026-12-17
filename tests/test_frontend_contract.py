@@ -148,3 +148,9 @@ class NightRound8(unittest.TestCase):
         s = read("caffe.html")
         self.assertIn("$('catq').oninput=()=>renderCatalog()", s)
         self.assertIn("delete cart[p.id];renderCatalog()", s)
+
+class NightRound9(unittest.TestCase):
+    def test_own_subscription_status_shown(self):
+        self.assertIn("kargoMySub", read("ui.js"))
+        self.assertIn("kargoSubLabel(mySub)", read("merchant.html"))
+        self.assertIn("kargoSubLabel(window.__mySub)", read("caffe.html"))

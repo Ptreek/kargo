@@ -242,6 +242,35 @@ function kargoNotify(items){
   panel.appendChild(ul);
  }
  return wrap}
+// kargoMySub(sb): the signed-in business's own subscription row
+// (RLS: org_id = auth.uid()), or null when none/unavailable.
+// Returns {status, ends_at, plan:{slug,name_ar,name_en}}.
+async function kargoMySub(sb){
+ try{
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session)return null;
+  const{data,error}=await sb.from('subscriptions')
+   .select('status,starts_at,ends_at,subscription_plans(slug,name_ar,name_en)')
+   .eq('org_id',session.user.id).maybeSingle();
+  if(error||!data)return null;
+  return{status:data.status,starts_at:data.starts_at,ends_at:data.ends_at,
+   plan:data.subscription_plans||null};
+ }catch(e){return null}}
+window.kargoMySub=kargoMySub;
+// kargoSubLabel(sub): bilingual one-line status for plan boxes.
+function kargoSubLabel(sub){
+ const ar=L==='ar';
+ if(!sub)return ar?'لسه مفيش اشتراك مربوط بحسابك — كلّم إدارة kargo للتفعيل.'
+                  :'No subscription linked to your account yet — contact kargo admin to activate.';
+ const name=sub.plan?(ar?sub.plan.name_ar:sub.plan.name_en):'';
+ const st={trial:ar?'تجربة مجانية':'Free trial',active:ar?'ساري':'Active',
+  past_due:ar?'مستحق الدفع':'Past due',expired:ar?'منتهي':'Expired',
+  cancelled:ar?'ملغي':'Cancelled'}[sub.status]||sub.status;
+ let s=(ar?'اشتراكك: ':'Your subscription: ')+(name?name+' · ':'')+st;
+ if(sub.ends_at)s+=(ar?' · ينتهي ':' · ends ')+
+  new Date(sub.ends_at).toLocaleDateString(ar?'ar-EG':'en-GB');
+ return s}
+window.kargoSubLabel=kargoSubLabel;
 window.kargoCsv=kargoCsv;window.kargoPrint=kargoPrint;
 window.kargoNotify=kargoNotify;window.kargoEsc=kargoEsc;
 

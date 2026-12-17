@@ -87,7 +87,7 @@ en:{k_new:'New orders',k_rev:'Realised revenue (EGP)',k_pipe:'In pipeline (EGP)'
 const t=k=>(D[L]&&D[L][k])||k;
 const fmt=(k,m)=>{let s=t(k);Object.entries(m||{}).forEach(([a,b])=>s=s.replace('{'+a+'}',b));return s};
 const pname=p=>L==='ar'?p.name_ar:p.name_en;
-let orders=[],prods=[],dem=[],lines=[],notifs=null,ME=null,editing=null,editingStock=null,detailId=null;
+let orders=[],prods=[],dem=[],lines=[],notifs=null,ME=null,mySub=undefined,editing=null,editingStock=null,detailId=null;
 let cols={min_stock:false,is_active:false}; // set by probe; UI works before schema update
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -372,7 +372,9 @@ function renderPlan(){
   box.appendChild(el('b','',t('plan_t')+': '+P.name+' — '+egp(P.price)+' '+t('plan_m')));
   if(P.feats.length){const d=el('div');d.style.marginTop='8px';
     P.feats.forEach(f=>d.appendChild(el('span','chip',String(f))));box.appendChild(d)}
-  const n=el('p','hint',t('plan_note'));n.style.margin='8px 0 0';box.appendChild(n)}
+  const n=el('p','hint',t('plan_note'));n.style.margin='8px 0 0';box.appendChild(n);
+  if(mySub!==undefined&&window.kargoSubLabel){
+   const s=el('p','hint',kargoSubLabel(mySub));s.style.margin='4px 0 0';box.appendChild(s)}}
 
 function render(){
   $('add').textContent=t(editing?'save':'add');
@@ -415,6 +417,7 @@ async function load(){
       .select('order_id,product_id,qty,unit_price,created_at,products(name_ar,name_en,unit)')
       .in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}).limit(2000);
     if(!r.error)lines=r.data;else toast(kargoErr(r.error),true)}
+  if(window.kargoMySub)kargoMySub(sb).then(s=>{mySub=s;renderPlan()});
   render();notifyOut(buildAlerts());
   const bad=[o,dm].find(r=>!ok(r));
   if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
