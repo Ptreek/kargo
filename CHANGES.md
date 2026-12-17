@@ -54,3 +54,59 @@ dashboard, with no in-app way to set the cashier link up.
   `cafe_insights`, `inventory_logs`, etc. from that schema.
 - `SUPABASE_SERVICE_KEY` must be pasted into the downloaded `.env` on the
   cashier machine only; it is never entered in the web UI.
+
+## 2026-12-17 — Audit fixes (functions, Python sync, UI edge cases)
+
+Full-project audit after the sample-data merge. Schema/front-end references
+were consistent; these were the real gaps, now fixed:
+
+### Database (`schema.sql` — re-run it in Supabase SQL Editor to apply)
+- `place_orders`: entries for the same merchant are merged before ordering.
+  Before, a duplicate merchant entry reused the idempotency key, returned
+  the first order, and silently dropped its items.
+- Menu item names are unique per cafe (case/space-insensitive unique index);
+  existing duplicates are merged first, recipes moved to the kept item and
+  summed, so cashier name-matching cannot hit the wrong recipe.
+- `apply_consumption` aggregates duplicate materials in the payload instead
+  of the last line overwriting earlier ones (under-logging/under-deducting),
+  and validates every raw line first.
+- Products can no longer be deleted through the API (policy + grant): a
+  delete cascaded into recipes, inventory logs and cafe stock. Delist by
+  setting stock to 0; hard deletes are a service-role task.
+
+### Cashier sync (`cashier_sync.py`)
+- `KARGO_CAFE_ID` / `KARGO_EXPORT_FOLDER` from the downloaded `.env` are now
+  actually used (`python cashier_sync.py sales.csv` is enough; a CLI cafe_id
+  overrides). `KARGO_SYNC_KEY` is documented everywhere as a local pairing
+  identifier, not a credential.
+- Exit code is non-zero when nothing synced (no menu items, empty recipes,
+  no matching sales) instead of a silent "success".
+- Database calls retry with exponential backoff; `--watch` gives up on an
+  unchanged failing file after 5 attempts instead of retrying forever, and
+  Ctrl+C stops cleanly without a traceback.
+- CSV headers with spaces/case are normalised; future dates and absurd
+  quantities are rejected; recipe queries are chunked; new `--dry-run`.
+- Tests expanded 5 → 13 (spaced headers, future/huge rows, nothing-synced,
+  dry-run, RPC retries, watch cap, env args).
+
+### Front-end
+- Password recovery works: the reset link now opens a new-password form
+  (`PASSWORD_RECOVERY` handling in `login.html`) instead of landing on the
+  login form with no way to set a password.
+- `requireAuth` no longer leaves a blank hidden page on network failure —
+  it shows a retry screen; a missing profile still signs out to login.
+- Cafe "total spend" KPI excludes cancelled orders; admin KPIs use exact
+  count queries, order value excludes cancelled, and a note discloses that
+  value/top-products come from the latest 200 orders / 2000 item lines.
+- Demo mode: "add all suggestions" is disabled instead of silently doing
+  nothing. CSV preview parses quoted commas and rejects negative/absurd
+  quantities. `index.html` language read is guarded and no longer promises
+  a supplier map that does not exist.
+
+### Still manual (unchanged)
+- Rotate the Supabase service key (exposed in git history on 2026-12-10)
+  and purge it from history.
+- Back up, re-run the root `schema.sql` on the live project (needed for
+  the database fixes above), then smoke-test cafe/supplier accounts.
+- Add `.github/workflows/ci.yml` yourself if CI is wanted (the Muse
+  GitHub App cannot push workflow files).

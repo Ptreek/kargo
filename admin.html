@@ -10,6 +10,7 @@
  <div class="kpis"><div class="kpi"><small data-i="k_c">كافيهات</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_m">موردون</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_o">الطلبات</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_v">قيمة الطلبات (ج.م)</small><b id="k4">–</b></div><div class="kpi"><small data-i="k_p">المنتجات</small><b id="k5">–</b></div></div>
  <div class="cols two" style="margin-top:20px"><div class="panel"><b data-i="tr30">الطلبات يوميًا (30 يوم)</b><div class="chartbox"><canvas id="ch"></canvas></div></div>
  <div class="panel"><b data-i="tp">الأكثر طلبًا</b><div class="chartbox"><canvas id="ch2"></canvas></div></div></div>
+ <p class="hint" id="samplenote" style="margin-top:10px"></p>
  <h2><i class="fa-solid fa-triangle-exclamation"></i><span data-i="risk">خطر نفاد المخزون (أقل من 3 أيام)</span></h2>
  <div class="panel tw"><table><thead><tr><th data-i="cafe">الكافيه</th><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر</th><th data-i="avg">متوسط/يوم</th><th data-i="dc">أيام التغطية</th></tr></thead><tbody id="risk"></tbody></table></div>
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="ords">كل الطلبات</span></h2>
@@ -23,12 +24,13 @@
 <script src="kargo.js"></script><script src="ui.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_c:'كافيهات',k_m:'موردون',k_o:'الطلبات',k_v:'قيمة الطلبات (ج.م)',k_p:'المنتجات',ords:'كل الطلبات',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',acc:'الحسابات',biz:'المنشأة',role:'النوع',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr30:'الطلبات يوميًا (30 يوم)',tp:'الأكثر طلبًا',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',sup:'المورد',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا'},
-en:{k_c:'Cafes',k_m:'Suppliers',k_o:'Orders',k_v:'Orders value (EGP)',k_p:'Products',ords:'All orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',acc:'Accounts',biz:'Business',role:'Role',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr30:'Orders per day (30 days)',tp:'Top ordered products',risk:'Stock-out risk (under 3 days)',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now'}};
+const D={ar:{k_c:'كافيهات',k_m:'موردون',k_o:'الطلبات',k_v:'قيمة الطلبات (ج.م)',k_p:'المنتجات',ords:'كل الطلبات',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',acc:'الحسابات',biz:'المنشأة',role:'النوع',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr30:'الطلبات يوميًا (30 يوم)',tp:'الأكثر طلبًا',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',sup:'المورد',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا',sample:'ملحوظة: قيمة الطلبات والأكثر طلبًا محسوبة من أحدث {o} طلب و{a} سطر أصناف فقط، وقيمة الطلبات لا تشمل الملغي.'},
+en:{k_c:'Cafes',k_m:'Suppliers',k_o:'Orders',k_v:'Orders value (EGP)',k_p:'Products',ords:'All orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',acc:'Accounts',biz:'Business',role:'Role',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr30:'Orders per day (30 days)',tp:'Top ordered products',risk:'Stock-out risk (under 3 days)',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now',sample:'Note: order value and top products are computed from the latest {o} orders and {a} item lines only; order value excludes cancelled orders.'}};
 const t=k=>(D[L]&&D[L][k])||k;let data=null;
 function render(){if(!data)return;const{pr,od,pc}=data;
-  $('k1').textContent=pr.filter(u=>u.role==='cafe').length;$('k2').textContent=pr.filter(u=>u.role==='merchant').length;
-  $('k3').textContent=od.length;$('k4').textContent=egp(od.reduce((a,o)=>a+Number(o.value),0));$('k5').textContent=pc;
+  $('k1').textContent=data.cc;$('k2').textContent=data.mc;
+  $('k3').textContent=data.oc;$('k4').textContent=egp(od.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+Number(o.value),0));$('k5').textContent=pc;
+  $('samplenote').textContent=t('sample').replace('{o}',od.length).replace('{a}',(data.it||[]).length);
   const days={};for(let i=29;i>=0;i--){days[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]=0}
   od.forEach(o=>{const k=(o.created_at||'').slice(0,10);if(k in days)days[k]++});
   chart('ch','line',Object.keys(days).map(k=>k.slice(5)),Object.values(days),t('k_o'),'#38bdf8');
@@ -42,11 +44,17 @@ function render(){if(!data)return;const{pr,od,pc}=data;
     row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a])});
   const ub=$('usr');ub.replaceChildren();pr.forEach(u=>row(ub,[u.org_name||'—',t(u.role==='cafe'?'cafe_r':u.role),new Date(u.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB')]))}
 async function load(){
-  const[p,o,c,it,rk]=await Promise.allSettled([sb.from('profiles').select('role,org_name,created_at').order('created_at',{ascending:false}),sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(200),sb.from('products').select('id',{count:'exact',head:true}),sb.from('order_items').select('qty,products(name_ar,name_en)').limit(2000),sb.rpc('admin_risk')]);
+  const cnt=(tbl,role)=>{let q=sb.from(tbl).select('id',{count:'exact',head:true});if(role)q=q.eq('role',role);return q};
+  const[p,o,c,it,rk,cc,mc,oc]=await Promise.allSettled([sb.from('profiles').select('role,org_name,created_at').order('created_at',{ascending:false}),sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(200),cnt('products'),sb.from('order_items').select('qty,products(name_ar,name_en)').order('created_at',{ascending:false}).limit(2000),sb.rpc('admin_risk'),cnt('profiles','cafe'),cnt('profiles','merchant'),cnt('orders')]);
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   const val=(r,d)=>ok(r)?r.value.data:d;
-  data={pr:val(p,[]),od:val(o,[]),pc:ok(c)?(c.value.count||0):0,it:val(it,[]),rk:val(rk,[])};render();
-  const bad=[p,o,c,it,rk].find(r=>!ok(r));
+  const num=(r,d)=>ok(r)?(r.value.count||0):d;
+  const pr=val(p,[]),od=val(o,[]);
+  data={pr,od,pc:num(c,0),it:val(it,[]),rk:val(rk,[]),
+        cc:num(cc,pr.filter(u=>u.role==='cafe').length),
+        mc:num(mc,pr.filter(u=>u.role==='merchant').length),
+        oc:num(oc,od.length)};render();
+  const bad=[p,o,c,it,rk,cc,mc,oc].find(r=>!ok(r));
   if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
 requireAuth('admin').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';load()});
 </script></body></html>

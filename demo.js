@@ -76,7 +76,9 @@
     return [
       "# Kargo cashier sync config - keep this file on the sync machine only, never commit it.",
       "# Cafe: " + (setup.cashier || "my cafe"),
+      "# cashier_sync.py reads KARGO_CAFE_ID from here (a CLI cafe_id overrides it).",
       "KARGO_CAFE_ID=" + (cafeId || "<cafe uuid>"),
+      "# Local pairing identifier only - NOT a credential, grants no access.",
       "KARGO_SYNC_KEY=" + (setup.key || "<generate one in the dashboard>"),
       "KARGO_EXPORT_FOLDER=" + (setup.folder || "./exports"),
       "SUPABASE_URL=" + (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "https://<project>.supabase.co"),

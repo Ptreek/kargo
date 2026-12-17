@@ -5,13 +5,46 @@ const SUPABASE_KEY = "sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const HOME = { cafe: "caffe.html", merchant: "merchant.html", admin: "admin.html" };
 
+// Network/session failure must not leave a blank hidden page forever:
+// unhide and offer a retry instead of hanging.
+function authErrorScreen() {
+  document.documentElement.style.visibility = "";
+  let ar = true;
+  try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
+  const box = document.createElement("div");
+  box.setAttribute("role", "alert");
+  box.style.cssText = "max-width:420px;margin:18vh auto;padding:28px;text-align:center;font-family:Cairo,system-ui,sans-serif";
+  const msg = document.createElement("p");
+  msg.textContent = ar
+    ? "حصلت مشكلة في الاتصال أثناء التحقق من تسجيل الدخول. راجع الإنترنت وحاول تاني."
+    : "A connection problem interrupted the sign-in check. Check your internet and try again.";
+  const btn = document.createElement("button");
+  btn.className = "btn btn-primary";
+  btn.type = "button";
+  btn.textContent = ar ? "حاول تاني" : "Retry";
+  btn.onclick = () => location.reload();
+  box.append(msg, btn);
+  document.body.replaceChildren(box);
+  return new Promise(() => {});
+}
+
 // UX guard only (real protection = RLS). Resolves with the user's profile or redirects to login.
 async function requireAuth(role) {
   document.documentElement.style.visibility = "hidden";
-  const { data: { session } } = await sb.auth.getSession();
+  let session;
+  try {
+    const res = await sb.auth.getSession();
+    if (res.error) throw res.error;
+    session = res.data.session;
+  } catch (e) { return authErrorScreen(); }
   if (!session) { location.replace("login.html"); return new Promise(() => {}); }
-  const { data: profile, error } = await sb.from("profiles").select("role, org_name").eq("id", session.user.id).single();   // admins can read every profile, so filter to our own row
-  if (error || !profile) { await sb.auth.signOut(); location.replace("login.html"); return new Promise(() => {}); }
+  let profile;
+  try {
+    const res = await sb.from("profiles").select("role, org_name").eq("id", session.user.id).single();   // admins can read every profile, so filter to our own row
+    if (res.error && res.error.code !== "PGRST116") throw res.error;  // PGRST116 = no profile row
+    profile = res.data;
+  } catch (e) { return authErrorScreen(); }
+  if (!profile) { await sb.auth.signOut(); location.replace("login.html"); return new Promise(() => {}); }
   if (role && profile.role !== role) { location.replace(HOME[profile.role] || "login.html"); return new Promise(() => {}); }
   document.documentElement.style.visibility = "";
   addLogoutButton();
@@ -21,7 +54,7 @@ async function requireAuth(role) {
 function addLogoutButton() {
   const bar = document.querySelector(".top-actions"); if (!bar) return;
   const b = document.createElement("button");
-  b.className = "btn btn-outline"; b.title = "Logout";
+  b.className = "btn btn-outline"; b.title = "Logout"; b.setAttribute("aria-label", "Logout");
   b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
   b.onclick = async () => { await sb.auth.signOut(); location.replace("login.html"); };
   bar.appendChild(b);

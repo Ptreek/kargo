@@ -73,7 +73,7 @@ function render(){
     row(b,['PO-'+o.code_no,o.items.length>46?o.items.slice(0,46)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),a])});
   renderIns();renderRec();
   $('k1').textContent=orders.filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled').length;
-  const d=orders.filter(o=>o.status==='Delivered');$('k2').textContent=d.length;$('k3').textContent=egp(orders.reduce((a,o)=>a+Number(o.value),0));
+  const d=orders.filter(o=>o.status==='Delivered');$('k2').textContent=d.length;$('k3').textContent=egp(orders.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+Number(o.value),0));
 }
 function set(p,d){checkoutKey=null;const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));if(v)cart[p.id]=v;else delete cart[p.id];render()}
 
@@ -82,6 +82,7 @@ function shownIns(){return ins.length?ins:(KARGO_DEMO.demoOn()?KARGO_DEMO.cafeIn
 function renderIns(){
   const demo=!ins.length&&KARGO_DEMO.demoOn(),rows=shownIns();
   $('demobar').style.display=demo?'block':'none';
+  $('addall').disabled=demo||!ins.length;  // demo rows are read-only; never silently no-op
   const st=$('syncst');if(st){st.textContent=ins.length?t('sync_connected'):t('sync_waiting');st.className='pill '+(ins.length?'ok':'warn')}
   const sl=$('synclast');if(sl)sl.textContent=lastSync?t('sync_last')+lastSync:'';
   const b=$('ins');b.replaceChildren();
@@ -125,8 +126,8 @@ function wireSetup(){
   const setup=KARGO_DEMO.loadSetup();
   $('syncid').value=uid||'';$('syncname').value=setup.cashier||'';$('syncfolder').value=setup.folder||'./exports';$('synckey').value=setup.key||'';
   const cmd=()=>{const f=$('syncfolder').value.trim()||'./exports';
-    $('synccmd1').textContent='python cashier_sync.py '+(uid||'<cafe_id>')+' sample_sales.csv';
-    $('synccmd2').textContent='python cashier_sync.py '+(uid||'<cafe_id>')+' --watch '+f+' --every 300'};
+    $('synccmd1').textContent='python cashier_sync.py sample_sales.csv';
+    $('synccmd2').textContent='python cashier_sync.py --watch '+f+' --every 300'};
   cmd();
   $('syncname').onchange=()=>KARGO_DEMO.saveSetup({cashier:$('syncname').value.trim()});
   $('syncfolder').onchange=()=>{KARGO_DEMO.saveSetup({folder:$('syncfolder').value.trim()});cmd()};
@@ -137,11 +138,22 @@ function wireSetup(){
   $('loaddemo').onclick=()=>{KARGO_DEMO.setDemo(true);render();document.getElementById('demobar').scrollIntoView({behavior:'smooth'})};
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
   $('csvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();
-    const lines=txt.trim().split(/\r?\n/),head=(lines[0]||'').split(',').map(x=>x.trim());
+    // Minimal RFC-4180 parser: quoted fields may contain commas/newlines.
+    const rows=[];let row=[],cell='',q=false;
+    for(let k=0;k<txt.length;k++){const ch=txt[k];
+      if(q){if(ch==='"'){if(txt[k+1]==='"'){cell+='"';k++}else q=false}else cell+=ch}
+      else if(ch==='"')q=true;
+      else if(ch===','){row.push(cell);cell=''}
+      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[k+1]==='\n')k++;row.push(cell);cell='';if(row.some(c=>c.trim()))rows.push(row);row=[]}
+      else cell+=ch}
+    row.push(cell);if(row.some(c=>c.trim()))rows.push(row);
+    const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
     if(!head.includes('item_name')||!head.includes('quantity_sold')){$('csvout').textContent=t('sync_badcsv');return}
-    const ni=head.indexOf('item_name'),qi=head.indexOf('quantity_sold'),tot={};let n=0;
-    lines.slice(1).forEach(l=>{const c=l.split(',');const q=parseFloat(c[qi]);if(c[ni]&&isFinite(q)){tot[c[ni].trim()]=(tot[c[ni].trim()]||0)+q;n++}});
-    $('csvout').textContent=n+' '+t('sync_rows')+': '+Object.keys(tot).map(k=>k+' × '+tot[k]).join(' · ')};
+    const ni=head.indexOf('item_name'),qi=head.indexOf('quantity_sold'),tot={};let n=0,bad=0;
+    rows.slice(1).forEach(c=>{const name=(c[ni]||'').trim(),qty=Number(c[qi]);
+      if(!name||!isFinite(qty)||qty<0||qty>1000000){bad++;return}
+      tot[name]=(tot[name]||0)+qty;n++});
+    $('csvout').textContent=n+' '+t('sync_rows')+(bad?' ('+bad+' ✗)':'')+': '+Object.keys(tot).map(k=>k+' × '+tot[k]).join(' · ')};
 }
 requireAuth('cafe').then(async p=>{uid=(await sb.auth.getSession()).data.session.user.id;i18n(D,render);$('who').textContent=p.org_name||'';wireSetup();load()});
 </script></body></html>

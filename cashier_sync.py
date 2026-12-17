@@ -9,11 +9,21 @@ Safe to run again for the same day, including after a crash: the log write
 and the stock deduction happen in one database transaction.
 
 Usage:
-  python cashier_sync.py <cafe_id> sales.csv            # CSV columns: item_name, quantity_sold [, date]
-  python cashier_sync.py <cafe_id> sales.csv --date 2026-12-13   # for CSVs without a date column
-  python cashier_sync.py <cafe_id> --watch ./exports --every 300  # sync every new/changed *.csv in a folder
+  python cashier_sync.py sales.csv                 # cafe_id from KARGO_CAFE_ID in .env
+  python cashier_sync.py <cafe_id> sales.csv       # explicit cafe_id overrides .env
+  python cashier_sync.py sales.csv --date 2026-12-13   # for CSVs without a date column
+  python cashier_sync.py sales.csv --dry-run       # compute usage, write nothing
+  python cashier_sync.py --watch ./exports --every 300  # sync new/changed *.csv in a folder
+  python cashier_sync.py --watch                   # folder from KARGO_EXPORT_FOLDER
 
-Env (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY  (server-side secret key - never put it in the web app)
+Exit code is non-zero when nothing was synced (no menu items, no matching
+recipes, unreadable CSV, database errors after retries) so schedulers and
+watchers can tell failure from success.
+
+Env (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY (server-side secret key - never
+put it in the web app), KARGO_CAFE_ID, KARGO_EXPORT_FOLDER, and KARGO_SYNC_KEY
+(a local pairing identifier generated in the dashboard - NOT a credential; it
+grants no access by itself, the service key is the real secret).
 """
 import argparse
 import csv
@@ -35,22 +45,51 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("kargo")
 
 MAX_CSV_BYTES = 10_000_000
+MAX_QUANTITY = 1_000_000  # per row; guards against fat-fingered exports
 PAGE_SIZE = 1000
+ID_CHUNK = 100            # menu ids per recipe query (keeps request URLs short)
+RETRIES = 3               # attempts per database call, exponential backoff
+WATCH_MAX_FAILURES = 5    # give up on one unchanged file after this many tries
+
+
+class NothingSynced(RuntimeError):
+    """Raised when a sync matched nothing, so callers exit non-zero."""
 
 
 def client():
     url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_KEY")
     if not url or not key:
         raise SystemExit("Set SUPABASE_URL and SUPABASE_SERVICE_KEY in .env (see .env.example)")
+    if os.getenv("KARGO_SYNC_KEY"):
+        # Presence only: the sync key identifies this machine locally, it is
+        # not checked by the server and must never be treated as a credential.
+        log.info("Sync key present (local identifier only, not a credential)")
     return create_client(url, key)
 
 
-def read_sales(path, default_date):
+def with_retries(fn, what, attempts=RETRIES, base_delay=0.5, sleep=time.sleep):
+    """Run a database call, retrying transient network/server failures."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt == attempts:
+                raise
+            delay = base_delay * (2 ** (attempt - 1))
+            log.warning("%s failed (attempt %d/%d): %s - retrying in %.1fs",
+                        what, attempt, attempts, exc, delay)
+            sleep(delay)
+
+
+def read_sales(path, default_date, today=None):
     """Parse a sales CSV -> {date_iso: {item_name_lower: quantity}}.
 
     Fails loudly when required columns are missing or no row is usable,
-    instead of silently syncing nothing.
+    instead of silently syncing nothing. Header names are normalised
+    (surrounding spaces / case), future dates and absurd quantities are
+    rejected row by row.
     """
+    today = today or date.today()
     p = Path(path)
     if p.suffix.lower() != ".csv" or not p.is_file() or p.stat().st_size > MAX_CSV_BYTES:
         raise ValueError("Sales file must be an existing .csv under 10 MB")
@@ -58,8 +97,10 @@ def read_sales(path, default_date):
     skipped = 0
     with p.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        fields = {c.strip() for c in (reader.fieldnames or [])}
-        missing = {"item_name", "quantity_sold"} - fields
+        # Normalise header keys so " item_name " rows are readable, not just
+        # pass the column check and then fail on every row.
+        reader.fieldnames = [(c or "").strip().lower() for c in (reader.fieldnames or [])]
+        missing = {"item_name", "quantity_sold"} - set(reader.fieldnames)
         if missing:
             raise ValueError(f"CSV is missing columns: {', '.join(sorted(missing))}")
         for n, r in enumerate(reader, start=2):
@@ -68,9 +109,12 @@ def read_sales(path, default_date):
                 if not name:
                     raise ValueError("empty item_name")
                 q = float(r["quantity_sold"])
-                if not math.isfinite(q) or q < 0:
-                    raise ValueError("quantity_sold must be a finite number >= 0")
+                if not math.isfinite(q) or q < 0 or q > MAX_QUANTITY:
+                    raise ValueError(
+                        f"quantity_sold must be a finite number between 0 and {MAX_QUANTITY}")
                 d = date.fromisoformat(((r.get("date") or default_date or "")).strip())
+                if d > today:
+                    raise ValueError(f"date {d} is in the future")
                 out[d.isoformat()][name] += q
             except Exception as exc:
                 skipped += 1
@@ -82,24 +126,30 @@ def read_sales(path, default_date):
     return out
 
 
-def fetch_all(make_query):
+def fetch_all(make_query, what="query"):
     """Page through a PostgREST query so the 1000-row default cap cannot
     silently truncate recipes/menu items. make_query() returns a fresh
-    query builder each call."""
+    query builder each call (also used for retries)."""
     rows, start = [], 0
     while True:
-        page = make_query().range(start, start + PAGE_SIZE - 1).execute().data or []
+        page = with_retries(
+            lambda s=start: make_query().range(s, s + PAGE_SIZE - 1).execute().data or [],
+            what)
         rows.extend(page)
         if len(page) < PAGE_SIZE:
             return rows
         start += PAGE_SIZE
 
 
-def sync(db, cafe_id, sales_path, default_date=None):
+def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
+    """Sync one sales CSV. Returns the number of product-day rows written
+    (or that would be written, with dry_run). Raises NothingSynced when no
+    sale matched a recipe, so a silent no-op cannot look like success."""
     uuid.UUID(cafe_id)  # raises ValueError on a bad id
     sales = read_sales(sales_path, default_date or date.today().isoformat())
 
-    menu = fetch_all(lambda: db.table("menu_items").select("id,item_name").eq("cafe_id", cafe_id))
+    menu = fetch_all(lambda: db.table("menu_items").select("id,item_name").eq("cafe_id", cafe_id),
+                     "menu_items query")
     by_name = {}
     for m in menu:
         key = m["item_name"].strip().lower()
@@ -108,13 +158,19 @@ def sync(db, cafe_id, sales_path, default_date=None):
             continue
         by_name[key] = m["id"]
     if not by_name:
-        log.warning("No menu items for cafe %s - nothing to sync", cafe_id)
-        return 0
+        raise NothingSynced(
+            f"No menu items for cafe {cafe_id} - define menu items and recipes "
+            "in the dashboard first; nothing synced")
 
     menu_ids = list(by_name.values())
-    rec = fetch_all(lambda: db.table("recipe_ingredients")
-                    .select("menu_item_id,material_id,quantity")
-                    .in_("menu_item_id", menu_ids))
+    rec = []
+    for i in range(0, len(menu_ids), ID_CHUNK):
+        chunk = menu_ids[i:i + ID_CHUNK]
+        rec.extend(fetch_all(
+            lambda chunk=chunk: db.table("recipe_ingredients")
+            .select("menu_item_id,material_id,quantity")
+            .in_("menu_item_id", chunk),
+            "recipe_ingredients query"))
     recipes = defaultdict(list)
     for r in rec:
         qty = float(r["quantity"])
@@ -128,60 +184,125 @@ def sync(db, cafe_id, sales_path, default_date=None):
             if name not in by_name:
                 log.warning("%s: no recipe for '%s' - skipped", day, name)
                 continue
+            if not recipes[by_name[name]]:
+                log.warning("%s: '%s' has an empty recipe - skipped", day, name)
+                continue
             for material_id, qty in recipes[by_name[name]]:
                 used[material_id] += qty * sold
         if not used:
             continue
         payload = [{"material_id": m, "quantity": round(q, 3)} for m, q in used.items()]
-        db.rpc("apply_consumption",
-               {"p_cafe": cafe_id, "p_day": day, "p_used": payload}).execute()
+        if dry_run:
+            log.info("%s: [dry-run] would sync %d product(s): %s",
+                     day, len(payload), payload)
+        else:
+            with_retries(
+                lambda day=day, payload=payload: db.rpc(
+                    "apply_consumption",
+                    {"p_cafe": cafe_id, "p_day": day, "p_used": payload}).execute(),
+                f"apply_consumption {day}")
+            log.info("%s: synced %d product(s)", day, len(payload))
         synced += len(payload)
-        log.info("%s: synced %d product(s)", day, len(payload))
+    if synced == 0:
+        raise NothingSynced(
+            "No sales matched a menu recipe - check that CSV item names match "
+            "the dashboard menu exactly; nothing synced")
     return synced
 
 
-def watch(db, cafe_id, folder, every, default_date=None):
+def watch_once(db, cafe_id, folder, seen, failures, default_date=None,
+               dry_run=False, max_failures=WATCH_MAX_FAILURES, settle=1):
+    """One pass over the watch folder. `seen` maps file -> synced mtime,
+    `failures` maps (file, mtime) -> consecutive failure count. A file that
+    keeps failing is given up on after max_failures tries (until it changes)
+    instead of being retried every cycle forever."""
+    for f in sorted(Path(folder).glob("*.csv")):
+        try:
+            mtime = f.stat().st_mtime
+        except OSError:
+            continue
+        if seen.get(f) == mtime:
+            continue
+        if failures.get((f, mtime), 0) >= max_failures:
+            continue
+        # Let the cashier finish writing before reading the file.
+        if settle:
+            time.sleep(settle)
+        try:
+            if f.stat().st_mtime != mtime:
+                continue
+            sync(db, cafe_id, f, default_date, dry_run=dry_run)
+            seen[f] = mtime
+            failures.pop((f, mtime), None)
+        except Exception as e:
+            failures[(f, mtime)] = failures.get((f, mtime), 0) + 1
+            if failures[(f, mtime)] >= max_failures:
+                log.error("%s: %s (giving up after %d attempts; "
+                          "fix the file and it will be retried when it changes)",
+                          f.name, e, max_failures)
+            else:
+                log.error("%s: %s (attempt %d/%d)",
+                          f.name, e, failures[(f, mtime)], max_failures)
+
+
+def watch(db, cafe_id, folder, every, default_date=None, dry_run=False):
     folder = Path(folder)
     if not folder.is_dir():
         raise SystemExit(f"Watch folder does not exist: {folder}")
     if every < 10:
         raise SystemExit("--every must be at least 10 seconds")
-    seen = {}
-    while True:
-        for f in sorted(folder.glob("*.csv")):
-            try:
-                mtime = f.stat().st_mtime
-            except OSError:
-                continue
-            if seen.get(f) == mtime:
-                continue
-            # Let the cashier finish writing before reading the file.
-            time.sleep(1)
-            try:
-                if f.stat().st_mtime != mtime:
-                    continue
-                sync(db, cafe_id, f, default_date)
-                seen[f] = mtime
-            except Exception as e:
-                log.error("%s: %s", f.name, e)
-        time.sleep(every)
+    seen, failures = {}, {}
+    log.info("Watching %s every %ds (Ctrl+C to stop)", folder, every)
+    try:
+        while True:
+            watch_once(db, cafe_id, folder, seen, failures, default_date,
+                       dry_run=dry_run)
+            time.sleep(every)
+    except KeyboardInterrupt:
+        log.info("Watch stopped")
+
+
+def resolve_args(argv=None, env=None):
+    """Parse CLI args, falling back to KARGO_CAFE_ID / KARGO_EXPORT_FOLDER.
+
+    Accepts both `cashier_sync.py <cafe_id> sales.csv` and, when the cafe id
+    is in .env, just `cashier_sync.py sales.csv`."""
+    env = os.environ if env is None else env
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cafe_id", nargs="?",
+                    help="cafe uuid (default: KARGO_CAFE_ID from .env)")
+    ap.add_argument("csv", nargs="?")
+    ap.add_argument("--date")
+    ap.add_argument("--watch", nargs="?", const="",
+                    help="watch a folder (default: KARGO_EXPORT_FOLDER or ./exports)")
+    ap.add_argument("--every", type=int, default=300)
+    ap.add_argument("--dry-run", action="store_true",
+                    help="compute usage and print it, write nothing")
+    a = ap.parse_args(argv)
+    # Single positional that is a CSV path -> cafe id comes from the env.
+    if a.cafe_id and not a.csv and a.cafe_id.lower().endswith(".csv"):
+        a.csv, a.cafe_id = a.cafe_id, None
+    a.cafe_id = a.cafe_id or env.get("KARGO_CAFE_ID") or None
+    if a.watch == "":
+        a.watch = env.get("KARGO_EXPORT_FOLDER") or "./exports"
+    if not a.cafe_id:
+        ap.error("give a cafe_id or set KARGO_CAFE_ID in .env")
+    if not a.watch and not a.csv:
+        ap.error("give a CSV file or --watch FOLDER")
+    return a
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cafe_id")
-    ap.add_argument("csv", nargs="?")
-    ap.add_argument("--date")
-    ap.add_argument("--watch")
-    ap.add_argument("--every", type=int, default=300)
-    a = ap.parse_args()
+    a = resolve_args()
     db = client()
-    if a.watch:
-        watch(db, a.cafe_id, a.watch, a.every, a.date)
-    elif a.csv:
-        try:
-            sync(db, a.cafe_id, a.csv, a.date)
-        except Exception as e:
-            sys.exit(f"Failed: {e}")
-    else:
-        ap.error("give a CSV file or --watch FOLDER")
+    try:
+        if a.watch:
+            watch(db, a.cafe_id, a.watch, a.every, a.date, dry_run=a.dry_run)
+        else:
+            n = sync(db, a.cafe_id, a.csv, a.date, dry_run=a.dry_run)
+            log.info("%s %d product-day row(s)", "Would sync" if a.dry_run else "Synced", n)
+    except KeyboardInterrupt:
+        log.info("Stopped")
+    except Exception as e:
+        sys.exit(f"Failed: {e}")

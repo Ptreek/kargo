@@ -143,6 +143,29 @@ begin
   end loop;
 end $$;
 
+-- One menu item per (cafe, name), case/space-insensitive: the cashier sync
+-- matches sales to recipes by name, so duplicates could send consumption to
+-- the wrong recipe. Merge existing duplicates first: recipes move to the
+-- kept item (the recipe dedupe below then sums any collisions).
+do $$ begin
+  with dup as (
+    select cafe_id, lower(btrim(item_name)) as k,
+           min(id::text)::uuid as keep_id
+    from menu_items group by cafe_id, lower(btrim(item_name)) having count(*) > 1
+  ), moved as (
+    update recipe_ingredients ri set menu_item_id = dup.keep_id
+    from menu_items m join dup
+      on dup.cafe_id = m.cafe_id and dup.k = lower(btrim(m.item_name))
+    where ri.menu_item_id = m.id and m.id <> dup.keep_id
+    returning ri.id
+  )
+  delete from menu_items m using dup
+   where dup.cafe_id = m.cafe_id and dup.k = lower(btrim(m.item_name))
+     and m.id <> dup.keep_id;
+end $$;
+create unique index if not exists idx_menu_items_name_unique
+  on menu_items(cafe_id, lower(btrim(item_name)));
+
 -- One row per (menu item, product); merge duplicates by summing quantities.
 do $$ begin
   if not exists (select 1 from pg_indexes where schemaname='public' and indexname='idx_recipe_unique') then
@@ -197,8 +220,18 @@ drop policy if exists own_profile on profiles;
 create policy own_profile on profiles for select to authenticated
   using (id = (select auth.uid()) or is_admin());
 
+-- No delete policy on products: deleting a product would cascade into
+-- recipes, inventory logs and cafe stock, erasing history. Merchants set
+-- stock to 0 to delist instead; hard deletes are a service-role/admin task.
 drop policy if exists own_products on products;
-create policy own_products on products for all to authenticated
+drop policy if exists own_products_select on products;
+create policy own_products_select on products for select to authenticated
+  using (merchant_id = (select auth.uid()) and my_role() = 'merchant');
+drop policy if exists own_products_insert on products;
+create policy own_products_insert on products for insert to authenticated
+  with check (merchant_id = (select auth.uid()) and my_role() = 'merchant');
+drop policy if exists own_products_update on products;
+create policy own_products_update on products for update to authenticated
   using (merchant_id = (select auth.uid()) and my_role() = 'merchant')
   with check (merchant_id = (select auth.uid()) and my_role() = 'merchant');
 drop policy if exists admin_read_products on products;
@@ -261,7 +294,8 @@ end $$;
 -- Table privileges (defense in depth on top of RLS).
 revoke all on all tables in schema public from anon, authenticated;
 grant select on profiles to authenticated;
-grant select, insert, update, delete on products, menu_items, recipe_ingredients, cafe_stock, raw_materials to authenticated;
+grant select, insert, update on products to authenticated;  -- no delete: see policy note above
+grant select, insert, update, delete on menu_items, recipe_ingredients, cafe_stock, raw_materials to authenticated;
 grant select on orders, order_items, inventory_logs to authenticated;
 grant update (status) on orders to authenticated;  -- status only; transitions enforced by trigger below
 grant select, insert, update, delete on all tables in schema public to service_role;
@@ -414,15 +448,27 @@ end $$;
 -- retry). p_cart = [{"merchant_id": uuid, "items": [{"id": uuid, "qty": int}]}]
 create or replace function place_orders(p_cart jsonb, p_idempotency_key uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare entry jsonb; ids jsonb := '[]'::jsonb;
+declare entry record; ids jsonb := '[]'::jsonb;
 begin
   if jsonb_typeof(p_cart) <> 'array' or jsonb_array_length(p_cart) not between 1 and 20 then
     raise exception 'invalid cart';
   end if;
-  for entry in select * from jsonb_array_elements(p_cart) loop
-    ids := ids || to_jsonb(place_order((entry->>'merchant_id')::uuid,
-                                       entry->'items', p_idempotency_key));
+  -- Merge entries for the same merchant before ordering. Previously each
+  -- entry reused the same idempotency key, so a second entry for one
+  -- merchant returned the first order and silently dropped its items.
+  for entry in
+    select e->>'merchant_id' as merchant_id,
+           jsonb_agg(item) as items
+    from jsonb_array_elements(p_cart) e
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(e->'items') = 'array' then e->'items'
+           else '[]'::jsonb end) item
+    group by e->>'merchant_id'
+  loop
+    ids := ids || to_jsonb(place_order(entry.merchant_id::uuid,
+                                       entry.items, p_idempotency_key));
   end loop;
+  if jsonb_array_length(ids) = 0 then raise exception 'invalid cart'; end if;
   return ids;
 end $$;
 
@@ -567,10 +613,21 @@ begin
     raise exception 'cafe not found';
   end if;
   if jsonb_typeof(p_used) <> 'array' then raise exception 'invalid usage payload'; end if;
+  -- Validate every raw line first, so a negative quantity cannot hide inside
+  -- the aggregation below.
+  if exists (select 1 from jsonb_array_elements(p_used) e
+             where coalesce(e->>'material_id','') !~ '^[0-9a-fA-F-]{36}$'
+                or coalesce(e->>'quantity','') !~ '^[0-9]+(\.[0-9]+)?$') then
+    raise exception 'invalid usage payload';
+  end if;
   perform pg_advisory_xact_lock(hashtext(p_cafe::text || ':' || p_day::text));
+  -- Aggregate duplicate materials: previously a second line for the same
+  -- product overwrote the first, under-logging and under-deducting.
   for line in
-    select (e->>'material_id')::uuid as pid, (e->>'quantity')::numeric as qty
+    select (e->>'material_id')::uuid as pid,
+           sum((e->>'quantity')::numeric) as qty
     from jsonb_array_elements(p_used) e
+    group by 1 order by 1
   loop
     if line.qty is null or line.qty < 0 or line.qty = 'NaN'::numeric then
       raise exception 'invalid quantity';
