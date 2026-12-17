@@ -159,3 +159,7 @@ class NightRound10(unittest.TestCase):
     def test_toast_aria_live_and_search_shortcut(self):
         self.assertIn('aria-live="polite"', read("caffe.html"))
         self.assertIn("input[type=\"search\"]", read("ui.js"))
+
+class NightRound11(unittest.TestCase):
+    def test_cafe_cancel_confirms(self):
+        self.assertIn("confirm(t('cancel_q')", read("caffe.html"))
