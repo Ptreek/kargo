@@ -39,9 +39,14 @@ logs and cafe stock all reference `products`. There is no wallet.
   Admin can edit plan settings and link subscriptions; there is no
   payment gateway — billing is arranged outside the app for now.
 - `schema.sql` gained additive-only tables/columns for plans,
-  subscriptions, notifications, and product minimum stock / visibility.
-  They are **not applied to the live database yet**; the UI works before
-  applying them (local fallbacks) and picks them up automatically after.
+  subscriptions, notifications, and product minimum stock / visibility,
+  applied to the live database on 2026-12-17. A later PR9 section adds
+  the admin control center backend (audit log, admin-only write RPCs for
+  accounts/products/cafe stock/notifications, audit triggers, and a
+  central cancellation-restock trigger). That section is **not applied
+  live yet** and needs the owner's separate approval; until then the
+  admin UI shows the new write controls disabled with an explanatory
+  note while metrics, orders, plans, and subscriptions keep working.
 
 ## Run locally
 

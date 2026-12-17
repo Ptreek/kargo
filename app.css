@@ -156,6 +156,12 @@ th.sortable[aria-sort="descending"]::after,th.sortable.sort-desc::after{
 tr.sk-row td{padding:14px 10px}
 .empty-error{color:var(--danger-text)}
 
+/* Admin control center: inline action groups + compact in-table inputs. */
+.rowbtns{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+input.mini{width:110px;padding:7px 9px;font-size:13px}
+.btn:disabled,input:disabled,select:disabled,textarea:disabled{
+  opacity:.5;cursor:not-allowed}
+
 @media print{
   .toolbar,.cart{display:none!important}
   .tw{overflow:visible}

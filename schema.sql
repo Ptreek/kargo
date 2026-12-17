@@ -489,7 +489,13 @@ begin
   return ids;
 end $$;
 
--- Cancel (cafe, merchant, or admin) with restock, only before shipping.
+-- Cancel (cafe, merchant, or admin), only before shipping. Restock is NOT
+-- done here: the orders_restock_on_cancel trigger below is the single
+-- restock path, so a direct status update to 'Cancelled' (allowed for the
+-- merchant/admin by policy + column grant) restocks exactly like this RPC,
+-- and the two can never double-restock. This definition and the trigger
+-- are repeated in the PR9 section at the end of the file so that section
+-- can be applied on its own; keep both copies identical.
 create or replace function cancel_order(p_order uuid) returns void
 language plpgsql security definer set search_path = public as $$
 declare o record;
@@ -502,10 +508,32 @@ begin
   if o.status not in ('New','Preparing') then
     raise exception 'order can no longer be cancelled';
   end if;
-  update products p set stock = p.stock + oi.qty
-    from order_items oi where oi.order_id = p_order and p.id = oi.product_id;
   update orders set status = 'Cancelled' where id = p_order;
 end $$;
+
+-- Central restock: fires once on the New/Preparing -> Cancelled transition,
+-- whichever path performed it (cancel_order RPC or a direct status update).
+-- The transition trigger above forbids leaving 'Cancelled', so this can
+-- never fire twice for one order. Products are locked in id order, the
+-- same order place_order() locks them, to avoid deadlocks with checkout.
+create or replace function restock_on_cancel() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare line record;
+begin
+  for line in
+    select product_id, qty from order_items
+     where order_id = new.id order by product_id
+  loop
+    update products set stock = stock + line.qty where id = line.product_id;
+  end loop;
+  return new;
+end $$;
+revoke all on function restock_on_cancel() from public, anon, authenticated;
+drop trigger if exists orders_restock_on_cancel on orders;
+create trigger orders_restock_on_cancel after update of status on orders
+  for each row
+  when (old.status in ('New','Preparing') and new.status = 'Cancelled')
+  execute function restock_on_cancel();
 
 create or replace function add_stock(p_product uuid, p_qty integer) returns void
 language plpgsql security definer set search_path = public as $$
@@ -712,11 +740,15 @@ grant execute on function apply_consumption(uuid, date, jsonb) to service_role;
 -- ADDITIVE UPDATE (merchant/admin dashboards): product visibility +
 -- alert threshold, subscription plans, notifications.
 --
--- NOT YET APPLIED to the live Supabase project. Applying this section
--- (or the whole file) to live needs Youssef's explicit approval first.
+-- APPLIED to the live Supabase project on 2026-12-17 at Youssef's explicit
+-- approval, as migration kargo_pr8_plans_notifications_visibility
+-- (additive section only). It stays in the file so a fresh project or a
+-- whole-file re-run reaches the same state; re-running it is a no-op for
+-- existing data (seed inserts use on conflict do nothing). Applying any
+-- FUTURE section to live still needs Youssef's explicit approval first.
 -- The merchant/admin UIs probe for these columns/tables and degrade
--- gracefully until then (local thresholds, stock-zero delisting,
--- localStorage plan settings), so nothing breaks before application.
+-- gracefully if they are missing (local thresholds, stock-zero delisting,
+-- localStorage plan settings).
 --
 -- Backward-compatible only: add column / create table if not exists,
 -- new narrow RLS policies on the NEW tables, no existing policy is
@@ -826,12 +858,15 @@ values
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------- notifications
--- Written ONLY by the order triggers below (security definer); clients can
--- read their own and mark them read. kind+meta keep rendering bilingual.
+-- Written ONLY by the order triggers below and, since PR9, by the
+-- admin_send_notification() RPC (all security definer); clients can read
+-- their own and mark them read, never insert. kind+meta keep rendering
+-- bilingual. The PR9 section re-asserts this kind constraint on projects
+-- where the table already exists with the older two-kind check.
 create table if not exists notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users on delete cascade,
-  kind text not null check (kind in ('new_order','order_status')),
+  kind text not null check (kind in ('new_order','order_status','admin_message')),
   order_id uuid references orders(id) on delete set null,
   meta jsonb not null default '{}'::jsonb,
   read_at timestamptz,
@@ -897,3 +932,418 @@ revoke all on function notify_order_status() from public, anon, authenticated;
 drop trigger if exists orders_notify_status on orders;
 create trigger orders_notify_status after update of status on orders
   for each row execute function notify_order_status();
+
+-- =====================================================================
+-- PR9 ADDITIVE UPDATE (admin control center): audit log, admin-only
+-- write RPCs for profiles / products / cafe stock / notifications,
+-- audit triggers for direct admin writes, and the central restock
+-- trigger that closes the direct-cancel restock bypass.
+--
+-- NOT YET APPLIED to the live Supabase project. Applying this section
+-- (or the whole file) to live needs Youssef's explicit approval first,
+-- as a separate step. The admin UI probes for these RPCs/table and
+-- degrades gracefully until then (new controls hidden/disabled with an
+-- explanatory note; everything that worked before keeps working).
+--
+-- Prerequisite: the PR8 section above (products.min_stock/is_active,
+-- subscription_plans, subscriptions, notifications) -- already applied
+-- live on 2026-12-17. On a fresh project, run the whole file.
+--
+-- This section is self-contained and safe to apply on its own as ONE
+-- migration/transaction, and safe to re-run (create-or-replace /
+-- if-not-exists / drop-policy-if-exists throughout; nothing is dropped
+-- except this section's own triggers/policies/constraint, which are
+-- immediately recreated). Do NOT apply it piecemeal: the restock trigger
+-- without the cancel_order redefinition below would double-restock, and
+-- the cancel_order redefinition without the trigger would not restock.
+-- cancel_order is therefore redefined BEFORE the trigger is created, so
+-- even a non-transactional partial run fails safe (stock understated,
+-- admin-correctable) instead of inventing phantom stock.
+--
+-- Security shape: NO existing policy or table grant is widened. Admin
+-- writes to profiles/products/cafe_stock/notifications happen only
+-- through the security-definer RPCs below, each with an explicit
+-- is_admin() check; clients still cannot insert notifications or write
+-- profiles/products of others directly, and hard deletes stay blocked
+-- (archive = is_active=false). All grants below sit after the blanket
+-- revoke earlier in the file, so a whole-file re-run ends in this state.
+-- =====================================================================
+
+-- ------------------------------------------------------------ audit log
+-- Append-only record of admin actions. Clients (including admins) can
+-- only SELECT it, and only admins pass RLS; there is deliberately no
+-- insert/update/delete policy or grant for authenticated, so rows can be
+-- written only by the security-definer RPCs/triggers below (via
+-- write_audit, which clients cannot execute) or by service_role.
+-- actor_id is set-null on user deletion so history survives account
+-- removal; it is null for service-role/SQL-editor writes.
+create table if not exists audit_log (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid references auth.users on delete set null,
+  action text not null check (char_length(action) between 1 and 80),
+  entity_type text not null check (char_length(entity_type) between 1 and 80),
+  entity_id text not null default '' check (char_length(entity_id) <= 200),
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists idx_audit_log_created
+  on audit_log(created_at desc);
+create index if not exists idx_audit_log_entity
+  on audit_log(entity_type, entity_id, created_at desc);
+create index if not exists idx_audit_log_actor
+  on audit_log(actor_id, created_at desc);
+
+alter table audit_log enable row level security;
+drop policy if exists audit_select_admin on audit_log;
+create policy audit_select_admin on audit_log for select to authenticated
+  using (is_admin());
+-- No insert/update/delete policy: see table comment above.
+
+revoke all on audit_log from public, anon, authenticated;
+grant select on audit_log to authenticated;  -- RLS narrows this to admins
+grant select, insert, update, delete on audit_log to service_role;
+
+-- Single audit writer. Not executable by clients, so audit rows cannot be
+-- forged from the browser; security-definer RPCs/triggers call it as the
+-- function owner while auth.uid() still identifies the acting admin.
+create or replace function write_audit(p_action text, p_entity_type text,
+                                       p_entity_id text, p_details jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into audit_log(actor_id, action, entity_type, entity_id, details)
+  values (auth.uid(), p_action, p_entity_type,
+          coalesce(p_entity_id, ''), coalesce(p_details, '{}'::jsonb));
+end $$;
+revoke all on function write_audit(text, text, text, jsonb)
+  from public, anon, authenticated;
+
+-- ------------------------------------------- notifications: admin_message
+-- Widen the kind check on projects where the table already exists with
+-- the PR8 two-kind constraint (fresh projects get all three kinds from
+-- the create-table above; dropping and re-adding is then a no-op change).
+alter table notifications drop constraint if exists notifications_kind_check;
+alter table notifications add constraint notifications_kind_check
+  check (kind in ('new_order','order_status','admin_message'));
+
+-- ------------------------------------------------- central restock (PR9)
+-- Same definitions as in the ordering section above, repeated so this
+-- section can be applied alone. cancel_order first, trigger second (see
+-- the fail-safe ordering note in the PR9 header). Keep both copies equal.
+create or replace function cancel_order(p_order uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  select * into o from orders where id = p_order for update;
+  if not found then raise exception 'order not found'; end if;
+  if not (o.cafe_id = auth.uid() or o.merchant_id = auth.uid() or is_admin()) then
+    raise exception 'not your order';
+  end if;
+  if o.status not in ('New','Preparing') then
+    raise exception 'order can no longer be cancelled';
+  end if;
+  update orders set status = 'Cancelled' where id = p_order;
+end $$;
+
+create or replace function restock_on_cancel() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare line record;
+begin
+  for line in
+    select product_id, qty from order_items
+     where order_id = new.id order by product_id
+  loop
+    update products set stock = stock + line.qty where id = line.product_id;
+  end loop;
+  return new;
+end $$;
+revoke all on function restock_on_cancel() from public, anon, authenticated;
+drop trigger if exists orders_restock_on_cancel on orders;
+create trigger orders_restock_on_cancel after update of status on orders
+  for each row
+  when (old.status in ('New','Preparing') and new.status = 'Cancelled')
+  execute function restock_on_cancel();
+
+-- ------------------------------------------------------- admin RPCs
+-- Every RPC: security definer + fixed search_path + explicit is_admin()
+-- check (granting execute to authenticated is safe because of that check,
+-- the same pattern as admin_risk) + an audit row for every write.
+
+-- Account list for the admin control center. profiles has no email, so
+-- join auth.users; inner join means an auth user without a profile row
+-- (should not exist -- handle_new_user creates one) is not listed and
+-- cannot be edited until a profile exists.
+create or replace function admin_list_profiles()
+returns table(id uuid, email text, role text, org_name text,
+              created_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  return query
+    select p.id, u.email::text, p.role, p.org_name, p.created_at
+      from profiles p join auth.users u on u.id = p.id
+     order by p.created_at nulls last, p.id;
+end $$;
+
+-- Change a user's role / organisation name. profiles is the authoritative
+-- role source (is_admin/my_role read it, so the change takes effect
+-- immediately); auth.users raw_user_meta_data is kept in sync because the
+-- UI also reads role/org_name from the session metadata. Note the limits
+-- of that sync: metadata is user-editable via the Auth API (harmless --
+-- nothing authorizes from it, and handle_new_user caps signup roles), and
+-- already-issued JWTs keep the old metadata until token refresh, so a
+-- demoted/promoted user may see stale labels until they re-login even
+-- though their actual permissions changed at once.
+-- Guards: an admin cannot demote themselves, and the last remaining admin
+-- cannot be demoted. Role changes are serialized with an advisory lock so
+-- two admins cannot demote each other concurrently and leave zero admins
+-- (each would otherwise pass the count check before the other commits).
+create or replace function admin_set_profile(p_user uuid, p_role text,
+                                             p_org_name text)
+returns void language plpgsql security definer set search_path = public as $$
+declare prev record; org text := btrim(coalesce(p_org_name, ''));
+        admin_count integer;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if p_role not in ('cafe','merchant','admin') then
+    raise exception 'invalid role';
+  end if;
+  if char_length(org) not between 1 and 100 then
+    raise exception 'invalid org name';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('kargo:admin_set_profile'));
+  select * into prev from profiles where id = p_user for update;
+  if not found then raise exception 'profile not found'; end if;
+  if p_user = auth.uid() and p_role <> 'admin' then
+    raise exception 'you cannot demote yourself';
+  end if;
+  if prev.role = 'admin' and p_role <> 'admin' then
+    select count(*) into admin_count from profiles where role = 'admin';
+    if admin_count <= 1 then
+      raise exception 'cannot demote the last admin';
+    end if;
+  end if;
+  update profiles set role = p_role, org_name = org where id = p_user;
+  update auth.users
+     set raw_user_meta_data =
+           coalesce(raw_user_meta_data, '{}'::jsonb)
+           || jsonb_build_object('role', p_role, 'org_name', org),
+         updated_at = now()
+   where id = p_user;
+  perform write_audit('profile_set', 'profile', p_user::text,
+    jsonb_build_object('old_role', prev.role, 'new_role', p_role,
+                       'old_org_name', prev.org_name, 'new_org_name', org));
+end $$;
+
+-- Edit any merchant's product pricing/stock/visibility. All fields are
+-- required (this is a set, not a patch); the row lock serializes against
+-- place_order()'s product locks so stock cannot change mid-checkout.
+create or replace function admin_update_product(p_product uuid,
+  p_price numeric, p_stock integer, p_min_stock integer, p_is_active boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare prev record;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if p_product is null or p_price is null or p_stock is null
+     or p_min_stock is null or p_is_active is null then
+    raise exception 'missing product fields';
+  end if;
+  if p_price = 'NaN'::numeric or p_price < 0
+     or p_stock < 0 or p_min_stock < 0 then
+    raise exception 'invalid price or stock';
+  end if;
+  select * into prev from products where id = p_product for update;
+  if not found then raise exception 'product not found'; end if;
+  if p_price < prev.cost then
+    raise exception 'price cannot be below cost';
+  end if;
+  update products
+     set price = p_price, stock = p_stock,
+         min_stock = p_min_stock, is_active = p_is_active
+   where id = p_product;
+  perform write_audit('product_update', 'product', p_product::text,
+    jsonb_build_object(
+      'old', jsonb_build_object('price', prev.price, 'stock', prev.stock,
+                                'min_stock', prev.min_stock,
+                                'is_active', prev.is_active),
+      'new', jsonb_build_object('price', p_price, 'stock', p_stock,
+                                'min_stock', p_min_stock,
+                                'is_active', p_is_active),
+      'sku', prev.sku, 'merchant_id', prev.merchant_id));
+end $$;
+
+-- Delist a product without deleting it (history in recipes/logs/orders
+-- must survive; hard delete stays impossible for clients).
+create or replace function admin_archive_product(p_product uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare prev record;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  select * into prev from products where id = p_product for update;
+  if not found then raise exception 'product not found'; end if;
+  update products set is_active = false where id = p_product;
+  perform write_audit('product_archive', 'product', p_product::text,
+    jsonb_build_object('was_active', prev.is_active, 'sku', prev.sku,
+                       'merchant_id', prev.merchant_id));
+end $$;
+
+-- Set a cafe's on-hand quantity for a product (upsert). The target must
+-- really be a cafe profile and the product must exist.
+create or replace function admin_set_cafe_stock(p_cafe uuid, p_product uuid,
+                                                p_on_hand numeric)
+returns void language plpgsql security definer set search_path = public as $$
+declare prev_on_hand numeric; had_prev boolean;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if p_on_hand is null or p_on_hand = 'NaN'::numeric or p_on_hand < 0 then
+    raise exception 'invalid on-hand quantity';
+  end if;
+  if not exists (select 1 from profiles where id = p_cafe and role = 'cafe') then
+    raise exception 'cafe not found';
+  end if;
+  if not exists (select 1 from products where id = p_product) then
+    raise exception 'product not found';
+  end if;
+  select on_hand into prev_on_hand from cafe_stock
+   where cafe_id = p_cafe and product_id = p_product for update;
+  had_prev := found;
+  insert into cafe_stock(cafe_id, product_id, on_hand, updated_at)
+  values (p_cafe, p_product, p_on_hand, now())
+  on conflict (cafe_id, product_id) do update
+    set on_hand = excluded.on_hand, updated_at = now();
+  perform write_audit('cafe_stock_set', 'cafe_stock',
+    p_cafe::text || ':' || p_product::text,
+    jsonb_build_object('cafe_id', p_cafe, 'product_id', p_product,
+                       'old_on_hand',
+                         case when had_prev then prev_on_hand end,
+                       'new_on_hand', p_on_hand));
+end $$;
+
+-- Send an admin message as in-app notifications. audience: one user, all
+-- cafes, all merchants, or all businesses (cafes + merchants, never other
+-- admins). Returns the recipient count (0 is possible for an empty
+-- audience and is still audited). Title/body are length-capped and stored
+-- in meta for bilingual rendering, like the order notifications.
+create or replace function admin_send_notification(p_audience text,
+  p_user uuid, p_title text, p_body text)
+returns integer language plpgsql security definer set search_path = public as $$
+declare title_t text := btrim(coalesce(p_title, ''));
+        body_t  text := btrim(coalesce(p_body, ''));
+        n integer;
+begin
+  if not is_admin() then raise exception 'admins only'; end if;
+  if p_audience not in ('user','cafes','merchants','businesses') then
+    raise exception 'invalid audience';
+  end if;
+  if char_length(title_t) not between 1 and 120
+     or char_length(body_t) not between 1 and 1000 then
+    raise exception 'invalid title or body length';
+  end if;
+  if p_audience = 'user' then
+    if p_user is null
+       or not exists (select 1 from profiles where id = p_user) then
+      raise exception 'recipient not found';
+    end if;
+  end if;
+  insert into notifications(user_id, kind, order_id, meta)
+  select pr.id, 'admin_message', null,
+         jsonb_build_object('title', title_t, 'body', body_t,
+                            'audience', p_audience)
+    from profiles pr
+   where (p_audience = 'user'       and pr.id = p_user)
+      or (p_audience = 'cafes'      and pr.role = 'cafe')
+      or (p_audience = 'merchants'  and pr.role = 'merchant')
+      or (p_audience = 'businesses' and pr.role in ('cafe','merchant'));
+  get diagnostics n = row_count;
+  perform write_audit('notification_send', 'notification',
+    case when p_audience = 'user' then p_user::text else p_audience end,
+    jsonb_build_object('audience', p_audience, 'target_user', p_user,
+                       'title', title_t, 'body', body_t,
+                       'recipients', n));
+  return n;
+end $$;
+
+revoke all on function admin_list_profiles(),
+  admin_set_profile(uuid, text, text),
+  admin_update_product(uuid, numeric, integer, integer, boolean),
+  admin_archive_product(uuid),
+  admin_set_cafe_stock(uuid, uuid, numeric),
+  admin_send_notification(text, uuid, text, text)
+  from public, anon;
+grant execute on function admin_list_profiles(),
+  admin_set_profile(uuid, text, text),
+  admin_update_product(uuid, numeric, integer, integer, boolean),
+  admin_archive_product(uuid),
+  admin_set_cafe_stock(uuid, uuid, numeric),
+  admin_send_notification(text, uuid, text, text)
+  to authenticated;
+-- Re-assert cancel_order's privileges for section-only application
+-- (create-or-replace already preserves them; this keeps the section
+-- self-describing and repairs any earlier manual revoke).
+revoke all on function cancel_order(uuid) from public, anon;
+grant execute on function cancel_order(uuid) to authenticated;
+
+-- ------------------------------------- audit: direct admin table writes
+-- Orders / plans / subscriptions are the tables an admin writes directly
+-- through PostgREST under existing RLS (order status, plan CRUD,
+-- subscription assignment), so triggers are their audit path. The RPCs
+-- above write profiles/products/cafe_stock/notifications, which have no
+-- audit triggers, so nothing is logged twice; an admin cancelling via
+-- cancel_order() is logged once here, as an order status change.
+-- Only admin-actor changes are logged: merchant/cafe order updates and
+-- service-role/SQL-editor writes (auth.uid() null, is_admin() false --
+-- including the PR8 plan seed on re-run) leave no audit row.
+-- Order details are deliberately minimal (status transition only, no
+-- client_name/items copy); plan/subscription rows carry no personal data,
+-- so their full old/new rows are recorded.
+create or replace function audit_admin_direct_change() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare entity text; act text; eid text; details jsonb;
+begin
+  if is_admin() then
+    entity := case tg_table_name
+                when 'orders' then 'order'
+                when 'subscription_plans' then 'subscription_plan'
+                else 'subscription' end;
+    if tg_op = 'INSERT' then
+      eid := new.id::text;
+      act := entity || '_insert';
+      details := jsonb_build_object('new', to_jsonb(new));
+    elsif tg_op = 'UPDATE' then
+      eid := new.id::text;
+      if tg_table_name = 'orders' then
+        act := 'order_status_update';
+        details := jsonb_build_object('code_no', new.code_no,
+                                      'old_status', old.status,
+                                      'new_status', new.status);
+      else
+        act := entity || '_update';
+        details := jsonb_build_object('old', to_jsonb(old),
+                                      'new', to_jsonb(new));
+      end if;
+    else  -- DELETE
+      eid := old.id::text;
+      act := entity || '_delete';
+      details := jsonb_build_object('old', to_jsonb(old));
+    end if;
+    perform write_audit(act, entity, eid, details);
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+revoke all on function audit_admin_direct_change()
+  from public, anon, authenticated;
+
+drop trigger if exists orders_audit_admin on orders;
+create trigger orders_audit_admin after update of status on orders
+  for each row when (old.status is distinct from new.status)
+  execute function audit_admin_direct_change();
+
+drop trigger if exists subscription_plans_audit_admin on subscription_plans;
+create trigger subscription_plans_audit_admin
+  after insert or update or delete on subscription_plans
+  for each row execute function audit_admin_direct_change();
+
+drop trigger if exists subscriptions_audit_admin on subscriptions;
+create trigger subscriptions_audit_admin
+  after insert or update or delete on subscriptions
+  for each row execute function audit_admin_direct_change();

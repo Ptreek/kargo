@@ -12,7 +12,9 @@
 <main>
  <div class="panel form" style="margin-bottom:14px">
   <label><span data-i="period">الفترة (يوم)</span><select id="period"><option>7</option><option selected>30</option><option>90</option></select></label>
+  <button class="btn sm" id="refresh" type="button" data-i="refresh">تحديث البيانات</button>
  </div>
+ <p class="hint" id="schemanote" style="display:none"></p>
  <div class="kpis">
   <div class="kpi"><small data-i="k_gmv">GMV الفترة (ج.م، من غير ملغي)</small><b id="k1">–</b></div>
   <div class="kpi"><small data-i="k_today">طلبات اليوم</small><b id="k2">–</b></div>
@@ -54,19 +56,55 @@
  <div class="panel" id="odetail" style="display:none;margin-top:12px"></div>
 
  <h2><i class="fa-solid fa-users"></i><span data-i="acc">الحسابات</span></h2>
+ <p class="hint" id="accnote"></p>
  <div class="panel form" style="margin-bottom:12px">
   <label><span data-i="search">بحث</span><input id="aq" type="search"></label>
   <label><span data-i="role">النوع</span><select id="arole"><option value="" data-i="all">الكل</option><option value="cafe" data-i="cafe_r">كافيه</option><option value="merchant" data-i="merchant">مورد</option><option value="admin" data-i="admin">مدير</option></select></label>
   <button class="btn sm" id="acsv" type="button" data-i="csv_a">تصدير الحسابات CSV</button>
  </div>
- <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="role">النوع</th><th data-i="dt">التاريخ</th><th data-i="acc_orders">طلبات (محملة)</th><th data-i="acc_val">قيمة (ج.م)</th><th data-i="k_p">المنتجات</th><th data-i="sub">الاشتراك</th></tr></thead><tbody id="usr"></tbody></table></div>
+ <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="email">الإيميل</th><th data-i="role">النوع</th><th data-i="dt">التاريخ</th><th data-i="acc_orders">طلبات (محملة)</th><th data-i="acc_val">قيمة (ج.م)</th><th data-i="k_p">المنتجات</th><th data-i="sub">الاشتراك</th><th></th></tr></thead><tbody id="usr"></tbody></table></div>
+ <div class="panel" id="accedit" style="display:none;margin-top:12px"><b id="accedit_t"></b>
+  <div class="form" style="margin-top:10px">
+   <label><span data-i="biz">المنشأة</span><input id="aeorg" maxlength="100"></label>
+   <label><span data-i="role">النوع</span><select id="aerole"><option value="cafe" data-i="cafe_r">كافيه</option><option value="merchant" data-i="merchant">مورد</option><option value="admin" data-i="admin">مدير</option></select></label>
+   <button class="btn btn-primary" id="aesave" type="button" data-i="save">حفظ</button>
+   <button class="btn" id="aecancel" type="button" data-i="close">إغلاق</button>
+  </div>
+  <p class="hint" id="aenote" style="margin:10px 0 0"></p>
+ </div>
 
  <h2><i class="fa-solid fa-boxes-stacked"></i><span data-i="catalog">الكتالوج</span></h2>
+ <p class="hint" id="prodnote"></p>
  <div class="panel form" style="margin-bottom:12px">
   <label><span data-i="search">بحث</span><input id="cq" type="search"></label>
-  <label><span data-i="filter">فلترة</span><select id="cf"><option value="" data-i="all">الكل</option><option value="low" data-i="lowf">مخزون منخفض/صفر</option><option value="inactive" data-i="inactive">مخفي</option></select></label>
+  <label><span data-i="filter">فلترة</span><select id="cf"><option value="" data-i="all">الكل</option><option value="low" data-i="lowf">مخزون منخفض/صفر</option><option value="inactive" data-i="inactive">مخفي</option><option value="active" data-i="active">ظاهر</option></select></label>
+  <button class="btn sm" id="pcsv" type="button" data-i="csv_p">تصدير المنتجات CSV</button>
  </div>
- <div class="panel tw"><table><thead><tr><th data-i="sku">الكود</th><th data-i="name">الاسم</th><th data-i="sup">المورد</th><th data-i="stock">المخزون</th><th data-i="price">السعر</th><th data-i="vis">الظهور</th></tr></thead><tbody id="cat"></tbody></table></div>
+ <div class="panel tw"><table><thead><tr><th data-i="sku">الكود</th><th data-i="name">الاسم</th><th data-i="sup">المورد</th><th data-i="stock">المخزون</th><th data-i="price">السعر</th><th data-i="min_stock">حد التنبيه</th><th data-i="vis">الظهور</th><th></th></tr></thead><tbody id="cat"></tbody></table></div>
+ <div class="panel" id="prodedit" style="display:none;margin-top:12px"><b id="prodedit_t"></b>
+  <div class="form" style="margin-top:10px">
+   <label><span data-i="price">السعر</span><input id="peprice" type="number" min="0" step="0.01"></label>
+   <label><span data-i="stock">المخزون</span><input id="pestock" type="number" min="0" step="1"></label>
+   <label><span data-i="min_stock">حد التنبيه</span><input id="pemin" type="number" min="0" step="1"></label>
+   <label><span data-i="vis">الظهور</span><select id="peactive"><option value="1" data-i="active">ظاهر</option><option value="0" data-i="inactive">مخفي</option></select></label>
+   <button class="btn btn-primary" id="pesave" type="button" data-i="save">حفظ</button>
+   <button class="btn" id="pecancel" type="button" data-i="close">إغلاق</button>
+  </div>
+ </div>
+
+ <h2><i class="fa-solid fa-mug-hot"></i><span data-i="cafes">الكافيهات</span></h2>
+ <p class="hint" id="cafenote"></p>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="cafe">الكافيه</span><select id="cafesel"></select></label>
+  <button class="btn sm" id="cafecsv" type="button" data-i="csv_cafe">تصدير مخزون الكافيه CSV</button>
+ </div>
+ <div class="cols two">
+  <div class="panel tw"><b data-i="cafe_stock">مخزون الكافيه</b>
+   <table style="margin-top:8px"><thead><tr><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر</th><th></th></tr></thead><tbody id="cafestock"></tbody></table></div>
+  <div class="panel"><b data-i="menu_recipes">المنيو والوصفات</b><div id="cafemenu" style="margin-top:8px"></div></div>
+ </div>
+ <div class="panel tw" style="margin-top:14px"><b data-i="cons_agg">الاستهلاك (تجميع من سجل الاستهلاك)</b>
+  <table style="margin-top:8px"><thead><tr><th data-i="mat">الخامة</th><th data-i="cons_total">إجمالي مستهلك</th><th data-i="cons_days">أيام مسجلة</th><th data-i="avg">متوسط/يوم</th><th data-i="last_day">آخر يوم</th></tr></thead><tbody id="cafecons"></tbody></table></div>
 
  <h2><i class="fa-solid fa-id-card"></i><span data-i="plans">خطط الاشتراك</span></h2>
  <p class="hint" id="plannote"></p>
@@ -92,8 +130,39 @@
    <button class="btn btn-primary" id="subsave" type="button" data-i="save">حفظ</button>
   </div>
   <p class="hint" id="subnote" style="margin:10px 0 0"></p>
-  <div id="sublist" style="margin-top:8px"></div>
  </div>
+ <div class="panel form" style="margin:14px 0 12px">
+  <label><span data-i="search">بحث</span><input id="sq" type="search"></label>
+  <label><span data-i="filter">فلترة</span><select id="sf"><option value="" data-i="all">الكل</option><option value="trial">trial</option><option value="active">active</option><option value="past_due">past_due</option><option value="cancelled">cancelled</option><option value="expired">expired</option><option value="soon" data-i="soon">قرب ينتهي/منتهي</option></select></label>
+  <button class="btn sm" id="subcsv" type="button" data-i="csv_s">تصدير الاشتراكات CSV</button>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="plan_pick">الخطة</th><th data-i="st">الحالة</th><th data-i="starts">يبدأ في</th><th data-i="ends">ينتهي في</th><th data-i="expiry">الانتهاء</th><th></th></tr></thead><tbody id="sublist"></tbody></table></div>
+
+ <h2><i class="fa-solid fa-bell"></i><span data-i="notifs">الإشعارات</span></h2>
+ <p class="hint" id="notifnote"></p>
+ <div class="panel"><b data-i="send_notif">إرسال إشعار</b>
+  <div class="form" style="margin-top:10px">
+   <label><span data-i="audience">المستلمون</span><select id="naudience"><option value="user" data-i="aud_user">حساب واحد</option><option value="cafes" data-i="aud_cafes">كل الكافيهات</option><option value="merchants" data-i="aud_merchants">كل الموزعين</option><option value="businesses" data-i="aud_businesses">كل المنشآت</option></select></label>
+   <label><span data-i="biz">المنشأة</span><select id="nuser"></select></label>
+   <label><span data-i="ntitle">العنوان</span><input id="ntitle" maxlength="120"></label>
+   <button class="btn btn-primary" id="nsend" type="button" data-i="send">إرسال</button>
+  </div>
+  <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px"><span data-i="nbody">نص الإشعار</span>
+  <textarea id="nbody" rows="3" maxlength="1000" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font:400 14px var(--font)"></textarea></label>
+ </div>
+ <div class="panel form" style="margin:14px 0 12px">
+  <label><span data-i="search">بحث</span><input id="nq" type="search"></label>
+  <button class="btn sm" id="ncsv" type="button" data-i="csv_n">تصدير الإشعارات CSV</button>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="nkind">النوع</th><th data-i="nmsg">الرسالة</th><th data-i="nread">مقروء؟</th><th data-i="dt">التاريخ</th></tr></thead><tbody id="notiflist"></tbody></table></div>
+
+ <h2><i class="fa-solid fa-list-check"></i><span data-i="audit">سجل التدقيق</span></h2>
+ <p class="hint" id="auditnote"></p>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="search">بحث</span><input id="auq" type="search"></label>
+  <button class="btn sm" id="aucsv" type="button" data-i="csv_au">تصدير سجل التدقيق CSV</button>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="dt">التاريخ</th><th data-i="actor">المنفذ</th><th data-i="action">الإجراء</th><th data-i="entity">العنصر</th><th data-i="details">تفاصيل</th></tr></thead><tbody id="auditlist"></tbody></table></div>
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -101,12 +170,18 @@
 <script src="kargo.js"></script><script src="ui.js"></script><script src="forecast.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{period:'الفترة (يوم)',k_gmv:'GMV الفترة (ج.م، من غير ملغي)',k_today:'طلبات اليوم',k_week:'طلبات الأسبوع',k_ac:'كافيهات نشطة (لها طلبات)',k_am:'موزعون نشطون (طلبات/منتجات)',k_aov:'متوسط قيمة الطلب (ج.م)',k_cancel:'معدل الإلغاء (الفترة)',k_p:'المنتجات',k_risk:'مخاطر نفاد',k_acc:'حسابات (كافيه/موزع)',ords:'كل الطلبات',cafe:'الكافيه',sup:'المورد',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',acc:'الحسابات',biz:'المنشأة',role:'النوع',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr:'الطلبات يوميًا (الفترة)',tp:'الأكثر طلبًا (كمية، بنود محملة)',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا',search:'بحث',filter:'فلترة',all:'الكل',lowf:'مخزون منخفض/صفر',inactive:'مخفي',active:'ظاهر',vis:'الظهور',catalog:'الكتالوج',sku:'الكود',name:'الاسم',stock:'المخزون',price:'السعر',details:'تفاصيل',print:'طباعة',cancel:'إلغاء',cancel_q:'إلغاء الطلب ده؟ المخزون هيرجع تلقائيًا.',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',csv_o:'تصدير الطلبات CSV',csv_a:'تصدير الحسابات CSV',csv_r:'تصدير المخاطر CSV',acc_orders:'طلبات (محملة)',acc_val:'قيمة (ج.م)',sub:'الاشتراك',alerts:'تنبيهات تشغيل',noalerts:'مفيش تنبيهات دلوقتي',health:'صحة السيستم',h_last_order:'آخر طلب',h_last_cons:'آخر استهلاك مسجل',h_none:'لا يوجد',h_ok:'شغال',h_err:'خطأ',h_counts:'إجمالي الجداول (طلبات/منتجات/حسابات)',sample:'حدود العينة بصدق: المؤشرات والفلاتر محسوبة من أحدث {o} طلب محمل من أصل {ot}، و{i} بند طلب، و{p} منتج محمل من أصل {pt}. فلاتر الفترة بتتطبق على العينة المحملة بس، فلو الطلبات أكتر من حد التحميل الأرقام القديمة ممكن تبقى ناقصة.',fc:'توقع الطلبات (14 يوم)',fc_src:'المصدر: عدد الطلبات اليومي من العينة المحملة في الفترة المختارة.',fc_total:'طلبات متوقعة (14 يوم)',fc_daily:'متوسط يومي متوقع',fc_range:'النطاق المتوقع',fc_model:'النموذج',fc_conf:'الثقة',fc_basic:'تقدير بسيط (متوسط يومي)',fc_none:'لسه مفيش طلبات كفاية للتوقع.',plans:'خطط الاشتراك',trial:'تجريبية',pro:'الأساسية',plan_edit:'إعدادات الخطة',plan_pick:'الخطة',nar:'الاسم عربي',nen:'الاسم إنجليزي',price_m:'السعر (جنيه/شهر)',trial_days:'أيام تجريبية',feats:'المزايا (سطر لكل ميزة)',save:'حفظ',assign:'ربط اشتراك بمنشأة',ends:'ينتهي في',per_m:'جنيه/شهر',free:'مجانًا',plan_db:'الخطط محفوظة في قاعدة البيانات (subscription_plans). مفيش بوابة دفع — الربط يدوي من هنا.',plan_local:'جدول subscription_plans لسه ما اتطبقش على قاعدة البيانات الحية (محتاج موافقة يوسف)، فإعدادات الخطة بتتحفظ على الجهاز ده بس (localStorage) ومش بتتشارك. مفيش بوابة دفع.',sub_db:'الربط بيتحفظ في جدول subscriptions.',sub_local:'جدول subscriptions لسه ما اتطبقش على الحي، فربط الاشتراك بمنشأة مش متاح لحد ما تحديث schema يتطبق بموافقة يوسف.',bad_plan:'راجع بيانات الخطة',a_risk:'{n} خامة عند كافيهات قربت تخلص (أقل من 3 أيام)',a_new:'{n} طلب جديد مستني',a_cancel:'معدل إلغاء عالي في الفترة: {x}%',a_stale:'مفيش طلبات من أكتر من 3 أيام',a_nocons:'مفيش استهلاك مسجل — الكاشير لسه ما اتزامنش؟',a_err:'استعلام فشل: {x}',a_unread:'{n} إشعار غير مقروء',noo:'لا توجد طلبات مطابقة',noacc:'لا توجد حسابات مطابقة',nocat:'لا توجد منتجات مطابقة',order:'طلب',total:'الإجمالي',nosub:'لا توجد اشتراكات مربوطة بعد',until:'حتى'},
-en:{period:'Period (days)',k_gmv:'Period GMV (EGP, excl. cancelled)',k_today:'Orders today',k_week:'Orders this week',k_ac:'Active cafes (with orders)',k_am:'Active suppliers (orders/products)',k_aov:'Avg order value (EGP)',k_cancel:'Cancellation rate (period)',k_p:'Products',k_risk:'Stock-out risks',k_acc:'Accounts (cafe/supplier)',ords:'All orders',cafe:'Cafe',sup:'Supplier',items:'Items',val:'Value',st:'Status',dt:'Date',acc:'Accounts',biz:'Business',role:'Role',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr:'Orders per day (period)',tp:'Top ordered (qty, loaded lines)',risk:'Stock-out risk (under 3 days)',mat:'Material',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now',search:'Search',filter:'Filter',all:'All',lowf:'Low/zero stock',inactive:'Hidden',active:'Visible',vis:'Visibility',catalog:'Catalog',sku:'SKU',name:'Name',stock:'Stock',price:'Price',details:'Details',print:'Print',cancel:'Cancel',cancel_q:'Cancel this order? Stock returns automatically.',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',csv_o:'Export orders CSV',csv_a:'Export accounts CSV',csv_r:'Export risks CSV',acc_orders:'Orders (loaded)',acc_val:'Value (EGP)',sub:'Subscription',alerts:'Operations alerts',noalerts:'No alerts right now',health:'System health',h_last_order:'Last order',h_last_cons:'Last recorded consumption',h_none:'none',h_ok:'OK',h_err:'error',h_counts:'Table totals (orders/products/accounts)',sample:'Sample limits, honestly: metrics and filters use the latest {o} loaded orders of {ot} total, {i} order lines, and {p} loaded products of {pt} total. Period filters apply to the loaded sample only, so older figures can be understated beyond the load limit.',fc:'Orders forecast (14 days)',fc_src:'Source: daily order counts from the loaded sample in the selected period.',fc_total:'Forecast orders (14 days)',fc_daily:'Forecast daily average',fc_range:'Forecast range',fc_model:'Model',fc_conf:'Confidence',fc_basic:'Simple estimate (daily average)',fc_none:'Not enough orders to forecast yet.',plans:'Subscription plans',trial:'Trial',pro:'Core',plan_edit:'Plan settings',plan_pick:'Plan',nar:'Name (Arabic)',nen:'Name (English)',price_m:'Price (EGP/month)',trial_days:'Trial days',feats:'Features (one per line)',save:'Save',assign:'Link a subscription to a business',ends:'Ends on',per_m:'EGP/month',free:'Free',plan_db:'Plans are stored in the database (subscription_plans). There is no payment gateway — linking is manual here.',plan_local:'The subscription_plans table is not applied to the live database yet (needs Youssef approval), so plan settings are kept on this device only (localStorage) and are not shared. There is no payment gateway.',sub_db:'Links are stored in the subscriptions table.',sub_local:'The subscriptions table is not applied live yet, so linking a subscription to a business is unavailable until the schema update is approved and applied.',bad_plan:'Check the plan values',a_risk:'{n} cafe material(s) running out (under 3 days)',a_new:'{n} new order(s) waiting',a_cancel:'High cancellation rate this period: {x}%',a_stale:'No orders for over 3 days',a_nocons:'No consumption recorded — cashier not synced yet?',a_err:'Query failed: {x}',a_unread:'{n} unread notification(s)',noo:'No matching orders',noacc:'No matching accounts',nocat:'No matching products',order:'Order',total:'Total',nosub:'No linked subscriptions yet',until:'until'}};
+const D={ar:{period:'الفترة (يوم)',k_gmv:'GMV الفترة (ج.م، من غير ملغي)',k_today:'طلبات اليوم',k_week:'طلبات الأسبوع',k_ac:'كافيهات نشطة (لها طلبات)',k_am:'موزعون نشطون (طلبات/منتجات)',k_aov:'متوسط قيمة الطلب (ج.م)',k_cancel:'معدل الإلغاء (الفترة)',k_p:'المنتجات',k_risk:'مخاطر نفاد',k_acc:'حسابات (كافيه/موزع)',ords:'كل الطلبات',cafe:'الكافيه',sup:'المورد',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',acc:'الحسابات',biz:'المنشأة',role:'النوع',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr:'الطلبات يوميًا (الفترة)',tp:'الأكثر طلبًا (كمية، بنود محملة)',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا',search:'بحث',filter:'فلترة',all:'الكل',lowf:'مخزون منخفض/صفر',inactive:'مخفي',active:'ظاهر',vis:'الظهور',catalog:'الكتالوج',sku:'الكود',name:'الاسم',stock:'المخزون',price:'السعر',details:'تفاصيل',print:'طباعة',cancel:'إلغاء',cancel_q:'إلغاء الطلب ده؟ المخزون هيرجع تلقائيًا.',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',csv_o:'تصدير الطلبات CSV',csv_a:'تصدير الحسابات CSV',csv_r:'تصدير المخاطر CSV',acc_orders:'طلبات (محملة)',acc_val:'قيمة (ج.م)',sub:'الاشتراك',alerts:'تنبيهات تشغيل',noalerts:'مفيش تنبيهات دلوقتي',health:'صحة السيستم',h_last_order:'آخر طلب',h_last_cons:'آخر استهلاك مسجل',h_none:'لا يوجد',h_ok:'شغال',h_err:'خطأ',h_counts:'إجمالي الجداول (طلبات/منتجات/حسابات)',sample:'حدود العينة بصدق: المؤشرات والفلاتر محسوبة من أحدث {o} طلب محمل من أصل {ot}، و{i} بند طلب، و{p} منتج محمل من أصل {pt}. فلاتر الفترة بتتطبق على العينة المحملة بس، فلو الطلبات أكتر من حد التحميل الأرقام القديمة ممكن تبقى ناقصة.',fc:'توقع الطلبات (14 يوم)',fc_src:'المصدر: عدد الطلبات اليومي من العينة المحملة في الفترة المختارة.',fc_total:'طلبات متوقعة (14 يوم)',fc_daily:'متوسط يومي متوقع',fc_range:'النطاق المتوقع',fc_model:'النموذج',fc_conf:'الثقة',fc_basic:'تقدير بسيط (متوسط يومي)',fc_none:'لسه مفيش طلبات كفاية للتوقع.',plans:'خطط الاشتراك',trial:'تجريبية',pro:'الأساسية',plan_edit:'إعدادات الخطة',plan_pick:'الخطة',nar:'الاسم عربي',nen:'الاسم إنجليزي',price_m:'السعر (جنيه/شهر)',trial_days:'أيام تجريبية',feats:'المزايا (سطر لكل ميزة)',save:'حفظ',assign:'ربط اشتراك بمنشأة',ends:'ينتهي في',per_m:'جنيه/شهر',free:'مجانًا',plan_db:'الخطط محفوظة في قاعدة البيانات (subscription_plans). مفيش بوابة دفع — الربط يدوي من هنا.',plan_local:'جدول subscription_plans لسه ما اتطبقش على قاعدة البيانات الحية (محتاج موافقة يوسف)، فإعدادات الخطة بتتحفظ على الجهاز ده بس (localStorage) ومش بتتشارك. مفيش بوابة دفع.',sub_db:'الربط بيتحفظ في جدول subscriptions.',sub_local:'جدول subscriptions لسه ما اتطبقش على الحي، فربط الاشتراك بمنشأة مش متاح لحد ما تحديث schema يتطبق بموافقة يوسف.',bad_plan:'راجع بيانات الخطة',a_risk:'{n} خامة عند كافيهات قربت تخلص (أقل من 3 أيام)',a_new:'{n} طلب جديد مستني',a_cancel:'معدل إلغاء عالي في الفترة: {x}%',a_stale:'مفيش طلبات من أكتر من 3 أيام',a_nocons:'مفيش استهلاك مسجل — الكاشير لسه ما اتزامنش؟',a_err:'استعلام فشل: {x}',a_unread:'{n} إشعار غير مقروء',noo:'لا توجد طلبات مطابقة',noacc:'لا توجد حسابات مطابقة',nocat:'لا توجد منتجات مطابقة',order:'طلب',total:'الإجمالي',nosub:'لا توجد اشتراكات مربوطة بعد',until:'حتى',refresh:'تحديث البيانات',email:'الإيميل',edit:'تعديل',close:'إغلاق',hide:'إخفاء',show:'إظهار',archive:'أرشفة',min_stock:'حد التنبيه',cafes:'الكافيهات',cafe_stock:'مخزون الكافيه',menu_recipes:'المنيو والوصفات',cons_agg:'الاستهلاك (تجميع من سجل الاستهلاك)',cons_total:'إجمالي مستهلك',cons_days:'أيام مسجلة',last_day:'آخر يوم',starts:'يبدأ في',expiry:'الانتهاء',soon:'قرب ينتهي/منتهي',expired_b:'منتهي',soon_b:'ينتهي خلال {n} يوم',ok_b:'ساري',no_end:'بدون نهاية',activate:'تفعيل',stop_sub:'إيقاف',expire_sub:'إنهاء',extend30:'تمديد +30 يوم',save_end:'حفظ النهاية',notifs:'الإشعارات',send_notif:'إرسال إشعار',audience:'المستلمون',aud_user:'حساب واحد',aud_cafes:'كل الكافيهات',aud_merchants:'كل الموزعين',aud_businesses:'كل المنشآت',ntitle:'العنوان',nbody:'نص الإشعار',send:'إرسال',nkind:'النوع',nmsg:'الرسالة',nread:'مقروء؟',read_y:'مقروء',read_n:'غير مقروء',audit:'سجل التدقيق',actor:'المنفذ',action:'الإجراء',entity:'العنصر',csv_p:'تصدير المنتجات CSV',csv_s:'تصدير الاشتراكات CSV',csv_n:'تصدير الإشعارات CSV',csv_au:'تصدير سجل التدقيق CSV',csv_cafe:'تصدير مخزون الكافيه CSV',schema_wait:'بعض تحكمات الأدمن (تعديل الحسابات والمنتجات ومخزون الكافيهات وإرسال الإشعارات وسجل التدقيق) مستنية تطبيق تحديث schema بموافقة يوسف. اللي شغال دلوقتي: المؤشرات والطلبات والخطط والاشتراكات.',schema_ok:'تحكمات الأدمن الكاملة متاحة (تحديث schema مطبق).',acc_wait:'الإيميل وتعديل الحسابات مستنيين تطبيق تحديث schema بموافقة يوسف؛ المعروض دلوقتي من جدول profiles من غير إيميل.',prod_wait:'تعديل/إخفاء/أرشفة المنتجات مستني تطبيق تحديث schema بموافقة يوسف؛ الكتالوج معروض للقراءة بس.',cafe_wait:'تعديل مخزون الكافيه مستني تطبيق تحديث schema بموافقة يوسف؛ العرض للقراءة بس.',notif_wait:'إرسال الإشعارات مستني تطبيق تحديث schema بموافقة يوسف؛ سجل الإشعارات معروض للقراءة.',audit_wait:'سجل التدقيق مستني تطبيق تحديث schema بموافقة يوسف.',h_opt:'اختياري/مستني schema',role_q:'تغيير دور {name} من {from} إلى {to}؟ ده بيغير صلاحياته فورًا.',self_guard:'مش هتقدر تنزّل دورك بنفسك من هنا.',last_admin:'ده آخر مدير في السيستم؛ مش هتقدر تنزّل دوره.',you:'(أنت)',bad_input:'راجع القيم المدخلة',archive_q:'أرشفة {name}؟ هيتخفى من الكتالوج ومش هيتمسح نهائيًا.',hide_q:'إخفاء {name} من الكتالوج؟',show_q:'إظهار {name} في الكتالوج؟',next_q:'نقل الطلب PO-{code} لحالة {st}؟',sub_q:'{act} اشتراك {name}؟',sent_n:'اتبعت الإشعار لـ {n} حساب',send_q:'إرسال الإشعار ده لـ {who}؟',need_title:'اكتب عنوان ونص الإشعار',no_cafe_stock:'لا يوجد مخزون مسجل لهذا الكافيه',no_menu:'لا يوجد منيو مسجل',no_cons:'لا يوجد استهلاك مسجل',no_notif:'لا توجد إشعارات مطابقة',no_audit:'لا توجد سجلات تدقيق مطابقة',cafe_sample:'العرض بحدود: مخزون حتى 500 خامة، منيو حتى 200 صنف ووصفاته حتى 1000 سطر، واستهلاك أحدث 1000 سجل يومي مجمعة بالخامة.',loading:'جاري التحميل…',pick_cafe:'اختر كافيه',audit_sample:'أحدث 200 سجل تدقيق محملة.',notif_sample:'أحدث 200 إشعار محملة.'},
+en:{period:'Period (days)',k_gmv:'Period GMV (EGP, excl. cancelled)',k_today:'Orders today',k_week:'Orders this week',k_ac:'Active cafes (with orders)',k_am:'Active suppliers (orders/products)',k_aov:'Avg order value (EGP)',k_cancel:'Cancellation rate (period)',k_p:'Products',k_risk:'Stock-out risks',k_acc:'Accounts (cafe/supplier)',ords:'All orders',cafe:'Cafe',sup:'Supplier',items:'Items',val:'Value',st:'Status',dt:'Date',acc:'Accounts',biz:'Business',role:'Role',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr:'Orders per day (period)',tp:'Top ordered (qty, loaded lines)',risk:'Stock-out risk (under 3 days)',mat:'Material',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now',search:'Search',filter:'Filter',all:'All',lowf:'Low/zero stock',inactive:'Hidden',active:'Visible',vis:'Visibility',catalog:'Catalog',sku:'SKU',name:'Name',stock:'Stock',price:'Price',details:'Details',print:'Print',cancel:'Cancel',cancel_q:'Cancel this order? Stock returns automatically.',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',csv_o:'Export orders CSV',csv_a:'Export accounts CSV',csv_r:'Export risks CSV',acc_orders:'Orders (loaded)',acc_val:'Value (EGP)',sub:'Subscription',alerts:'Operations alerts',noalerts:'No alerts right now',health:'System health',h_last_order:'Last order',h_last_cons:'Last recorded consumption',h_none:'none',h_ok:'OK',h_err:'error',h_counts:'Table totals (orders/products/accounts)',sample:'Sample limits, honestly: metrics and filters use the latest {o} loaded orders of {ot} total, {i} order lines, and {p} loaded products of {pt} total. Period filters apply to the loaded sample only, so older figures can be understated beyond the load limit.',fc:'Orders forecast (14 days)',fc_src:'Source: daily order counts from the loaded sample in the selected period.',fc_total:'Forecast orders (14 days)',fc_daily:'Forecast daily average',fc_range:'Forecast range',fc_model:'Model',fc_conf:'Confidence',fc_basic:'Simple estimate (daily average)',fc_none:'Not enough orders to forecast yet.',plans:'Subscription plans',trial:'Trial',pro:'Core',plan_edit:'Plan settings',plan_pick:'Plan',nar:'Name (Arabic)',nen:'Name (English)',price_m:'Price (EGP/month)',trial_days:'Trial days',feats:'Features (one per line)',save:'Save',assign:'Link a subscription to a business',ends:'Ends on',per_m:'EGP/month',free:'Free',plan_db:'Plans are stored in the database (subscription_plans). There is no payment gateway — linking is manual here.',plan_local:'The subscription_plans table is not applied to the live database yet (needs Youssef approval), so plan settings are kept on this device only (localStorage) and are not shared. There is no payment gateway.',sub_db:'Links are stored in the subscriptions table.',sub_local:'The subscriptions table is not applied live yet, so linking a subscription to a business is unavailable until the schema update is approved and applied.',bad_plan:'Check the plan values',a_risk:'{n} cafe material(s) running out (under 3 days)',a_new:'{n} new order(s) waiting',a_cancel:'High cancellation rate this period: {x}%',a_stale:'No orders for over 3 days',a_nocons:'No consumption recorded — cashier not synced yet?',a_err:'Query failed: {x}',a_unread:'{n} unread notification(s)',noo:'No matching orders',noacc:'No matching accounts',nocat:'No matching products',order:'Order',total:'Total',nosub:'No linked subscriptions yet',until:'until',refresh:'Refresh data',email:'Email',edit:'Edit',close:'Close',hide:'Hide',show:'Show',archive:'Archive',min_stock:'Alert threshold',cafes:'Cafes',cafe_stock:'Cafe stock',menu_recipes:'Menu & recipes',cons_agg:'Consumption (aggregated from inventory logs)',cons_total:'Total consumed',cons_days:'Days recorded',last_day:'Last day',starts:'Starts on',expiry:'Expiry',soon:'Expiring/expired',expired_b:'Expired',soon_b:'Ends in {n} day(s)',ok_b:'In date',no_end:'No end date',activate:'Activate',stop_sub:'Stop',expire_sub:'Expire',extend30:'Extend +30 days',save_end:'Save end date',notifs:'Notifications',send_notif:'Send a notification',audience:'Recipients',aud_user:'One account',aud_cafes:'All cafes',aud_merchants:'All suppliers',aud_businesses:'All businesses',ntitle:'Title',nbody:'Message',send:'Send',nkind:'Kind',nmsg:'Message',nread:'Read?',read_y:'Read',read_n:'Unread',audit:'Audit log',actor:'Actor',action:'Action',entity:'Entity',csv_p:'Export products CSV',csv_s:'Export subscriptions CSV',csv_n:'Export notifications CSV',csv_au:'Export audit log CSV',csv_cafe:'Export cafe stock CSV',schema_wait:'Some admin controls (editing accounts and products, cafe stock, sending notifications, audit log) are waiting for the schema update to be applied with Youssef approval. Working now: metrics, orders, plans and subscriptions.',schema_ok:'Full admin controls are available (schema update applied).',acc_wait:'Email and account editing wait for the schema update to be applied with Youssef approval; shown now from profiles without email.',prod_wait:'Editing/hiding/archiving products waits for the schema update to be applied with Youssef approval; the catalog is read-only for now.',cafe_wait:'Editing cafe stock waits for the schema update to be applied with Youssef approval; this view is read-only.',notif_wait:'Sending notifications waits for the schema update to be applied with Youssef approval; the notification log is read-only.',audit_wait:'The audit log waits for the schema update to be applied with Youssef approval.',h_opt:'optional / waiting for schema',role_q:'Change {name} role from {from} to {to}? Permissions change immediately.',self_guard:'You cannot demote your own account here.',last_admin:'This is the last admin in the system; their role cannot be demoted.',you:'(you)',bad_input:'Check the entered values',archive_q:'Archive {name}? It will be hidden from the catalog, not hard-deleted.',hide_q:'Hide {name} from the catalog?',show_q:'Show {name} in the catalog?',next_q:'Move order PO-{code} to {st}?',sub_q:'{act} the subscription of {name}?',sent_n:'Notification sent to {n} account(s)',send_q:'Send this notification to {who}?',need_title:'Write a title and message',no_cafe_stock:'No stock recorded for this cafe',no_menu:'No menu recorded',no_cons:'No consumption recorded',no_notif:'No matching notifications',no_audit:'No matching audit entries',cafe_sample:'Bounded view: up to 500 stock rows, 200 menu items with up to 1000 recipe lines, and the latest 1000 daily consumption logs aggregated by material.',loading:'Loading…',pick_cafe:'Pick a cafe',audit_sample:'Latest 200 audit entries loaded.',notif_sample:'Latest 200 notifications loaded.'}};
 const t=k=>(D[L]&&D[L][k])||k;
 const fmt=(k,m)=>{let s=t(k);Object.entries(m||{}).forEach(([a,b])=>s=s.replace('{'+a+'}',b));return s};
 const pname=p=>L==='ar'?p.name_ar:p.name_en;
-let data=null,detailId=null;
+let data=null,detailId=null,meId=null,editAccId=null,editProdId=null,cafeDetail=null,cafeDetailId=null;
+const roleLabel=r=>t(r==='cafe'?'cafe_r':r);
+const adminCount=()=>data?data.pr.filter(u=>u.role==='admin').length:0;
+// Busy guard: disable the clicked button while its request runs.
+async function busy(btn,fn){if(btn)btn.disabled=true;
+  try{return await fn()}finally{if(btn&&btn.isConnected)btn.disabled=false}}
+const schemaWaitToast=()=>toast(t('schema_wait'),true);
 
 // Shared ui.js helpers when present, local fallbacks otherwise.
 function csvOut(name,rows){
@@ -165,7 +240,7 @@ function buildAlerts(po){
   if(!data.lastCons)out.push({level:'warn',title:t('health'),text:t('a_nocons')});
   data.health.filter(h=>!h.ok&&!h.optional).forEach(h=>
     out.push({level:'bad',title:t('health'),text:fmt('a_err',{x:h.name})}));
-  const unread=(data.notifs||[]).filter(n=>!n.read_at).length;
+  const unread=data.unreadCount??(data.notifs||[]).filter(n=>!n.read_at).length;
   if(unread)out.push({level:'info',title:t('alerts'),text:fmt('a_unread',{n:unread})});
   return out}
 
@@ -185,8 +260,10 @@ function renderHealth(){
   line(t('h_last_cons'),data.lastCons||t('h_none'));
   line(t('h_counts'),data.oc+' / '+data.pc+' / '+data.pr.length);
   data.health.forEach(h=>{const d=el('div');d.style.margin='4px 0';
-    d.append(el('span','pill '+(h.ok?'ok':'bad'),h.ok?t('h_ok'):t('h_err')),
-      document.createTextNode(' '+h.name+(h.ok?'':' — '+h.error)));box.appendChild(d)})}
+    const opt=!h.ok&&h.optional;
+    d.append(el('span','pill '+(h.ok?'ok':opt?'warn':'bad'),
+        h.ok?t('h_ok'):opt?t('h_opt'):t('h_err')),
+      document.createTextNode(' '+h.name+(h.ok||opt?'':' — '+h.error)));box.appendChild(d)})}
 
 function forecast(po){
   const days=+$('period').value||30,byDay={},dates=[];
@@ -246,12 +323,15 @@ function renderOrders(){
   list.slice(0,100).forEach(o=>{
     const det=el('button','btn sm',t('details'));det.type='button';det.onclick=()=>showDetail(o);
     let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
-      a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
-        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+      a.onclick=()=>{if(!confirm(fmt('next_q',{code:o.code_no,st:t(NEXT[o.status])})))return;
+        busy(a,async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
+          if(error)return toast(error.message,true);toast(t('saved'));await load()})}}
     let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
-      x.onclick=async()=>{if(!confirm(t('cancel_q')+' PO-'+o.code_no))return;
-        const{error}=await sb.rpc('cancel_order',{p_order:o.id});
-        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+      x.onclick=()=>{if(!confirm(t('cancel_q')+' PO-'+o.code_no))return;
+        // Cancellation goes through cancel_order() only, never a direct
+        // status update, so stock is restored atomically by the DB.
+        busy(x,async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});
+          if(error)return toast(error.message,true);toast(t('saved'));await load()})}}
     row(ob,['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),
       o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
       new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
@@ -270,29 +350,176 @@ function subOf(u){
   return (p?planName(p):'')+' · '+s.status+(s.ends_at?' · '+t('until')+' '+String(s.ends_at).slice(0,10):'')}
 function visibleAccounts(){
   const q=$('aq').value.trim().toLowerCase(),r=$('arole').value;
-  return data.pr.filter(u=>(!r||u.role===r)&&(!q||(u.org_name||'').toLowerCase().includes(q)))}
+  return data.pr.filter(u=>(!r||u.role===r)&&(!q||
+    (u.org_name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)))}
 function renderAccounts(){
+  $('accnote').textContent=data.pr9Profiles?'':t('acc_wait');
   const ub=$('usr');ub.replaceChildren();
   const list=visibleAccounts();
-  if(!list.length){const tr=el('tr'),td=el('td','empty',t('noacc'));td.colSpan=7;tr.appendChild(td);ub.appendChild(tr)}
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('noacc'));td.colSpan=9;tr.appendChild(td);ub.appendChild(tr)}
   list.forEach(u=>{const s=accountStats(u);
-    row(ub,[u.org_name||'—',t(u.role==='cafe'?'cafe_r':u.role),
+    const ed=el('button','btn sm',t('edit'));ed.type='button';
+    ed.disabled=!data.pr9Profiles;
+    ed.onclick=()=>openAccEdit(u);
+    row(ub,[(u.org_name||'—')+(u.id===meId?' '+t('you'):''),
+      u.email||'—',roleLabel(u.role),
       new Date(u.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
-      s.n,egp(s.val),s.prods,subOf(u)])})}
+      s.n,egp(s.val),s.prods,subOf(u),ed])})}
+function openAccEdit(u){
+  if(!data.pr9Profiles)return schemaWaitToast();
+  editAccId=u.id;
+  $('accedit').style.display='block';
+  $('accedit_t').textContent=t('edit')+': '+(u.org_name||'—')+(u.email?' · '+u.email:'');
+  $('aeorg').value=u.org_name||'';$('aerole').value=u.role;
+  const locked=u.id===meId||(u.role==='admin'&&adminCount()<=1);
+  $('aerole').disabled=locked;
+  $('aenote').textContent=u.id===meId?t('self_guard'):
+    (u.role==='admin'&&adminCount()<=1?t('last_admin'):'');
+  $('accedit').scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function saveAccEdit(btn){
+  const u=data.pr.find(x=>x.id===editAccId);if(!u)return;
+  if(!data.pr9Profiles)return schemaWaitToast();
+  const org=$('aeorg').value.trim(),role=$('aerole').value;
+  if(!org||org.length>100)return toast(t('bad_input'),true);
+  if(role!==u.role){
+    // UI guard only; the DB RPC is the real protection.
+    if(u.id===meId)return toast(t('self_guard'),true);
+    if(u.role==='admin'&&adminCount()<=1)return toast(t('last_admin'),true);
+    if(!confirm(fmt('role_q',{name:u.org_name||u.email||'—',
+      from:roleLabel(u.role),to:roleLabel(role)})))return}
+  await busy(btn,async()=>{
+    const{error}=await sb.rpc('admin_set_profile',
+      {p_user:u.id,p_role:role,p_org_name:org});
+    if(error)return toast(error.message,true);
+    toast(t('saved'));editAccId=null;$('accedit').style.display='none';await load()})}
 
-function renderCatalog(){
+function visibleProducts(){
   const q=$('cq').value.trim().toLowerCase(),f=$('cf').value;
-  const list=data.products.filter(p=>
+  return data.products.filter(p=>
     (!q||p.sku.toLowerCase().includes(q)||p.name_ar.includes(q)||p.name_en.toLowerCase().includes(q)||
      orgName(p.merchant_id).toLowerCase().includes(q))&&
-    (!f||(f==='low'&&Number(p.stock)<=(p.min_stock??10))||(f==='inactive'&&p.is_active===false)));
+    (!f||(f==='low'&&Number(p.stock)<=(p.min_stock??10))||
+     (f==='inactive'&&p.is_active===false)||(f==='active'&&p.is_active!==false)))}
+function renderCatalog(){
+  $('prodnote').textContent=data.pr9?'':t('prod_wait');
+  const list=visibleProducts();
   const cb=$('cat');cb.replaceChildren();
-  if(!list.length){const tr=el('tr'),td=el('td','empty',t('nocat'));td.colSpan=6;tr.appendChild(td);cb.appendChild(tr)}
-  list.slice(0,200).forEach(p=>row(cb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
-    orgName(p.merchant_id),
-    el('span','pill '+(Number(p.stock)<=(p.min_stock??10)?'bad':'ok'),String(p.stock)),
-    egp(p.price),
-    el('span','pill '+(p.is_active===false?'warn':'ok'),t(p.is_active===false?'inactive':'active'))]))}
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('nocat'));td.colSpan=8;tr.appendChild(td);cb.appendChild(tr)}
+  list.slice(0,200).forEach(p=>{
+    const acts=el('span','rowbtns');
+    const ed=el('button','btn sm',t('edit'));ed.type='button';ed.disabled=!data.pr9;
+    ed.onclick=()=>openProdEdit(p);
+    const vis=el('button','btn sm',t(p.is_active===false?'show':'hide'));vis.type='button';
+    vis.disabled=!data.pr9;
+    vis.onclick=()=>{if(!confirm(fmt(p.is_active===false?'show_q':'hide_q',{name:pname(p)})))return;
+      busy(vis,async()=>{const{error}=await sb.rpc('admin_update_product',
+        {p_product:p.id,p_price:Number(p.price),p_stock:Number(p.stock),
+         p_min_stock:Number(p.min_stock??10),p_is_active:p.is_active===false});
+        if(error)return toast(error.message,true);toast(t('saved'));await load()})};
+    const arc=el('button','btn sm',t('archive'));arc.type='button';arc.disabled=!data.pr9;
+    arc.onclick=()=>{if(!confirm(fmt('archive_q',{name:pname(p)})))return;
+      // Archive only (soft); there is no hard delete anywhere in this UI.
+      busy(arc,async()=>{const{error}=await sb.rpc('admin_archive_product',{p_product:p.id});
+        if(error)return toast(error.message,true);toast(t('saved'));await load()})};
+    acts.append(ed,vis,arc);
+    row(cb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
+      orgName(p.merchant_id),
+      el('span','pill '+(Number(p.stock)<=(p.min_stock??10)?'bad':'ok'),String(p.stock)),
+      egp(p.price),String(p.min_stock??10),
+      el('span','pill '+(p.is_active===false?'warn':'ok'),t(p.is_active===false?'inactive':'active')),
+      acts])})}
+function openProdEdit(p){
+  if(!data.pr9)return schemaWaitToast();
+  editProdId=p.id;
+  $('prodedit').style.display='block';
+  $('prodedit_t').textContent=t('edit')+': '+pname(p)+' ('+p.sku+') · '+orgName(p.merchant_id);
+  $('peprice').value=p.price;$('pestock').value=p.stock;
+  $('pemin').value=p.min_stock??10;$('peactive').value=p.is_active===false?'0':'1';
+  $('prodedit').scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function saveProdEdit(btn){
+  const p=data.products.find(x=>x.id===editProdId);if(!p)return;
+  if(!data.pr9)return schemaWaitToast();
+  const price=parseFloat($('peprice').value),stock=Number($('pestock').value),
+    min=Number($('pemin').value);
+  if(!isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||
+     !Number.isInteger(min)||min<0)return toast(t('bad_input'),true);
+  await busy(btn,async()=>{
+    const{error}=await sb.rpc('admin_update_product',
+      {p_product:p.id,p_price:price,p_stock:stock,p_min_stock:min,
+       p_is_active:$('peactive').value==='1'});
+    if(error)return toast(error.message,true);
+    toast(t('saved'));editProdId=null;$('prodedit').style.display='none';await load()})}
+
+function renderCafePicker(){
+  const sel=$('cafesel'),prev=sel.value;sel.replaceChildren();
+  data.pr.filter(u=>u.role==='cafe').forEach(u=>{
+    const op=el('option','',(u.org_name||'—')+(u.email?' · '+u.email:''));op.value=u.id;sel.appendChild(op)});
+  if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+  $('cafenote').textContent=t('cafe_sample')+(data.pr9?'':' '+t('cafe_wait'))}
+async function loadCafeDetail(cafeId){
+  cafeDetailId=cafeId||null;cafeDetail=null;
+  const sb1=$('cafestock'),mn=$('cafemenu'),cn=$('cafecons');
+  [sb1,cn].forEach(b=>b.replaceChildren());mn.replaceChildren();
+  if(!cafeId){mn.appendChild(el('span','hint',t('pick_cafe')));return}
+  mn.appendChild(el('span','hint',t('loading')));
+  const[st,mi,il]=await Promise.allSettled([
+    sb.from('cafe_stock').select('product_id,on_hand,updated_at,products(sku,name_ar,name_en,unit,merchant_id)')
+      .eq('cafe_id',cafeId).limit(500),
+    sb.from('menu_items').select('id,item_name').eq('cafe_id',cafeId).order('item_name').limit(200),
+    sb.from('inventory_logs').select('material_id,log_date,consumed_quantity,products(sku,name_ar,name_en,unit)')
+      .eq('cafe_id',cafeId).order('log_date',{ascending:false}).limit(1000)]);
+  if(cafeDetailId!==cafeId)return; // a newer pick won
+  const ok=r=>r.status==='fulfilled'&&!r.value.error;
+  const menu=ok(mi)?mi.value.data:[];
+  let recipes=[];
+  if(menu.length){
+    const rr=await sb.from('recipe_ingredients')
+      .select('menu_item_id,material_id,quantity,unit,products(name_ar,name_en)')
+      .in('menu_item_id',menu.map(m=>m.id)).limit(1000);
+    if(cafeDetailId!==cafeId)return;
+    recipes=rr.error?[]:rr.data}
+  cafeDetail={stock:ok(st)?st.value.data:[],menu,recipes,logs:ok(il)?il.value.data:[]};
+  const bad=[st,mi,il].find(r=>!ok(r));
+  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true);
+  renderCafeDetail()}
+function renderCafeDetail(){
+  const sb1=$('cafestock'),mn=$('cafemenu'),cn=$('cafecons');
+  [sb1,cn].forEach(b=>b.replaceChildren());mn.replaceChildren();
+  if(!cafeDetail){mn.appendChild(el('span','hint',t('pick_cafe')));return}
+  if(!cafeDetail.stock.length){const tr=el('tr'),td=el('td','empty',t('no_cafe_stock'));td.colSpan=4;tr.appendChild(td);sb1.appendChild(tr)}
+  cafeDetail.stock.forEach(s=>{
+    const p=s.products||{};
+    const inp=el('input','mini');inp.type='number';inp.min='0';inp.step='any';
+    inp.value=s.on_hand;inp.disabled=!data.pr9;inp.setAttribute('aria-label',t('oh'));
+    const sv=el('button','btn sm',t('save'));sv.type='button';sv.disabled=!data.pr9;
+    sv.onclick=()=>{const v=parseFloat(inp.value);
+      if(!isFinite(v)||v<0)return toast(t('bad_input'),true);
+      if(!data.pr9)return schemaWaitToast();
+      busy(sv,async()=>{const{error}=await sb.rpc('admin_set_cafe_stock',
+        {p_cafe:cafeDetailId,p_product:s.product_id,p_on_hand:v});
+        if(error)return toast(error.message,true);
+        toast(t('saved'));s.on_hand=v})};
+    row(sb1,[(pname(p)||'?')+(p.unit?' ('+p.unit+')':''),
+      orgName(p.merchant_id),inp,sv])});
+  if(!cafeDetail.menu.length)mn.appendChild(el('span','hint',t('no_menu')));
+  cafeDetail.menu.forEach(m=>{
+    const d=el('div');d.style.margin='6px 0';
+    d.appendChild(el('b','',m.item_name));
+    const lines=cafeDetail.recipes.filter(r=>r.menu_item_id===m.id)
+      .map(r=>(r.products?pname(r.products):'?')+' × '+r.quantity+' '+(r.unit||''));
+    d.appendChild(el('div','hint',lines.length?lines.join(' · '):'—'));
+    mn.appendChild(d)});
+  const agg={};
+  cafeDetail.logs.forEach(l=>{
+    const a=agg[l.material_id]||(agg[l.material_id]=
+      {p:l.products,total:0,days:new Set(),last:l.log_date});
+    a.total+=Number(l.consumed_quantity)||0;a.days.add(l.log_date);
+    if(l.log_date>a.last)a.last=l.log_date});
+  const rows=Object.values(agg).sort((x,y)=>y.total-x.total);
+  if(!rows.length){const tr=el('tr'),td=el('td','empty',t('no_cons'));td.colSpan=5;tr.appendChild(td);cn.appendChild(tr)}
+  rows.forEach(a=>row(cn,[(a.p?pname(a.p):'?')+(a.p&&a.p.unit?' ('+a.p.unit+')':''),
+    egp(+a.total.toFixed(2)),a.days.size,
+    egp(+(a.total/Math.max(1,a.days.size)).toFixed(2)),a.last]))}
 
 function fillPlanForm(){
   const p=currentPlans().find(x=>x.slug===$('plslug').value)||currentPlans()[0];
@@ -300,6 +527,65 @@ function fillPlanForm(){
   $('plnar').value=p.name_ar||'';$('plnen').value=p.name_en||'';
   $('plprice').value=p.price_egp??0;$('pltrial').value=p.trial_days??0;
   $('plfeats').value=planFeatures(p).join('\n')}
+function subExpiry(s){
+  if(!s.ends_at)return{cls:'warn',label:t('no_end'),days:null};
+  const days=Math.ceil((new Date(s.ends_at)-Date.now())/864e5);
+  if(days<0||s.status==='expired')return{cls:'bad',label:t('expired_b'),days};
+  if(days<=7)return{cls:'warn',label:fmt('soon_b',{n:days}),days};
+  return{cls:'ok',label:t('ok_b'),days}}
+function visibleSubs(){
+  if(!data.subs)return[];
+  const q=$('sq').value.trim().toLowerCase(),f=$('sf').value;
+  return data.subs.filter(s=>{
+    const u=data.pr.find(x=>x.id===s.org_id);
+    const ex=subExpiry(s);
+    return(!f||(f==='soon'?(ex.days!=null&&ex.days<=7):s.status===f))&&
+      (!q||((u&&u.org_name)||'').toLowerCase().includes(q)||
+       ((u&&u.email)||'').toLowerCase().includes(q)||s.status.includes(q))})}
+async function updateSub(btn,s,patch,confirmText){
+  if(confirmText&&!confirm(confirmText))return;
+  await busy(btn,async()=>{
+    const{error}=await sb.from('subscriptions')
+      .update(Object.assign({},patch,{updated_at:new Date().toISOString()}))
+      .eq('id',s.id);
+    if(error)return toast(error.message,true);
+    toast(t('saved'));await load()})}
+function renderSubs(){
+  const tb=$('sublist');tb.replaceChildren();
+  const list=visibleSubs();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('nosub'));td.colSpan=7;tr.appendChild(td);tb.appendChild(tr);return}
+  list.forEach(s=>{
+    const u=data.pr.find(x=>x.id===s.org_id);
+    const plan=currentPlans().find(p=>p.id===s.plan_id);
+    const ex=subExpiry(s),name=(u&&u.org_name)||'—';
+    const acts=el('span','rowbtns');
+    const mk=(label,fn)=>{const b=el('button','btn sm',label);b.type='button';
+      b.onclick=()=>fn(b);acts.appendChild(b);return b};
+    mk(t('activate'),b=>{
+      const patch={status:'active'};
+      if(!s.ends_at||new Date(s.ends_at)<new Date())
+        patch.ends_at=new Date(Date.now()+30*864e5).toISOString();
+      updateSub(b,s,patch,fmt('sub_q',{act:t('activate'),name}))});
+    mk(t('stop_sub'),b=>updateSub(b,s,{status:'cancelled'},
+      fmt('sub_q',{act:t('stop_sub'),name})));
+    mk(t('expire_sub'),b=>updateSub(b,s,{status:'expired'},
+      fmt('sub_q',{act:t('expire_sub'),name})));
+    mk(t('extend30'),b=>{
+      const base=s.ends_at&&new Date(s.ends_at)>new Date()?new Date(s.ends_at):new Date();
+      updateSub(b,s,{ends_at:new Date(base.getTime()+30*864e5).toISOString()},
+        fmt('sub_q',{act:t('extend30'),name}))});
+    const endInp=el('input','mini');endInp.type='date';
+    endInp.value=s.ends_at?String(s.ends_at).slice(0,10):'';
+    endInp.setAttribute('aria-label',t('ends'));
+    mk(t('save_end'),b=>{
+      if(!endInp.value)return toast(t('bad_input'),true);
+      updateSub(b,s,{ends_at:endInp.value},fmt('sub_q',{act:t('save_end'),name}))});
+    const endCell=el('span','rowbtns');endCell.appendChild(endInp);
+    row(tb,[name+(u&&u.email?' · '+u.email:''),plan?planName(plan):'—',
+      el('span','pill '+(s.status==='active'?'ok':s.status==='trial'?'warn':'bad'),s.status),
+      s.starts_at?String(s.starts_at).slice(0,10):'—',endCell,
+      el('span','pill '+ex.cls,ex.label),acts])})}
+
 function renderPlans(){
   $('plannote').textContent=t(data.plans?'plan_db':'plan_local');
   $('subnote').textContent=t(data.subs?'sub_db':'sub_local');
@@ -319,12 +605,55 @@ function renderPlans(){
     const op=el('option','',(u.org_name||'—')+' ('+t(u.role==='cafe'?'cafe_r':u.role)+')');
     op.value=u.id;org.appendChild(op)});
   if(prev)org.value=prev;
-  const sl=$('sublist');sl.replaceChildren();
-  if(!data.subs||!data.subs.length){sl.appendChild(el('span','hint',t('nosub')));return}
-  data.subs.forEach(s=>{const u=data.pr.find(x=>x.id===s.org_id);
-    const d=el('div');d.style.margin='4px 0';
-    d.append(el('span','chip',(u&&u.org_name)||'—'),
-      document.createTextNode(' '+(u?subOf(u):s.status)));sl.appendChild(d)})}
+  renderSubs()}
+
+function notifText(n){
+  const m=n.meta||{};
+  if(m.title||m.body)return[m.title,m.body].filter(Boolean).join(' — ');
+  if(m.code_no)return'PO-'+m.code_no+(m.status?' · '+t(m.status):'');
+  const s=JSON.stringify(m);return s==='{}'?'—':s}
+function visibleNotifs(){
+  const q=$('nq').value.trim().toLowerCase();
+  return(data.notifs||[]).filter(n=>!q||n.kind.toLowerCase().includes(q)||
+    notifText(n).toLowerCase().includes(q)||
+    orgName(n.user_id).toLowerCase().includes(q))}
+function renderNotifs(){
+  $('notifnote').textContent=data.pr9?'':t('notif_wait');
+  $('nsend').disabled=!data.pr9;
+  const sel=$('nuser'),prev=sel.value;sel.replaceChildren();
+  data.pr.forEach(u=>{const op=el('option','',
+    (u.org_name||'—')+' ('+roleLabel(u.role)+')'+(u.email?' · '+u.email:''));
+    op.value=u.id;sel.appendChild(op)});
+  if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
+  sel.disabled=$('naudience').value!=='user'||!data.pr9;
+  const tb=$('notiflist');tb.replaceChildren();
+  const list=visibleNotifs();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('no_notif'));td.colSpan=5;tr.appendChild(td);tb.appendChild(tr)}
+  list.slice(0,200).forEach(n=>row(tb,[orgName(n.user_id),n.kind,notifText(n),
+    el('span','pill '+(n.read_at?'ok':'warn'),t(n.read_at?'read_y':'read_n')),
+    new Date(n.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')]))}
+function visibleAudit(){
+  const q=$('auq').value.trim().toLowerCase();
+  return(data.audit||[]).filter(a=>!q||
+    String(a.action||'').toLowerCase().includes(q)||
+    String(a.entity_type||'').toLowerCase().includes(q)||
+    String(a.entity_id||'').toLowerCase().includes(q)||
+    orgName(a.actor_id).toLowerCase().includes(q)||
+    JSON.stringify(a.details||{}).toLowerCase().includes(q))}
+function renderAudit(){
+  $('auditnote').textContent=data.audit?t('audit_sample'):t('audit_wait');
+  const tb=$('auditlist');tb.replaceChildren();
+  const list=visibleAudit();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',
+    data.audit?t('no_audit'):t('audit_wait'));td.colSpan=5;tr.appendChild(td);tb.appendChild(tr);return}
+  list.slice(0,200).forEach(a=>{
+    const det=JSON.stringify(a.details||{});
+    const dcell=el('span','',det.length>90?det.slice(0,90)+'…':det);
+    dcell.title=det;
+    const actor=data.pr.find(u=>u.id===a.actor_id);
+    row(tb,[new Date(a.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB'),
+      actor?((actor.org_name||'—')+(actor.email?' · '+actor.email:'')):(a.actor_id||'—'),
+      a.action||'—',(a.entity_type||'—')+(a.entity_id?' · '+a.entity_id:''),dcell])})}
 
 function render(){
   if(!data)return;
@@ -356,11 +685,16 @@ function render(){
   if(!data.rk.length){const tr=el('tr'),td=el('td','empty',t('nor'));td.colSpan=6;tr.appendChild(td);rb.appendChild(tr)}
   data.rk.forEach(r=>row(rb,[r.cafe||'—',r.product,r.supplier,r.on_hand,r.avg_daily,
     el('span','pill '+cover(r.days_cover),r.days_cover+'d')]));
-  renderAlerts(po);renderHealth();forecast(po);renderOrders();renderAccounts();renderCatalog();renderPlans()}
+  const sn=$('schemanote');
+  sn.style.display=data.pr9?'none':'block';
+  sn.textContent=data.pr9?'':t('schema_wait');
+  renderAlerts(po);renderHealth();forecast(po);renderOrders();renderAccounts();
+  renderCatalog();renderCafePicker();renderPlans();renderNotifs();renderAudit();
+  if(cafeDetail)renderCafeDetail()}
 
 async function load(){
   const cnt=tbl=>sb.from(tbl).select('id',{count:'exact',head:true});
-  const[p,o,c,it,rk,oc,lc,pl,sbq,nt,prod]=await Promise.allSettled([
+  const[p,o,c,it,rk,oc,lc,pl,sbq,nt,prod,alp,au,nuc]=await Promise.allSettled([
     sb.from('profiles').select('id,role,org_name,created_at').order('created_at',{ascending:false}),
     sb.from('orders').select('id,code_no,merchant_id,cafe_id,client_name,items,value,status,created_at')
       .order('created_at',{ascending:false}).limit(500),
@@ -371,9 +705,15 @@ async function load(){
     sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1),
     sb.from('subscription_plans').select('id,slug,name_ar,name_en,price_egp,trial_days,features,is_active').order('price_egp'),
     sb.from('subscriptions').select('id,org_id,plan_id,status,starts_at,ends_at').order('created_at',{ascending:false}),
-    sb.from('notifications').select('id,kind,meta,read_at,created_at').order('created_at',{ascending:false}).limit(20),
+    sb.from('notifications').select('id,user_id,kind,order_id,meta,read_at,created_at').order('created_at',{ascending:false}).limit(200),
     sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit,merchant_id,min_stock,is_active')
-      .order('created_at',{ascending:false}).limit(500)]);
+      .order('created_at',{ascending:false}).limit(500),
+    // PR9 probes (optional until the schema update is applied): success of
+    // either one means the admin-control RPCs/audit log should exist.
+    sb.rpc('admin_list_profiles'),
+    sb.from('audit_log').select('id,actor_id,action,entity_type,entity_id,details,created_at')
+      .order('created_at',{ascending:false}).limit(200),
+    sb.from('notifications').select('id',{count:'exact',head:true}).is('read_at',null)]);
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   const val=(r,d)=>ok(r)?r.value.data:d;
   const num=(r,d)=>ok(r)?(r.value.count||0):d;
@@ -385,17 +725,26 @@ async function load(){
     products=r2.error?[]:r2.data;prodOk=!r2.error}
   const healthOf=(name,r,optional)=>({name,ok:ok(r),optional:!!optional,
     error:ok(r)?'':(r.status==='fulfilled'?r.value.error.message:String(r.reason))});
-  data={pr:val(p,[]),od:val(o,[]),pc:num(c,products.length),it:val(it,[]),rk:val(rk,[]),
+  const pr9Profiles=ok(alp)&&Array.isArray(alp.value.data);
+  const audit=ok(au)?au.value.data:null;   // null = PR9 schema not applied yet
+  data={pr:pr9Profiles?alp.value.data:val(p,[]),od:val(o,[]),pc:num(c,products.length),
+    it:val(it,[]),rk:val(rk,[]),
     oc:num(oc,val(o,[]).length),products,
     lastCons:ok(lc)&&lc.value.data[0]?lc.value.data[0].log_date:null,
     plans:ok(pl)?pl.value.data:null,      // null = table not applied yet
     subs:ok(sbq)?sbq.value.data:null,     // null = table not applied yet
     notifs:ok(nt)?nt.value.data:null,
+    unreadCount:ok(nuc)?(nuc.value.count||0):null,
+    pr9Profiles,audit,pr9:pr9Profiles||!!audit,
     health:[healthOf('profiles',p),healthOf('orders',o),{name:'products',ok:prodOk,optional:true,error:prodOk?'':healthOf('products',prod,true).error},
       healthOf('order_items',it),healthOf('admin_risk()',rk),healthOf('inventory_logs',lc),
       healthOf('subscription_plans',pl,true),healthOf('subscriptions',sbq,true),
-      healthOf('notifications',nt,true)]};
+      healthOf('notifications',nt,true),
+      healthOf('admin_list_profiles()',alp,true),healthOf('audit_log',au,true)]};
   render();notifyOut(buildAlerts(periodOrders()));
+  // Keep the cafe inspector on the picked cafe, or open the first cafe.
+  const cafeId=$('cafesel').value||null;
+  if(cafeId)loadCafeDetail(cafeId);
   const bad=[p,o,it,rk].find(r=>!ok(r));
   if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
 
@@ -428,14 +777,62 @@ $('ocsv').onclick=()=>csvOut('kargo-admin-orders.csv',
   [['code','cafe','supplier','items','value_egp','status','created_at'],
    ...data.od.map(o=>['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),o.items,o.value,o.status,o.created_at])]);
 $('acsv').onclick=()=>csvOut('kargo-accounts.csv',
-  [['business','role','created_at','orders_loaded','value_egp','products','subscription'],
+  [['business','email','role','created_at','orders_loaded','value_egp','products','subscription'],
    ...visibleAccounts().map(u=>{const s=accountStats(u);
-     return [u.org_name||'',u.role,u.created_at,s.n,s.val.toFixed(2),s.prods,subOf(u)]})]);
+     return [u.org_name||'',u.email||'',u.role,u.created_at,s.n,s.val.toFixed(2),s.prods,subOf(u)]})]);
 $('rcsv').onclick=()=>csvOut('kargo-stock-risks.csv',
   [['cafe','material','supplier','on_hand','avg_daily','days_cover'],
    ...data.rk.map(r=>[r.cafe||'',r.product,r.supplier,r.on_hand,r.avg_daily,r.days_cover])]);
-['oq','aq','cq'].forEach(id=>$(id).addEventListener('input',render));
-['ost','arole','cf','period'].forEach(id=>$(id).addEventListener('change',render));
-requireAuth('admin').then(p=>{i18n(D,()=>{render();fillPlanForm()});
-  $('who').textContent=p.org_name||'';load().then(fillPlanForm)});
+$('pcsv').onclick=()=>csvOut('kargo-products.csv',
+  [['sku','name_ar','name_en','supplier','unit','stock','min_stock','price_egp','is_active'],
+   ...visibleProducts().map(p=>[p.sku,p.name_ar,p.name_en,orgName(p.merchant_id),p.unit||'',
+     p.stock,p.min_stock??'',p.price,p.is_active===false?'hidden':'visible'])]);
+$('subcsv').onclick=()=>csvOut('kargo-subscriptions.csv',
+  [['business','email','plan','status','starts_at','ends_at','expiry'],
+   ...visibleSubs().map(s=>{const u=data.pr.find(x=>x.id===s.org_id);
+     const plan=currentPlans().find(p=>p.id===s.plan_id);
+     return [(u&&u.org_name)||'',(u&&u.email)||'',plan?plan.slug:'',s.status,
+       s.starts_at||'',s.ends_at||'',subExpiry(s).label]})]);
+$('ncsv').onclick=()=>csvOut('kargo-notifications.csv',
+  [['business','kind','message','read_at','created_at'],
+   ...visibleNotifs().map(n=>[orgName(n.user_id),n.kind,notifText(n),n.read_at||'',n.created_at])]);
+$('aucsv').onclick=()=>csvOut('kargo-audit-log.csv',
+  [['created_at','actor','action','entity_type','entity_id','details'],
+   ...visibleAudit().map(a=>{const u=data.pr.find(x=>x.id===a.actor_id);
+     return [a.created_at,u?((u.org_name||'')+(u.email?' <'+u.email+'>':'')):(a.actor_id||''),
+       a.action||'',a.entity_type||'',a.entity_id||'',JSON.stringify(a.details||{})]})]);
+$('cafecsv').onclick=()=>{if(!cafeDetail)return toast(t('pick_cafe'),true);
+  csvOut('kargo-cafe-stock.csv',
+    [['cafe','sku','material_ar','material_en','supplier','unit','on_hand','updated_at'],
+     ...cafeDetail.stock.map(s=>{const p=s.products||{};
+       return [orgName(cafeDetailId),p.sku||'',p.name_ar||'',p.name_en||'',
+         orgName(p.merchant_id),p.unit||'',s.on_hand,s.updated_at||'']})])};
+$('aesave').onclick=e=>saveAccEdit(e.currentTarget);
+$('aecancel').onclick=()=>{editAccId=null;$('accedit').style.display='none'};
+$('pesave').onclick=e=>saveProdEdit(e.currentTarget);
+$('pecancel').onclick=()=>{editProdId=null;$('prodedit').style.display='none'};
+$('refresh').onclick=e=>busy(e.currentTarget,async()=>{await load();toast(t('saved'))});
+$('cafesel').addEventListener('change',e=>loadCafeDetail(e.target.value||null));
+$('naudience').addEventListener('change',()=>{if(data)renderNotifs()});
+$('nsend').onclick=e=>{
+  if(!data||!data.pr9)return schemaWaitToast();
+  const audience=$('naudience').value,title=$('ntitle').value.trim(),body=$('nbody').value.trim();
+  if(!title||!body)return toast(t('need_title'),true);
+  const user=audience==='user'?$('nuser').value:null;
+  if(audience==='user'&&!user)return toast(t('bad_input'),true);
+  const who=audience==='user'?orgName(user):t('aud_'+audience);
+  if(!confirm(fmt('send_q',{who})))return;
+  busy(e.currentTarget,async()=>{
+    const{data:n,error}=await sb.rpc('admin_send_notification',
+      {p_audience:audience,p_user:user,p_title:title,p_body:body});
+    if(error)return toast(error.message,true);
+    toast(fmt('sent_n',{n:n??0}));
+    $('ntitle').value='';$('nbody').value='';await load()})};
+['oq','aq','cq','sq','nq','auq'].forEach(id=>$(id).addEventListener('input',render));
+['ost','arole','cf','period','sf'].forEach(id=>$(id).addEventListener('change',render));
+requireAuth('admin').then(async p=>{i18n(D,()=>{render();fillPlanForm()});
+  $('who').textContent=p.org_name||'';
+  try{const{data:s}=await sb.auth.getSession();
+    meId=s&&s.session?s.session.user.id:null}catch(e){meId=null}
+  load().then(fillPlanForm)});
 </script></body></html>
