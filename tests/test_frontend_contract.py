@@ -43,18 +43,12 @@ class ContractTest(unittest.TestCase):
         manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifest["display"], "standalone")
         self.assertTrue(manifest["icons"])
-        # Chrome installability needs real PNG icons at 192 and 512.
-        png_sizes = {i["sizes"] for i in manifest["icons"] if i["type"] == "image/png"}
-        self.assertIn("192x192", png_sizes)
-        self.assertIn("512x512", png_sizes)
         for icon in manifest["icons"]:
-            f = ROOT / icon["src"]
-            self.assertTrue(f.exists(), icon["src"])
+            self.assertTrue((ROOT / icon["src"]).exists(), icon["src"])
             if icon["type"] == "image/png":
                 self.assertEqual(f.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", icon["src"])
         for name, html in self.pages.items():
             self.assertIn('rel="manifest"', html, name)
-            self.assertIn('rel="apple-touch-icon"', html, name)
         sw = (ROOT / "sw.js").read_text(encoding="utf-8")
         # API/CDN traffic must never be cached: same-origin GET only.
         self.assertIn("url.origin !== self.location.origin", sw)

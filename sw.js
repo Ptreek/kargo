@@ -10,8 +10,7 @@ const SHELL = [
   './', './index.html', './login.html', './caffe.html', './merchant.html',
   './admin.html', './offline.html', './shared.css', './app.css',
   './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js',
-  './logo.svg', './favicon.svg', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+  './logo.svg', './favicon.svg', './manifest.webmanifest'
 ];
 const STATIC_RE = /\.(?:html|css|js|svg|png|webmanifest)$/;
 
