@@ -1,5 +1,31 @@
 # Kargo — latest changes
 
+## 2026-12-17 night — Reliability audit rounds (PRs #16–#23)
+
+- Admin can no longer resurrect a cancelled order from a stale screen
+  (status predicate + affected-row check); subscription edits preserve
+  the original start date; admin CSV/plan buttons guard pre-load clicks.
+- Landing signup CTAs open login in signup mode with the role
+  preselected; password-length rule no longer blocks login; a session
+  without a profile signs out instead of dead-ending; unconfirmed-email
+  login offers resend. Trial/price numbers render from KARGO_PLAN.
+- Merchant alerts/KPI use real demand only (demo never alerts); day
+  boundaries use Africa/Cairo instead of UTC; add-stock validates
+  quantity; hide/show verifies rows and never loses hidden quantity;
+  partial load failures surface; product edits never clobber a restock.
+- Search typing and quantity taps re-render only their section in
+  cafe/merchant/admin; order CSV exports the filtered view; admin
+  auto-refreshes every 60s guarded against typing; truncated admin
+  tables disclose "showing X of Y"; chart CDN failure shows a fallback.
+- Cafe forecast chart no longer crashes on empty history; invalid
+  stock edits validate instead of silently zeroing stock.
+- Cashier sync raises PartialSync when some items match no recipe, so
+  watch mode retries after the recipe is fixed instead of marking the
+  file seen forever (re-running is delta-safe).
+- Cafe and merchant dashboards show their own subscription status and
+  expiry. Tests grew 46 -> 63 Python plus forecast/notifications/
+  reliability suites, all passing.
+
 ## 2026-12-17 — Cafe cart draft survives reloads
 
 - An unsent cafe cart is now saved on the device (per account, so a
