@@ -10,54 +10,432 @@
 <link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="app.css"></head>
 <body><div id="shell"></div>
 <main>
- <div class="kpis"><div class="kpi"><small data-i="k_c">كافيهات</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_m">موردون</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_o">الطلبات</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_v">قيمة الطلبات (ج.م)</small><b id="k4">–</b></div><div class="kpi"><small data-i="k_p">المنتجات</small><b id="k5">–</b></div></div>
- <div class="cols two" style="margin-top:20px"><div class="panel"><b data-i="tr30">الطلبات يوميًا (30 يوم)</b><div class="chartbox"><canvas id="ch"></canvas></div></div>
- <div class="panel"><b data-i="tp">الأكثر طلبًا</b><div class="chartbox"><canvas id="ch2"></canvas></div></div></div>
+ <div class="panel form" style="margin-bottom:14px">
+  <label><span data-i="period">الفترة (يوم)</span><select id="period"><option>7</option><option selected>30</option><option>90</option></select></label>
+ </div>
+ <div class="kpis">
+  <div class="kpi"><small data-i="k_gmv">GMV الفترة (ج.م، من غير ملغي)</small><b id="k1">–</b></div>
+  <div class="kpi"><small data-i="k_today">طلبات اليوم</small><b id="k2">–</b></div>
+  <div class="kpi"><small data-i="k_week">طلبات الأسبوع</small><b id="k3">–</b></div>
+  <div class="kpi"><small data-i="k_ac">كافيهات نشطة (لها طلبات)</small><b id="k4">–</b></div>
+  <div class="kpi"><small data-i="k_am">موزعون نشطون (طلبات/منتجات)</small><b id="k5">–</b></div>
+  <div class="kpi"><small data-i="k_aov">متوسط قيمة الطلب (ج.م)</small><b id="k6">–</b></div>
+  <div class="kpi"><small data-i="k_cancel">معدل الإلغاء (الفترة)</small><b id="k7">–</b></div>
+  <div class="kpi"><small data-i="k_p">المنتجات</small><b id="k8">–</b></div>
+  <div class="kpi"><small data-i="k_risk">مخاطر نفاد</small><b id="k9">–</b></div>
+  <div class="kpi"><small data-i="k_acc">حسابات (كافيه/موزع)</small><b id="k10">–</b></div>
+ </div>
  <p class="hint" id="samplenote" style="margin-top:10px"></p>
+
+ <div class="cols two" style="margin-top:6px">
+  <div class="panel"><b data-i="alerts">تنبيهات تشغيل</b><div id="alerts" style="margin-top:8px"></div></div>
+  <div class="panel"><b data-i="health">صحة السيستم</b><div id="health" style="margin-top:8px"></div></div>
+ </div>
+
+ <div class="cols two" style="margin-top:20px">
+  <div class="panel"><b data-i="tr">الطلبات يوميًا (الفترة)</b><div class="chartbox"><canvas id="ch"></canvas></div></div>
+  <div class="panel"><b data-i="tp">الأكثر طلبًا (كمية، بنود محملة)</b><div class="chartbox"><canvas id="ch2"></canvas></div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><b data-i="fc">توقع الطلبات (14 يوم)</b><div id="fc" style="margin-top:8px"></div>
+ <p class="hint" data-i="fc_src" style="margin:8px 0 0">المصدر: عدد الطلبات اليومي من العينة المحملة في الفترة المختارة.</p></div>
+
  <h2><i class="fa-solid fa-triangle-exclamation"></i><span data-i="risk">خطر نفاد المخزون (أقل من 3 أيام)</span></h2>
+ <div class="panel form" style="margin-bottom:12px"><button class="btn sm" id="rcsv" type="button" data-i="csv_r">تصدير المخاطر CSV</button></div>
  <div class="panel tw"><table><thead><tr><th data-i="cafe">الكافيه</th><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر</th><th data-i="avg">متوسط/يوم</th><th data-i="dc">أيام التغطية</th></tr></thead><tbody id="risk"></tbody></table></div>
+
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="ords">كل الطلبات</span></h2>
- <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="search">بحث</span><input id="oq" type="search"></label>
+  <label><span data-i="st">الحالة</span><select id="ost"><option value="" data-i="all">الكل</option><option value="New" data-i="New">جديد</option><option value="Preparing" data-i="Preparing">قيد التجهيز</option><option value="Shipped" data-i="Shipped">تم الشحن</option><option value="Delivered" data-i="Delivered">تم التسليم</option><option value="Cancelled" data-i="Cancelled">ملغي</option></select></label>
+  <button class="btn sm" id="ocsv" type="button" data-i="csv_o">تصدير الطلبات CSV</button>
+ </div>
+ <div id="osum" style="margin-bottom:10px"></div>
+ <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="sup">المورد</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="dt">التاريخ</th><th data-i="st">الحالة</th><th></th><th></th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <div class="panel" id="odetail" style="display:none;margin-top:12px"></div>
+
  <h2><i class="fa-solid fa-users"></i><span data-i="acc">الحسابات</span></h2>
- <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="role">النوع</th><th data-i="dt">التاريخ</th></tr></thead><tbody id="usr"></tbody></table></div>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="search">بحث</span><input id="aq" type="search"></label>
+  <label><span data-i="role">النوع</span><select id="arole"><option value="" data-i="all">الكل</option><option value="cafe" data-i="cafe_r">كافيه</option><option value="merchant" data-i="merchant">مورد</option><option value="admin" data-i="admin">مدير</option></select></label>
+  <button class="btn sm" id="acsv" type="button" data-i="csv_a">تصدير الحسابات CSV</button>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="biz">المنشأة</th><th data-i="role">النوع</th><th data-i="dt">التاريخ</th><th data-i="acc_orders">طلبات (محملة)</th><th data-i="acc_val">قيمة (ج.م)</th><th data-i="k_p">المنتجات</th><th data-i="sub">الاشتراك</th></tr></thead><tbody id="usr"></tbody></table></div>
+
+ <h2><i class="fa-solid fa-boxes-stacked"></i><span data-i="catalog">الكتالوج</span></h2>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="search">بحث</span><input id="cq" type="search"></label>
+  <label><span data-i="filter">فلترة</span><select id="cf"><option value="" data-i="all">الكل</option><option value="low" data-i="lowf">مخزون منخفض/صفر</option><option value="inactive" data-i="inactive">مخفي</option></select></label>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="sku">الكود</th><th data-i="name">الاسم</th><th data-i="sup">المورد</th><th data-i="stock">المخزون</th><th data-i="price">السعر</th><th data-i="vis">الظهور</th></tr></thead><tbody id="cat"></tbody></table></div>
+
+ <h2><i class="fa-solid fa-id-card"></i><span data-i="plans">خطط الاشتراك</span></h2>
+ <p class="hint" id="plannote"></p>
+ <div class="cols two" id="plancards"></div>
+ <div class="panel" style="margin-top:14px"><b data-i="plan_edit">إعدادات الخطة</b>
+  <div class="form" style="margin-top:10px">
+   <label><span data-i="plan_pick">الخطة</span><select id="plslug"><option value="trial" data-i="trial">تجريبية</option><option value="pro" data-i="pro">الأساسية</option></select></label>
+   <label><span data-i="nar">الاسم عربي</span><input id="plnar" maxlength="80"></label>
+   <label><span data-i="nen">الاسم إنجليزي</span><input id="plnen" maxlength="80" dir="ltr"></label>
+   <label><span data-i="price_m">السعر (جنيه/شهر)</span><input id="plprice" type="number" min="0" step="1"></label>
+   <label><span data-i="trial_days">أيام تجريبية</span><input id="pltrial" type="number" min="0" step="1"></label>
+   <button class="btn btn-primary" id="plsave" type="button" data-i="save">حفظ</button>
+  </div>
+  <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px"><span data-i="feats">المزايا (سطر لكل ميزة)</span>
+  <textarea id="plfeats" rows="4" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font:400 14px var(--font)"></textarea></label>
+ </div>
+ <div class="panel" style="margin-top:14px"><b data-i="assign">ربط اشتراك بمنشأة</b>
+  <div class="form" style="margin-top:10px">
+   <label><span data-i="biz">المنشأة</span><select id="suborg"></select></label>
+   <label><span data-i="plan_pick">الخطة</span><select id="subplan"><option value="trial" data-i="trial">تجريبية</option><option value="pro" data-i="pro">الأساسية</option></select></label>
+   <label><span data-i="st">الحالة</span><select id="substatus"><option value="trial">trial</option><option value="active">active</option><option value="past_due">past_due</option><option value="cancelled">cancelled</option><option value="expired">expired</option></select></label>
+   <label><span data-i="ends">ينتهي في</span><input id="subends" type="date"></label>
+   <button class="btn btn-primary" id="subsave" type="button" data-i="save">حفظ</button>
+  </div>
+  <p class="hint" id="subnote" style="margin:10px 0 0"></p>
+  <div id="sublist" style="margin-top:8px"></div>
+ </div>
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="kargo.js"></script><script src="ui.js"></script>
+<script src="kargo.js"></script><script src="ui.js"></script><script src="forecast.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_c:'كافيهات',k_m:'موردون',k_o:'الطلبات',k_v:'قيمة الطلبات (ج.م)',k_p:'المنتجات',ords:'كل الطلبات',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',acc:'الحسابات',biz:'المنشأة',role:'النوع',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr30:'الطلبات يوميًا (30 يوم)',tp:'الأكثر طلبًا',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',sup:'المورد',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا',sample:'ملحوظة: قيمة الطلبات والأكثر طلبًا محسوبة من أحدث {o} طلب و{a} سطر أصناف فقط، وقيمة الطلبات لا تشمل الملغي.'},
-en:{k_c:'Cafes',k_m:'Suppliers',k_o:'Orders',k_v:'Orders value (EGP)',k_p:'Products',ords:'All orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',acc:'Accounts',biz:'Business',role:'Role',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr30:'Orders per day (30 days)',tp:'Top ordered products',risk:'Stock-out risk (under 3 days)',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now',sample:'Note: order value and top products are computed from the latest {o} orders and {a} item lines only; order value excludes cancelled orders.'}};
-const t=k=>(D[L]&&D[L][k])||k;let data=null;
-function render(){if(!data)return;const{pr,od,pc}=data;
-  $('k1').textContent=data.cc;$('k2').textContent=data.mc;
-  $('k3').textContent=data.oc;$('k4').textContent=egp(od.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+Number(o.value),0));$('k5').textContent=pc;
-  $('samplenote').textContent=t('sample').replace('{o}',od.length).replace('{a}',(data.it||[]).length);
-  const days={};for(let i=29;i>=0;i--){days[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]=0}
-  od.forEach(o=>{const k=(o.created_at||'').slice(0,10);if(k in days)days[k]++});
-  chart('ch','line',Object.keys(days).map(k=>k.slice(5)),Object.values(days),t('k_o'),'accent');
-  const tot={};(data.it||[]).forEach(i=>{const n=i.products?(L==='ar'?i.products.name_ar:i.products.name_en):'?';tot[n]=(tot[n]||0)+i.qty});
-  const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,6);chart('ch2','bar',top.map(x=>x[0]),top.map(x=>x[1]),t('tp'),'blue');
-  const rb=$('risk');rb.replaceChildren();if(!data.rk.length){const tr=el('tr'),td=el('td','empty',t('nor'));td.colSpan=6;tr.appendChild(td);rb.appendChild(tr)}
-  data.rk.forEach(r=>row(rb,[r.cafe||'—',r.product,r.supplier,r.on_hand,r.avg_daily,el('span','pill '+cover(r.days_cover),r.days_cover+'d')]));
+const D={ar:{period:'الفترة (يوم)',k_gmv:'GMV الفترة (ج.م، من غير ملغي)',k_today:'طلبات اليوم',k_week:'طلبات الأسبوع',k_ac:'كافيهات نشطة (لها طلبات)',k_am:'موزعون نشطون (طلبات/منتجات)',k_aov:'متوسط قيمة الطلب (ج.م)',k_cancel:'معدل الإلغاء (الفترة)',k_p:'المنتجات',k_risk:'مخاطر نفاد',k_acc:'حسابات (كافيه/موزع)',ords:'كل الطلبات',cafe:'الكافيه',sup:'المورد',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',acc:'الحسابات',biz:'المنشأة',role:'النوع',cafe_r:'كافيه',merchant:'مورد',admin:'مدير',saved:'تم الحفظ',tr:'الطلبات يوميًا (الفترة)',tp:'الأكثر طلبًا (كمية، بنود محملة)',risk:'خطر نفاد المخزون (أقل من 3 أيام)',mat:'الخامة',oh:'المتوفر',avg:'متوسط/يوم',dc:'أيام التغطية',nor:'لا توجد مخاطر حاليًا',search:'بحث',filter:'فلترة',all:'الكل',lowf:'مخزون منخفض/صفر',inactive:'مخفي',active:'ظاهر',vis:'الظهور',catalog:'الكتالوج',sku:'الكود',name:'الاسم',stock:'المخزون',price:'السعر',details:'تفاصيل',print:'طباعة',cancel:'إلغاء',cancel_q:'إلغاء الطلب ده؟ المخزون هيرجع تلقائيًا.',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',csv_o:'تصدير الطلبات CSV',csv_a:'تصدير الحسابات CSV',csv_r:'تصدير المخاطر CSV',acc_orders:'طلبات (محملة)',acc_val:'قيمة (ج.م)',sub:'الاشتراك',alerts:'تنبيهات تشغيل',noalerts:'مفيش تنبيهات دلوقتي',health:'صحة السيستم',h_last_order:'آخر طلب',h_last_cons:'آخر استهلاك مسجل',h_none:'لا يوجد',h_ok:'شغال',h_err:'خطأ',h_counts:'إجمالي الجداول (طلبات/منتجات/حسابات)',sample:'حدود العينة بصدق: المؤشرات والفلاتر محسوبة من أحدث {o} طلب محمل من أصل {ot}، و{i} بند طلب، و{p} منتج محمل من أصل {pt}. فلاتر الفترة بتتطبق على العينة المحملة بس، فلو الطلبات أكتر من حد التحميل الأرقام القديمة ممكن تبقى ناقصة.',fc:'توقع الطلبات (14 يوم)',fc_src:'المصدر: عدد الطلبات اليومي من العينة المحملة في الفترة المختارة.',fc_total:'طلبات متوقعة (14 يوم)',fc_daily:'متوسط يومي متوقع',fc_range:'النطاق المتوقع',fc_model:'النموذج',fc_conf:'الثقة',fc_basic:'تقدير بسيط (متوسط يومي)',fc_none:'لسه مفيش طلبات كفاية للتوقع.',plans:'خطط الاشتراك',trial:'تجريبية',pro:'الأساسية',plan_edit:'إعدادات الخطة',plan_pick:'الخطة',nar:'الاسم عربي',nen:'الاسم إنجليزي',price_m:'السعر (جنيه/شهر)',trial_days:'أيام تجريبية',feats:'المزايا (سطر لكل ميزة)',save:'حفظ',assign:'ربط اشتراك بمنشأة',ends:'ينتهي في',per_m:'جنيه/شهر',free:'مجانًا',plan_db:'الخطط محفوظة في قاعدة البيانات (subscription_plans). مفيش بوابة دفع — الربط يدوي من هنا.',plan_local:'جدول subscription_plans لسه ما اتطبقش على قاعدة البيانات الحية (محتاج موافقة يوسف)، فإعدادات الخطة بتتحفظ على الجهاز ده بس (localStorage) ومش بتتشارك. مفيش بوابة دفع.',sub_db:'الربط بيتحفظ في جدول subscriptions.',sub_local:'جدول subscriptions لسه ما اتطبقش على الحي، فربط الاشتراك بمنشأة مش متاح لحد ما تحديث schema يتطبق بموافقة يوسف.',bad_plan:'راجع بيانات الخطة',a_risk:'{n} خامة عند كافيهات قربت تخلص (أقل من 3 أيام)',a_new:'{n} طلب جديد مستني',a_cancel:'معدل إلغاء عالي في الفترة: {x}%',a_stale:'مفيش طلبات من أكتر من 3 أيام',a_nocons:'مفيش استهلاك مسجل — الكاشير لسه ما اتزامنش؟',a_err:'استعلام فشل: {x}',a_unread:'{n} إشعار غير مقروء',noo:'لا توجد طلبات مطابقة',noacc:'لا توجد حسابات مطابقة',nocat:'لا توجد منتجات مطابقة',order:'طلب',total:'الإجمالي',nosub:'لا توجد اشتراكات مربوطة بعد',until:'حتى'},
+en:{period:'Period (days)',k_gmv:'Period GMV (EGP, excl. cancelled)',k_today:'Orders today',k_week:'Orders this week',k_ac:'Active cafes (with orders)',k_am:'Active suppliers (orders/products)',k_aov:'Avg order value (EGP)',k_cancel:'Cancellation rate (period)',k_p:'Products',k_risk:'Stock-out risks',k_acc:'Accounts (cafe/supplier)',ords:'All orders',cafe:'Cafe',sup:'Supplier',items:'Items',val:'Value',st:'Status',dt:'Date',acc:'Accounts',biz:'Business',role:'Role',cafe_r:'Cafe',merchant:'Supplier',admin:'Admin',saved:'Saved',tr:'Orders per day (period)',tp:'Top ordered (qty, loaded lines)',risk:'Stock-out risk (under 3 days)',mat:'Material',oh:'On hand',avg:'Avg / day',dc:'Days of cover',nor:'No risks right now',search:'Search',filter:'Filter',all:'All',lowf:'Low/zero stock',inactive:'Hidden',active:'Visible',vis:'Visibility',catalog:'Catalog',sku:'SKU',name:'Name',stock:'Stock',price:'Price',details:'Details',print:'Print',cancel:'Cancel',cancel_q:'Cancel this order? Stock returns automatically.',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',csv_o:'Export orders CSV',csv_a:'Export accounts CSV',csv_r:'Export risks CSV',acc_orders:'Orders (loaded)',acc_val:'Value (EGP)',sub:'Subscription',alerts:'Operations alerts',noalerts:'No alerts right now',health:'System health',h_last_order:'Last order',h_last_cons:'Last recorded consumption',h_none:'none',h_ok:'OK',h_err:'error',h_counts:'Table totals (orders/products/accounts)',sample:'Sample limits, honestly: metrics and filters use the latest {o} loaded orders of {ot} total, {i} order lines, and {p} loaded products of {pt} total. Period filters apply to the loaded sample only, so older figures can be understated beyond the load limit.',fc:'Orders forecast (14 days)',fc_src:'Source: daily order counts from the loaded sample in the selected period.',fc_total:'Forecast orders (14 days)',fc_daily:'Forecast daily average',fc_range:'Forecast range',fc_model:'Model',fc_conf:'Confidence',fc_basic:'Simple estimate (daily average)',fc_none:'Not enough orders to forecast yet.',plans:'Subscription plans',trial:'Trial',pro:'Core',plan_edit:'Plan settings',plan_pick:'Plan',nar:'Name (Arabic)',nen:'Name (English)',price_m:'Price (EGP/month)',trial_days:'Trial days',feats:'Features (one per line)',save:'Save',assign:'Link a subscription to a business',ends:'Ends on',per_m:'EGP/month',free:'Free',plan_db:'Plans are stored in the database (subscription_plans). There is no payment gateway — linking is manual here.',plan_local:'The subscription_plans table is not applied to the live database yet (needs Youssef approval), so plan settings are kept on this device only (localStorage) and are not shared. There is no payment gateway.',sub_db:'Links are stored in the subscriptions table.',sub_local:'The subscriptions table is not applied live yet, so linking a subscription to a business is unavailable until the schema update is approved and applied.',bad_plan:'Check the plan values',a_risk:'{n} cafe material(s) running out (under 3 days)',a_new:'{n} new order(s) waiting',a_cancel:'High cancellation rate this period: {x}%',a_stale:'No orders for over 3 days',a_nocons:'No consumption recorded — cashier not synced yet?',a_err:'Query failed: {x}',a_unread:'{n} unread notification(s)',noo:'No matching orders',noacc:'No matching accounts',nocat:'No matching products',order:'Order',total:'Total',nosub:'No linked subscriptions yet',until:'until'}};
+const t=k=>(D[L]&&D[L][k])||k;
+const fmt=(k,m)=>{let s=t(k);Object.entries(m||{}).forEach(([a,b])=>s=s.replace('{'+a+'}',b));return s};
+const pname=p=>L==='ar'?p.name_ar:p.name_en;
+let data=null,detailId=null;
+
+// Shared ui.js helpers when present, local fallbacks otherwise.
+function csvOut(name,rows){
+  if(typeof window.kargoCsv==='function'){try{window.kargoCsv(name,rows);return}catch(e){}}
+  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function printOut(title,ls){
+  if(typeof window.kargoPrint==='function'){try{window.kargoPrint(title,ls);return}catch(e){}}
+  const w=window.open('','_blank');if(!w)return toast(title,true);
+  w.document.title=title;const h=w.document.createElement('h2');h.textContent=title;w.document.body.appendChild(h);
+  ls.forEach(s=>{const p=w.document.createElement('p');p.textContent=s;w.document.body.appendChild(p)});
+  w.document.body.style.fontFamily='sans-serif';w.focus();w.print()}
+function notifyOut(items){if(typeof window.kargoNotify==='function'){try{window.kargoNotify(items)}catch(e){}}}
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+function defaultPlans(){
+  const P=window.KARGO_PLAN||{};
+  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??1000;
+  let feats=(L==='ar'?(P.features_ar||P.features):(P.features_en||P.features))||[];
+  if(typeof feats==='string')feats=feats.split('\n').filter(Boolean);
+  const local=lsGet('kargo_plans_local',{});
+  const base=[
+    {slug:'trial',name_ar:'تجريبية',name_en:'Trial',price_egp:0,trial_days:P.trialDays??14,features:[]},
+    {slug:'pro',name_ar:P.name_ar||'Kargo الأساسية',name_en:P.name_en||P.name||'Kargo Core',
+     price_egp:price,trial_days:P.trialDays??P.trial_days??0,features:feats}];
+  return base.map(b=>Object.assign({},b,local[b.slug]||{}))}
+function currentPlans(){
+  if(data&&data.plans&&data.plans.length){
+    const bySlug={};data.plans.forEach(p=>bySlug[p.slug]=p);
+    return defaultPlans().map(d=>Object.assign({},d,bySlug[d.slug]||{}))
+      .concat(data.plans.filter(p=>!['trial','pro'].includes(p.slug)))}
+  return defaultPlans()}
+const planName=p=>L==='ar'?(p.name_ar||p.name_en):(p.name_en||p.name_ar);
+function planFeatures(p){
+  let f=p.features||[];
+  if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){f=f.split('\n').filter(Boolean)}}
+  return Array.isArray(f)?f:[]}
+
+function periodOrders(){
+  const days=+$('period').value||30,cut=Date.now()-days*864e5;
+  return data.od.filter(o=>new Date(o.created_at).getTime()>=cut)}
+const orgName=id=>{const u=(data.pr||[]).find(x=>x.id===id);return u?(u.org_name||'—'):'—'};
+
+function buildAlerts(po){
+  const out=[];
+  if(data.rk.length)out.push({level:'bad',title:t('risk'),text:fmt('a_risk',{n:data.rk.length})});
+  const nw=data.od.filter(o=>o.status==='New').length;
+  if(nw)out.push({level:'warn',title:t('ords'),text:fmt('a_new',{n:nw})});
+  if(po.length){const cr=Math.round(po.filter(o=>o.status==='Cancelled').length/po.length*100);
+    if(cr>=20)out.push({level:'warn',title:t('k_cancel'),text:fmt('a_cancel',{x:cr})})}
+  const last=data.od[0]&&new Date(data.od[0].created_at).getTime();
+  if(!last||Date.now()-last>3*864e5)out.push({level:'warn',title:t('health'),text:t('a_stale')});
+  if(!data.lastCons)out.push({level:'warn',title:t('health'),text:t('a_nocons')});
+  data.health.filter(h=>!h.ok&&!h.optional).forEach(h=>
+    out.push({level:'bad',title:t('health'),text:fmt('a_err',{x:h.name})}));
+  const unread=(data.notifs||[]).filter(n=>!n.read_at).length;
+  if(unread)out.push({level:'info',title:t('alerts'),text:fmt('a_unread',{n:unread})});
+  return out}
+
+function renderAlerts(po){
+  const box=$('alerts');box.replaceChildren();
+  const alerts=buildAlerts(po);
+  if(!alerts.length)box.appendChild(el('span','hint',t('noalerts')));
+  alerts.forEach(a=>{const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','pill '+(a.level==='bad'?'bad':a.level==='warn'?'warn':'ok'),a.title),
+      document.createTextNode(' '+a.text));box.appendChild(d)})}
+
+function renderHealth(){
+  const box=$('health');box.replaceChildren();
+  const line=(k,v)=>{const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','chip',k),document.createTextNode(' '+v));box.appendChild(d)};
+  line(t('h_last_order'),data.od[0]?new Date(data.od[0].created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB'):t('h_none'));
+  line(t('h_last_cons'),data.lastCons||t('h_none'));
+  line(t('h_counts'),data.oc+' / '+data.pc+' / '+data.pr.length);
+  data.health.forEach(h=>{const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','pill '+(h.ok?'ok':'bad'),h.ok?t('h_ok'):t('h_err')),
+      document.createTextNode(' '+h.name+(h.ok?'':' — '+h.error)));box.appendChild(d)})}
+
+function forecast(po){
+  const days=+$('period').value||30,byDay={},dates=[];
+  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);dates.push(d);byDay[d]=0}
+  po.forEach(o=>{const d=(o.created_at||'').slice(0,10);if(d in byDay)byDay[d]++});
+  const series=dates.map(d=>byDay[d]),box=$('fc');box.replaceChildren();
+  if(!series.some(v=>v>0)){box.appendChild(el('span','hint',t('fc_none')));return}
+  let r=null;const F=window.KargoForecast;
+  if(F){try{
+    if(typeof F.analyzeSeries==='function')r=F.analyzeSeries(series,{dates,horizon:14});
+    if((!r||r.total==null)&&typeof F.forecastSeries==='function'){
+      const f=F.forecastSeries(series,{horizon:14,dates});
+      r=Object.assign({},f,r||{},{total:(r&&r.total)??f.total,lower:(r&&r.lower)??f.lower,
+        upper:(r&&r.upper)??f.upper,model:(r&&r.model)||f.model,modelLabel:(r&&r.modelLabel)||f.modelLabel})}
+  }catch(e){r=null}}
+  const avg=series.reduce((a,v)=>a+v,0)/series.length;
+  const num=v=>v==null||!isFinite(Number(v))?null:Number(v);
+  const dailyArr=Array.isArray(r&&r.daily)?r.daily.map(v=>num(v&&typeof v==='object'?(v.value??v.qty??v.forecast):v)).filter(v=>v!=null):null;
+  const total=num(r&&r.total)??(dailyArr?dailyArr.slice(0,14).reduce((a,v)=>a+v,0):avg*14);
+  const chips=[[t('fc_total'),egp(Math.round(total))],[t('fc_daily'),egp(+(total/14).toFixed(1))]];
+  const band=v=>Array.isArray(v)?v.slice(0,14).reduce((a,x)=>a+(num(x)||0),0):num(v);
+  const lo=band(r&&r.lower),hi=band(r&&r.upper);
+  if(lo!=null&&hi!=null)chips.push([t('fc_range'),egp(Math.round(lo))+' – '+egp(Math.round(hi))]);
+  const ml=r&&r.modelLabel;
+  chips.push([t('fc_model'),(ml&&typeof ml==='object'?(ml[L]||ml.en):ml)||(r&&r.model)||t('fc_basic')]);
+  if(r&&r.confidence!=null)chips.push([t('fc_conf'),
+    ({low:L==='ar'?'منخفضة':'low',medium:L==='ar'?'متوسطة':'medium',high:L==='ar'?'عالية':'high'})[r.confidence]||String(r.confidence)]);
+  chips.forEach(([k,v])=>box.appendChild(el('span','chip',k+': '+v)))}
+
+function orderLinesText(o){
+  const ls=data.it.filter(x=>x.order_id===o.id);
+  if(!ls.length)return [o.items];
+  return ls.map(x=>{const p=x.products||{};return (pname(p)||'?')+' × '+x.qty+' @ '+egp(x.unit_price)+' = '+egp(x.qty*x.unit_price)})}
+function showDetail(o){
+  detailId=o.id;const box=$('odetail');box.replaceChildren();box.style.display='block';
+  box.appendChild(el('b','',t('order')+' PO-'+o.code_no+' · '+o.client_name+' · '+orgName(o.merchant_id)));
+  orderLinesText(o).forEach(s=>{const p=el('div','',s);p.style.margin='4px 0';box.appendChild(p)});
+  box.appendChild(el('div','hint',t('total')+': '+egp(o.value)+' · '+t(o.status)+' · '+
+    new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')));
+  const b=el('button','btn sm',t('print'));b.type='button';
+  b.onclick=()=>printOut(t('order')+' PO-'+o.code_no,
+    [o.client_name,orgName(o.merchant_id),...orderLinesText(o),t('total')+': '+egp(o.value),
+     t('st')+': '+t(o.status),new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')]);
+  box.appendChild(b)}
+
+function renderOrders(){
+  const q=$('oq').value.trim().toLowerCase(),st=$('ost').value;
+  const sum=$('osum');sum.replaceChildren();
+  ['New','Preparing','Shipped','Delivered','Cancelled'].forEach(s=>{
+    const g=data.od.filter(o=>o.status===s);
+    sum.appendChild(el('span','chip',t(s)+': '+g.length+' · '+egp(g.reduce((a,o)=>a+Number(o.value),0))))});
+  const list=data.od.filter(o=>(!st||o.status===st)&&
+    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||
+     (o.items||'').toLowerCase().includes(q)||orgName(o.merchant_id).toLowerCase().includes(q)));
   const ob=$('ord');ob.replaceChildren();
-  od.forEach(o=>{let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
-    a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);if(error)return toast(error.message,true);toast(t('saved'));load()}}
-    row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a])});
-  const ub=$('usr');ub.replaceChildren();pr.forEach(u=>row(ub,[u.org_name||'—',t(u.role==='cafe'?'cafe_r':u.role),new Date(u.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB')]))}
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=10;tr.appendChild(td);ob.appendChild(tr)}
+  list.slice(0,100).forEach(o=>{
+    const det=el('button','btn sm',t('details'));det.type='button';det.onclick=()=>showDetail(o);
+    let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
+      a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
+        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+    let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
+      x.onclick=async()=>{if(!confirm(t('cancel_q')+' PO-'+o.code_no))return;
+        const{error}=await sb.rpc('cancel_order',{p_order:o.id});
+        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+    row(ob,['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),
+      o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
+      new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
+      el('span','pill '+o.status,t(o.status)),det,a,x])});
+  const cur=data.od.find(o=>o.id===detailId);
+  if(cur)showDetail(cur);else $('odetail').style.display='none'}
+
+function accountStats(u){
+  const mine=data.od.filter(o=>u.role==='cafe'?o.cafe_id===u.id:u.role==='merchant'?o.merchant_id===u.id:false);
+  const live=mine.filter(o=>o.status!=='Cancelled');
+  return {n:mine.length,val:live.reduce((a,o)=>a+Number(o.value),0),
+    prods:u.role==='merchant'?data.products.filter(p=>p.merchant_id===u.id).length:0}}
+function subOf(u){
+  const s=(data.subs||[]).find(x=>x.org_id===u.id);if(!s)return '—';
+  const p=currentPlans().find(x=>x.id===s.plan_id);
+  return (p?planName(p):'')+' · '+s.status+(s.ends_at?' · '+t('until')+' '+String(s.ends_at).slice(0,10):'')}
+function visibleAccounts(){
+  const q=$('aq').value.trim().toLowerCase(),r=$('arole').value;
+  return data.pr.filter(u=>(!r||u.role===r)&&(!q||(u.org_name||'').toLowerCase().includes(q)))}
+function renderAccounts(){
+  const ub=$('usr');ub.replaceChildren();
+  const list=visibleAccounts();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('noacc'));td.colSpan=7;tr.appendChild(td);ub.appendChild(tr)}
+  list.forEach(u=>{const s=accountStats(u);
+    row(ub,[u.org_name||'—',t(u.role==='cafe'?'cafe_r':u.role),
+      new Date(u.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
+      s.n,egp(s.val),s.prods,subOf(u)])})}
+
+function renderCatalog(){
+  const q=$('cq').value.trim().toLowerCase(),f=$('cf').value;
+  const list=data.products.filter(p=>
+    (!q||p.sku.toLowerCase().includes(q)||p.name_ar.includes(q)||p.name_en.toLowerCase().includes(q)||
+     orgName(p.merchant_id).toLowerCase().includes(q))&&
+    (!f||(f==='low'&&Number(p.stock)<=(p.min_stock??10))||(f==='inactive'&&p.is_active===false)));
+  const cb=$('cat');cb.replaceChildren();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('nocat'));td.colSpan=6;tr.appendChild(td);cb.appendChild(tr)}
+  list.slice(0,200).forEach(p=>row(cb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
+    orgName(p.merchant_id),
+    el('span','pill '+(Number(p.stock)<=(p.min_stock??10)?'bad':'ok'),String(p.stock)),
+    egp(p.price),
+    el('span','pill '+(p.is_active===false?'warn':'ok'),t(p.is_active===false?'inactive':'active'))]))}
+
+function fillPlanForm(){
+  const p=currentPlans().find(x=>x.slug===$('plslug').value)||currentPlans()[0];
+  if(!p)return;
+  $('plnar').value=p.name_ar||'';$('plnen').value=p.name_en||'';
+  $('plprice').value=p.price_egp??0;$('pltrial').value=p.trial_days??0;
+  $('plfeats').value=planFeatures(p).join('\n')}
+function renderPlans(){
+  $('plannote').textContent=t(data.plans?'plan_db':'plan_local');
+  $('subnote').textContent=t(data.subs?'sub_db':'sub_local');
+  $('subsave').disabled=!data.subs;
+  const box=$('plancards');box.replaceChildren();
+  currentPlans().slice(0,2).forEach(p=>{
+    const card=el('div','panel');
+    card.appendChild(el('b','',planName(p)));
+    const price=el('div','',Number(p.price_egp)>0?egp(p.price_egp)+' '+t('per_m'):t('free'));
+    price.style.cssText='font-size:22px;font-weight:800;margin:6px 0';card.appendChild(price);
+    if(Number(p.trial_days)>0)card.appendChild(el('span','chip',p.trial_days+' '+t('trial_days')));
+    const f=el('div');f.style.marginTop='8px';
+    planFeatures(p).forEach(x=>f.appendChild(el('span','chip',String(x))));
+    card.appendChild(f);box.appendChild(card)});
+  const org=$('suborg'),prev=org.value;org.replaceChildren();
+  data.pr.filter(u=>u.role!=='admin').forEach(u=>{
+    const op=el('option','',(u.org_name||'—')+' ('+t(u.role==='cafe'?'cafe_r':u.role)+')');
+    op.value=u.id;org.appendChild(op)});
+  if(prev)org.value=prev;
+  const sl=$('sublist');sl.replaceChildren();
+  if(!data.subs||!data.subs.length){sl.appendChild(el('span','hint',t('nosub')));return}
+  data.subs.forEach(s=>{const u=data.pr.find(x=>x.id===s.org_id);
+    const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','chip',(u&&u.org_name)||'—'),
+      document.createTextNode(' '+(u?subOf(u):s.status)));sl.appendChild(d)})}
+
+function render(){
+  if(!data)return;
+  const po=periodOrders(),live=po.filter(o=>o.status!=='Cancelled');
+  const gmv=live.reduce((a,o)=>a+Number(o.value),0);
+  const today=new Date().toISOString().slice(0,10);
+  $('k1').textContent=egp(gmv);
+  $('k2').textContent=data.od.filter(o=>(o.created_at||'').slice(0,10)===today).length;
+  $('k3').textContent=data.od.filter(o=>Date.now()-new Date(o.created_at)<7*864e5).length;
+  $('k4').textContent=new Set(po.map(o=>o.cafe_id)).size;
+  $('k5').textContent=new Set([...po.map(o=>o.merchant_id),
+    ...data.products.map(p=>p.merchant_id)]).size;
+  $('k6').textContent=live.length?egp(gmv/live.length):'0';
+  $('k7').textContent=po.length?Math.round(po.filter(o=>o.status==='Cancelled').length/po.length*100)+'%':'0%';
+  $('k8').textContent=data.pc;$('k9').textContent=data.rk.length;
+  $('k10').textContent=data.pr.filter(u=>u.role==='cafe').length+' / '+
+    data.pr.filter(u=>u.role==='merchant').length;
+  $('samplenote').textContent=fmt('sample',{o:data.od.length,ot:data.oc,i:data.it.length,
+    p:data.products.length,pt:data.pc});
+  const days=+$('period').value||30,byDay={},labels=[];
+  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);
+    byDay[d]=0;labels.push(d.slice(5))}
+  po.forEach(o=>{const d=(o.created_at||'').slice(0,10);if(d in byDay)byDay[d]++});
+  chart('ch','line',labels,Object.values(byDay),t('ords'),'accent');
+  const tot={};data.it.forEach(i=>{const n=i.products?pname(i.products):'?';tot[n]=(tot[n]||0)+Number(i.qty)});
+  const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,6);
+  chart('ch2','bar',top.map(x=>x[0]),top.map(x=>x[1]),t('tp'),'blue');
+  const rb=$('risk');rb.replaceChildren();
+  if(!data.rk.length){const tr=el('tr'),td=el('td','empty',t('nor'));td.colSpan=6;tr.appendChild(td);rb.appendChild(tr)}
+  data.rk.forEach(r=>row(rb,[r.cafe||'—',r.product,r.supplier,r.on_hand,r.avg_daily,
+    el('span','pill '+cover(r.days_cover),r.days_cover+'d')]));
+  renderAlerts(po);renderHealth();forecast(po);renderOrders();renderAccounts();renderCatalog();renderPlans()}
+
 async function load(){
-  const cnt=(tbl,role)=>{let q=sb.from(tbl).select('id',{count:'exact',head:true});if(role)q=q.eq('role',role);return q};
-  const[p,o,c,it,rk,cc,mc,oc]=await Promise.allSettled([sb.from('profiles').select('role,org_name,created_at').order('created_at',{ascending:false}),sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(200),cnt('products'),sb.from('order_items').select('qty,products(name_ar,name_en)').order('created_at',{ascending:false}).limit(2000),sb.rpc('admin_risk'),cnt('profiles','cafe'),cnt('profiles','merchant'),cnt('orders')]);
+  const cnt=tbl=>sb.from(tbl).select('id',{count:'exact',head:true});
+  const[p,o,c,it,rk,oc,lc,pl,sbq,nt,prod]=await Promise.allSettled([
+    sb.from('profiles').select('id,role,org_name,created_at').order('created_at',{ascending:false}),
+    sb.from('orders').select('id,code_no,merchant_id,cafe_id,client_name,items,value,status,created_at')
+      .order('created_at',{ascending:false}).limit(500),
+    cnt('products'),
+    sb.from('order_items').select('order_id,qty,unit_price,created_at,products(name_ar,name_en)')
+      .order('created_at',{ascending:false}).limit(2000),
+    sb.rpc('admin_risk'),cnt('orders'),
+    sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1),
+    sb.from('subscription_plans').select('id,slug,name_ar,name_en,price_egp,trial_days,features,is_active').order('price_egp'),
+    sb.from('subscriptions').select('id,org_id,plan_id,status,starts_at,ends_at').order('created_at',{ascending:false}),
+    sb.from('notifications').select('id,kind,meta,read_at,created_at').order('created_at',{ascending:false}).limit(20),
+    sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit,merchant_id,min_stock,is_active')
+      .order('created_at',{ascending:false}).limit(500)]);
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   const val=(r,d)=>ok(r)?r.value.data:d;
   const num=(r,d)=>ok(r)?(r.value.count||0):d;
-  const pr=val(p,[]),od=val(o,[]);
-  data={pr,od,pc:num(c,0),it:val(it,[]),rk:val(rk,[]),
-        cc:num(cc,pr.filter(u=>u.role==='cafe').length),
-        mc:num(mc,pr.filter(u=>u.role==='merchant').length),
-        oc:num(oc,od.length)};render();
-  const bad=[p,o,c,it,rk,cc,mc,oc].find(r=>!ok(r));
+  let products=val(prod,null),prodOk=ok(prod);
+  if(!products){ // min_stock/is_active not applied yet
+    const r2=await sb.from('products')
+      .select('id,sku,name_ar,name_en,stock,cost,price,unit,merchant_id')
+      .order('created_at',{ascending:false}).limit(500);
+    products=r2.error?[]:r2.data;prodOk=!r2.error}
+  const healthOf=(name,r,optional)=>({name,ok:ok(r),optional:!!optional,
+    error:ok(r)?'':(r.status==='fulfilled'?r.value.error.message:String(r.reason))});
+  data={pr:val(p,[]),od:val(o,[]),pc:num(c,products.length),it:val(it,[]),rk:val(rk,[]),
+    oc:num(oc,val(o,[]).length),products,
+    lastCons:ok(lc)&&lc.value.data[0]?lc.value.data[0].log_date:null,
+    plans:ok(pl)?pl.value.data:null,      // null = table not applied yet
+    subs:ok(sbq)?sbq.value.data:null,     // null = table not applied yet
+    notifs:ok(nt)?nt.value.data:null,
+    health:[healthOf('profiles',p),healthOf('orders',o),{name:'products',ok:prodOk,optional:true,error:prodOk?'':healthOf('products',prod,true).error},
+      healthOf('order_items',it),healthOf('admin_risk()',rk),healthOf('inventory_logs',lc),
+      healthOf('subscription_plans',pl,true),healthOf('subscriptions',sbq,true),
+      healthOf('notifications',nt,true)]};
+  render();notifyOut(buildAlerts(periodOrders()));
+  const bad=[p,o,it,rk].find(r=>!ok(r));
   if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
-requireAuth('admin').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';load()});
+
+$('plsave').onclick=async()=>{
+  const slug=$('plslug').value;
+  const rec={slug,name_ar:$('plnar').value.trim(),name_en:$('plnen').value.trim(),
+    price_egp:parseFloat($('plprice').value),trial_days:parseInt($('pltrial').value,10)||0,
+    features:$('plfeats').value.split('\n').map(s=>s.trim()).filter(Boolean),is_active:true};
+  if(!rec.name_ar||!rec.name_en||!isFinite(rec.price_egp)||rec.price_egp<0||rec.trial_days<0)
+    return toast(t('bad_plan'),true);
+  if(data&&data.plans){
+    const{error}=await sb.from('subscription_plans').upsert(rec,{onConflict:'slug'});
+    if(error)return toast(error.message,true);
+  }else{
+    const local=lsGet('kargo_plans_local',{});local[slug]=rec;lsSet('kargo_plans_local',local)}
+  toast(t('saved'));load()};
+$('subsave').onclick=async()=>{
+  if(!data||!data.subs)return toast(t('sub_local'),true);
+  const plan=(data.plans||[]).find(p=>p.slug===$('subplan').value);
+  if(!plan)return toast(t('bad_plan'),true);
+  const rec={org_id:$('suborg').value,plan_id:plan.id,status:$('substatus').value,
+    starts_at:new Date().toISOString(),ends_at:$('subends').value||null,
+    updated_at:new Date().toISOString()};
+  if(!rec.org_id)return toast(t('bad_plan'),true);
+  const{error}=await sb.from('subscriptions').upsert(rec,{onConflict:'org_id'});
+  if(error)return toast(error.message,true);
+  toast(t('saved'));load()};
+$('plslug').addEventListener('change',fillPlanForm);
+$('ocsv').onclick=()=>csvOut('kargo-admin-orders.csv',
+  [['code','cafe','supplier','items','value_egp','status','created_at'],
+   ...data.od.map(o=>['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),o.items,o.value,o.status,o.created_at])]);
+$('acsv').onclick=()=>csvOut('kargo-accounts.csv',
+  [['business','role','created_at','orders_loaded','value_egp','products','subscription'],
+   ...visibleAccounts().map(u=>{const s=accountStats(u);
+     return [u.org_name||'',u.role,u.created_at,s.n,s.val.toFixed(2),s.prods,subOf(u)]})]);
+$('rcsv').onclick=()=>csvOut('kargo-stock-risks.csv',
+  [['cafe','material','supplier','on_hand','avg_daily','days_cover'],
+   ...data.rk.map(r=>[r.cafe||'',r.product,r.supplier,r.on_hand,r.avg_daily,r.days_cover])]);
+['oq','aq','cq'].forEach(id=>$(id).addEventListener('input',render));
+['ost','arole','cf','period'].forEach(id=>$(id).addEventListener('change',render));
+requireAuth('admin').then(p=>{i18n(D,()=>{render();fillPlanForm()});
+  $('who').textContent=p.org_name||'';load().then(fillPlanForm)});
 </script></body></html>

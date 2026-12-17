@@ -108,3 +108,59 @@ code{background:var(--surface-2);border:1px solid var(--border);border-radius:6p
   .chartbox{height:210px}
   h2{font-size:17px}
 }
+
+/* ---- Dashboard extras: toolbar, risk badges, sortable tables ---- */
+/* Search/filter toolbar above a table or grid:
+   <div class="toolbar"><input class="search" type="search">
+   <select>…</select><span class="spacer"></span><button class="btn sm">…</button></div> */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.toolbar .search{flex:1 1 220px;min-width:0}
+.toolbar input,.toolbar select{width:auto}
+.toolbar select{flex:0 1 200px}
+.toolbar .spacer{flex:1}
+.toolbar label{display:flex;align-items:center;gap:7px;font-size:13px;
+  color:var(--muted);font-weight:600}
+@media(max-width:640px){
+  .toolbar .search{flex-basis:100%}
+  .toolbar select{flex:1 1 140px}
+}
+
+/* Risk / status badges (text + colour, never colour alone).
+   .risk-bad|.risk-warn|.risk-ok|.risk-info, .badge-* aliases. */
+.risk,.badge-bad,.badge-warn,.badge-ok,.badge-info{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 11px;
+  border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;
+  border:1px solid transparent;background:var(--surface-2);color:var(--muted)}
+.risk::before,.badge-bad::before,.badge-warn::before,.badge-ok::before,
+.badge-info::before{content:"";width:7px;height:7px;border-radius:50%;
+  background:currentColor;flex:none}
+.risk-bad,.badge-bad{color:var(--danger-text);background:var(--danger-soft)}
+.risk-warn,.badge-warn{color:var(--warn-text);background:var(--warn-soft)}
+.risk-ok,.badge-ok{color:var(--ok-text);background:var(--ok-soft)}
+.risk-info,.badge-info{color:var(--blue-text);background:var(--blue-soft)}
+
+/* Sortable table headers: add class="sortable" to <th> and toggle
+   aria-sort="ascending|descending" (or .sort-asc/.sort-desc) on click. */
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--accent-strong)}
+th.sortable::after{content:"↕";margin-inline-start:6px;color:var(--muted);
+  font-size:11px}
+th.sortable[aria-sort="ascending"]::after,th.sortable.sort-asc::after{
+  content:"↑";color:var(--accent-strong)}
+th.sortable[aria-sort="descending"]::after,th.sortable.sort-desc::after{
+  content:"↓";color:var(--accent-strong)}
+/* Sticky header inside a scrolling .tw wrapper. */
+.tw.sticky-head{max-height:70vh;overflow:auto}
+.tw.sticky-head thead th{position:sticky;top:0;z-index:1}
+/* Loading / error row states inside tables. */
+tr.sk-row td{padding:14px 10px}
+.empty-error{color:var(--danger-text)}
+
+@media print{
+  .toolbar,.cart{display:none!important}
+  .tw{overflow:visible}
+  table{font-size:12.5px}
+  th{background:#fff!important;color:#5C7186}
+  th,td{border-bottom:1px solid #DCE5EE;white-space:normal}
+  .pill,.risk{border:1px solid #DCE5EE;background:#fff!important}
+}

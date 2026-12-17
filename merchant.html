@@ -10,69 +10,428 @@
 <link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="app.css"></head>
 <body><div id="shell"></div>
 <main>
- <div class="kpis"><div class="kpi"><small data-i="k_new">طلبات جديدة</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_rev">إيرادات (ج.م)</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_pr">المنتجات</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_low">مخزون منخفض</small><b id="k4">–</b></div><div class="kpi"><small data-i="k_lowcafes">خامات قربت تخلص عند الكافيهات</small><b id="k5">–</b></div></div>
+ <div class="kpis">
+  <div class="kpi"><small data-i="k_new">طلبات جديدة</small><b id="k1">–</b></div>
+  <div class="kpi"><small data-i="k_rev">إيرادات محققة (ج.م)</small><b id="k2">–</b></div>
+  <div class="kpi"><small data-i="k_pipe">قيد التنفيذ (ج.م)</small><b id="k6">–</b></div>
+  <div class="kpi"><small data-i="k_aov">متوسط قيمة الطلب (ج.م)</small><b id="k7">–</b></div>
+  <div class="kpi"><small data-i="k_pr">المنتجات</small><b id="k3">–</b></div>
+  <div class="kpi"><small data-i="k_low">مخزون منخفض</small><b id="k4">–</b></div>
+  <div class="kpi"><small data-i="k_lowcafes">خامات قربت تخلص عند الكافيهات</small><b id="k5">–</b></div>
+  <div class="kpi"><small data-i="k_cancel">معدل الإلغاء</small><b id="k8">–</b></div>
+ </div>
+ <p class="hint" id="samplenote" style="margin-top:10px"></p>
+
+ <div class="cols two" style="margin-top:6px">
+  <div class="panel"><b data-i="alerts">تنبيهات</b><div id="alerts" style="margin-top:8px"></div></div>
+  <div class="panel"><b data-i="onb">خطوات البداية</b> <span class="chip" id="onbpct"></span><div id="onb" style="margin-top:8px"></div></div>
+ </div>
+
  <h2><i class="fa-solid fa-truck-fast"></i><span data-i="ords">الطلبات الواردة</span></h2>
- <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th></th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <div class="panel form" style="margin-bottom:12px">
+  <label><span data-i="search">بحث</span><input id="oq" type="search"></label>
+  <label><span data-i="st">الحالة</span><select id="ost"><option value="" data-i="all">الكل</option><option value="New" data-i="New">جديد</option><option value="Preparing" data-i="Preparing">قيد التجهيز</option><option value="Shipped" data-i="Shipped">تم الشحن</option><option value="Delivered" data-i="Delivered">تم التسليم</option><option value="Cancelled" data-i="Cancelled">ملغي</option></select></label>
+  <button class="btn sm" id="ocsv" type="button" data-i="csv_o">تصدير الطلبات CSV</button>
+ </div>
+ <div id="osum" style="margin-bottom:10px"></div>
+ <div class="panel tw"><table><thead><tr><th>#</th><th data-i="cafe">الكافيه</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="dt">التاريخ</th><th data-i="st">الحالة</th><th></th><th></th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
+ <div class="panel" id="odetail" style="display:none;margin-top:12px"></div>
+
  <h2><i class="fa-solid fa-chart-line"></i><span data-i="dem">طلب متوقع من الكافيهات</span></h2>
  <p class="hint" data-i="dem_h">مجمّع من استهلاك كافيهات حقيقي من غير ما نكشف هوية أي كافيه. الكمية دي تقدير لتغطية 14 يوم.</p>
- <div class="panel form" style="margin-bottom:14px"><label><span data-i="win">بنحسب على آخر (يوم)</span><select id="win"><option>7</option><option selected>14</option><option>30</option></select></label></div>
+ <div class="panel form" style="margin-bottom:14px">
+  <label><span data-i="win">بنحسب على آخر (يوم)</span><select id="win"><option>7</option><option selected>14</option><option>30</option></select></label>
+  <label><span data-i="hz">أفق التوقع (يوم)</span><select id="hz"><option>7</option><option selected>14</option><option>30</option></select></label>
+ </div>
+ <div class="panel" style="margin-bottom:14px"><b data-i="fc">توقع الطلب الكلي</b><div id="fc" style="margin-top:8px"></div><p class="hint" id="fcsrc" style="margin:8px 0 0"></p></div>
  <div class="panel" style="margin-bottom:14px"><b data-i="top">الأكثر طلبًا من الكافيهات</b><div id="top" style="margin-top:8px"></div></div>
  <div class="panel" id="demobar" style="display:none;margin-bottom:14px"><b data-i="demo_t">دي بيانات للتجربة بس</b> <span class="hint" data-i="demo_h">لسه ما وصلش استهلاك حقيقي من الكافيهات، فبنوريك شكل الطلب المتوقع بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما توصل بيانات حقيقية.</span>
  <div style="margin-top:10px"><button class="btn btn-primary sm" id="demooff" type="button" data-i="demo_off">اخفي التجريبي</button></div></div>
  <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="name">الاسم</th><th data-i="stock">المخزون</th><th data-i="cafes">كافيهات</th><th data-i="cd">طلب يومي</th><th data-i="dl">أيام المخزون</th><th data-i="o30">طُلب (30 يوم)</th><th data-i="tr">الاتجاه</th><th data-i="lowcafes">كافيهات منخفضة</th><th data-i="rs">زوّد المخزون</th></tr></thead><tbody id="dem"></tbody></table></div>
  <div class="panel"><b data-i="dl">أيام المخزون</b><div class="chartbox"><canvas id="ch"></canvas></div></div></div>
+
+ <h2><i class="fa-solid fa-chart-column"></i><span data-i="perf">الأداء</span></h2>
+ <div class="cols two">
+  <div class="panel"><b data-i="sales14">قيمة الطلبات يوميًا (14 يوم، من غير الملغي)</b><div class="chartbox"><canvas id="ch2"></canvas></div></div>
+  <div class="panel tw"><b data-i="topv">أفضل المنتجات بالقيمة (من بنود الطلبات المحملة)</b>
+   <table style="margin-top:8px"><thead><tr><th data-i="name">الاسم</th><th data-i="qty">الكمية</th><th data-i="val">القيمة</th></tr></thead><tbody id="topp"></tbody></table></div>
+ </div>
+
  <h2><i class="fa-solid fa-boxes-stacked"></i><span data-i="prods">منتجاتي</span></h2>
  <div class="panel"><div class="form">
   <label><span data-i="sku">الكود</span><input id="sku" maxlength="20" dir="ltr"></label><label><span data-i="nar">الاسم عربي</span><input id="nar" maxlength="80"></label><label><span data-i="nen">الاسم إنجليزي</span><input id="nen" maxlength="80" dir="ltr"></label>
   <label><span data-i="stock">المخزون</span><input id="stock" type="number" min="0" value="0"></label><label><span data-i="cost">التكلفة</span><input id="cost" type="number" min="0" step="0.01"></label><label><span data-i="price">السعر</span><input id="price" type="number" min="0" step="0.01"></label><label><span data-i="unit">الوحدة</span><select id="unit"><option value="kg">kg</option><option value="liter">liter</option><option value="piece" selected>piece</option><option value="box">box</option><option value="pack">pack</option></select></label>
-  <button class="btn btn-primary" id="add" type="button" data-i="add">إضافة منتج</button></div></div>
- <div class="panel tw" style="margin-top:14px"><table><thead><tr><th data-i="sku">الكود</th><th data-i="name">الاسم</th><th data-i="stock">المخزون</th><th data-i="cost">التكلفة</th><th data-i="price">السعر</th><th data-i="mg">الهامش</th><th data-i="restock">إضافة كمية</th></tr></thead><tbody id="prod"></tbody></table></div>
+  <label><span data-i="minstock">حد التنبيه (مخزون أدنى)</span><input id="minstock" type="number" min="0" value="10"></label>
+  <button class="btn btn-primary" id="add" type="button" data-i="add">إضافة منتج</button>
+  <button class="btn sm" id="canceledit" type="button" data-i="canceledit" style="display:none">إلغاء التعديل</button></div>
+  <p class="hint" id="delnote" style="margin:10px 0 0"></p></div>
+ <div class="panel form" style="margin:14px 0 12px">
+  <label><span data-i="search">بحث</span><input id="pq" type="search"></label>
+  <label><span data-i="filter">فلترة</span><select id="pf"><option value="" data-i="all">الكل</option><option value="active" data-i="active">ظاهر</option><option value="inactive" data-i="inactive">مخفي</option><option value="low" data-i="lowf">مخزون منخفض</option></select></label>
+  <label><span data-i="sort">ترتيب</span><select id="psort"><option value="name" data-i="sort_name">الاسم</option><option value="stock" data-i="sort_stock">المخزون (الأقل أولًا)</option><option value="price" data-i="sort_price">السعر (الأعلى أولًا)</option><option value="margin" data-i="sort_margin">الهامش (الأعلى أولًا)</option></select></label>
+  <button class="btn sm" id="pcsv" type="button" data-i="csv_p">تصدير المنتجات CSV</button>
+ </div>
+ <div class="panel tw"><table><thead><tr><th data-i="sku">الكود</th><th data-i="name">الاسم</th><th data-i="stock">المخزون</th><th data-i="minstock">حد التنبيه</th><th data-i="cost">التكلفة</th><th data-i="price">السعر</th><th data-i="mg">الهامش</th><th data-i="vis">الظهور</th><th data-i="restock">إضافة كمية</th><th></th><th></th></tr></thead><tbody id="prod"></tbody></table></div>
+
+ <div class="panel" id="plan" style="margin-top:22px"></div>
 </main>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="kargo.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script src="kargo.js"></script><script src="ui.js"></script><script src="demo.js"></script><script src="forecast.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',name:'الاسم',mg:'الهامش',restock:'إضافة كمية',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',dem:'طلب متوقع من الكافيهات',dem_h:'مجمّع من استهلاك كافيهات حقيقي من غير ما نكشف هوية أي كافيه. الكمية دي تقدير لتغطية 14 يوم.',cafes:'كافيهات',cd:'طلب يومي',dl:'أيام المخزون',o30:'طُلب (30 يوم)',rs:'زوّد المخزون',nod:'لا توجد بيانات استهلاك بعد',noo:'لا توجد طلبات بعد',nop:'أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة',demo_t:'دي بيانات للتجربة بس',demo_h:'لسه ما وصلش استهلاك حقيقي من الكافيهات، فبنوريك شكل الطلب المتوقع بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما توصل بيانات حقيقية.',demo_off:'اخفي التجريبي',win:'فترة التحليل (يوم)',top:'الأكثر طلبًا من الكافيهات',tr:'الاتجاه',lowcafes:'كافيهات منخفضة',k_lowcafes:'خامات قربت تخلص عند الكافيهات (مجموع المنتجات)',unit:'الوحدة',perday:'يوم'},
-en:{k_new:'New orders',k_rev:'Revenue (EGP)',k_pr:'Products',k_low:'Low stock',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',name:'Name',mg:'Margin',restock:'Add quantity',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',dem:'Expected cafe demand',dem_h:'Aggregated from real cafe usage without revealing any cafe. Quantities estimate 14 days of cover.',cafes:'Cafes',cd:'Daily demand',dl:'Days of stock',o30:'Ordered (30d)',rs:'Add stock',nod:'No cafe usage data yet',noo:'No orders yet',nop:'Add your first product',saved:'Saved',bad:'Check the values: price must not be below cost',demo_t:'Sample data only',demo_h:'No real cafe usage has arrived yet, so expected demand shows sample numbers. They are never saved and disappear once real data arrives.',demo_off:'Hide sample',win:'Based on last (days)',top:'Most demanded by cafes',tr:'Trend',lowcafes:'Low-stock cafes',k_lowcafes:'Materials running low at cafes (per product)',unit:'Unit',perday:'day'}};
-const t=k=>(D[L]&&D[L][k])||k;let orders=[],prods=[],dem=[];
-function render(){
-  const ob=$('ord');ob.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=7;tr.appendChild(td);ob.appendChild(tr)}
-  orders.forEach(o=>{const a=NEXT[o.status]?el('button','btn btn-primary sm','→ '+t(NEXT[o.status])):'';
-    if(a){a.type='button';a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);if(error)return toast(error.message,true);toast(t('saved'));load()}}
+const D={ar:{k_new:'طلبات جديدة',k_rev:'إيرادات محققة (ج.م)',k_pipe:'قيد التنفيذ (ج.م)',k_aov:'متوسط قيمة الطلب (ج.م)',k_pr:'المنتجات',k_low:'مخزون منخفض',k_cancel:'معدل الإلغاء',ords:'الطلبات الواردة',cafe:'الكافيه',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',prods:'منتجاتي',sku:'الكود',nar:'الاسم عربي',nen:'الاسم إنجليزي',stock:'المخزون',cost:'التكلفة',price:'السعر',add:'إضافة منتج',save:'حفظ التعديل',canceledit:'إلغاء التعديل',edit:'تعديل',name:'الاسم',mg:'الهامش',restock:'إضافة كمية',minstock:'حد التنبيه (مخزون أدنى)',vis:'الظهور',active:'ظاهر',inactive:'مخفي',hide:'إخفاء',show:'إظهار',search:'بحث',filter:'فلترة',sort:'ترتيب',all:'الكل',lowf:'مخزون منخفض',sort_name:'الاسم',sort_stock:'المخزون (الأقل أولًا)',sort_price:'السعر (الأعلى أولًا)',sort_margin:'الهامش (الأعلى أولًا)',csv_p:'تصدير المنتجات CSV',csv_o:'تصدير الطلبات CSV',details:'تفاصيل',print:'طباعة',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',cancel_q:'إلغاء الطلب ده؟ المخزون هيرجع تلقائيًا.',dem:'طلب متوقع من الكافيهات',dem_h:'مجمّع من استهلاك كافيهات حقيقي من غير ما نكشف هوية أي كافيه. الكمية دي تقدير لتغطية 14 يوم.',cafes:'كافيهات',cd:'طلب يومي',dl:'أيام المخزون',o30:'طُلب (30 يوم)',rs:'زوّد المخزون',nod:'لا توجد بيانات استهلاك بعد',noo:'لا توجد طلبات مطابقة',nop:'لا توجد منتجات مطابقة — أضف أول منتج',saved:'تم الحفظ',bad:'راجع البيانات: السعر يجب ألا يقل عن التكلفة',demo_t:'دي بيانات للتجربة بس',demo_h:'لسه ما وصلش استهلاك حقيقي من الكافيهات، فبنوريك شكل الطلب المتوقع بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما توصل بيانات حقيقية.',demo_off:'اخفي التجريبي',win:'فترة التحليل (يوم)',hz:'أفق التوقع (يوم)',fc:'توقع الطلب الكلي (كل المنتجات)',top:'الأكثر طلبًا من الكافيهات',tr:'الاتجاه',lowcafes:'كافيهات منخفضة',k_lowcafes:'خامات قربت تخلص عند الكافيهات (مجموع المنتجات)',unit:'الوحدة',perday:'يوم',alerts:'تنبيهات',noalerts:'مفيش تنبيهات دلوقتي',onb:'خطوات البداية',perf:'الأداء',sales14:'قيمة الطلبات يوميًا (14 يوم، من غير الملغي)',topv:'أفضل المنتجات بالقيمة (من بنود الطلبات المحملة)',qty:'الكمية',notop:'لسه مفيش بنود طلبات محملة',sample:'الأرقام محسوبة من أحدث {o} طلب و{i} بند طلب محملين لطلباتك انت بس (الفلترة بالحساب وRLS).',delnote:'الحذف النهائي للمنتجات ممنوع من قاعدة البيانات عشان ما يمسحش تاريخ الوصفات والاستهلاك؛ استخدم «إخفاء» بدل الحذف.',delnote_local:'الحذف النهائي ممنوع من قاعدة البيانات. الإخفاء الكامل من الكتالوج محتاج تطبيق تحديث schema (عمود is_active) بموافقة الإدارة؛ لحد ما يتطبق، «إخفاء» بيصفّر المخزون (فبيختفي من الكتالوج) وبيفتكر الكمية عشان يرجعها عند الإظهار، وحد التنبيه بيتحفظ على الجهاز ده بس.',hide_q:'إخفاء المنتج؟ هيختفي من كتالوج الكافيهات ومش هيتطلب، وتقدر تظهره تاني.',hide_local_q:'إخفاء المنتج بتصفير مخزونه مؤقتًا؟ الكمية الحالية هتتحفظ على الجهاز ده وترجع عند الإظهار.',a_new:'{n} طلب جديد مستني التجهيز',a_low:'مخزون منخفض: {x}',a_days:'{x}: المخزون يكفي {d} يوم بس',a_cafes:'{x}: {n} كافيه قرب يخلص عنده',a_notif:'{n} إشعار غير مقروء',markread:'تعليم الكل كمقروء',n_new:'طلب جديد PO-{c}',n_status:'طلب PO-{c} بقى: {s}',fc_total:'إجمالي متوقع ({h} يوم)',fc_daily:'متوسط يومي متوقع',fc_range:'النطاق المتوقع',fc_model:'النموذج',fc_conf:'الثقة',fc_mape:'متوسط الخطأ %',fc_risk:'خطر نفاد المخزون',fc_anom:'أيام شاذة في السلسلة',fc_basic:'تقدير بسيط (متوسط يومي)',src_real:'المصدر: كميات بنود طلباتك الحقيقية يوميًا آخر 30 يوم (من غير الملغي).',src_est:'المصدر: تقدير مشتق من متوسط الطلب اليومي المجمع من استهلاك الكافيهات واتجاهه — لسه مفيش سلسلة يومية حقيقية كفاية من الطلبات، فاعتبره مؤشر اتجاه مش رقم دقيق.',src_demo:'المصدر: بيانات تجريبية للعرض بس، مش طلب حقيقي.',src_none:'لسه مفيش بيانات كفاية للتوقع.',plan_t:'خطة Kargo',plan_m:'جنيه/شهر',plan_note:'الاشتراك بيتدبر من الإدارة؛ مفيش دفع إلكتروني من الصفحة دي.',ob1:'أضف أول منتج',ob2:'خلي عندك مخزون ظاهر للكافيهات',ob3:'حدد حد تنبيه للمخزون',ob4:'استقبل أول طلب',ob5:'حرّك طلب لمرحلة التجهيز أو بعدها',ob6:'مفيش منتج تحت حد التنبيه',ob7:'بيانات استهلاك حقيقية وصلت من الكافيهات',order:'طلب',total:'الإجمالي'},
+en:{k_new:'New orders',k_rev:'Realised revenue (EGP)',k_pipe:'In pipeline (EGP)',k_aov:'Avg order value (EGP)',k_pr:'Products',k_low:'Low stock',k_cancel:'Cancellation rate',ords:'Incoming orders',cafe:'Cafe',items:'Items',val:'Value',st:'Status',dt:'Date',prods:'My products',sku:'SKU',nar:'Name (Arabic)',nen:'Name (English)',stock:'Stock',cost:'Cost',price:'Price',add:'Add product',save:'Save changes',canceledit:'Cancel edit',edit:'Edit',name:'Name',mg:'Margin',restock:'Add quantity',minstock:'Alert threshold (min stock)',vis:'Visibility',active:'Visible',inactive:'Hidden',hide:'Hide',show:'Show',search:'Search',filter:'Filter',sort:'Sort',all:'All',lowf:'Low stock',sort_name:'Name',sort_stock:'Stock (lowest first)',sort_price:'Price (highest first)',sort_margin:'Margin (highest first)',csv_p:'Export products CSV',csv_o:'Export orders CSV',details:'Details',print:'Print',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',cancel_q:'Cancel this order? Stock returns automatically.',dem:'Expected cafe demand',dem_h:'Aggregated from real cafe usage without revealing any cafe. Quantities estimate 14 days of cover.',cafes:'Cafes',cd:'Daily demand',dl:'Days of stock',o30:'Ordered (30d)',rs:'Add stock',nod:'No cafe usage data yet',noo:'No matching orders',nop:'No matching products — add your first',saved:'Saved',bad:'Check the values: price must not be below cost',demo_t:'Sample data only',demo_h:'No real cafe usage has arrived yet, so expected demand shows sample numbers. They are never saved and disappear once real data arrives.',demo_off:'Hide sample',win:'Based on last (days)',hz:'Forecast horizon (days)',fc:'Total demand forecast (all products)',top:'Most demanded by cafes',tr:'Trend',lowcafes:'Low-stock cafes',k_lowcafes:'Materials running low at cafes (per product)',unit:'Unit',perday:'day',alerts:'Alerts',noalerts:'No alerts right now',onb:'Getting started',perf:'Performance',sales14:'Order value per day (14 days, excl. cancelled)',topv:'Top products by value (loaded order lines)',qty:'Qty',notop:'No order lines loaded yet',sample:'Figures use your latest {o} loaded orders and {i} order lines, scoped to your account only (explicit filter + RLS).',delnote:'Hard product deletion is blocked in the database so recipe/consumption history is never erased; use Hide instead.',delnote_local:'Hard deletion is blocked in the database. Full catalog hiding needs the schema update (is_active column) approved by admin; until then Hide zeroes stock (removing it from the catalog) and remembers the quantity to restore on Show, and alert thresholds are kept on this device only.',hide_q:'Hide this product? Cafes will not see or order it; you can show it again.',hide_local_q:'Hide by temporarily zeroing stock? The current quantity is remembered on this device and restored on Show.',a_new:'{n} new order(s) waiting',a_low:'Low stock: {x}',a_days:'{x}: only {d} days of stock left',a_cafes:'{x}: {n} cafe(s) running low',a_notif:'{n} unread notification(s)',markread:'Mark all read',n_new:'New order PO-{c}',n_status:'Order PO-{c} is now: {s}',fc_total:'Forecast total ({h} days)',fc_daily:'Forecast daily average',fc_range:'Forecast range',fc_model:'Model',fc_conf:'Confidence',fc_mape:'Mean error %',fc_risk:'Stock-out risk',fc_anom:'Anomalous days in series',fc_basic:'Simple estimate (daily average)',src_real:'Source: daily quantities from your real order lines over the last 30 days (excl. cancelled).',src_est:'Source: estimate derived from aggregated average daily cafe demand and its trend — not enough real daily order history yet, so treat it as a directional signal, not a precise figure.',src_demo:'Source: sample data for display only, not real demand.',src_none:'Not enough data to forecast yet.',plan_t:'Kargo plan',plan_m:'EGP/month',plan_note:'Subscriptions are managed by admin; there is no online payment on this page.',ob1:'Add your first product',ob2:'Have visible stock for cafes',ob3:'Set a low-stock alert threshold',ob4:'Receive your first order',ob5:'Move an order to Preparing or beyond',ob6:'No product below its alert threshold',ob7:'Real cafe usage data has arrived',order:'Order',total:'Total'}};
+const t=k=>(D[L]&&D[L][k])||k;
+const fmt=(k,m)=>{let s=t(k);Object.entries(m||{}).forEach(([a,b])=>s=s.replace('{'+a+'}',b));return s};
+const pname=p=>L==='ar'?p.name_ar:p.name_en;
+let orders=[],prods=[],dem=[],lines=[],notifs=null,ME=null,editing=null,detailId=null;
+let cols={min_stock:false,is_active:false}; // set by probe; UI works before schema update
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const minOf=p=>p.min_stock!=null?Number(p.min_stock):(lsGet('kargo_min_stock',{})[p.id]??10);
+const isActive=p=>cols.is_active?p.is_active!==false:!(p.id in lsGet('kargo_hidden_stock',{}));
+const isLow=p=>Number(p.stock)<=minOf(p);
+
+// Shared ui.js helpers when present (kargoCsv/kargoPrint/kargoNotify/KARGO_PLAN),
+// with local fallbacks so this page never depends on load order or rollout.
+function csvOut(name,rows){
+  if(typeof window.kargoCsv==='function'){try{window.kargoCsv(name,rows);return}catch(e){}}
+  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const text='﻿'+rows.map(r=>r.map(esc).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function printOut(title,ls){
+  if(typeof window.kargoPrint==='function'){try{window.kargoPrint(title,ls);return}catch(e){}}
+  const w=window.open('','_blank');if(!w)return toast(title,true);
+  w.document.title=title;const h=w.document.createElement('h2');h.textContent=title;w.document.body.appendChild(h);
+  ls.forEach(s=>{const p=w.document.createElement('p');p.textContent=s;w.document.body.appendChild(p)});
+  w.document.body.style.fontFamily='sans-serif';w.focus();w.print()}
+function notifyOut(items){
+  if(typeof window.kargoNotify==='function'){try{window.kargoNotify(items)}catch(e){}}}
+function planInfo(){
+  const P=window.KARGO_PLAN||{};
+  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??1000;
+  const name=(L==='ar'?(P.name_ar||P.name):(P.name_en||P.name))||'Kargo Pro';
+  let feats=(L==='ar'?(P.features_ar||P.features):(P.features_en||P.features))||[];
+  if(typeof feats==='string')feats=feats.split('\n').filter(Boolean);
+  return {name,price,feats}}
+
+function demandRows(){
+  const real=dem.some(d=>Number(d.cafe_daily)>0);
+  const demo=!real&&window.KARGO_DEMO&&KARGO_DEMO.demoOn();
+  return {rows:real?dem:(demo?KARGO_DEMO.merchantDemand:dem),real,demo}}
+
+function buildAlerts(){
+  const {rows}=demandRows(),out=[];
+  const nw=orders.filter(o=>o.status==='New').length;
+  if(nw)out.push({level:'warn',title:t('alerts'),text:fmt('a_new',{n:nw})});
+  prods.filter(isLow).slice(0,5).forEach(p=>out.push({level:'bad',title:t('k_low'),text:fmt('a_low',{x:pname(p)+' ('+p.stock+'/'+minOf(p)+')'})}));
+  rows.filter(d=>d.days_left!=null&&Number(d.days_left)<3).slice(0,5)
+    .forEach(d=>out.push({level:'bad',title:t('dl'),text:fmt('a_days',{x:pname(d),d:d.days_left})}));
+  rows.filter(d=>Number(d.low_stock_cafes)>0).slice(0,5)
+    .forEach(d=>out.push({level:'warn',title:t('lowcafes'),text:fmt('a_cafes',{x:pname(d),n:d.low_stock_cafes})}));
+  const unread=(notifs||[]).filter(n=>!n.read_at);
+  unread.slice(0,5).forEach(n=>out.push({level:'info',title:t('alerts'),
+    text:n.kind==='new_order'?fmt('n_new',{c:(n.meta||{}).code_no??''})
+      :fmt('n_status',{c:(n.meta||{}).code_no??'',s:t((n.meta||{}).status||'')})}));
+  return out}
+
+function renderAlerts(){
+  const box=$('alerts');box.replaceChildren();
+  const alerts=buildAlerts();
+  if(!alerts.length)box.appendChild(el('span','hint',t('noalerts')));
+  alerts.forEach(a=>{const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','pill '+(a.level==='bad'?'bad':a.level==='warn'?'warn':'ok'),a.title),document.createTextNode(' '+a.text));box.appendChild(d)});
+  if(notifs&&(notifs||[]).some(n=>!n.read_at)){
+    const b=el('button','btn sm',t('markread'));b.type='button';b.style.marginTop='8px';
+    b.onclick=async()=>{const{error}=await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+      if(error)return toast(error.message,true);toast(t('saved'));load()};
+    box.appendChild(b)}}
+
+function renderOnboarding(){
+  const {real}=demandRows();
+  const steps=[[prods.length>0,'ob1'],[prods.some(p=>Number(p.stock)>0&&isActive(p)),'ob2'],
+    [cols.min_stock?prods.some(p=>p.min_stock!=null):Object.keys(lsGet('kargo_min_stock',{})).length>0,'ob3'],
+    [orders.length>0,'ob4'],[orders.some(o=>o.status!=='New'),'ob5'],
+    [prods.length>0&&!prods.some(isLow),'ob6'],[real,'ob7']];
+  const done=steps.filter(s=>s[0]).length;
+  $('onbpct').textContent=done+'/'+steps.length;
+  const box=$('onb');box.replaceChildren();
+  steps.forEach(([ok,k])=>{const d=el('div');d.style.margin='4px 0';
+    d.append(el('span','pill '+(ok?'ok':'warn'),ok?'✓':'…'),document.createTextNode(' '+t(k)));box.appendChild(d)})}
+
+function orderLinesText(o){
+  const ls=lines.filter(x=>x.order_id===o.id);
+  if(!ls.length)return [o.items];
+  return ls.map(x=>{const p=x.products||prods.find(q=>q.id===x.product_id)||{};
+    return (pname(p)||'?')+' × '+x.qty+' @ '+egp(x.unit_price)+' = '+egp(x.qty*x.unit_price)})}
+function showDetail(o){
+  detailId=o.id;const box=$('odetail');box.replaceChildren();box.style.display='block';
+  box.appendChild(el('b','',t('order')+' PO-'+o.code_no+' · '+o.client_name));
+  orderLinesText(o).forEach(s=>{const p=el('div','',s);p.style.margin='4px 0';box.appendChild(p)});
+  const meta=el('div','hint',t('total')+': '+egp(o.value)+' · '+t(o.status)+' · '+
+    new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB'));box.appendChild(meta);
+  const b=el('button','btn sm',t('print'));b.type='button';
+  b.onclick=()=>printOut(t('order')+' PO-'+o.code_no,
+    [o.client_name,...orderLinesText(o),t('total')+': '+egp(o.value),t('st')+': '+t(o.status),
+     new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')]);
+  box.appendChild(b)}
+
+function renderOrders(){
+  const q=$('oq').value.trim().toLowerCase(),st=$('ost').value;
+  const sum=$('osum');sum.replaceChildren();
+  ['New','Preparing','Shipped','Delivered','Cancelled'].forEach(s=>{
+    const g=orders.filter(o=>o.status===s);
+    sum.appendChild(el('span','chip',t(s)+': '+g.length+' · '+egp(g.reduce((a,o)=>a+Number(o.value),0))))});
+  const list=orders.filter(o=>(!st||o.status===st)&&
+    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||(o.items||'').toLowerCase().includes(q)));
+  const ob=$('ord');ob.replaceChildren();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=9;tr.appendChild(td);ob.appendChild(tr)}
+  list.forEach(o=>{
+    const det=el('button','btn sm',t('details'));det.type='button';det.onclick=()=>showDetail(o);
+    let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
+      a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
+        if(error)return toast(error.message,true);toast(t('saved'));load()}}
     let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
-      x.onclick=async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});if(error)return toast(error.message,true);toast(t('saved'));load()}}
-    row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),a,x])});
-  const pb=$('prod');pb.replaceChildren();if(!prods.length){const tr=el('tr'),td=el('td','empty',t('nop'));td.colSpan=7;tr.appendChild(td);pb.appendChild(tr)}
-  prods.forEach(p=>{const i=el('input');i.type='number';i.min=1;i.value=10;i.style.width='80px';const b=el('button','btn sm','+');b.type='button';
-    b.onclick=async()=>{const{error}=await sb.rpc('add_stock',{p_product:p.id,p_qty:parseInt(i.value,10)||0});if(error)return toast(error.message,true);toast(t('saved'));load()};
-    const w=el('div','q');w.append(i,b);
-    row(pb,[p.sku,(L==='ar'?p.name_ar:p.name_en)+(p.unit?' ('+p.unit+')':''),p.stock,egp(p.cost),egp(p.price),egp(p.price-p.cost),w])});
-  const realDem=dem.some(d=>Number(d.cafe_daily)>0),demo=!realDem&&KARGO_DEMO.demoOn(),rows=realDem?dem:(demo?KARGO_DEMO.merchantDemand:dem);
+      x.onclick=async()=>{if(!confirm(fmt('cancel_q',{})+' PO-'+o.code_no))return;
+        const{error}=await sb.rpc('cancel_order',{p_order:o.id});
+        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+    row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
+      new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
+      el('span','pill '+o.status,t(o.status)),det,a,x])});
+  const cur=orders.find(o=>o.id===detailId);if(cur)showDetail(cur);else $('odetail').style.display='none'}
+
+function forecast(){
+  const hz=+$('hz').value||14,{rows,real,demo}=demandRows();
+  const box=$('fc');box.replaceChildren();
+  // Real daily series from order lines (last 30 days, excl. cancelled).
+  const byDay={},dates=[];
+  for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);dates.push(d);byDay[d]=0}
+  const cancelled=new Set(orders.filter(o=>o.status==='Cancelled').map(o=>o.id));
+  lines.forEach(x=>{const d=(x.created_at||'').slice(0,10);
+    if(d in byDay&&!cancelled.has(x.order_id))byDay[d]+=Number(x.qty)});
+  let series=dates.map(d=>byDay[d]),src='src_real';
+  if(series.filter(v=>v>0).length<7){
+    const daily=rows.reduce((a,d)=>a+Number(d.cafe_daily||0),0);
+    if(daily>0){
+      const trend=rows.reduce((a,d)=>a+Number(d.cafe_daily||0)*Number(d.trend_pct||0),0)/daily;
+      series=Array.from({length:14},(_,i)=>+(daily*Math.pow(1+trend/100,(i-13)/14)).toFixed(2));
+      src=demo?'src_demo':'src_est';
+    }else{
+      const o30=rows.reduce((a,d)=>a+Number(d.ordered_30d||0),0);
+      series=o30>0?Array(14).fill(+(o30/30).toFixed(2)):[];
+      src=demo?'src_demo':'src_est';
+    }}
+  $('fcsrc').textContent=series.length?t(src):t('src_none');
+  if(!series.length){box.appendChild(el('span','hint',t('src_none')));return}
+  const onHand=prods.reduce((a,p)=>a+Number(p.stock||0),0);
+  let r=null;
+  const F=window.KargoForecast;
+  if(F){try{
+    if(typeof F.analyzeSeries==='function')r=F.analyzeSeries(series,{dates:dates.slice(-series.length),onHand,leadDays:2,horizon:hz});
+    if((!r||r.total==null)&&typeof F.forecastSeries==='function'){
+      const f=F.forecastSeries(series,{horizon:hz,dates:dates.slice(-series.length)});
+      r=Object.assign({},f,r||{},{total:(r&&r.total)??f.total,daily:(r&&r.daily)??f.daily,
+        lower:(r&&r.lower)??f.lower,upper:(r&&r.upper)??f.upper,model:(r&&r.model)||f.model,
+        modelLabel:(r&&r.modelLabel)||f.modelLabel})}
+  }catch(e){r=null}}
+  const avg=series.reduce((a,v)=>a+v,0)/series.length;
+  const num=v=>v==null||!isFinite(Number(v))?null:Number(v);
+  const dailyArr=Array.isArray(r&&r.daily)?r.daily.map(v=>num(v&&typeof v==='object'?(v.value??v.qty??v.forecast):v)).filter(v=>v!=null):null;
+  const total=num(r&&r.total)??(dailyArr?dailyArr.slice(0,hz).reduce((a,v)=>a+v,0):avg*hz);
+  const perDay=dailyArr&&dailyArr.length?dailyArr.slice(0,hz).reduce((a,v)=>a+v,0)/Math.min(hz,dailyArr.length):total/hz;
+  const chips=[[fmt('fc_total',{h:hz}),egp(Math.round(total))],[t('fc_daily'),egp(+perDay.toFixed(1))]];
+  const band=v=>Array.isArray(v)?v.slice(0,hz).reduce((a,x)=>a+(num(x)||0),0):num(v);
+  const lo=band(r&&r.lower),hi=band(r&&r.upper);
+  if(lo!=null&&hi!=null)chips.push([t('fc_range'),egp(Math.round(lo))+' – '+egp(Math.round(hi))]);
+  const ml=r&&r.modelLabel;
+  chips.push([t('fc_model'),(ml&&typeof ml==='object'?(ml[L]||ml.en):ml)||(r&&r.model)||t('fc_basic')]);
+  if(r&&r.confidence!=null)chips.push([t('fc_conf'),
+    ({low:L==='ar'?'منخفضة':'low',medium:L==='ar'?'متوسطة':'medium',high:L==='ar'?'عالية':'high'})[r.confidence]||String(r.confidence)]);
+  if(r&&num(r.mape)!=null)chips.push([t('fc_mape'),(+r.mape).toFixed(1)]);
+  if(r&&num(r.stockoutRisk)!=null)chips.push([t('fc_risk'),Math.round(r.stockoutRisk*100)+'%']);
+  if(r&&Array.isArray(r.anomalies)&&r.anomalies.length)chips.push([t('fc_anom'),String(r.anomalies.length)]);
+  chips.forEach(([k,v])=>box.appendChild(el('span','chip',k+': '+v)))}
+
+function renderDemand(){
+  const {rows,demo}=demandRows();
   $('demobar').style.display=demo?'block':'none';
-  const db=$('dem');db.replaceChildren();if(!rows.length){const tr=el('tr'),td=el('td','empty',t('nod'));td.colSpan=9;tr.appendChild(td);db.appendChild(tr)}
+  const db=$('dem');db.replaceChildren();
+  if(!rows.length){const tr=el('tr'),td=el('td','empty',t('nod'));td.colSpan=9;tr.appendChild(td);db.appendChild(tr)}
   rows.forEach(d=>{const tr=d.trend_pct==null?'—':el('span',d.trend_pct>=0?'up':'down',(d.trend_pct>=0?'▲ ':'▼ ')+Math.abs(d.trend_pct)+'%');
-    row(db,[(L==='ar'?d.name_ar:d.name_en)+(d.unit?' ('+d.unit+')':''),d.stock,d.cafes,d.cafe_daily,el('span','pill '+cover(d.days_left),d.days_left==null?'—':d.days_left+'d'),d.ordered_30d,tr,d.low_stock_cafes?el('span','pill bad',d.low_stock_cafes):'0',d.restock_qty?el('b','up','+'+d.restock_qty):'—'])});
+    row(db,[pname(d)+(d.unit?' ('+d.unit+')':''),d.stock,d.cafes,d.cafe_daily,
+      el('span','pill '+cover(d.days_left),d.days_left==null?'—':d.days_left+'d'),d.ordered_30d,tr,
+      d.low_stock_cafes?el('span','pill bad',d.low_stock_cafes):'0',
+      d.restock_qty?el('b','up','+'+d.restock_qty):'—'])});
   const topEl=$('top');topEl.replaceChildren();
   rows.slice().sort((a,b)=>Number(b.cafe_daily||0)-Number(a.cafe_daily||0)).slice(0,5)
-    .forEach(d=>topEl.appendChild(el('span','chip',(L==='ar'?d.name_ar:d.name_en)+' · '+d.cafe_daily+'/'+t('perday')+' · '+d.cafes+' '+t('cafes'))));
+    .forEach(d=>topEl.appendChild(el('span','chip',pname(d)+' · '+d.cafe_daily+'/'+t('perday')+' · '+d.cafes+' '+t('cafes'))));
   if(!rows.length)topEl.appendChild(el('span','hint',t('nod')));
   $('k5').textContent=rows.reduce((a,d)=>a+Number(d.low_stock_cafes||0),0);
-  const tp=rows.filter(d=>d.days_left!=null).slice(0,8);chart('ch','bar',tp.map(d=>L==='ar'?d.name_ar:d.name_en),tp.map(d=>d.days_left),t('dl'),'blue');
+  const tp=rows.filter(d=>d.days_left!=null).slice(0,8);
+  chart('ch','bar',tp.map(d=>pname(d)),tp.map(d=>d.days_left),t('dl'),'blue');
+  forecast()}
+
+function renderPerf(){
+  const days={},labels=[];
+  for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days[d]=0;labels.push(d.slice(5))}
+  orders.filter(o=>o.status!=='Cancelled').forEach(o=>{const d=(o.created_at||'').slice(0,10);
+    if(d in days)days[d]+=Number(o.value)});
+  chart('ch2','bar',labels,Object.values(days),t('val'),'accent');
+  const cancelled=new Set(orders.filter(o=>o.status==='Cancelled').map(o=>o.id));
+  const tot={};
+  lines.filter(x=>!cancelled.has(x.order_id)).forEach(x=>{
+    const p=x.products||prods.find(q=>q.id===x.product_id)||{};
+    const n=pname(p)||'?';tot[n]=tot[n]||{qty:0,val:0};
+    tot[n].qty+=Number(x.qty);tot[n].val+=Number(x.qty)*Number(x.unit_price)});
+  const tb=$('topp');tb.replaceChildren();
+  const top=Object.entries(tot).sort((a,b)=>b[1].val-a[1].val).slice(0,6);
+  if(!top.length){const tr=el('tr'),td=el('td','empty',t('notop'));td.colSpan=3;tr.appendChild(td);tb.appendChild(tr)}
+  top.forEach(([n,v])=>row(tb,[n,v.qty,egp(v.val)]))}
+
+function visibleProducts(){
+  const q=$('pq').value.trim().toLowerCase(),f=$('pf').value,s=$('psort').value;
+  let list=prods.filter(p=>(!q||p.sku.toLowerCase().includes(q)||p.name_ar.includes(q)||p.name_en.toLowerCase().includes(q))&&
+    (!f||(f==='active'&&isActive(p))||(f==='inactive'&&!isActive(p))||(f==='low'&&isLow(p))));
+  const by={name:(a,b)=>pname(a).localeCompare(pname(b)),stock:(a,b)=>a.stock-b.stock,
+    price:(a,b)=>b.price-a.price,margin:(a,b)=>(b.price-b.cost)-(a.price-a.cost)};
+  return list.sort(by[s]||by.name)}
+
+function renderProducts(){
+  $('delnote').textContent=t(cols.is_active?'delnote':'delnote_local');
+  const pb=$('prod');pb.replaceChildren();
+  const list=visibleProducts();
+  if(!list.length){const tr=el('tr'),td=el('td','empty',t('nop'));td.colSpan=11;tr.appendChild(td);pb.appendChild(tr)}
+  list.forEach(p=>{
+    const i=el('input');i.type='number';i.min=1;i.value=10;i.style.width='80px';
+    const b=el('button','btn sm','+');b.type='button';
+    b.onclick=async()=>{const{error}=await sb.rpc('add_stock',{p_product:p.id,p_qty:parseInt(i.value,10)||0});
+      if(error)return toast(error.message,true);toast(t('saved'));load()};
+    const w=el('div','q');w.append(i,b);
+    const ed=el('button','btn sm',t('edit'));ed.type='button';ed.onclick=()=>startEdit(p);
+    const act=isActive(p);
+    const tg=el('button','btn sm',t(act?'hide':'show'));tg.type='button';
+    tg.onclick=()=>toggleActive(p,act);
+    row(pb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
+      el('span','pill '+(isLow(p)?'bad':'ok'),String(p.stock)),minOf(p),
+      egp(p.cost),egp(p.price),egp(p.price-p.cost),
+      el('span','pill '+(act?'ok':'warn'),t(act?'active':'inactive')),w,ed,tg])})}
+
+async function toggleActive(p,act){
+  if(cols.is_active){
+    if(act&&!confirm(t('hide_q')))return;
+    const{error}=await sb.from('products').update({is_active:!act}).eq('id',p.id);
+    if(error)return toast(error.message,true);
+  }else{
+    // Pre-schema fallback: catalog only lists stock>0, so zeroing stock hides
+    // the product; remember the quantity locally to restore it on Show.
+    const hidden=lsGet('kargo_hidden_stock',{});
+    if(act){
+      if(!confirm(t('hide_local_q')))return;
+      hidden[p.id]=Number(p.stock);lsSet('kargo_hidden_stock',hidden);
+      const{error}=await sb.from('products').update({stock:0}).eq('id',p.id);
+      if(error){delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);return toast(error.message,true)}
+    }else{
+      const prev=hidden[p.id]??0;delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);
+      const{error}=await sb.from('products').update({stock:prev}).eq('id',p.id);
+      if(error)return toast(error.message,true);
+    }}
+  toast(t('saved'));load()}
+
+function startEdit(p){
+  editing=p.id;
+  $('sku').value=p.sku;$('sku').disabled=true;
+  $('nar').value=p.name_ar;$('nen').value=p.name_en;$('stock').value=p.stock;
+  $('cost').value=p.cost;$('price').value=p.price;$('unit').value=p.unit||'piece';
+  $('minstock').value=minOf(p);
+  $('add').textContent=t('save');$('canceledit').style.display='';
+  $('nar').focus();window.scrollTo({top:$('nar').getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'})}
+function endEdit(){
+  editing=null;$('sku').disabled=false;
+  ['sku','nar','nen','cost','price'].forEach(k=>$(k).value='');
+  $('stock').value=0;$('minstock').value=10;
+  $('add').textContent=t('add');$('canceledit').style.display='none'}
+
+function renderPlan(){
+  const P=planInfo(),box=$('plan');box.replaceChildren();
+  box.appendChild(el('b','',t('plan_t')+': '+P.name+' — '+egp(P.price)+' '+t('plan_m')));
+  if(P.feats.length){const d=el('div');d.style.marginTop='8px';
+    P.feats.forEach(f=>d.appendChild(el('span','chip',String(f))));box.appendChild(d)}
+  const n=el('p','hint',t('plan_note'));n.style.margin='8px 0 0';box.appendChild(n)}
+
+function render(){
+  $('add').textContent=t(editing?'save':'add');
+  renderOrders();renderDemand();renderPerf();renderProducts();renderAlerts();renderOnboarding();renderPlan();
+  const live=orders.filter(o=>o.status!=='Cancelled');
   $('k1').textContent=orders.filter(o=>o.status==='New').length;
   $('k2').textContent=egp(orders.filter(o=>o.status==='Delivered').reduce((a,o)=>a+Number(o.value),0));
-  $('k3').textContent=prods.length;$('k4').textContent=prods.filter(p=>p.stock<10).length}
+  $('k6').textContent=egp(orders.filter(o=>['New','Preparing','Shipped'].includes(o.status)).reduce((a,o)=>a+Number(o.value),0));
+  $('k7').textContent=live.length?egp(live.reduce((a,o)=>a+Number(o.value),0)/live.length):'0';
+  $('k3').textContent=prods.length;
+  $('k4').textContent=prods.filter(isLow).length;
+  $('k8').textContent=orders.length?Math.round(orders.filter(o=>o.status==='Cancelled').length/orders.length*100)+'%':'0%';
+  $('samplenote').textContent=fmt('sample',{o:orders.length,i:lines.length})}
+
 async function load(){
-  const[o,p,dm]=await Promise.allSettled([sb.from('orders').select('id,code_no,client_name,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit').order('created_at',{ascending:false}),sb.rpc('merchant_demand',{p_days:+$('win').value||14})]);
+  if(!ME){try{const{data}=await sb.auth.getSession();ME=data.session&&data.session.user.id}catch(e){}}
+  // Orders are scoped twice: RLS (orders_select: merchant_id = auth.uid())
+  // and this explicit merchant_id filter, so a merchant only sees own orders.
+  let oq=sb.from('orders').select('id,code_no,merchant_id,cafe_id,client_name,items,value,status,created_at')
+    .order('created_at',{ascending:false}).limit(200);
+  if(ME)oq=oq.eq('merchant_id',ME);
+  let pq=sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit,min_stock,is_active')
+    .order('created_at',{ascending:false});
+  if(ME)pq=pq.eq('merchant_id',ME);
+  const[o,p,dm,nt]=await Promise.allSettled([oq,pq,
+    sb.rpc('merchant_demand',{p_days:+$('win').value||14}),
+    sb.from('notifications').select('id,kind,meta,read_at,created_at').order('created_at',{ascending:false}).limit(20)]);
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
-  if(ok(o))orders=o.value.data;if(ok(p))prods=p.value.data;if(ok(dm))dem=dm.value.data;
-  const bad=[o,p,dm].find(r=>!ok(r));render();
+  if(ok(o))orders=o.value.data;
+  if(ok(p)){prods=p.value.data;cols={min_stock:true,is_active:true}}
+  else{ // min_stock/is_active not applied to live DB yet: degrade gracefully.
+    cols={min_stock:false,is_active:false};
+    let q2=sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit').order('created_at',{ascending:false});
+    if(ME)q2=q2.eq('merchant_id',ME);
+    const r2=await q2;if(!r2.error)prods=r2.data}
+  if(ok(dm))dem=dm.value.data;
+  notifs=ok(nt)?nt.value.data:null; // null = notifications table not applied yet
+  if(orders.length){
+    const r=await sb.from('order_items')
+      .select('order_id,product_id,qty,unit_price,created_at,products(name_ar,name_en,unit)')
+      .in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}).limit(2000);
+    if(!r.error)lines=r.data}
+  render();notifyOut(buildAlerts());
+  const bad=[o,dm].find(r=>!ok(r));
   if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
+
 $('add').onclick=async()=>{
-  const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),stock:Number($('stock').value),cost:parseFloat($('cost').value),price:parseFloat($('price').value),unit:$('unit').value};
-  if(!/^[A-Z0-9_-]{1,20}$/.test(r.sku)||!r.name_ar||!r.name_en||!Number.isInteger(r.stock)||r.stock<0||!isFinite(r.cost)||!isFinite(r.price)||r.cost<0||r.price<r.cost)return toast(t('bad'),true);
-  const{error}=await sb.from('products').insert(r);if(error)return toast(error.message,true);
-  ['sku','nar','nen','cost','price'].forEach(k=>$(k).value='');toast(t('saved'));load()};
-requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';$('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};$('win').onchange=()=>load();load()});
+  const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),
+    stock:Number($('stock').value),cost:parseFloat($('cost').value),price:parseFloat($('price').value),
+    unit:$('unit').value};
+  const minS=Number($('minstock').value);
+  if(!/^[A-Z0-9_-]{1,20}$/.test(r.sku)||!r.name_ar||!r.name_en||!Number.isInteger(r.stock)||r.stock<0||
+     !isFinite(r.cost)||!isFinite(r.price)||r.cost<0||r.price<r.cost||
+     !Number.isInteger(minS)||minS<0)return toast(t('bad'),true);
+  if(cols.min_stock)r.min_stock=minS;
+  let error,id=editing;
+  if(editing){const{sku,...patch}=r;({error}=await sb.from('products').update(patch).eq('id',editing))}
+  else{const res=await sb.from('products').insert(r).select('id').single();error=res.error;id=res.data&&res.data.id}
+  if(error)return toast(error.message,true);
+  if(!cols.min_stock&&id){const m=lsGet('kargo_min_stock',{});m[id]=minS;lsSet('kargo_min_stock',m)}
+  endEdit();toast(t('saved'));load()};
+$('canceledit').onclick=endEdit;
+$('pcsv').onclick=()=>csvOut('kargo-products.csv',
+  [['sku','name_ar','name_en','unit','stock','min_stock','cost','price','margin','active'],
+   ...visibleProducts().map(p=>[p.sku,p.name_ar,p.name_en,p.unit,p.stock,minOf(p),p.cost,p.price,
+     (p.price-p.cost).toFixed(2),isActive(p)?'yes':'no'])]);
+$('ocsv').onclick=()=>csvOut('kargo-orders.csv',
+  [['code','cafe','items','value_egp','status','created_at'],
+   ...orders.map(o=>['PO-'+o.code_no,o.client_name,o.items,o.value,o.status,o.created_at])]);
+['oq','pq'].forEach(id=>$(id).addEventListener('input',render));
+['ost','pf','psort','hz'].forEach(id=>$(id).addEventListener('change',render));
+requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';
+  $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
+  $('win').onchange=()=>load();load()});
 </script></body></html>

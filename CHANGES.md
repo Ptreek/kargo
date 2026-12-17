@@ -1,5 +1,49 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Complete platform: forecasting ML/DL, alerts, plans
+
+- **Forecasting engine (`forecast.js`, no libraries):** five honest models
+  per material — 7-day moving average, Holt exponential smoothing, linear
+  trend, weekday seasonality + trend, and a real MLP neural network
+  (8-12-1, lags + weekday features, z-score normalization, Adam training
+  in the browser, 3 fixed-seed networks averaged). A temporal backtest
+  (MAE/MAPE) picks the best model per series; results carry an ~80%
+  interval, confidence, anomaly detection (spike/drop vs same-weekday
+  median), stockout risk, and a reorder quantity. Under 10 days of data
+  it falls back to a plain average and says so. Demo data now spans
+  42 days x 5 materials with trend, weekend seasonality, and one clear
+  spike, so forecasting is visible immediately (still client-side only).
+- **Cafe:** "needs your decision" alerts + header bell, per-material
+  forecast table and chart wired into the suggested order with reasons,
+  catalog search/filter/sort, cart review modal before checkout, order
+  filter/search/details/print/CSV/reorder, inventory section with local
+  minimums and expiry dates, wider report exports, saved settings, and
+  an onboarding checklist.
+- **Supplier/distributor:** full product edit, hide/show, per-product
+  low-stock threshold, search/filter/sort, CSV; incoming orders with
+  search/filter, per-status totals, details, print, confirmed cancel;
+  expected-demand forecast with its data source labelled honestly;
+  performance KPIs and onboarding checklist. Order/product queries now
+  also filter by the signed-in merchant explicitly, on top of RLS.
+- **Admin:** period KPIs (GMV excluding cancelled, orders today/week,
+  active cafes/suppliers, average order value, cancellation rate),
+  7/30/90-day filter with explicit sample limits, search/filter for
+  orders/accounts/catalog, CSV exports, system health, operational
+  alerts, 14-day order forecast, and subscription plan management
+  (14-day trial + 1,000 EGP/month professional plan; no payment gateway).
+- **Landing/login:** pricing section and FAQ driven by the shared
+  `KARGO_PLAN` contract in `ui.js` (also `kargoCsv`, `kargoPrint`,
+  `kargoNotify`); login fixes for silent network errors, expired
+  confirm/recovery links, required business name, loading states,
+  show/hide password, and resend-confirmation.
+- **schema.sql additions only (not yet applied to the live database):**
+  `products.min_stock` / `products.is_active` (catalog excludes hidden
+  products; ordering a hidden product by id is rejected),
+  `subscription_plans` + `subscriptions`, and `notifications` written by
+  order triggers. All with narrow RLS. The UI degrades gracefully before
+  the migration is applied; applying it needs the owner's explicit go-ahead.
+- Tests: 17/17 Python, 11/11 forecast (`node tests/forecast.test.js`).
+
 ## 2026-12-17 — Kargo K logo
 
 - The wavy dark-blue K mark (from Youssef's logo image, cropped cleanly

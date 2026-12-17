@@ -7,10 +7,65 @@
 <script src="theme.js"></script><title>Kargo | لوحة الكافيه</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="app.css"></head>
+<link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="app.css">
+<style>
+/* Cafe page components (Nile Signal tokens only; can move to app.css later). */
+.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:14px}
+.toolbar label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+.alertlist{display:grid;gap:10px}
+.alertitem{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);background:var(--surface-2)}
+.alertitem i{margin-top:3px;color:var(--warn-text)}
+.alertitem.bad i{color:var(--danger-text)}
+.alertitem.ok i{color:var(--ok-text)}
+.alertitem b{display:block;font-size:14px}
+.alertitem span{color:var(--muted);font-size:13px;line-height:1.7}
+.alertitem .btn{margin-inline-start:auto;flex:none}
+.checklist{display:grid;gap:9px;margin-top:10px}
+.checkitem{display:flex;gap:10px;align-items:center;font-size:14px}
+.checkitem i{color:var(--muted)}
+.checkitem.done{color:var(--muted)}
+.checkitem.done i{color:var(--ok-text)}
+.checkitem a{margin-inline-start:auto;color:var(--accent-strong);font-weight:700;font-size:13px}
+.progress{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.modalwrap{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;
+  background:rgba(5,15,26,.45)}
+.modalwrap.open{display:grid}
+.modal{width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:var(--radius);
+  border:1px solid var(--glass-border);background:var(--glass-strong);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);padding:20px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.modal{background:var(--surface)}}
+.modal h3{font-size:17px;margin-bottom:6px}
+.modal .suphead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--border);font-weight:800}
+.modal .line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+.modal .line input{width:84px}
+.modal .grand{display:flex;justify-content:space-between;font-size:17px;font-weight:800;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.modal .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.rowbtns{display:flex;gap:6px;flex-wrap:wrap}
+.detailbox{white-space:normal;line-height:1.9;font-size:13.5px;color:var(--muted)}
+.detailbox b{color:var(--text)}
+.mini{font-size:12px;color:var(--muted)}
+.planline{margin-bottom:12px}
+details.panel summary{cursor:pointer;font-weight:800;list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+</style></head>
 <body><div id="shell"></div>
 <main>
- <div class="kpis"><div class="kpi"><small data-i="k_open">طلبات جارية</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_del">طلبات مستلمة</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_sp">إجمالي المشتريات (ج.م)</small><b id="k3">–</b></div></div>
+ <div class="planline" id="planline" style="display:none"><span class="pill ok" id="planpill"></span></div>
+ <div class="kpis"><div class="kpi"><small data-i="k_open">طلبات جارية</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_del">طلبات مستلمة</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_sp">إجمالي المشتريات (ج.م)</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_alert">محتاج قرارك</small><b id="k4">–</b></div></div>
+
+ <details class="panel" id="onboard" style="margin-top:16px">
+  <summary><i class="fa-solid fa-list-check"></i> <span data-i="ob_t">ابدأ صح: خطوات تجهيز الكافيه</span> <span class="mini" id="obprog"></span></summary>
+  <div class="progress"><i id="obbar" style="width:0%"></i></div>
+  <div class="checklist" id="oblist"></div>
+ </details>
+
+ <h2 class="head"><span><i class="fa-solid fa-bell"></i> <span data-i="alerts_t">محتاج قرارك</span></span><button class="btn sm" id="refresh" type="button" data-i="refresh">تحديث البيانات</button></h2>
+ <div class="panel"><div class="alertlist" id="alerts"></div></div>
+
  <h2 class="head"><span><i class="fa-solid fa-chart-line"></i> <span data-i="sug">طلب مقترح لليوم</span></span><button class="btn btn-primary sm" id="addall" type="button" data-i="addall">ضيف المقترح للطلب</button></h2>
  <p class="hint" data-i="sug_h">محسوب من مبيعات الكاشير ووصفات المنيو ومخزونك الحالي. راجع الكميات قبل الإرسال — الكمية المقترحة = متوسط يومي × (أيام التغطية + مهلة التوريد) × (1 + أمان٪) − المتوفر.</p>
  <div class="panel form" style="margin-bottom:14px">
@@ -22,20 +77,49 @@
  </div>
  <div class="panel" id="demobar" style="display:none;margin-bottom:14px"><b data-i="demo_t">دي بيانات للتجربة بس</b> <span class="hint" data-i="demo_h">لسه ما وصلناش استهلاك حقيقي من الكاشير، فبنوريك شكل اللوحة بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما الربط يشتغل.</span>
  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary sm" id="demooff" type="button" data-i="demo_off">اخفي التجريبي</button><a class="btn sm" href="#syncsetup" data-i="demo_setup">اربط الكاشير</a></div></div>
- <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر لديك</th><th data-i="avg">متوسط/يوم</th><th data-i="tr">الاتجاه</th><th data-i="dc">أيام التغطية</th><th data-i="sg">المقترح</th><th data-i="why">سبب الاقتراح</th><th></th></tr></thead><tbody id="ins"></tbody></table></div>
+ <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="sup">المورد</th><th data-i="oh">المتوفر لديك</th><th data-i="avg">متوسط/يوم</th><th data-i="tr">الاتجاه</th><th data-i="dc">أيام التغطية</th><th data-i="sg">المقترح</th><th data-i="why">سبب الاقتراح</th><th></th></tr></thead><tbody id="ins"><tr><td class="empty" colspan="9" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
  <div class="panel"><b data-i="cov_t">أيام التغطية لكل خامة</b><div class="chartbox"><canvas id="ch"></canvas></div></div></div>
- <h2 class="head"><span><i class="fa-solid fa-file-lines"></i> <span data-i="rep">تقارير الاستهلاك</span></span><button class="btn sm" id="dlrep" type="button" data-i="dlrep">تصدير CSV</button></h2>
+
+ <h2 class="head"><span><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i="fc_t">التنبؤ الذكي بالاستهلاك</span></span><button class="btn sm" id="dlfc" type="button" data-i="fc_csv">تصدير التنبؤ CSV</button></h2>
+ <p class="hint" data-i="fc_h">بنقارن كذا نموذج تنبؤ على استهلاكك اليومي ونختار الأدق في اختبار رجعي (backtest)، وبنعرض اسمه وخطأه بصراحة. التنبؤ تقدير يساعدك تقرر، مش وعد.</p>
+ <div class="panel form" style="margin-bottom:14px">
+  <label><span data-i="fc_pick">اعرض شارت خامة</span><select id="fcsel"></select></label>
+ </div>
+ <div class="cols two"><div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="fc_model">النموذج المختار</th><th data-i="fc_7">تنبؤ 7 أيام</th><th data-i="fc_band">فترة الثقة</th><th data-i="fc_err">خطأ الاختبار</th><th data-i="fc_risk">مخاطرة النفاد</th><th data-i="sg">المقترح</th><th></th></tr></thead><tbody id="fc"><tr><td class="empty" colspan="8" data-i="loading">جارٍ التحميل…</td></tr></tbody></table>
+ <p class="hint" id="fcnote" style="margin-top:10px"></p></div>
+ <div class="panel"><b data-i="fc_chart">الاستهلاك الفعلي والتنبؤ</b><div class="chartbox"><canvas id="chf"></canvas></div><p class="mini" id="fcmeta" style="margin-top:8px"></p></div></div>
+
+ <h2 class="head"><span><i class="fa-solid fa-file-lines"></i> <span data-i="rep">تقارير الاستهلاك</span></span><span class="rowbtns"><button class="btn sm" id="dlrep" type="button" data-i="dlrep">تصدير الاستهلاك CSV</button><button class="btn sm" id="dlall" type="button" data-i="dlall">تصدير شامل CSV</button></span></h2>
  <div class="kpis" id="repkpis" style="margin-bottom:14px"></div>
  <div class="cols two"><div class="panel tw"><b data-i="rep_top">الأكثر استهلاكًا وتنبيهات المخزون</b><table><thead><tr><th data-i="mat">الخامة</th><th data-i="tot">إجمالي الفترة</th><th data-i="avg">متوسط/يوم</th><th data-i="dc">أيام التغطية</th><th data-i="st2">الحالة</th></tr></thead><tbody id="rep"></tbody></table></div>
  <div class="panel"><b data-i="rep_daily">الاستهلاك اليومي (كل الخامات)</b><div class="chartbox"><canvas id="ch2"></canvas></div></div></div>
- <h2><i class="fa-solid fa-store"></i><span data-i="cat">كتالوج الموردين</span></h2>
- <div class="pgrid" id="cat"></div>
- <div class="cart" id="cart" style="display:none"><div><b id="cn"></b> <span id="ct" style="color:var(--accent);font-weight:800"></span></div><button class="btn btn-primary" id="buy" type="button" data-i="order">راجع الطلب وابعت</button></div>
- <h2><i class="fa-solid fa-mug-hot"></i><span data-i="rec">المنيو والوصفات</span></h2>
+ <div class="panel" style="margin-top:14px"><b data-i="purch_t">ملخص المشتريات في الفترة</b><div class="kpis" id="purch" style="margin-top:12px"></div></div>
+
+ <h2 id="catalog"><i class="fa-solid fa-store"></i><span data-i="cat">كتالوج الموردين</span></h2>
+ <div class="panel toolbar">
+  <label><span data-i="search">بحث</span><input id="catq" type="search" data-ph="cat_ph" placeholder="ابحث عن خامة أو مورد…"></label>
+  <label><span data-i="sup">المورد</span><select id="catsup"></select></label>
+  <label><span data-i="sort">ترتيب</span><select id="catsort">
+   <option value="name" data-i="sort_name">الاسم</option>
+   <option value="price_asc" data-i="sort_pa">السعر: من الأقل</option>
+   <option value="price_desc" data-i="sort_pd">السعر: من الأعلى</option>
+   <option value="stock_desc" data-i="sort_sd">مخزون المورد: الأعلى</option>
+   <option value="stock_asc" data-i="sort_sa">مخزون المورد: الأقل</option>
+  </select></label>
+ </div>
+ <div class="pgrid" id="cat"><div class="empty" data-i="loading">جارٍ التحميل…</div></div>
+ <div class="cart" id="cart" style="display:none"><div><b id="cn"></b> <span id="ct" style="color:var(--accent);font-weight:800"></span></div><span class="rowbtns"><button class="btn sm" id="clearcart" type="button" data-i="clearcart">فضّي السلة</button><button class="btn btn-primary" id="reviewbtn" type="button" data-i="order">راجع الطلب وابعت</button></span></div>
+
+ <h2 id="inventory"><i class="fa-solid fa-boxes-stacked"></i><span data-i="inv_t">المخزون وحدود التنبيه</span></h2>
+ <p class="hint" data-i="inv_h">عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.</p>
+ <div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="oh">المتوفر لديك</th><th data-i="dc">أيام التغطية</th><th data-i="minlvl">الحد الأدنى (محلي)</th><th data-i="expiry">تاريخ الانتهاء (محلي)</th><th data-i="st2">الحالة</th></tr></thead><tbody id="inv"><tr><td class="empty" colspan="6" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
+
+ <h2 id="recipesec"><i class="fa-solid fa-mug-hot"></i><span data-i="rec">المنيو والوصفات</span></h2>
  <p class="hint" data-i="rec_h">عرّف كل مشروب بيستهلك إيه، وهنحسب الاستهلاك من مبيعات الكاشير تلقائيًا.</p>
  <div class="cols two"><div class="panel"><div class="form"><label><span data-i="mi">اسم الصنف (نفس اسمه في الكاشير)</span><input id="mn" maxlength="80"></label><button class="btn btn-primary" id="addm" type="button" data-i="addm">ضيف صنف من المنيو</button></div>
  <div class="form" style="margin-top:12px"><label><span data-i="mi2">الصنف</span><select id="ms"></select></label><label><span data-i="mat">الخامة</span><select id="ps"></select></label><label><span data-i="qty">الكمية لكل وحدة</span><input id="rq" type="number" min="0.001" max="100000" step="0.001"></label><label><span data-i="unit">الوحدة</span><select id="ru"><option value="kg">kg</option><option value="liter">liter</option><option value="piece">piece</option><option value="box">box</option><option value="pack">pack</option></select></label><button class="btn" id="addr" type="button" data-i="addr">ضيف مكوّن</button></div></div>
  <div class="panel" id="recipes"></div></div>
+
  <h2 id="syncsetup"><i class="fa-solid fa-plug"></i><span data-i="sync_t">ربط الكاشير (kargo sync)</span></h2>
  <p class="hint" data-i="sync_h">اربط مبيعات الكاشير عشان الاستهلاك والاقتراحات يبقوا حقيقيين. املأ البيانات دي هنا، نزّل ملف الإعدادات وملف مبيعات تجريبي، وشغّل cashier_sync.py على جهاز الكاشير.</p>
  <div class="panel">
@@ -62,122 +146,667 @@
   <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);margin-top:10px"><span data-i="sync_preview">معاينة ملف مبيعات CSV قبل الربط (مش بيترفع ولا بيتحفظ)</span><input id="csvfile" type="file" accept=".csv"></label>
   <div class="hint" id="csvout" style="margin-top:8px"></div>
  </div>
- <h2><i class="fa-solid fa-truck-fast"></i><span data-i="mine">طلباتي</span></h2>
- <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
-</main><div id="toast" role="status"></div>
+
+ <h2 class="head" id="ordersec"><span><i class="fa-solid fa-truck-fast"></i> <span data-i="mine">طلباتي</span></span><button class="btn sm" id="dlord" type="button" data-i="dlord">تصدير الطلبات CSV</button></h2>
+ <div class="panel toolbar">
+  <label><span data-i="search">بحث</span><input id="ordq" type="search" data-ph="ord_ph" placeholder="رقم الطلب أو صنف…"></label>
+  <label><span data-i="st">الحالة</span><select id="ordst">
+   <option value="" data-i="all">الكل</option><option value="New" data-i="New">جديد</option>
+   <option value="Preparing" data-i="Preparing">قيد التجهيز</option><option value="Shipped" data-i="Shipped">تم الشحن</option>
+   <option value="Delivered" data-i="Delivered">تم التسليم</option><option value="Cancelled" data-i="Cancelled">ملغي</option>
+  </select></label>
+ </div>
+ <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th><th></th></tr></thead><tbody id="ord"><tr><td class="empty" colspan="6" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
+
+ <h2><i class="fa-solid fa-gear"></i><span data-i="set_t">إعدادات الكافيه (محلية)</span></h2>
+ <p class="hint" data-i="set_h">أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.</p>
+ <div class="panel form">
+  <label><span data-i="set_alert">نبّهني لما التغطية تقل عن (يوم)</span><input id="alertdays" type="number" min="1" max="30" value="3"></label>
+  <button class="btn" id="setreset" type="button" data-i="set_reset">رجّع الافتراضي</button>
+  <span class="hint" id="setsaved" style="margin:0"></span>
+ </div>
+</main>
+<div class="modalwrap" id="reviewwrap" role="dialog" aria-modal="true" aria-labelledby="reviewtitle">
+ <div class="modal">
+  <h3 id="reviewtitle" data-i="rev_t">مراجعة الطلب قبل الإرسال</h3>
+  <p class="hint" data-i="rev_h" style="margin:0">راجع الأصناف والكميات والإجمالي لكل مورد. الكمية صفر بتشيل الصنف. هيتعمل طلب منفصل لكل مورد في عملية واحدة.</p>
+  <div id="reviewbody"></div>
+  <div class="grand"><span data-i="rev_total">الإجمالي الكلي</span><span id="reviewgrand"></span></div>
+  <div class="actions">
+   <button class="btn btn-primary" id="buy" type="button" data-i="rev_send">ابعت الطلب</button>
+   <button class="btn" id="reviewclose" type="button" data-i="rev_back">رجوع للتعديل</button>
+  </div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
-<script src="kargo.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script src="kargo.js"></script><script src="ui.js"></script><script src="demo.js"></script><script src="forecast.js"></script>
 <script>
 $('shell').innerHTML=SHELL();
-const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',cat:'كتالوج الموردين',order:'راجع الطلب وابعت',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',sug:'طلب مقترح لليوم',addall:'ضيف المقترح للطلب',sug_h:'محسوب من مبيعات الكاشير ووصفات المنيو ومخزونك الحالي. راجع الكميات قبل الإرسال — الكمية المقترحة = متوسط يومي × (أيام التغطية + مهلة التوريد) × (1 + أمان٪) − المتوفر.',mat:'الخامة',sup:'المورد',oh:'المتوفر لديك',avg:'متوسط/يوم',tr:'الاتجاه',dc:'أيام التغطية',sg:'المقترح',cov_t:'أيام التغطية لكل خامة',rec:'المنيو والوصفات',rec_h:'عرّف كل مشروب بيستهلك إيه، وهنحسب الاستهلاك من مبيعات الكاشير تلقائيًا.',mi:'اسم الصنف (نفس اسمه في الكاشير)',mi2:'الصنف',qty:'الكمية لكل وحدة',addm:'ضيف صنف من المنيو',addr:'ضيف مكوّن',add:'أضف',nosug:'لا توجد بيانات استهلاك بعد — اربط الكاشير بـ cashier_sync.py',norec:'لا توجد وصفات بعد',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف',demo_t:'دي بيانات للتجربة بس',demo_h:'لسه ما وصلناش استهلاك حقيقي من الكاشير، فبنوريك شكل اللوحة بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما الربط يشتغل.',demo_off:'اخفي التجريبي',demo_on:'عرض البيانات التجريبية',demo_setup:'اربط الكاشير',sync_t:'ربط الكاشير (kargo sync)',sync_h:'اربط مبيعات الكاشير عشان الاستهلاك والاقتراحات يبقوا حقيقيين. املأ البيانات دي هنا، نزّل ملف الإعدادات وملف مبيعات تجريبي، وشغّل cashier_sync.py على جهاز الكاشير.',sync_status:'حالة الربط',sync_cafe:'معرّف الكافيه (Cafe ID)',sync_name:'اسم الكاشير / الفرع',sync_folder:'مجلد تصدير المبيعات',sync_key:'مفتاح الربط (Sync key)',sync_gen:'توليد مفتاح ربط',sync_copy:'نسخ معرّف الكافيه',sync_env:'تنزيل ملف الإعدادات (.env)',sync_csv:'تنزيل مبيعات تجريبية (CSV)',sync_s1:'عرّف أصناف المنيو ووصفاتها فوق بنفس أسماء الكاشير.',sync_s2:'على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt وحط ملف .env اللي نزلته جنب cashier_sync.py واملأ SUPABASE_SERVICE_KEY فيه (على الجهاز ده بس، ما تشاركهوش).',sync_s3:'جرّب بالمبيعات التجريبية:',sync_s4:'وللربط المستمر مع مجلد التصدير:',sync_preview:'معاينة ملف مبيعات CSV قبل الربط (مش بيترفع ولا بيتحفظ)',sync_connected:'متصل — بيانات حقيقية',sync_waiting:'لسه مش متصل',sync_last:'آخر مزامنة: ',sync_copied:'اتنسخ',sync_rows:'سطر مبيعات',sync_badcsv:'الملف لازم يكون CSV فيه item_name و quantity_sold',win:'بنحسب على آخر (يوم)',coverd:'أيام التغطية',leadd:'مهلة التوريد (يوم)',safety:'مخزون أمان ٪',recalc:'حدّث الاقتراح',why:'سبب الاقتراح',rep:'تقارير الاستهلاك',dlrep:'تصدير CSV',rep_top:'الأكثر استهلاكًا وتنبيهات المخزون',rep_daily:'الاستهلاك اليومي (كل الخامات)',tot:'إجمالي الفترة',st2:'الحالة',low:'مخزون منخفض',okst:'تمام',unit:'الوحدة',edit:'تعديل',del:'حذف',save:'حفظ',perday:'يوم',avgday:'متوسط/يوم',stockleft:'متبقي',daysleft:'يوم تغطية',dup:'الصنف موجود أصلًا',badq:'كمية غير صالحة',rep_alerts:'تنبيهات مخزون منخفض',rep_items:'خامات بتتابع',rep_total:'إجمالي وحدات مستهلكة'},
-en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',cat:'Supplier catalog',order:'Review & send order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',sug:'Suggested order for today',addall:'Add suggested to order',sug_h:'Calculated from cashier sales, menu recipes and current stock. Review quantities before sending — suggested = daily avg × (cover + lead days) × (1 + safety%) − on hand.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define what each drink uses, and usage is calculated from cashier sales automatically.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add menu item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items',demo_t:'Sample data only',demo_h:'No real cashier usage has arrived yet, so the dashboard shows sample numbers. They are never saved and disappear once the link works.',demo_off:'Hide sample',demo_on:'Show sample data',demo_setup:'Connect the cashier',sync_t:'Connect the cashier (kargo sync)',sync_h:'Connect cashier sales so usage and suggestions become real. Fill this in, download the config and a sample sales file, then run cashier_sync.py on the cashier machine.',sync_status:'Connection status',sync_cafe:'Cafe ID',sync_name:'Cashier / branch name',sync_folder:'Sales export folder',sync_key:'Sync key',sync_gen:'Generate sync key',sync_copy:'Copy cafe ID',sync_env:'Download config (.env)',sync_csv:'Download sample sales (CSV)',sync_s1:'Define menu items and recipes above with the exact cashier names.',sync_s2:'On the cashier machine: install Python, run pip install -r requirements.txt, put the downloaded .env next to cashier_sync.py and fill in SUPABASE_SERVICE_KEY there only (never share it).',sync_s3:'Try it with the sample sales:',sync_s4:'For continuous sync from the export folder:',sync_preview:'Preview a sales CSV before connecting (not uploaded or saved)',sync_connected:'Connected — real data',sync_waiting:'Not connected yet',sync_last:'Last sync: ',sync_copied:'Copied',sync_rows:'sales rows',sync_badcsv:'File must be a CSV with item_name and quantity_sold',win:'Based on last (days)',coverd:'Cover days',leadd:'Lead time (days)',safety:'Safety stock %',recalc:'Refresh suggestion',why:'Why suggested',rep:'Consumption reports',dlrep:'Export CSV',rep_top:'Top consumed & low-stock alerts',rep_daily:'Daily consumption (all materials)',tot:'Period total',st2:'Status',low:'Low stock',okst:'OK',unit:'Unit',edit:'Edit',del:'Delete',save:'Save',perday:'day',avgday:'avg/day',stockleft:'on hand',daysleft:'days cover',dup:'Item already exists',badq:'Invalid quantity',rep_alerts:'Low-stock alerts',rep_items:'Materials tracked',rep_total:'Total units consumed'}};
-const t=k=>(D[L]&&D[L][k])||k;let cat=[],orders=[],cart={},ins=[],menu=[],daily=[],uid=null,checkoutKey=null;
+const D={ar:{k_open:'طلبات جارية',k_del:'طلبات مستلمة',k_sp:'إجمالي المشتريات (ج.م)',k_alert:'محتاج قرارك',cat:'كتالوج الموردين',order:'راجع الطلب وابعت',mine:'طلباتي',items:'الأصناف',val:'القيمة',st:'الحالة',dt:'التاريخ',New:'جديد',Preparing:'قيد التجهيز',Shipped:'تم الشحن',Delivered:'تم التسليم',Cancelled:'ملغي',cancel:'إلغاء',sug:'طلب مقترح لليوم',addall:'ضيف المقترح للطلب',sug_h:'محسوب من مبيعات الكاشير ووصفات المنيو ومخزونك الحالي. راجع الكميات قبل الإرسال — الكمية المقترحة = متوسط يومي × (أيام التغطية + مهلة التوريد) × (1 + أمان٪) − المتوفر.',mat:'الخامة',sup:'المورد',oh:'المتوفر لديك',avg:'متوسط/يوم',tr:'الاتجاه',dc:'أيام التغطية',sg:'المقترح',cov_t:'أيام التغطية لكل خامة',rec:'المنيو والوصفات',rec_h:'عرّف كل مشروب بيستهلك إيه، وهنحسب الاستهلاك من مبيعات الكاشير تلقائيًا.',mi:'اسم الصنف (نفس اسمه في الكاشير)',mi2:'الصنف',qty:'الكمية لكل وحدة',addm:'ضيف صنف من المنيو',addr:'ضيف مكوّن',add:'أضف',nosug:'لا توجد بيانات استهلاك بعد — اربط الكاشير بـ cashier_sync.py',norec:'لا توجد وصفات بعد',none:'لا توجد منتجات متاحة بعد',noo:'لا توجد طلبات بعد',inst:'متوفر',sent:'تم إرسال الطلب',pcs:'صنف',demo_t:'دي بيانات للتجربة بس',demo_h:'لسه ما وصلناش استهلاك حقيقي من الكاشير، فبنوريك شكل اللوحة بأرقام تجريبية. مش هتتحفظ، وهتختفي أول ما الربط يشتغل.',demo_off:'اخفي التجريبي',demo_on:'عرض البيانات التجريبية',demo_setup:'اربط الكاشير',sync_t:'ربط الكاشير (kargo sync)',sync_h:'اربط مبيعات الكاشير عشان الاستهلاك والاقتراحات يبقوا حقيقيين. املأ البيانات دي هنا، نزّل ملف الإعدادات وملف مبيعات تجريبي، وشغّل cashier_sync.py على جهاز الكاشير.',sync_status:'حالة الربط',sync_cafe:'معرّف الكافيه (Cafe ID)',sync_name:'اسم الكاشير / الفرع',sync_folder:'مجلد تصدير المبيعات',sync_key:'مفتاح الربط (Sync key)',sync_gen:'توليد مفتاح ربط',sync_copy:'نسخ معرّف الكافيه',sync_env:'تنزيل ملف الإعدادات (.env)',sync_csv:'تنزيل مبيعات تجريبية (CSV)',sync_s1:'عرّف أصناف المنيو ووصفاتها فوق بنفس أسماء الكاشير.',sync_s2:'على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt وحط ملف .env اللي نزلته جنب cashier_sync.py واملأ SUPABASE_SERVICE_KEY فيه (على الجهاز ده بس، ما تشاركهوش).',sync_s3:'جرّب بالمبيعات التجريبية:',sync_s4:'وللربط المستمر مع مجلد التصدير:',sync_preview:'معاينة ملف مبيعات CSV قبل الربط (مش بيترفع ولا بيتحفظ)',sync_connected:'متصل — بيانات حقيقية',sync_waiting:'لسه مش متصل',sync_last:'آخر مزامنة: ',sync_copied:'اتنسخ',sync_rows:'سطر مبيعات',sync_badcsv:'الملف لازم يكون CSV فيه item_name و quantity_sold',win:'بنحسب على آخر (يوم)',coverd:'أيام التغطية',leadd:'مهلة التوريد (يوم)',safety:'مخزون أمان ٪',recalc:'حدّث الاقتراح',why:'سبب الاقتراح',rep:'تقارير الاستهلاك',dlrep:'تصدير الاستهلاك CSV',rep_top:'الأكثر استهلاكًا وتنبيهات المخزون',rep_daily:'الاستهلاك اليومي (كل الخامات)',tot:'إجمالي الفترة',st2:'الحالة',low:'مخزون منخفض',okst:'تمام',unit:'الوحدة',edit:'تعديل',del:'حذف',save:'حفظ',perday:'يوم',avgday:'متوسط/يوم',stockleft:'متبقي',daysleft:'يوم تغطية',dup:'الصنف موجود أصلًا',badq:'كمية غير صالحة',rep_alerts:'تنبيهات مخزون منخفض',rep_items:'خامات بتتابع',rep_total:'إجمالي وحدات مستهلكة',
+loading:'جارٍ التحميل…',loaderr:'حصلت مشكلة في تحميل القسم ده — جرّب تحديث البيانات',refresh:'تحديث البيانات',all:'الكل',search:'بحث',sort:'ترتيب',sort_name:'الاسم',sort_pa:'السعر: من الأقل',sort_pd:'السعر: من الأعلى',sort_sd:'مخزون المورد: الأعلى',sort_sa:'مخزون المورد: الأقل',cat_ph:'ابحث عن خامة أو مورد…',ord_ph:'رقم الطلب أو صنف…',clearcart:'فضّي السلة',nomatch:'لا توجد نتائج مطابقة',outst:'نفد من عند المورد',sup_low:'مخزون المورد قليل',per:'/',plan:'خطتك',
+ob_t:'ابدأ صح: خطوات تجهيز الكافيه',ob_rec:'عرّف أصناف المنيو ووصفاتها',ob_sync:'اربط الكاشير عشان الاستهلاك يبقى حقيقي',ob_order:'اعمل أول طلب من الكتالوج',ob_limits:'حط حدود تنبيه للمخزون',ob_go:'ابدأ',ob_done:'كله جاهز — الكافيه مجهّز بالكامل',
+alerts_t:'محتاج قرارك',al_none:'مفيش حاجة مستعجلة — كله تحت السيطرة',al_low_t:'خامة قربت تخلص',al_low_b:'التغطية أقل من حد التنبيه، فكّر تطلب دلوقتي قبل ما تقف.',al_min_t:'تحت الحد الأدنى',al_min_b:'المتوفر أقل من الحد الأدنى اللي حطيته.',al_exp_t:'قرب ينتهي / انتهى',al_exp_b:'راجع تاريخ الانتهاء المحلي المسجل للخامة دي.',al_anom_t:'استهلاك غير معتاد',al_anom_b:'لاحظنا يوم استهلاكه مختلف بشكل واضح عن النمط — راجع لو كان فيه هدر أو خطأ تسجيل.',al_order_t:'حالة طلب اتغيرت',al_order_b:'طلبك وصل لحالة جديدة.',al_sync_t:'الكاشير مش متصل',al_sync_b:'لسه ما وصلناش استهلاك حقيقي، فالاقتراحات والتنبؤ مش هيبقوا دقيقين. اربط الكاشير من قسم الربط.',al_stale_t:'المزامنة قديمة',al_stale_b:'آخر استهلاك وصل من أكتر من يومين — اتأكد إن cashier_sync.py شغال.',al_view:'شوف',
+fc_t:'التنبؤ الذكي بالاستهلاك',fc_csv:'تصدير التنبؤ CSV',fc_h:'بنقارن كذا نموذج تنبؤ على استهلاكك اليومي ونختار الأدق في اختبار رجعي (backtest)، وبنعرض اسمه وخطأه بصراحة. التنبؤ تقدير يساعدك تقرر، مش وعد.',fc_pick:'اعرض شارت خامة',fc_model:'النموذج المختار',fc_7:'تنبؤ 7 أيام',fc_band:'فترة الثقة',fc_err:'خطأ الاختبار',fc_risk:'مخاطرة النفاد',fc_chart:'الاستهلاك الفعلي والتنبؤ',fc_collect:'لسه بنجمع بيانات',fc_collect_b:'محتاجين أيام استهلاك أكتر عشان تنبؤ يعتمد عليه — دلوقتي بنعرض المتوسط البسيط بس.',fc_demo:'دي سلسلة تجريبية 42 يوم عشان تشوف شكل التنبؤ؛ الأرقام الحقيقية هتيجي من الكاشير.',fc_real:'مبني على استهلاكك اليومي الحقيقي من الكاشير.',fc_none:'لا توجد بيانات كافية للتنبؤ بعد — اربط الكاشير وعرّف الوصفات.',fc_avg_model:'متوسط بسيط (بديل محلي)',fc_days:'يوم بيانات',fc_conf:'ثقة',fc_why:'عشان التنبؤ بيقول هتستهلك حوالي',fc_why2:'في فترة التغطية والمهلة، وعندك',fc_hist:'فعلي',fc_pred:'تنبؤ',fc_upper:'حد أعلى',fc_lower:'حد أدنى',risk_hi:'عالية',risk_mid:'متوسطة',risk_lo:'منخفضة',anom:'شذوذ',conf_low:'منخفضة',conf_medium:'متوسطة',conf_high:'عالية',
+dlall:'تصدير شامل CSV',purch_t:'ملخص المشتريات في الفترة',purch_n:'طلبات الفترة',purch_tot:'قيمة مشتريات الفترة (ج.م)',purch_del:'مستلمة في الفترة',purch_avg:'متوسط قيمة الطلب (ج.م)',
+inv_t:'المخزون وحدود التنبيه',inv_h:'عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.',minlvl:'الحد الأدنى (محلي)',expiry:'تاريخ الانتهاء (محلي)',inv_none:'لا توجد خامات في المخزون بعد — هتظهر هنا بعد أول استهلاك أو طلب',exp_soon:'قرب ينتهي',expired:'منتهي',belowmin:'تحت الحد الأدنى',
+dlord:'تصدير الطلبات CSV',details:'التفاصيل',print:'طباعة',reorder:'إعادة طلب',re_added:'اتضاف للسلة من الطلب القديم',re_skip:'صنف مش متاح دلوقتي في الكتالوج',re_none:'تفاصيل أصناف الطلب ده مش متاحة لإعادة الطلب',ord_title:'طلب شراء',
+set_t:'إعدادات الكافيه (محلية)',set_h:'أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.',set_alert:'نبّهني لما التغطية تقل عن (يوم)',set_reset:'رجّع الافتراضي',set_saved:'الإعدادات محفوظة على جهازك',
+rev_t:'مراجعة الطلب قبل الإرسال',rev_h:'راجع الأصناف والكميات والإجمالي لكل مورد. الكمية صفر بتشيل الصنف. هيتعمل طلب منفصل لكل مورد في عملية واحدة.',rev_total:'الإجمالي الكلي',rev_send:'ابعت الطلب',rev_back:'رجوع للتعديل',rev_empty:'السلة فاضية',subtotal:'إجمالي المورد',needname:'اكتب اسم الصنف الأول',needcat:'لا توجد خامات في الكتالوج لربطها بالوصفة',needmenu:'ضيف صنف منيو الأول'},
+en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',k_alert:'Needs your decision',cat:'Supplier catalog',order:'Review & send order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',sug:'Suggested order for today',addall:'Add suggested to order',sug_h:'Calculated from cashier sales, menu recipes and current stock. Review quantities before sending — suggested = daily avg × (cover + lead days) × (1 + safety%) − on hand.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define what each drink uses, and usage is calculated from cashier sales automatically.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add menu item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items',demo_t:'Sample data only',demo_h:'No real cashier usage has arrived yet, so the dashboard shows sample numbers. They are never saved and disappear once the link works.',demo_off:'Hide sample',demo_on:'Show sample data',demo_setup:'Connect the cashier',sync_t:'Connect the cashier (kargo sync)',sync_h:'Connect cashier sales so usage and suggestions become real. Fill this in, download the config and a sample sales file, then run cashier_sync.py on the cashier machine.',sync_status:'Connection status',sync_cafe:'Cafe ID',sync_name:'Cashier / branch name',sync_folder:'Sales export folder',sync_key:'Sync key',sync_gen:'Generate sync key',sync_copy:'Copy cafe ID',sync_env:'Download config (.env)',sync_csv:'Download sample sales (CSV)',sync_s1:'Define menu items and recipes above with the exact cashier names.',sync_s2:'On the cashier machine: install Python, run pip install -r requirements.txt, put the downloaded .env next to cashier_sync.py and fill in SUPABASE_SERVICE_KEY there only (never share it).',sync_s3:'Try it with the sample sales:',sync_s4:'For continuous sync from the export folder:',sync_preview:'Preview a sales CSV before connecting (not uploaded or saved)',sync_connected:'Connected — real data',sync_waiting:'Not connected yet',sync_last:'Last sync: ',sync_copied:'Copied',sync_rows:'sales rows',sync_badcsv:'File must be a CSV with item_name and quantity_sold',win:'Based on last (days)',coverd:'Cover days',leadd:'Lead time (days)',safety:'Safety stock %',recalc:'Refresh suggestion',why:'Why suggested',rep:'Consumption reports',dlrep:'Export consumption CSV',rep_top:'Top consumed & low-stock alerts',rep_daily:'Daily consumption (all materials)',tot:'Period total',st2:'Status',low:'Low stock',okst:'OK',unit:'Unit',edit:'Edit',del:'Delete',save:'Save',perday:'day',avgday:'avg/day',stockleft:'on hand',daysleft:'days cover',dup:'Item already exists',badq:'Invalid quantity',rep_alerts:'Low-stock alerts',rep_items:'Materials tracked',rep_total:'Total units consumed',
+loading:'Loading…',loaderr:'This section failed to load — try refreshing the data',refresh:'Refresh data',all:'All',search:'Search',sort:'Sort',sort_name:'Name',sort_pa:'Price: lowest first',sort_pd:'Price: highest first',sort_sd:'Supplier stock: highest',sort_sa:'Supplier stock: lowest',cat_ph:'Search a material or supplier…',ord_ph:'Order number or item…',clearcart:'Clear cart',nomatch:'No matching results',outst:'Out of stock at supplier',sup_low:'Supplier stock is low',per:'/',plan:'Your plan',
+ob_t:'Start right: cafe setup steps',ob_rec:'Define menu items and their recipes',ob_sync:'Connect the cashier so usage becomes real',ob_order:'Place your first order from the catalog',ob_limits:'Set stock alert limits',ob_go:'Start',ob_done:'All set — your cafe is fully ready',
+alerts_t:'Needs your decision',al_none:'Nothing urgent — everything is under control',al_low_t:'Material running low',al_low_b:'Cover is below your alert limit; consider ordering now before you run out.',al_min_t:'Below minimum level',al_min_b:'On hand is below the minimum you set.',al_exp_t:'Expiring soon / expired',al_exp_b:'Check the locally recorded expiry date for this material.',al_anom_t:'Unusual consumption',al_anom_b:'One day differed clearly from the pattern — check for waste or a recording error.',al_order_t:'Order status changed',al_order_b:'Your order moved to a new status.',al_sync_t:'Cashier not connected',al_sync_b:'No real usage has arrived yet, so suggestions and forecasts will not be accurate. Connect the cashier below.',al_stale_t:'Sync is stale',al_stale_b:'The last usage arrived over two days ago — make sure cashier_sync.py is running.',al_view:'View',
+fc_t:'Smart consumption forecast',fc_csv:'Export forecast CSV',fc_h:'We compare several forecast models on your daily usage and pick the most accurate in a backtest, showing its name and error honestly. A forecast is an estimate to help you decide, not a promise.',fc_pick:'Show chart for material',fc_model:'Chosen model',fc_7:'7-day forecast',fc_band:'Confidence band',fc_err:'Backtest error',fc_risk:'Stockout risk',fc_chart:'Actual usage and forecast',fc_collect:'Still collecting data',fc_collect_b:'We need more usage days for a reliable forecast — showing a simple average for now.',fc_demo:'This is a 42-day sample series so you can see the forecast shape; real numbers will come from the cashier.',fc_real:'Based on your real daily cashier usage.',fc_none:'Not enough data to forecast yet — connect the cashier and define recipes.',fc_avg_model:'Simple average (local fallback)',fc_days:'days of data',fc_conf:'confidence',fc_why:'because the forecast expects about',fc_why2:'over the cover + lead period, and you have',fc_hist:'Actual',fc_pred:'Forecast',fc_upper:'Upper bound',fc_lower:'Lower bound',risk_hi:'High',risk_mid:'Medium',risk_lo:'Low',anom:'anomaly',conf_low:'low',conf_medium:'medium',conf_high:'high',
+dlall:'Export all CSV',purch_t:'Purchases summary for the period',purch_n:'Orders in period',purch_tot:'Purchase value in period (EGP)',purch_del:'Delivered in period',purch_avg:'Average order value (EGP)',
+inv_t:'Inventory & alert limits',inv_h:'Edit what you have on hand, and set a minimum level and expiry date per material. Minimum and expiry are local settings on this device (no database column yet) and they feed the alerts above.',minlvl:'Minimum level (local)',expiry:'Expiry date (local)',inv_none:'No materials in inventory yet — they appear after first usage or order',exp_soon:'Expiring soon',expired:'Expired',belowmin:'Below minimum',
+dlord:'Export orders CSV',details:'Details',print:'Print',reorder:'Reorder',re_added:'added to cart from the old order',re_skip:'items no longer available in the catalog',re_none:'This order has no item details available to reorder',ord_title:'Purchase order',
+set_t:'Cafe settings (local)',set_h:'Cover days, lead time and safety above are saved on this device and applied every time you open the dashboard. The alert limit decides when we warn you a material is running low.',set_alert:'Warn me when cover drops below (days)',set_reset:'Reset defaults',set_saved:'Settings saved on this device',
+rev_t:'Review order before sending',rev_h:'Check items, quantities and the total per supplier. Quantity zero removes the item. A separate order per supplier is created in one operation.',rev_total:'Grand total',rev_send:'Send order',rev_back:'Back to editing',rev_empty:'Cart is empty',subtotal:'Supplier total',needname:'Type the item name first',needcat:'No catalog materials to link to the recipe',needmenu:'Add a menu item first'}};
+const t=k=>(D[L]&&D[L][k])||k;
+let cat=[],orders=[],cart={},ins=[],menu=[],daily=[],daily60=[],orderItems=[],stockRows=[],uid=null,checkoutKey=null,lastSync=null,loaded=false;
+const secErr={};let fcRows=[],alertItems=[],orderChanges=[];
+const $j=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const setj=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SET_KEY='kargo_cafe_settings',MIN_KEY='kargo_cafe_min',EXP_KEY='kargo_cafe_expiry',OST_KEY='kargo_cafe_order_status';
+const settings=()=>Object.assign({win:14,cover:7,lead:2,safety:20,alertDays:3}, $j(SET_KEY,{}));
+const mins=()=> $j(MIN_KEY,{}), expiries=()=> $j(EXP_KEY,{});
 const params=()=>({p_days:+$('win').value||14,p_cover_days:Math.max(0,+$('coverd').value||0),p_lead_days:Math.max(0,+$('leadd').value||0),p_safety_pct:Math.max(0,+$('safety').value||0)});
-function render(){
-  const g=$('cat');g.replaceChildren();
-  if(!cat.length)g.appendChild(el('div','empty',t('none')));
-  cat.forEach(p=>{const c=el('div','pc');c.append(el('h3','',L==='ar'?p.name_ar:p.name_en),el('div','s',p.supplier+' · '+(p.stock>0?p.stock+' '+t('inst'):'—')),el('div','pr',egp(p.price)+' ج.م'));
-    const m=el('div','m'),q=el('div','q'),n=el('b','',cart[p.id]||0),mn=el('button','','−'),pl=el('button','','+');
-    mn.type=pl.type='button';mn.onclick=()=>{set(p,-1)};pl.onclick=()=>{set(p,1)};q.append(mn,n,pl);m.appendChild(q);c.appendChild(m);g.appendChild(c)});
-  const lines=cat.filter(p=>cart[p.id]),tot=lines.reduce((a,p)=>a+p.price*cart[p.id],0),cnt=lines.reduce((a,p)=>a+cart[p.id],0);
-  $('cart').style.display=cnt?'flex':'none';$('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=egp(tot)+' ج.م';
-  const b=$('ord');b.replaceChildren();if(!orders.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=6;tr.appendChild(td);b.appendChild(tr)}
-  orders.forEach(o=>{let a='';if(o.status==='New'||o.status==='Preparing'){a=el('button','btn sm',t('cancel'));a.type='button';
-      a.onclick=async()=>{const{error}=await sb.rpc('cancel_order',{p_order:o.id});if(error)return toast(error.message,true);load()}}
-    row(b,['PO-'+o.code_no,o.items.length>46?o.items.slice(0,46)+'…':o.items,egp(o.value),el('span','pill '+o.status,t(o.status)),new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),a])});
-  renderIns();renderRec();
-  $('k1').textContent=orders.filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled').length;
-  const d=orders.filter(o=>o.status==='Delivered');$('k2').textContent=d.length;$('k3').textContent=egp(orders.filter(o=>o.status!=='Cancelled').reduce((a,o)=>a+Number(o.value),0));
-}
-function set(p,d){checkoutKey=null;const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));if(v)cart[p.id]=v;else delete cart[p.id];render()}
+const nm=r=>L==='ar'?(r.name_ar||r.name_en):(r.name_en||r.name_ar);
+const r1=v=>v==null||!isFinite(v)?'—':Math.round(v*10)/10;
+const demoActive=()=>!ins.length&&window.KARGO_DEMO&&KARGO_DEMO.demoOn();
+function shownIns(){return ins.length?ins:(demoActive()?KARGO_DEMO.cafeInsights:[])}
+function shownDaily(){return daily.length?daily:(demoActive()?KARGO_DEMO.daily:[])}
+function csvDownload(name,rows){
+  if(typeof window.kargoCsv==='function'){try{window.kargoCsv(name,rows);return}catch(e){}}
+  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=rows.map(r=>Array.isArray(r)?r.map(esc).join(','):esc(r));
+  KARGO_DEMO.download(name,'\ufeff'+lines.join('\n')+'\n','text/csv;charset=utf-8')}
+function printLines(title,lines){
+  if(typeof window.kargoPrint==='function'){try{window.kargoPrint(title,lines);return}catch(e){}}
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const f=document.createElement('iframe');f.style.display='none';document.body.appendChild(f);
+  f.srcdoc='<!DOCTYPE html><html dir="'+(L==='ar'?'rtl':'ltr')+'"><head><meta charset="UTF-8"><title>'+esc(title)+'</title><style>body{font-family:sans-serif;padding:24px;line-height:1.9}h1{font-size:20px}</style></head><body><h1>'+esc(title)+'</h1>'+lines.map(l=>'<div>'+esc(l)+'</div>').join('')+'</body></html>';
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),4000)}}
+function emptyRow(tb,cols,text){const tr=el('tr'),td=el('td','empty',text);td.colSpan=cols;tr.appendChild(td);tb.appendChild(tr)}
 
-let lastSync=null;
-function shownIns(){return ins.length?ins:(KARGO_DEMO.demoOn()?KARGO_DEMO.cafeInsights:[])}
-function renderIns(){
-  const demo=!ins.length&&KARGO_DEMO.demoOn(),rows=shownIns();
-  $('demobar').style.display=demo?'block':'none';
-  $('addall').disabled=demo||!ins.length;  // demo rows are read-only; never silently no-op
-  const st=$('syncst');if(st){st.textContent=ins.length?t('sync_connected'):t('sync_waiting');st.className='pill '+(ins.length?'ok':'warn')}
-  const sl=$('synclast');if(sl)sl.textContent=lastSync?t('sync_last')+lastSync:'';
-  const b=$('ins');b.replaceChildren();
-  if(!rows.length){const tr=el('tr'),td=el('td','empty',t('nosug'));td.colSpan=9;tr.appendChild(td);b.appendChild(tr)}
-  rows.forEach(r=>{const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;oh.style.width='84px';oh.disabled=demo;
-    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock').upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});if(error)return toast(error.message,true);load()};
-    const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',(r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
-    const s=Math.min(r.suggested_qty,r.supplier_stock),a=el('button','btn btn-primary sm',t('add')+' '+s);a.type='button';a.disabled=demo||!s;a.onclick=()=>{checkoutKey=null;cart[r.product_id]=s;render()};
-    const why=r.avg_daily+' '+t('avgday')+' · '+r.on_hand+' '+t('stockleft')+' · '+(r.days_cover==null?'—':r.days_cover+' '+t('daysleft'));
-    row(b,[L==='ar'?r.name_ar:r.name_en,r.supplier,oh,r.avg_daily,tr,el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),r.suggested_qty+(r.suggested_qty>r.supplier_stock?' ('+r.supplier_stock+')':''),el('span','hint',why),a])});
-  renderRep(rows,demo);
-  const top=rows.slice(0,8);chart('ch','bar',top.map(r=>L==='ar'?r.name_ar:r.name_en),top.map(r=>r.days_cover||0),t('dc'),'accent')}
-function shownDaily(){return daily.length?daily:(KARGO_DEMO.demoOn()?KARGO_DEMO.daily:[])}
-function renderRep(rows,demo){
-  const k=$('repkpis');if(!k)return;k.replaceChildren();
-  const alerts=rows.filter(r=>r.low_stock).length,total=rows.reduce((a,r)=>a+Number(r.total_used||0),0);
-  [[t('rep_items'),rows.length],[t('rep_alerts'),alerts],[t('rep_total'),Math.round(total*10)/10]].forEach(([l,v])=>{const d=el('div','kpi');d.append(el('small','',l),el('b','',v));k.appendChild(d)});
-  const b=$('rep');b.replaceChildren();
-  const sorted=rows.slice().sort((a,c)=>Number(c.total_used||0)-Number(a.total_used||0));
-  if(!sorted.length){const tr=el('tr'),td=el('td','empty',t('nosug'));td.colSpan=5;tr.appendChild(td);b.appendChild(tr)}
-  sorted.forEach(r=>row(b,[(L==='ar'?r.name_ar:r.name_en)+(r.unit?' ('+r.unit+')':''),r.total_used??'—',r.avg_daily,r.days_cover==null?'—':r.days_cover+'d',el('span','pill '+(r.low_stock?'bad':'ok'),r.low_stock?t('low'):t('okst'))]));
-  const byDay={};shownDaily().forEach(d=>byDay[d.log_date]=(byDay[d.log_date]||0)+Number(d.consumed||0));
-  const days=Object.keys(byDay).sort();chart('ch2','line',days.map(d=>d.slice(5)),days.map(d=>Math.round(byDay[d]*10)/10),t('rep_daily'),'ok')}
-function renderRec(){
-  const ms=$('ms'),ps=$('ps'),keep=ms.value;ms.replaceChildren();ps.replaceChildren();
-  menu.forEach(m=>{const o=el('option','',m.item_name);o.value=m.id;ms.appendChild(o)});if(keep)ms.value=keep;
-  cat.forEach(p=>{const o=el('option','',(L==='ar'?p.name_ar:p.name_en)+' — '+p.supplier+(p.unit?' ('+p.unit+')':''));o.value=p.id;ps.appendChild(o)});const selP=cat.find(p=>p.id===ps.value);if(selP&&selP.unit)$('ru').value=selP.unit;ps.onchange=()=>{const p2=cat.find(p=>p.id===ps.value);if(p2&&p2.unit)$('ru').value=p2.unit};
-  const r=$('recipes');r.replaceChildren();if(!menu.length){if(KARGO_DEMO.demoOn())KARGO_DEMO.menu.forEach(m=>{const d=el('div','rc');d.appendChild(el('b','',m.item_name));m.recipe.forEach(i=>d.appendChild(el('span','chip',i[0]+' × '+i[1])));r.appendChild(d)});else r.appendChild(el('div','empty',t('norec')))}
-  menu.forEach(m=>{const d=el('div','rc');
-    const head=el('div');head.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
-    const name=el('input');name.value=m.item_name;name.maxLength=80;name.style.maxWidth='220px';
-    const save=el('button','btn sm',t('save'));save.type='button';
-    save.onclick=async()=>{const n=name.value.trim();if(!n)return toast(t('badq'),true);
-      if(menu.some(x=>x.id!==m.id&&x.item_name.trim().toLowerCase()===n.toLowerCase()))return toast(t('dup'),true);
-      const{error}=await sb.from('menu_items').update({item_name:n}).eq('id',m.id);if(error)return toast(error.message,true);load()};
-    const del=el('button','btn sm',t('del'));del.type='button';
-    del.onclick=async()=>{if(!confirm(t('del')+': '+m.item_name+'?'))return;
-      const{error}=await sb.from('menu_items').delete().eq('id',m.id);if(error)return toast(error.message,true);load()};
-    head.append(name,save,del);d.appendChild(head);
-    (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id);
-      const c=el('span','chip',(p?(L==='ar'?p.name_ar:p.name_en):'?')+' × ');
-      const q=el('input');q.type='number';q.min='0.001';q.max='100000';q.step='0.001';q.value=i.quantity;q.style.width='76px';
-      const u=el('span','',i.unit||(p&&p.unit)||'');
-      const sv=el('button','','✓');sv.type='button';sv.title=t('save');
-      sv.onclick=async()=>{const v=parseFloat(q.value);if(!(v>0)||v>100000)return toast(t('badq'),true);
-        const{error}=await sb.from('recipe_ingredients').update({quantity:v}).eq('id',i.id);if(error)return toast(error.message,true);load()};
-      const x=el('button','','×');x.type='button';x.title=t('del');
-      x.onclick=async()=>{const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);if(error)return toast(error.message,true);load()};
-      c.append(q,u,sv,x);d.appendChild(c)});
-    r.appendChild(d)})}
-$('addm').onclick=async()=>{const n=$('mn').value.trim();if(!n)return;if(menu.some(x=>x.item_name.trim().toLowerCase()===n.toLowerCase()))return toast(t('dup'),true);const{error}=await sb.from('menu_items').insert({item_name:n});if(error)return toast(error.message,true);$('mn').value='';load()};
-$('addr').onclick=async()=>{const q=parseFloat($('rq').value);if(!$('ms').value||!$('ps').value||!(q>0)||q>100000)return toast(t('badq'),true);
-  const{error}=await sb.from('recipe_ingredients').upsert({menu_item_id:$('ms').value,material_id:$('ps').value,quantity:q,unit:$('ru').value},{onConflict:'menu_item_id,material_id'});if(error)return toast(error.message,true);$('rq').value='';load()};
-$('addall').onclick=()=>{checkoutKey=null;ins.forEach(r=>{const s=Math.min(r.suggested_qty,r.supplier_stock);if(s)cart[r.product_id]=s});render()};
-async function load(){
-  // Degrade per section: one failing query must not blank the whole dashboard.
-  const[c,o,i,m,ls,dy]=await Promise.allSettled([sb.from('catalog').select('*').order('name_en'),sb.from('orders').select('id,code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),sb.rpc('cafe_insights',params()),sb.from('menu_items').select('id,item_name,recipe_ingredients(id,material_id,quantity,unit)').order('created_at'),sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1),sb.rpc('consumption_daily',{p_days:params().p_days})]);
-  const ok=r=>r.status==='fulfilled'&&!r.value.error;
-  if(ok(c))cat=c.value.data;if(ok(o))orders=o.value.data;if(ok(i))ins=i.value.data;if(ok(m))menu=m.value.data;
-  if(ok(ls)&&ls.value.data.length)lastSync=ls.value.data[0].log_date;if(ok(dy))daily=dy.value.data;
-  const bad=[c,o,i,m].find(r=>!ok(r));render();
-  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
-$('buy').onclick=async()=>{
-  $('buy').disabled=true;const by={};cat.filter(p=>cart[p.id]).forEach(p=>(by[p.merchant_id]=by[p.merchant_id]||[]).push({id:p.id,qty:cart[p.id]}));
+/* ---------- forecast ---------- */
+const numArr=a=>Array.isArray(a)?a.map(v=>Number(v&&typeof v==='object'?(v.value??v.qty??v.forecast):v)).filter(isFinite):[];
+function demoSeries42(r){
+  // Deterministic 42-day sample around the demo average (weekly pattern),
+  // so the forecast shape is visible before the cashier is connected.
+  let seed=0;for(const c of String(r.product_id))seed=(seed*31+c.charCodeAt(0))%9973;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const values=[],dates=[];
+  for(let d=41;d>=0;d--){const day=new Date(Date.now()-d*86400000);
+    dates.push(day.toISOString().slice(0,10));
+    const dow=day.getDay(),week=(dow===5||dow===6)?1.35:(dow===0?0.75:1);
+    values.push(Math.max(0,Math.round(r.avg_daily*week*(0.82+rnd()*0.4)*(1+(41-d)*0.002)*100)/100))}
+  return{values,dates}}
+function realSeries(pid){
+  const rows=daily60.filter(d=>d.product_id===pid).sort((a,b)=>a.log_date<b.log_date?-1:1);
+  if(!rows.length)return{values:[],dates:[]};
+  const by={};rows.forEach(d=>by[d.log_date]=Number(d.consumed)||0);
+  const values=[],dates=[],cur=new Date(rows[0].log_date+'T00:00:00Z'),end=new Date(rows[rows.length-1].log_date+'T00:00:00Z');
+  while(cur<=end){const k=cur.toISOString().slice(0,10);dates.push(k);values.push(by[k]||0);cur.setUTCDate(cur.getUTCDate()+1)}
+  return{values,dates}}
+function localForecast(values,dates,onHand,leadDays){
+  // Honest fallback when forecast.js is absent/fails: plain daily average.
+  const n=values.length,avg=n?values.reduce((a,v)=>a+v,0)/n:0;
+  const sd=n>1?Math.sqrt(values.reduce((a,v)=>a+(v-avg)*(v-avg),0)/(n-1)):0;
+  const daily7=Array(7).fill(avg);
+  const anomalies=[];values.forEach((v,i)=>{if(sd>0&&Math.abs(v-avg)>2.5*sd)anomalies.push({date:dates[i],value:v})});
+  const cover=avg>0?onHand/avg:null;
+  return{model:'average',modelLabel:{ar:t('fc_avg_model'),en:t('fc_avg_model')},daily:daily7,total:avg*7,
+    lower:daily7.map(v=>Math.max(0,v-sd)),upper:daily7.map(v=>v+sd),mae:null,mape:null,
+    confidence:n>=28?'medium':'low',fallback:true,anomalies,
+    stockoutRisk:cover==null?null:(cover<=leadDays?0.9:cover<=leadDays+3?0.5:0.1),
+    daysCoverForecast:cover,reorder:null}}
+function computeForecast(){
+  const rows=shownIns(),demo=demoActive(),p=params();
+  fcRows=rows.map(r=>{
+    const s=demo?demoSeries42(r):realSeries(r.product_id);
+    let f=null;
+    if(s.values.length>=3&&window.KargoForecast&&typeof KargoForecast.analyzeSeries==='function'){
+      try{f=KargoForecast.analyzeSeries(s.values,{dates:s.dates,horizon:7,onHand:Number(r.on_hand)||0,leadDays:p.p_lead_days,coverDays:p.p_cover_days,safetyPct:p.p_safety_pct})}catch(e){f=null}}
+    if(!f&&s.values.length>=3&&window.KargoForecast&&typeof KargoForecast.forecastSeries==='function'){
+      try{f=KargoForecast.forecastSeries(s.values,{horizon:7,dates:s.dates})}catch(e){f=null}}
+    if(!f)f=localForecast(s.values,s.dates,Number(r.on_hand)||0,p.p_lead_days);
+    const daily7=numArr(f.daily).slice(0,7);
+    const total7=f.total!=null&&isFinite(f.total)?Number(f.total):daily7.reduce((a,v)=>a+v,0);
+    const perDay=daily7.length?total7/daily7.length:(s.values.length?s.values.reduce((a,v)=>a+v,0)/s.values.length:0);
+    const horizon=p.p_cover_days+p.p_lead_days;
+    let suggested=Math.max(0,Math.ceil(perDay*horizon*(1+p.p_safety_pct/100)-(Number(r.on_hand)||0)));
+    const reorderQty=f.reorder&&typeof f.reorder==='object'?Number(f.reorder.qty??f.reorder.quantity):Number(f.reorder);
+    if(isFinite(reorderQty)&&reorderQty>0)suggested=Math.max(0,Math.round(reorderQty));
+    suggested=Math.min(suggested,Number(r.supplier_stock)||0);
+    const label=f.modelLabel&&typeof f.modelLabel==='object'?(L==='ar'?f.modelLabel.ar:f.modelLabel.en):(f.modelLabel||f.model||t('fc_avg_model'));
+    return{r,values:s.values,dates:s.dates,f,daily7,total7,perDay,suggested,label,
+      lower:numArr(f.lower),upper:numArr(f.upper),demo,
+      collecting:s.values.length<14}});
+  return fcRows}
+function riskText(f){
+  const v=f.stockoutRisk;
+  if(v==null)return{text:'—',cls:''};
+  if(typeof v==='string'){const s=v.toLowerCase();
+    return{text:/high|عال/.test(s)?t('risk_hi'):/med|متوس/.test(s)?t('risk_mid'):t('risk_lo'),
+           cls:/high|عال/.test(s)?'bad':/med|متوس/.test(s)?'warn':'ok'}}
+  const pct=Number(v)<=1?Number(v)*100:Number(v);
+  return{text:(pct>=60?t('risk_hi'):pct>=30?t('risk_mid'):t('risk_lo'))+' ('+Math.round(pct)+'%)',
+         cls:pct>=60?'bad':pct>=30?'warn':'ok'}}
+function errText(f){
+  const parts=[];
+  if(f.mae!=null&&isFinite(f.mae))parts.push('MAE '+r1(Number(f.mae)));
+  if(f.mape!=null&&isFinite(f.mape))parts.push('MAPE '+Math.round(Number(f.mape))+'%')
+  return parts.length?parts.join(' · '):'—'}
+function bandText(x){
+  const lo=x.lower.length?x.lower.reduce((a,v)=>a+v,0):null,hi=x.upper.length?x.upper.reduce((a,v)=>a+v,0):null;
+  if(lo==null&&hi==null)return'—';
+  return r1(lo)+' – '+r1(hi)}
+function renderForecast(){
+  const rows=computeForecast(),b=$('fc');b.replaceChildren();
+  const sel=$('fcsel'),keep=sel.value;sel.replaceChildren();
+  rows.forEach(x=>{const o=el('option','',nm(x.r));o.value=x.r.product_id;sel.appendChild(o)});
+  if(keep&&rows.some(x=>x.r.product_id===keep))sel.value=keep;
+  if(!rows.length)emptyRow(b,8,secErr.ins?t('loaderr'):t('fc_none'));
+  rows.forEach(x=>{
+    const risk=riskText(x.f);
+    const modelCell=el('span','',x.label);
+    const sub=el('div','mini',x.values.length+' '+t('fc_days')+(x.collecting?' · '+t('fc_collect'):'')+
+      (x.f.confidence?' · '+t('fc_conf')+': '+t('conf_'+x.f.confidence):''));
+    const mc=el('div');mc.append(modelCell,sub);
+    const a=el('button','btn btn-primary sm',t('add')+' '+x.suggested);a.type='button';
+    a.disabled=x.demo||!x.suggested;
+    a.title=t('fc_why')+' '+r1(x.perDay*(params().p_cover_days+params().p_lead_days))+' '+(x.r.unit||'')+' '+t('fc_why2')+' '+x.r.on_hand;
+    a.onclick=()=>{checkoutKey=null;cart[x.r.product_id]=x.suggested;render();toast(t('add')+' '+x.suggested+' · '+nm(x.r))};
+    row(b,[nm(x.r)+(x.r.unit?' ('+x.r.unit+')':''),mc,
+      x.values.length<3?t('fc_collect'):r1(x.total7)+' '+(x.r.unit||''),
+      bandText(x),errText(x.f),el('span','pill '+risk.cls,risk.text),x.suggested,a])});
+  $('fcnote').textContent=!rows.length?'':(demoActive()?t('fc_demo'):t('fc_real'))+
+    (rows.some(x=>x.collecting)?' '+t('fc_collect_b'):'');
+  drawForecastChart()}
+function drawForecastChart(){
+  const c=$('chf');if(!c||!window.Chart)return;
+  const x=fcRows.find(v=>v.r.product_id===$('fcsel').value)||fcRows[0];
+  if(c._c)c._c.destroy();
+  if(!x){$('fcmeta').textContent='';return}
+  const hist=x.values.slice(-21),hdates=x.dates.slice(-21).map(d=>d.slice(5));
+  const pad=a=>Array(hist.length-1).fill(null).concat(a);
+  const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
+  Chart.defaults.color=tok('muted')||'#5C7186';
+  const main=chartColor('accent'),ok=chartColor('ok'),warn=chartColor('warn');
+  const ds=[{label:t('fc_hist'),data:hist.concat(Array(x.daily7.length).fill(null)),borderColor:main,
+      backgroundColor:main+'33',tension:.35,fill:false,spanGaps:false}];
+  if(x.daily7.length)ds.push({label:t('fc_pred'),data:pad([hist[hist.length-1]].concat(x.daily7)),
+    borderColor:ok,backgroundColor:ok+'33',borderDash:[6,4],tension:.35,fill:false,spanGaps:false});
+  if(x.upper.length)ds.push({label:t('fc_upper'),data:pad([hist[hist.length-1]].concat(x.upper.slice(0,7))),
+    borderColor:warn,borderDash:[2,4],tension:.35,fill:false,pointRadius:0,spanGaps:false});
+  if(x.lower.length)ds.push({label:t('fc_lower'),data:pad([hist[hist.length-1]].concat(x.lower.slice(0,7))),
+    borderColor:warn,borderDash:[2,4],tension:.35,fill:false,pointRadius:0,spanGaps:false});
+  c._c=new Chart(c,{type:'line',data:{labels:hdates.concat(x.daily7.map((_,i)=>'+'+(i+1))),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{boxWidth:12}}},
+     scales:{x:{grid:{display:false},ticks:{color:tok('muted'),maxTicksLimit:10}},
+             y:{beginAtZero:true,grid:{color:tok('chart-grid')},ticks:{color:tok('muted')}}}}});
+  const anoms=Array.isArray(x.f.anomalies)?x.f.anomalies.length:0;
+  $('fcmeta').textContent=nm(x.r)+' · '+x.label+' · '+errText(x.f)+(anoms?' · '+anoms+' '+t('anom'):'')}
+document.addEventListener('kargo-theme-change',()=>drawForecastChart());
+
+/* ---------- alerts + onboarding ---------- */
+function buildAlerts(){
+  const items=[],demo=demoActive(),rows=shownIns(),alertDays=settings().alertDays;
+  const mn=mins(),ex=expiries(),today=new Date();today.setHours(0,0,0,0);
+  rows.forEach(r=>{
+    if(r.days_cover!=null&&r.days_cover<alertDays)
+      items.push({level:r.days_cover<1.5?'bad':'warn',title:t('al_low_t')+': '+nm(r),
+        body:r.days_cover+' '+t('daysleft')+' · '+r.on_hand+' '+t('stockleft')+'. '+t('al_low_b'),href:'#catalog'});
+    const min=Number(mn[r.product_id]);
+    if(isFinite(min)&&min>0&&Number(r.on_hand)<min)
+      items.push({level:'warn',title:t('al_min_t')+': '+nm(r),
+        body:r.on_hand+' < '+min+' '+(r.unit||'')+'. '+t('al_min_b'),href:'#inventory'});
+    if(ex[r.product_id]){const d=new Date(ex[r.product_id]+'T00:00:00');
+      const diff=Math.round((d-today)/86400000);
+      if(diff<=3)items.push({level:diff<0?'bad':'warn',title:t('al_exp_t')+': '+nm(r),
+        body:ex[r.product_id]+' · '+t('al_exp_b'),href:'#inventory'})}});
+  fcRows.forEach(x=>{
+    const anoms=Array.isArray(x.f.anomalies)?x.f.anomalies:[];
+    if(anoms.length){const a0=anoms[0];
+      const when=a0&&typeof a0==='object'?(a0.date||''):'' ;
+      items.push({level:'warn',title:t('al_anom_t')+': '+nm(x.r),
+        body:(when?when+' · ':'')+anoms.length+' '+t('anom')+'. '+t('al_anom_b'),href:'#fcsel'})}});
+  orderChanges.forEach(o=>items.push({level:o.status==='Delivered'?'ok':'warn',
+    title:t('al_order_t')+': PO-'+o.code_no,body:t('al_order_b')+' '+t(o.status),href:'#ordersec'}));
+  if(loaded&&!ins.length)
+    items.push({level:'warn',title:t('al_sync_t'),body:t('al_sync_b'),href:'#syncsetup'});
+  else if(lastSync){const diff=(Date.now()-new Date(lastSync+'T00:00:00'))/86400000;
+    if(diff>2)items.push({level:'warn',title:t('al_stale_t'),body:t('sync_last')+lastSync+'. '+t('al_stale_b'),href:'#syncsetup'})}
+  return items}
+function renderAlerts(){
+  alertItems=buildAlerts();
+  const box=$('alerts');box.replaceChildren();
+  $('k4').textContent=alertItems.length;
+  if(!alertItems.length){
+    const d=el('div','alertitem ok');const i=el('i','fa-solid fa-circle-check');
+    const tx=el('div');tx.append(el('b','',t('al_none')));d.append(i,tx);box.appendChild(d)}
+  alertItems.forEach(a=>{
+    const d=el('div','alertitem '+(a.level==='bad'?'bad':a.level==='ok'?'ok':''));
+    const i=el('i','fa-solid '+(a.level==='bad'?'fa-triangle-exclamation':a.level==='ok'?'fa-circle-check':'fa-bell'));
+    const tx=el('div');tx.append(el('b','',a.title),el('span','',a.body));d.append(i,tx);
+    if(a.href){const l=el('a','btn sm',t('al_view'));l.href=a.href;d.appendChild(l)}
+    box.appendChild(d)});
+  if(typeof window.kargoNotify==='function'){try{window.kargoNotify(alertItems.map(a=>({level:a.level,text:a.title+' — '+a.body,href:a.href})))}catch(e){}}}
+function renderOnboarding(){
+  const steps=[
+    {done:menu.some(m=>(m.recipe_ingredients||[]).length>0),label:t('ob_rec'),href:'#recipesec'},
+    {done:ins.length>0,label:t('ob_sync'),href:'#syncsetup'},
+    {done:orders.length>0,label:t('ob_order'),href:'#catalog'},
+    {done:Object.keys(mins()).length>0||!!$j(SET_KEY,null),label:t('ob_limits'),href:'#inventory'}];
+  const done=steps.filter(s=>s.done).length,box=$('oblist');box.replaceChildren();
+  steps.forEach(s=>{const d=el('div','checkitem'+(s.done?' done':''));
+    d.append(el('i','fa-solid '+(s.done?'fa-circle-check':'fa-circle')),el('span','',s.label));
+    if(!s.done){const a=el('a','',t('ob_go'));a.href=s.href;d.appendChild(a)}
+    box.appendChild(d)});
+  $('obprog').textContent=done+'/4'+(done===4?' · '+t('ob_done'):'');
+  $('obbar').style.width=(done*25)+'%';
+  const ob=$('onboard');if(done<4)ob.open=true;else ob.open=false}
+
+/* ---------- catalog + cart + review ---------- */
+function catalogView(){
+  const q=($('catq').value||'').trim().toLowerCase(),sup=$('catsup').value,sort=$('catsort').value;
+  let list=cat.filter(p=>(!sup||p.supplier===sup)&&
+    (!q||(p.name_ar+' '+p.name_en+' '+p.supplier).toLowerCase().includes(q)));
+  const by={name:(a,b)=>nm(a).localeCompare(nm(b)),price_asc:(a,b)=>a.price-b.price,
+    price_desc:(a,b)=>b.price-a.price,stock_desc:(a,b)=>b.stock-a.stock,stock_asc:(a,b)=>a.stock-b.stock};
+  return list.sort(by[sort]||by.name)}
+function renderCatalog(){
+  const supSel=$('catsup'),keep=supSel.value;supSel.replaceChildren();
+  const all=el('option','',t('all'));all.value='';supSel.appendChild(all);
+  [...new Set(cat.map(p=>p.supplier))].sort().forEach(s=>{const o=el('option','',s);o.value=s;supSel.appendChild(o)});
+  supSel.value=[...supSel.options].some(o=>o.value===keep)?keep:'';
+  const g=$('cat');g.replaceChildren();
+  const list=catalogView();
+  if(!cat.length)g.appendChild(el('div','empty',secErr.cat?t('loaderr'):t('none')));
+  else if(!list.length)g.appendChild(el('div','empty',t('nomatch')));
+  list.forEach(p=>{
+    const c=el('div','pc');
+    const stockLine=p.stock>0?p.stock+' '+t('inst')+(p.unit?' ('+p.unit+')':''):t('outst');
+    c.append(el('h3','',nm(p)),el('div','s',p.supplier+' · '+stockLine));
+    if(p.stock>0&&p.stock<=5)c.appendChild(el('span','pill warn',t('sup_low')));
+    if(!(p.stock>0))c.appendChild(el('span','pill bad',t('outst')));
+    c.appendChild(el('div','pr',egp(p.price)+' ج.م'+(p.unit?' '+t('per')+' '+p.unit:'')));
+    const m=el('div','m'),qq=el('div','q'),n=el('b','',cart[p.id]||0),
+      mn=el('button','','−'),pl=el('button','','+');
+    mn.type=pl.type='button';mn.disabled=!(cart[p.id]>0);pl.disabled=(cart[p.id]||0)>=p.stock;
+    mn.onclick=()=>setQty(p,-1);pl.onclick=()=>setQty(p,1);
+    qq.append(mn,n,pl);m.appendChild(qq);c.appendChild(m);g.appendChild(c)});
+  const lines=cat.filter(p=>cart[p.id]),tot=lines.reduce((a,p)=>a+p.price*cart[p.id],0),
+    cnt=lines.reduce((a,p)=>a+cart[p.id],0);
+  $('cart').style.display=cnt?'flex':'none';
+  $('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=egp(tot)+' ج.م'}
+function setQty(p,d){checkoutKey=null;
+  const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));
+  if(v)cart[p.id]=v;else delete cart[p.id];render()}
+function renderReview(){
+  const body=$('reviewbody');body.replaceChildren();
+  const lines=cat.filter(p=>cart[p.id]);
+  if(!lines.length){body.appendChild(el('div','empty',t('rev_empty')));$('reviewgrand').textContent='0 ج.م';$('buy').disabled=true;return}
+  $('buy').disabled=false;
+  const bySup={};lines.forEach(p=>(bySup[p.supplier]=bySup[p.supplier]||[]).push(p));
+  let grand=0;
+  Object.keys(bySup).sort().forEach(sup=>{
+    const sub=bySup[sup].reduce((a,p)=>a+p.price*cart[p.id],0);grand+=sub;
+    const head=el('div','suphead');head.append(el('span','',sup),
+      el('span','',t('subtotal')+': '+egp(sub)+' ج.م'));body.appendChild(head);
+    bySup[sup].forEach(p=>{
+      const line=el('div','line');
+      const left=el('div');left.append(el('b','',nm(p)),
+        el('div','mini',egp(p.price)+' ج.م'+(p.unit?' '+t('per')+' '+p.unit:'')+' · '+p.stock+' '+t('inst')));
+      const q=el('input');q.type='number';q.min=0;q.max=p.stock;q.step=1;q.value=cart[p.id];
+      q.setAttribute('aria-label',nm(p));
+      q.onchange=()=>{checkoutKey=null;const v=Math.max(0,Math.min(p.stock,Math.floor(+q.value)||0));
+        if(v)cart[p.id]=v;else delete cart[p.id];render();renderReview()};
+      const lt=el('b','',egp(p.price*cart[p.id])+' ج.م');
+      line.append(left,q,lt);body.appendChild(line)})});
+  $('reviewgrand').textContent=egp(grand)+' ج.م'}
+async function placeOrder(){
+  const lines=cat.filter(p=>cart[p.id]);if(!lines.length)return;
+  $('buy').disabled=true;
+  const by={};lines.forEach(p=>(by[p.merchant_id]=by[p.merchant_id]||[]).push({id:p.id,qty:cart[p.id]}));
   // One atomic, idempotent checkout across merchants. The key is kept until
   // success, so retrying after a network failure cannot duplicate orders.
   checkoutKey=checkoutKey||crypto.randomUUID();
   const payload=Object.keys(by).map(m=>({merchant_id:m,items:by[m]}));
-  try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});if(error)throw error;
-   cart={};checkoutKey=null;toast(t('sent'))}catch(e){toast(e.message,true)}finally{$('buy').disabled=false;load()}};
-function wireSetup(){
-  $('recalc').onclick=()=>load();$('win').onchange=()=>load();
-  $('dlrep').onclick=()=>{const rows=shownIns(),esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const head=['material','supplier','unit','total_used','avg_daily','on_hand','days_cover','trend_pct','suggested_qty','low_stock'];
-    const lines=[head.join(',')].concat(rows.map(r=>[L==='ar'?r.name_ar:r.name_en,r.supplier,r.unit||'',r.total_used??'',r.avg_daily,r.on_hand,r.days_cover??'',r.trend_pct??'',r.suggested_qty,r.low_stock?'1':'0'].map(esc).join(',')));
-    lines.push('','date,material,unit,consumed');
-    shownDaily().forEach(d=>lines.push([d.log_date,L==='ar'?d.name_ar:d.name_en,d.unit||'',d.consumed].map(esc).join(',')));
-    KARGO_DEMO.download('kargo-consumption-report.csv','\ufeff'+lines.join('\n')+'\n','text/csv;charset=utf-8')};
+  try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
+    if(error)throw error;
+    cart={};checkoutKey=null;$('reviewwrap').classList.remove('open');toast(t('sent'))}
+  catch(e){toast(e.message,true)}
+  finally{$('buy').disabled=false;load()}}
+
+/* ---------- orders ---------- */
+function orderLines(o){return orderItems.filter(i=>i.order_id===o.id)}
+function renderOrders(){
+  const q=($('ordq').value||'').trim().toLowerCase(),st=$('ordst').value;
+  const list=orders.filter(o=>(!st||o.status===st)&&
+    (!q||('po-'+o.code_no+' '+o.items).toLowerCase().includes(q)));
+  const b=$('ord');b.replaceChildren();
+  if(!orders.length)emptyRow(b,6,secErr.ord?t('loaderr'):t('noo'));
+  else if(!list.length)emptyRow(b,6,t('nomatch'));
+  list.forEach(o=>{
+    const btns=el('div','rowbtns');
+    const det=el('button','btn sm',t('details'));det.type='button';
+    const pr=el('button','btn sm',t('print'));pr.type='button';
+    const re=el('button','btn sm',t('reorder'));re.type='button';
+    btns.append(det,pr,re);
+    if(o.status==='New'||o.status==='Preparing'){
+      const cx=el('button','btn sm',t('cancel'));cx.type='button';
+      cx.onclick=async()=>{cx.disabled=true;
+        const{error}=await sb.rpc('cancel_order',{p_order:o.id});
+        if(error){cx.disabled=false;return toast(error.message,true)}load()};
+      btns.appendChild(cx)}
+    const tr=row(b,['PO-'+o.code_no,o.items.length>46?o.items.slice(0,46)+'…':o.items,
+      egp(o.value)+' ج.م',el('span','pill '+o.status,t(o.status)),
+      new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),btns]);
+    const dtr=el('tr');dtr.style.display='none';
+    const dtd=el('td');dtd.colSpan=6;
+    const box=el('div','detailbox');
+    const lines=orderLines(o);
+    if(lines.length)lines.forEach(i=>{const p=cat.find(x=>x.id===i.product_id);
+      const d=el('div');d.append(el('b','',(p?nm(p):i.product_id)+' × '+i.qty),
+        el('span','',' · '+egp(i.unit_price)+' ج.م · '+egp(i.unit_price*i.qty)+' ج.م'));
+      box.appendChild(d)});
+    else box.appendChild(el('div','',o.items));
+    const meta=el('div');meta.append(el('b','',t('val')+': '+egp(o.value)+' ج.م'),
+      el('span','',' · '+t('st')+': '+t(o.status)+' · '+t('dt')+': '+
+        new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')));
+    box.appendChild(meta);dtd.appendChild(box);dtr.appendChild(dtd);
+    b.appendChild(dtr);
+    det.onclick=()=>{dtr.style.display=dtr.style.display==='none'?'':'none'};
+    pr.onclick=()=>printLines(t('ord_title')+' PO-'+o.code_no,orderPrintLines(o));
+    re.onclick=()=>{
+      const ls=orderLines(o);if(!ls.length)return toast(t('re_none'),true);
+      let added=0,skipped=0;checkoutKey=null;
+      ls.forEach(i=>{const p=cat.find(x=>x.id===i.product_id);
+        if(!p||!(p.stock>0)){skipped++;return}
+        const v=Math.min(p.stock,(cart[p.id]||0)+i.qty);
+        if(v>(cart[p.id]||0))added++;cart[p.id]=v});
+      render();
+      toast(added+' '+t('re_added')+(skipped?' · '+skipped+' '+t('re_skip'):''),!added);
+      if(added)$('catalog').scrollIntoView({behavior:'smooth'})}})}
+function orderPrintLines(o){
+  const lines=[t('dt')+': '+new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB'),
+    t('st')+': '+t(o.status),''];
+  const ls=orderLines(o);
+  if(ls.length)ls.forEach(i=>{const p=cat.find(x=>x.id===i.product_id);
+    lines.push((p?nm(p):i.product_id)+' × '+i.qty+' — '+egp(i.unit_price*i.qty)+' ج.م')});
+  else lines.push(o.items);
+  lines.push('',t('val')+': '+egp(o.value)+' ج.م');
+  return lines}
+
+/* ---------- inventory ---------- */
+function renderInventory(){
+  const demo=demoActive(),rows=shownIns().slice(),seen=new Set(rows.map(r=>r.product_id));
+  if(!demo)stockRows.forEach(s=>{if(seen.has(s.product_id))return;
+    const p=cat.find(x=>x.id===s.product_id);if(!p)return;
+    rows.push({product_id:p.id,name_ar:p.name_ar,name_en:p.name_en,unit:p.unit,
+      on_hand:s.on_hand,days_cover:null,supplier:p.supplier,supplier_stock:p.stock})});
+  const b=$('inv');b.replaceChildren();
+  if(!rows.length)emptyRow(b,6,secErr.ins?t('loaderr'):t('inv_none'));
+  const mn=mins(),ex=expiries(),today=new Date();today.setHours(0,0,0,0);
+  rows.forEach(r=>{
+    const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
+    oh.style.width='92px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
+    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
+      .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
+      if(error)return toast(error.message,true);load()};
+    const minI=el('input');minI.type='number';minI.min=0;minI.step='0.1';
+    minI.value=mn[r.product_id]??'';minI.style.width='92px';minI.disabled=demo;
+    minI.onchange=()=>{const m=mins(),v=parseFloat(minI.value);
+      if(isFinite(v)&&v>0)m[r.product_id]=v;else delete m[r.product_id];
+      setj(MIN_KEY,m);render()};
+    const expI=el('input');expI.type='date';expI.value=ex[r.product_id]||'';
+    expI.style.width='150px';expI.disabled=demo;
+    expI.onchange=()=>{const e=expiries();
+      if(expI.value)e[r.product_id]=expI.value;else delete e[r.product_id];
+      setj(EXP_KEY,e);render()};
+    let status=el('span','pill ok',t('okst'));
+    const min=Number(mn[r.product_id]);
+    if(ex[r.product_id]){const diff=Math.round((new Date(ex[r.product_id]+'T00:00:00')-today)/86400000);
+      if(diff<0)status=el('span','pill bad',t('expired'));
+      else if(diff<=3)status=el('span','pill warn',t('exp_soon')+' ('+diff+'d)')}
+    if(status.textContent===t('okst')&&isFinite(min)&&min>0&&Number(r.on_hand)<min)
+      status=el('span','pill warn',t('belowmin'));
+    else if(status.textContent===t('okst')&&r.days_cover!=null&&r.days_cover<settings().alertDays)
+      status=el('span','pill bad',t('low'));
+    row(b,[nm(r)+(r.unit?' ('+r.unit+')':''),oh,
+      el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),
+      minI,expI,status])})}
+
+/* ---------- suggestions + reports + recipes ---------- */
+function renderIns(){
+  const demo=demoActive(),rows=shownIns();
+  $('demobar').style.display=demo?'block':'none';
+  $('addall').disabled=demo||!ins.length;  // demo rows are read-only; never silently no-op
+  const st=$('syncst');if(st){st.textContent=ins.length?t('sync_connected'):t('sync_waiting');
+    st.className='pill '+(ins.length?'ok':'warn')}
+  const sl=$('synclast');if(sl)sl.textContent=lastSync?t('sync_last')+lastSync:'';
+  const b=$('ins');b.replaceChildren();
+  if(!rows.length)emptyRow(b,9,secErr.ins?t('loaderr'):t('nosug'));
+  rows.forEach(r=>{
+    const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
+    oh.style.width='84px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
+    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
+      .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
+      if(error)return toast(error.message,true);load()};
+    const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',
+      (r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
+    const s=Math.min(r.suggested_qty,r.supplier_stock),
+      a=el('button','btn btn-primary sm',t('add')+' '+s);a.type='button';
+    a.disabled=demo||!s;a.onclick=()=>{checkoutKey=null;cart[r.product_id]=s;render()};
+    const why=r.avg_daily+' '+t('avgday')+' · '+r.on_hand+' '+t('stockleft')+' · '+
+      (r.days_cover==null?'—':r.days_cover+' '+t('daysleft'));
+    row(b,[nm(r),r.supplier,oh,r.avg_daily,tr,
+      el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),
+      r.suggested_qty+(r.suggested_qty>r.supplier_stock?' ('+r.supplier_stock+')':''),
+      el('span','hint',why),a])});
+  renderRep(rows);
+  const top=rows.slice(0,8);
+  chart('ch','bar',top.map(r=>nm(r)),top.map(r=>r.days_cover||0),t('dc'),'accent')}
+function renderRep(rows){
+  const k=$('repkpis');k.replaceChildren();
+  const alerts=rows.filter(r=>r.low_stock).length,
+    total=rows.reduce((a,r)=>a+Number(r.total_used||0),0);
+  [[t('rep_items'),rows.length],[t('rep_alerts'),alerts],
+   [t('rep_total'),Math.round(total*10)/10]].forEach(([l,v])=>{
+    const d=el('div','kpi');d.append(el('small','',l),el('b','',v));k.appendChild(d)});
+  const b=$('rep');b.replaceChildren();
+  const sorted=rows.slice().sort((a,c)=>Number(c.total_used||0)-Number(a.total_used||0));
+  if(!sorted.length)emptyRow(b,5,secErr.ins?t('loaderr'):t('nosug'));
+  sorted.forEach(r=>row(b,[nm(r)+(r.unit?' ('+r.unit+')':''),r.total_used??'—',r.avg_daily,
+    r.days_cover==null?'—':r.days_cover+'d',
+    el('span','pill '+(r.low_stock?'bad':'ok'),r.low_stock?t('low'):t('okst'))]));
+  const byDay={};shownDaily().forEach(d=>byDay[d.log_date]=(byDay[d.log_date]||0)+Number(d.consumed||0));
+  const days=Object.keys(byDay).sort();
+  chart('ch2','line',days.map(d=>d.slice(5)),days.map(d=>Math.round(byDay[d]*10)/10),t('rep_daily'),'ok');
+  // Purchases summary for the same window as the consumption report.
+  const win=params().p_days,since=Date.now()-win*86400000;
+  const period=orders.filter(o=>new Date(o.created_at).getTime()>=since&&o.status!=='Cancelled');
+  const ptot=period.reduce((a,o)=>a+Number(o.value),0);
+  const pk=$('purch');pk.replaceChildren();
+  [[t('purch_n'),period.length],[t('purch_tot'),egp(ptot)],
+   [t('purch_del'),period.filter(o=>o.status==='Delivered').length],
+   [t('purch_avg'),period.length?egp(ptot/period.length):'—']].forEach(([l,v])=>{
+    const d=el('div','kpi');d.append(el('small','',l),el('b','',v));pk.appendChild(d)})}
+function renderRec(){
+  const ms=$('ms'),ps=$('ps'),keepM=ms.value,keepP=ps.value;
+  ms.replaceChildren();ps.replaceChildren();
+  menu.forEach(m=>{const o=el('option','',m.item_name);o.value=m.id;ms.appendChild(o)});
+  if(keepM)ms.value=keepM;
+  cat.forEach(p=>{const o=el('option','',nm(p)+' — '+p.supplier+(p.unit?' ('+p.unit+')':''));
+    o.value=p.id;ps.appendChild(o)});
+  if(keepP&&cat.some(p=>p.id===keepP))ps.value=keepP;
+  const selP=cat.find(p=>p.id===ps.value);if(selP&&selP.unit)$('ru').value=selP.unit;
+  ps.onchange=()=>{const p2=cat.find(p=>p.id===ps.value);if(p2&&p2.unit)$('ru').value=p2.unit};
+  const r=$('recipes');r.replaceChildren();
+  if(!menu.length){
+    if(demoActive())KARGO_DEMO.menu.forEach(m=>{const d=el('div','rc');
+      d.appendChild(el('b','',m.item_name));
+      m.recipe.forEach(i=>d.appendChild(el('span','chip',i[0]+' × '+i[1])));
+      r.appendChild(d)});
+    else r.appendChild(el('div','empty',secErr.menu?t('loaderr'):t('norec')))}
+  menu.forEach(m=>{const d=el('div','rc');
+    const head=el('div');head.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    const name=el('input');name.value=m.item_name;name.maxLength=80;name.style.maxWidth='220px';
+    const save=el('button','btn sm',t('save'));save.type='button';
+    save.onclick=async()=>{const n=name.value.trim();if(!n)return toast(t('needname'),true);
+      if(menu.some(x=>x.id!==m.id&&x.item_name.trim().toLowerCase()===n.toLowerCase()))
+        return toast(t('dup'),true);
+      const{error}=await sb.from('menu_items').update({item_name:n}).eq('id',m.id);
+      if(error)return toast(error.message,true);load()};
+    const del=el('button','btn sm',t('del'));del.type='button';
+    del.onclick=async()=>{if(!confirm(t('del')+': '+m.item_name+'?'))return;
+      const{error}=await sb.from('menu_items').delete().eq('id',m.id);
+      if(error)return toast(error.message,true);load()};
+    head.append(name,save,del);d.appendChild(head);
+    (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id);
+      const c=el('span','chip',(p?nm(p):'?')+' × ');
+      const q=el('input');q.type='number';q.min='0.001';q.max='100000';q.step='0.001';
+      q.value=i.quantity;q.style.width='76px';
+      const u=el('span','',i.unit||(p&&p.unit)||'');
+      const sv=el('button','','✓');sv.type='button';sv.title=t('save');
+      sv.onclick=async()=>{const v=parseFloat(q.value);
+        if(!(v>0)||v>100000)return toast(t('badq'),true);
+        const{error}=await sb.from('recipe_ingredients').update({quantity:v}).eq('id',i.id);
+        if(error)return toast(error.message,true);load()};
+      const x=el('button','','×');x.type='button';x.title=t('del');
+      x.onclick=async()=>{const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);
+        if(error)return toast(error.message,true);load()};
+      c.append(q,u,sv,x);d.appendChild(c)});
+    r.appendChild(d)})}
+function renderPlan(){
+  const plan=window.KARGO_PLAN;if(!plan)return;
+  const name=typeof plan==='string'?plan:(L==='ar'?plan.name_ar:plan.name_en)||plan.name||'';
+  if(!name)return;
+  $('planline').style.display='block';
+  $('planpill').textContent=t('plan')+': '+name+
+    (plan.price?' · '+egp(plan.price)+' ج.م'+(plan.period==='month'?' / '+(L==='ar'?'شهر':'month'):''):'')}
+function render(){
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  renderPlan();renderCatalog();renderOrders();renderIns();renderForecast();
+  renderInventory();renderRec();renderAlerts();renderOnboarding();
+  $('k1').textContent=orders.filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled').length;
+  $('k2').textContent=orders.filter(o=>o.status==='Delivered').length;
+  $('k3').textContent=egp(orders.filter(o=>o.status!=='Cancelled')
+    .reduce((a,o)=>a+Number(o.value),0));
+  $('setsaved').textContent=$j(SET_KEY,null)?t('set_saved'):''}
+
+/* ---------- exports ---------- */
+function consumptionRows(){
+  const rows=[['material','supplier','unit','total_used','avg_daily','on_hand','days_cover','trend_pct','suggested_qty','low_stock']];
+  shownIns().forEach(r=>rows.push([nm(r),r.supplier,r.unit||'',r.total_used??'',r.avg_daily,
+    r.on_hand,r.days_cover??'',r.trend_pct??'',r.suggested_qty,r.low_stock?'1':'0']));
+  rows.push([],['date','material','unit','consumed']);
+  shownDaily().forEach(d=>rows.push([d.log_date,nm(d),d.unit||'',d.consumed]));
+  return rows}
+function orderRows(){
+  const rows=[['order','date','status','items','value_egp']];
+  orders.forEach(o=>rows.push(['PO-'+o.code_no,o.created_at,o.status,o.items,o.value]));
+  return rows}
+function forecastRows(){
+  const rows=[['material','unit','days_of_data','model','forecast_7d','lower_7d','upper_7d','mae','mape','confidence','stockout_risk','suggested_qty','anomalies']];
+  fcRows.forEach(x=>rows.push([nm(x.r),x.r.unit||'',x.values.length,x.label,r1(x.total7),
+    x.lower.length?r1(x.lower.reduce((a,v)=>a+v,0)):'',
+    x.upper.length?r1(x.upper.reduce((a,v)=>a+v,0)):'',
+    x.f.mae!=null&&isFinite(x.f.mae)?r1(Number(x.f.mae)):'',x.f.mape!=null&&isFinite(x.f.mape)?x.f.mape:'',
+    x.f.confidence||'',x.f.stockoutRisk??'',x.suggested,
+    Array.isArray(x.f.anomalies)?x.f.anomalies.length:0]));
+  return rows}
+
+/* ---------- load + wiring ---------- */
+async function load(){
+  $('refresh').disabled=true;
+  // Degrade per section: one failing query must not blank the whole dashboard.
+  const[c,o,i,m,ls,dy,dy60,oi,st]=await Promise.allSettled([
+    sb.from('catalog').select('*').order('name_en'),
+    sb.from('orders').select('id,code_no,items,value,status,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.rpc('cafe_insights',params()),
+    sb.from('menu_items').select('id,item_name,recipe_ingredients(id,material_id,quantity,unit)').order('created_at'),
+    sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1),
+    sb.rpc('consumption_daily',{p_days:params().p_days}),
+    sb.rpc('consumption_daily',{p_days:60}),
+    sb.from('order_items').select('order_id,product_id,qty,unit_price'),
+    sb.from('cafe_stock').select('product_id,on_hand')]);
+  const ok=r=>r.status==='fulfilled'&&!r.value.error;
+  const mark=(k,r)=>{secErr[k]=!ok(r)};
+  mark('cat',c);mark('ord',o);mark('ins',i);mark('menu',m);
+  if(ok(c))cat=c.value.data;if(ok(o))orders=o.value.data;if(ok(i))ins=i.value.data;
+  if(ok(m))menu=m.value.data;
+  if(ok(ls)&&ls.value.data.length)lastSync=ls.value.data[0].log_date;
+  if(ok(dy))daily=dy.value.data;if(ok(dy60))daily60=dy60.value.data;
+  if(ok(oi))orderItems=oi.value.data;if(ok(st))stockRows=st.value.data;
+  // Detect order status changes since the last visit for the alerts center.
+  const prev=$j(OST_KEY,null);
+  orderChanges=prev?orders.filter(o=>prev[o.id]&&prev[o.id]!==o.status):[];
+  const next={};orders.forEach(o=>next[o.id]=o.status);setj(OST_KEY,next);
+  loaded=true;render();
+  $('refresh').disabled=false;
+  const bad=[c,o,i,m].find(r=>!ok(r));
+  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
+function saveSettings(){
+  setj(SET_KEY,{win:+$('win').value||14,cover:+$('coverd').value||0,
+    lead:+$('leadd').value||0,safety:+$('safety').value||0,
+    alertDays:Math.max(1,+$('alertdays').value||3)});
+  $('setsaved').textContent=t('set_saved')}
+function applySettings(){
+  const s=settings();
+  $('win').value=[7,14,30].includes(s.win)?s.win:14;
+  $('coverd').value=s.cover;$('leadd').value=s.lead;
+  $('safety').value=s.safety;$('alertdays').value=s.alertDays}
+function wire(){
+  $('refresh').onclick=()=>load();
+  $('recalc').onclick=()=>{saveSettings();load()};
+  $('win').onchange=()=>{saveSettings();load()};
+  ['coverd','leadd','safety'].forEach(id=>$(id).onchange=()=>{saveSettings();render()});
+  $('alertdays').onchange=()=>{saveSettings();render()};
+  $('setreset').onclick=()=>{try{localStorage.removeItem(SET_KEY)}catch(e){}
+    applySettings();load()};
+  $('addall').onclick=()=>{checkoutKey=null;
+    ins.forEach(r=>{const s=Math.min(r.suggested_qty,r.supplier_stock);
+      if(s)cart[r.product_id]=s});render()};
+  $('fcsel').onchange=()=>drawForecastChart();
+  ['catq','ordq'].forEach(id=>$(id).oninput=()=>render());
+  ['catsup','catsort','ordst'].forEach(id=>$(id).onchange=()=>render());
+  $('clearcart').onclick=()=>{cart={};checkoutKey=null;render()};
+  $('reviewbtn').onclick=()=>{renderReview();$('reviewwrap').classList.add('open')};
+  $('reviewclose').onclick=()=>$('reviewwrap').classList.remove('open');
+  $('reviewwrap').addEventListener('click',e=>{
+    if(e.target===$('reviewwrap'))$('reviewwrap').classList.remove('open')});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')$('reviewwrap').classList.remove('open')});
+  $('buy').onclick=placeOrder;
+  $('dlrep').onclick=()=>csvDownload('kargo-consumption-report.csv',consumptionRows());
+  $('dlord').onclick=()=>csvDownload('kargo-orders.csv',orderRows());
+  $('dlfc').onclick=()=>csvDownload('kargo-forecast.csv',forecastRows());
+  $('dlall').onclick=()=>csvDownload('kargo-report-all.csv',
+    [['consumption']].concat(consumptionRows(),[[]],['orders'],orderRows(),[[]],['forecast'],forecastRows()));
+  $('addm').onclick=async()=>{const n=$('mn').value.trim();
+    if(!n)return toast(t('needname'),true);
+    if(menu.some(x=>x.item_name.trim().toLowerCase()===n.toLowerCase()))
+      return toast(t('dup'),true);
+    const{error}=await sb.from('menu_items').insert({item_name:n});
+    if(error)return toast(error.message,true);$('mn').value='';load()};
+  $('mn').addEventListener('keydown',e=>{if(e.key==='Enter')$('addm').click()});
+  $('addr').onclick=async()=>{
+    if(!menu.length)return toast(t('needmenu'),true);
+    if(!cat.length)return toast(t('needcat'),true);
+    const q=parseFloat($('rq').value);
+    if(!$('ms').value||!$('ps').value||!(q>0)||q>100000)return toast(t('badq'),true);
+    const{error}=await sb.from('recipe_ingredients').upsert({menu_item_id:$('ms').value,material_id:$('ps').value,quantity:q,unit:$('ru').value},
+        {onConflict:'menu_item_id,material_id'});
+    if(error)return toast(error.message,true);$('rq').value='';load()};
+  $('rq').addEventListener('keydown',e=>{if(e.key==='Enter')$('addr').click()});
   const setup=KARGO_DEMO.loadSetup();
-  $('syncid').value=uid||'';$('syncname').value=setup.cashier||'';$('syncfolder').value=setup.folder||'./exports';$('synckey').value=setup.key||'';
+  $('syncid').value=uid||'';$('syncname').value=setup.cashier||'';
+  $('syncfolder').value=setup.folder||'./exports';$('synckey').value=setup.key||'';
   const cmd=()=>{const f=$('syncfolder').value.trim()||'./exports';
     $('synccmd1').textContent='python cashier_sync.py sample_sales.csv';
     $('synccmd2').textContent='python cashier_sync.py --watch '+f+' --every 300'};
@@ -185,28 +814,41 @@ function wireSetup(){
   $('syncname').onchange=()=>KARGO_DEMO.saveSetup({cashier:$('syncname').value.trim()});
   $('syncfolder').onchange=()=>{KARGO_DEMO.saveSetup({folder:$('syncfolder').value.trim()});cmd()};
   $('genkey').onclick=()=>{$('synckey').value=KARGO_DEMO.saveSetup({key:KARGO_DEMO.newSyncKey()}).key};
-  $('copyid').onclick=async()=>{try{await navigator.clipboard.writeText(uid||'');toast(t('sync_copied'))}catch(e){$('syncid').select()}};
-  $('dlenv').onclick=()=>KARGO_DEMO.download('.env',KARGO_DEMO.syncEnv(uid,KARGO_DEMO.saveSetup({cashier:$('syncname').value.trim(),folder:$('syncfolder').value.trim()})));
-  $('dlcsv').onclick=()=>KARGO_DEMO.download('sample_sales.csv',KARGO_DEMO.sampleSalesCsv(),'text/csv;charset=utf-8');
-  $('loaddemo').onclick=()=>{KARGO_DEMO.setDemo(true);render();document.getElementById('demobar').scrollIntoView({behavior:'smooth'})};
+  $('copyid').onclick=async()=>{try{await navigator.clipboard.writeText(uid||'');
+    toast(t('sync_copied'))}catch(e){$('syncid').select();toast(t('sync_copied'))}};
+  $('dlenv').onclick=()=>KARGO_DEMO.download('.env',
+    KARGO_DEMO.syncEnv(uid,KARGO_DEMO.saveSetup(
+      {cashier:$('syncname').value.trim(),folder:$('syncfolder').value.trim()})));
+  $('dlcsv').onclick=()=>KARGO_DEMO.download('sample_sales.csv',
+    KARGO_DEMO.sampleSalesCsv(),'text/csv;charset=utf-8');
+  $('loaddemo').onclick=()=>{KARGO_DEMO.setDemo(true);render();
+    document.getElementById('demobar').scrollIntoView({behavior:'smooth'})};
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
-  $('csvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();
+  $('csvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    const txt=await f.text();
     // Minimal RFC-4180 parser: quoted fields may contain commas/newlines.
-    const rows=[];let row=[],cell='',q=false;
+    const rows=[];let rowA=[],cell='',q=false;
     for(let k=0;k<txt.length;k++){const ch=txt[k];
       if(q){if(ch==='"'){if(txt[k+1]==='"'){cell+='"';k++}else q=false}else cell+=ch}
       else if(ch==='"')q=true;
-      else if(ch===','){row.push(cell);cell=''}
-      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[k+1]==='\n')k++;row.push(cell);cell='';if(row.some(c=>c.trim()))rows.push(row);row=[]}
+      else if(ch===','){rowA.push(cell);cell=''}
+      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[k+1]==='\n')k++;
+        rowA.push(cell);cell='';if(rowA.some(c=>c.trim()))rows.push(rowA);rowA=[]}
       else cell+=ch}
-    row.push(cell);if(row.some(c=>c.trim()))rows.push(row);
+    rowA.push(cell);if(rowA.some(c=>c.trim()))rows.push(rowA);
     const head=(rows[0]||[]).map(x=>x.trim().toLowerCase());
-    if(!head.includes('item_name')||!head.includes('quantity_sold')){$('csvout').textContent=t('sync_badcsv');return}
-    const ni=head.indexOf('item_name'),qi=head.indexOf('quantity_sold'),tot={};let n=0,bad=0;
+    if(!head.includes('item_name')||!head.includes('quantity_sold')){
+      $('csvout').textContent=t('sync_badcsv');return}
+    const ni=head.indexOf('item_name'),qi=head.indexOf('quantity_sold'),tot={};
+    let n=0,bad=0;
     rows.slice(1).forEach(c=>{const name=(c[ni]||'').trim(),qty=Number(c[qi]);
       if(!name||!isFinite(qty)||qty<0||qty>1000000){bad++;return}
       tot[name]=(tot[name]||0)+qty;n++});
-    $('csvout').textContent=n+' '+t('sync_rows')+(bad?' ('+bad+' ✗)':'')+': '+Object.keys(tot).map(k=>k+' × '+tot[k]).join(' · ')};
+    $('csvout').textContent=n+' '+t('sync_rows')+(bad?' ('+bad+' ✗)':'')+': '+
+      Object.keys(tot).map(k=>k+' × '+tot[k]).join(' · ')};
 }
-requireAuth('cafe').then(async p=>{uid=(await sb.auth.getSession()).data.session.user.id;i18n(D,render);$('who').textContent=p.org_name||'';wireSetup();load()});
+requireAuth('cafe').then(async p=>{
+  uid=(await sb.auth.getSession()).data.session.user.id;
+  applySettings();wire();i18n(D,render);
+  $('who').textContent=p.org_name||'';load()});
 </script></body></html>

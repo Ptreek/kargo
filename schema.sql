@@ -707,3 +707,193 @@ begin
 end $$;
 revoke all on function apply_consumption(uuid, date, jsonb) from public, anon, authenticated;
 grant execute on function apply_consumption(uuid, date, jsonb) to service_role;
+
+-- =====================================================================
+-- ADDITIVE UPDATE (merchant/admin dashboards): product visibility +
+-- alert threshold, subscription plans, notifications.
+--
+-- NOT YET APPLIED to the live Supabase project. Applying this section
+-- (or the whole file) to live needs Youssef's explicit approval first.
+-- The merchant/admin UIs probe for these columns/tables and degrade
+-- gracefully until then (local thresholds, stock-zero delisting,
+-- localStorage plan settings), so nothing breaks before application.
+--
+-- Backward-compatible only: add column / create table if not exists,
+-- new narrow RLS policies on the NEW tables, no existing policy is
+-- changed and nothing is dropped. Re-running the whole file is safe:
+-- the grants below re-apply after the blanket revoke earlier in the file.
+-- =====================================================================
+
+-- Per-product low-stock alert threshold + catalog visibility. Deleting a
+-- product stays blocked (see products policies above); is_active=false is
+-- the supported way to delist without erasing recipe/consumption history.
+alter table products add column if not exists min_stock integer not null default 10;
+alter table products add column if not exists is_active boolean not null default true;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname='products_min_stock_check') then
+    alter table products add constraint products_min_stock_check check (min_stock >= 0);
+  end if;
+end $$;
+
+-- Hidden products leave the cafe catalog (same columns as before).
+create or replace view catalog with (security_invoker = false) as
+  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, p.unit,
+         pr.org_name as supplier
+  from products p join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
+  where p.stock > 0 and p.is_active;
+revoke all on catalog from public, anon;
+grant select on catalog to authenticated;
+
+-- ...and cannot be ordered directly by id either. Additive trigger: raising
+-- here rolls back the whole place_order() transaction (stock included).
+create or replace function reject_inactive_product() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not coalesce((select is_active from products where id = new.product_id), false) then
+    raise exception 'product is not available';
+  end if;
+  return new;
+end $$;
+revoke all on function reject_inactive_product() from public, anon, authenticated;
+drop trigger if exists order_items_active_product on order_items;
+create trigger order_items_active_product before insert on order_items
+  for each row execute function reject_inactive_product();
+
+-- ---------------------------------------------------------------- plans
+-- Subscription plans are data, not a payment system: no gateway, no
+-- charging. Admin edits plans and links businesses manually.
+create table if not exists subscription_plans (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9_-]{1,40}$'),
+  name_ar text not null check (char_length(name_ar) between 1 and 80),
+  name_en text not null check (char_length(name_en) between 1 and 80),
+  price_egp numeric(12,2) not null default 0 check (price_egp >= 0),
+  billing_period text not null default 'month' check (billing_period in ('month','year')),
+  trial_days integer not null default 0 check (trial_days between 0 and 365),
+  features jsonb not null default '[]'::jsonb check (jsonb_typeof(features) = 'array'),
+  is_active boolean not null default true,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+-- One current subscription per business (unique org_id lets the admin UI
+-- upsert); history, if ever needed, belongs in a separate ledger table.
+create table if not exists subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null unique references profiles(id) on delete cascade,
+  plan_id uuid not null references subscription_plans(id),
+  status text not null default 'trial'
+    check (status in ('trial','active','past_due','cancelled','expired')),
+  starts_at timestamptz default now(),
+  ends_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  check (ends_at is null or starts_at is null or ends_at >= starts_at)
+);
+create index if not exists idx_subscriptions_plan on subscriptions(plan_id);
+
+alter table subscription_plans enable row level security;
+alter table subscriptions      enable row level security;
+
+-- Plans: any signed-in user may read active plans; only admin writes.
+drop policy if exists plans_select on subscription_plans;
+create policy plans_select on subscription_plans for select to authenticated
+  using (is_active or is_admin());
+drop policy if exists plans_admin_write on subscription_plans;
+create policy plans_admin_write on subscription_plans for all to authenticated
+  using (is_admin()) with check (is_admin());
+
+-- Subscriptions: a business reads its own; only admin writes/links.
+drop policy if exists subs_select on subscriptions;
+create policy subs_select on subscriptions for select to authenticated
+  using (org_id = (select auth.uid()) or is_admin());
+drop policy if exists subs_admin_write on subscriptions;
+create policy subs_admin_write on subscriptions for all to authenticated
+  using (is_admin()) with check (is_admin());
+
+revoke all on subscription_plans, subscriptions from public, anon;
+grant select, insert, update, delete on subscription_plans, subscriptions to authenticated;
+grant select, insert, update, delete on subscription_plans, subscriptions to service_role;
+
+-- Seed the two plans the dashboards show (trial + 1000 EGP/month core).
+-- on conflict do nothing: re-running never overwrites admin edits.
+insert into subscription_plans(slug, name_ar, name_en, price_egp, trial_days, features)
+values
+  ('trial', 'تجريبية', 'Trial', 0, 14,
+   '["لوحة كافيه/موزع كاملة", "طلبات ومتابعة مخزون", "تنبيهات نفاد"]'::jsonb),
+  ('pro', 'Kargo الأساسية', 'Kargo Core', 1000, 0,
+   '["كل مزايا التجريبية", "توقع طلب ومخزون", "تقارير وتصدير CSV", "تنبيهات تشغيل"]'::jsonb)
+on conflict (slug) do nothing;
+
+-- ---------------------------------------------------------- notifications
+-- Written ONLY by the order triggers below (security definer); clients can
+-- read their own and mark them read. kind+meta keep rendering bilingual.
+create table if not exists notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  kind text not null check (kind in ('new_order','order_status')),
+  order_id uuid references orders(id) on delete set null,
+  meta jsonb not null default '{}'::jsonb,
+  read_at timestamptz,
+  created_at timestamptz default now()
+);
+create index if not exists idx_notifications_user
+  on notifications(user_id, created_at desc);
+
+alter table notifications enable row level security;
+drop policy if exists notif_select on notifications;
+create policy notif_select on notifications for select to authenticated
+  using (user_id = (select auth.uid()) or is_admin());
+drop policy if exists notif_mark_read on notifications;
+create policy notif_mark_read on notifications for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+-- No insert/delete policy: inserts come from triggers, deletes are admin/
+-- service-role housekeeping.
+
+revoke all on notifications from public, anon;
+grant select on notifications to authenticated;
+grant update (read_at) on notifications to authenticated;  -- mark-read only
+grant select, insert, update, delete on notifications to service_role;
+
+-- Notify the merchant on a new order; notify the cafe on status changes
+-- (and the merchant too when an order is cancelled). Notification failure
+-- must never break ordering, hence the exception guard.
+create or replace function notify_order_created() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  begin
+    insert into notifications(user_id, kind, order_id, meta)
+    values (new.merchant_id, 'new_order', new.id,
+            jsonb_build_object('code_no', new.code_no, 'status', new.status));
+  exception when others then null;
+  end;
+  return new;
+end $$;
+revoke all on function notify_order_created() from public, anon, authenticated;
+drop trigger if exists orders_notify_created on orders;
+create trigger orders_notify_created after insert on orders
+  for each row execute function notify_order_created();
+
+create or replace function notify_order_status() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status is distinct from old.status then
+    begin
+      insert into notifications(user_id, kind, order_id, meta)
+      values (new.cafe_id, 'order_status', new.id,
+              jsonb_build_object('code_no', new.code_no, 'status', new.status));
+      if new.status = 'Cancelled' then
+        insert into notifications(user_id, kind, order_id, meta)
+        values (new.merchant_id, 'order_status', new.id,
+                jsonb_build_object('code_no', new.code_no, 'status', new.status));
+      end if;
+    exception when others then null;
+    end;
+  end if;
+  return new;
+end $$;
+revoke all on function notify_order_status() from public, anon, authenticated;
+drop trigger if exists orders_notify_status on orders;
+create trigger orders_notify_status after update of status on orders
+  for each row execute function notify_order_status();

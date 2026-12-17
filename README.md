@@ -21,6 +21,28 @@ logs and cafe stock all reference `products`. There is no wallet.
   window, trend, low-stock cafe counts, top demanded products, incoming
   orders. Demo/sample data is client-side only until real data arrives.
 
+## Forecasting, alerts & subscription plan
+
+- `forecast.js` is a dependency-free forecasting engine that runs in the
+  browser: moving average, Holt exponential smoothing, linear trend,
+  weekday seasonality, and a real MLP neural network (8-12-1, trained
+  in-page with Adam on lag + weekday features). A temporal backtest
+  (MAE/MAPE) selects the best model per material; output includes an
+  ~80% interval, confidence, consumption anomaly detection, stockout
+  risk, and a reorder quantity. With under 10 days of data it falls back
+  to a plain average and labels itself as such.
+- Cafe, supplier, and admin dashboards surface these forecasts with the
+  model name and backtest error shown, plus a notification bell and
+  "needs your decision" alerts (low cover, anomalies, new orders).
+- Pricing: 14-day free trial, then the professional plan at
+  1,000 EGP/month (single source of truth: `KARGO_PLAN` in `ui.js`).
+  Admin can edit plan settings and link subscriptions; there is no
+  payment gateway — billing is arranged outside the app for now.
+- `schema.sql` gained additive-only tables/columns for plans,
+  subscriptions, notifications, and product minimum stock / visibility.
+  They are **not applied to the live database yet**; the UI works before
+  applying them (local fallbacks) and picks them up automatically after.
+
 ## Run locally
 
 ### What you need to install
@@ -86,6 +108,7 @@ the sync machine only, never in the web app or in git. Then:
 ### 3) Tests
 ```sh
 python -m unittest discover -s tests -v
+node tests/forecast.test.js   # forecasting engine (needs Node.js)
 ```
 
 Re-running a sync for the same day is safe: only the change since the last
