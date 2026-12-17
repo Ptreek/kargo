@@ -163,3 +163,34 @@ class NightRound10(unittest.TestCase):
 class NightRound11(unittest.TestCase):
     def test_cafe_cancel_confirms(self):
         self.assertIn("confirm(t('cancel_q')", read("caffe.html"))
+
+class CafeAuditFixes(unittest.TestCase):
+    def test_no_false_empty_before_first_load(self):
+        s = read("caffe.html")
+        self.assertGreaterEqual(s.count("!loaded?t('loading')"), 6)
+
+    def test_hidden_suggestion_not_silently_lost(self):
+        s = read("caffe.html")
+        self.assertIn("cat.some(p=>p.id===r.product_id)", s)
+        self.assertIn("unavail_skip", s)
+
+    def test_forecast_series_ends_today_cairo(self):
+        s = read("caffe.html")
+        self.assertIn("timeZone:'Africa/Cairo'", s)
+        self.assertIn("today>lastRow?today:lastRow", s)
+
+    def test_local_settings_scoped_per_account(self):
+        s = read("caffe.html")
+        for key in ("kargo_cafe_settings_'+uid", "kargo_cafe_min_'+uid",
+                    "kargo_cafe_expiry_'+uid", "kargo_cafe_order_status_'+uid"):
+            self.assertIn(key, s, key)
+        self.assertNotIn("$j(MIN_KEY,", s)
+        self.assertIn("loadSetup(uid)", s)
+        self.assertIn("setupKey(accountId)", read("demo.js"))
+
+    def test_params_have_upper_bounds(self):
+        s = read("caffe.html")
+        for token in ("clampN($('coverd').value,7,0,60)",
+                      "clampN($('leadd').value,2,0,30)",
+                      "clampN($('safety').value,20,0,200)"):
+            self.assertIn(token, s, token)
