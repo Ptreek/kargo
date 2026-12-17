@@ -87,7 +87,7 @@ en:{k_new:'New orders',k_rev:'Realised revenue (EGP)',k_pipe:'In pipeline (EGP)'
 const t=k=>(D[L]&&D[L][k])||k;
 const fmt=(k,m)=>{let s=t(k);Object.entries(m||{}).forEach(([a,b])=>s=s.replace('{'+a+'}',b));return s};
 const pname=p=>L==='ar'?p.name_ar:p.name_en;
-let orders=[],prods=[],dem=[],lines=[],notifs=null,ME=null,editing=null,detailId=null;
+let orders=[],prods=[],dem=[],lines=[],notifs=null,ME=null,editing=null,editingStock=null,detailId=null;
 let cols={min_stock:false,is_active:false}; // set by probe; UI works before schema update
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -354,7 +354,7 @@ async function toggleActive(p,act){
   toast(t('saved'));load()}
 
 function startEdit(p){
-  editing=p.id;
+  editing=p.id;editingStock=Number(p.stock);
   $('sku').value=p.sku;$('sku').disabled=true;
   $('nar').value=p.name_ar;$('nen').value=p.name_en;$('stock').value=p.stock;
   $('cost').value=p.cost;$('price').value=p.price;$('unit').value=p.unit||'piece';
@@ -407,19 +407,20 @@ async function load(){
     cols={min_stock:false,is_active:false};
     let q2=sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit').order('created_at',{ascending:false});
     if(ME)q2=q2.eq('merchant_id',ME);
-    const r2=await q2;if(!r2.error)prods=r2.data}
+    const r2=await q2;if(!r2.error)prods=r2.data;else toast(kargoErr(r2.error),true)}
   if(ok(dm))dem=dm.value.data;
   notifs=ok(nt)?nt.value.data:null; // null = notifications table not applied yet
   if(orders.length){
     const r=await sb.from('order_items')
       .select('order_id,product_id,qty,unit_price,created_at,products(name_ar,name_en,unit)')
       .in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}).limit(2000);
-    if(!r.error)lines=r.data}
+    if(!r.error)lines=r.data;else toast(kargoErr(r.error),true)}
   render();notifyOut(buildAlerts());
   const bad=[o,dm].find(r=>!ok(r));
   if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
 
-$('add').onclick=async()=>{
+$('add').onclick=async()=>{if($('add').disabled)return;$('add').disabled=true;try{await addProduct()}finally{$('add').disabled=false}};
+async function addProduct(){
   const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),
     stock:Number($('stock').value),cost:parseFloat($('cost').value),price:parseFloat($('price').value),
     unit:$('unit').value};
@@ -429,7 +430,11 @@ $('add').onclick=async()=>{
      !Number.isInteger(minS)||minS<0)return toast(t('bad'),true);
   if(cols.min_stock)r.min_stock=minS;
   let error,id=editing;
-  if(editing){const{sku,...patch}=r;({error}=await sb.from('products').update(patch).eq('id',editing))}
+  if(editing){const{sku,...patch}=r;
+    if(patch.stock===editingStock)delete patch.stock; // never clobber a restock that landed while editing
+    const res=await sb.from('products').update(patch).eq('id',editing).select('id');
+    error=res.error;
+    if(!error&&(!res.data||!res.data.length))return toast(t('stale'),true)}
   else{const res=await sb.from('products').insert(r).select('id').single();error=res.error;id=res.data&&res.data.id}
   if(error)return toast(kargoErr(error),true);
   if(!cols.min_stock&&id){const m=lsGet('kargo_min_stock',{});m[id]=minS;lsSet('kargo_min_stock',m)}
