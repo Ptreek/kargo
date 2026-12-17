@@ -77,3 +77,19 @@ class ContractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def read(n):
+    return (ROOT/n).read_text(encoding="utf-8")
+
+class NightRound1(unittest.TestCase):
+    def test_admin_status_predicate(self):
+        s = read("admin.html")
+        self.assertIn(".eq('status',o.status).select('id')", s)
+    def test_subsave_preserves_starts_at(self):
+        s = read("admin.html")
+        self.assertIn("if(!existing)rec.starts_at", s)
+    def test_signup_links_open_signup_mode(self):
+        self.assertIn("login.html?mode=signup&role=merchant", read("index.html"))
+        self.assertIn("mode')==='signup'", read("login.html"))
+    def test_password_length_not_on_login(self):
+        self.assertIn("if(signup&&password.length<8)", read("login.html"))

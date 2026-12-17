@@ -102,7 +102,8 @@ en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppli
  t_up:"Create your account",h_up:"Start your free trial and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
  bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password"}};
 // L and $ come from ui.js (shared language + helpers + KARGO_PLAN).
-let signup=false,recovery=/[#&]type=recovery\b/.test(location.hash),busy=false;
+const _q=new URLSearchParams(location.search);
+let signup=_q.get('mode')==='signup',recovery=/[#&]type=recovery\b/.test(location.hash),busy=false;
 const t=k=>D[L][k]||k;
 function planNote(){
  const p=window.KARGO_PLAN,note=$('planNote');
@@ -172,7 +173,7 @@ $('resend').onclick=async()=>{
   }catch(e){say('net')}finally{setBusy(false)}};
 $('lang').onclick=()=>{L=L==='ar'?'en':'ar';
  try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
-$('toggle').onclick=()=>{signup=!signup;say('');
+$('toggle').onclick=()=>{if(busy)return;signup=!signup;say('');
  $('resendWrap').style.display='none';apply()};
 async function redirectByRole(){
   try{
@@ -182,7 +183,8 @@ async function redirectByRole(){
     const{data:p,error:pe}=await sb.from('profiles').select('role')
      .eq('id',session.user.id).maybeSingle();   // admins can read every profile
     if(pe)throw pe;
-    if(p&&HOME[p.role])location.replace(HOME[p.role]);else say('no_profile');
+    if(p&&HOME[p.role])location.replace(HOME[p.role]);
+    else{await sb.auth.signOut().catch(()=>{});say('no_profile')}
   }catch(e){say('net')}}
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -200,7 +202,7 @@ $('authForm').addEventListener('submit',async e=>{
     return;
   }
   if(!/^\S+@\S+\.\S+$/.test(email))return invalid('email','bad_email');
-  if(password.length<8)return invalid('password','short');
+  if(signup&&password.length<8)return invalid('password','short');
   if(signup&&$('org').value.trim().length<2)return invalid('org','bad_org');
   setBusy(true);say('');
   try{
@@ -213,11 +215,13 @@ $('authForm').addEventListener('submit',async e=>{
        $('resendWrap').style.display='block';return}
     }else{
       const{error}=await sb.auth.signInWithPassword({email,password});
-      if(error){say(error.status===429?'wait':'bad_login');return}
+      if(error){if(/confirm/i.test(error.message||'')){$('resendWrap').style.display='block';say('check')}
+       else say(error.status===429?'wait':'bad_login');return}
     }
     await redirectByRole()
   }catch(err){say('net')}finally{setBusy(false)}
 });
+if(['cafe','merchant'].includes(_q.get('role')))$('role').value=_q.get('role');
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;apply()}});
 // Expired/used confirmation or recovery links land here with an error hash.
 if(/[#&]error(_code|_description)?=/.test(location.hash)){
