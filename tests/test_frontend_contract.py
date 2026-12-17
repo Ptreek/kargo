@@ -116,3 +116,11 @@ class NightRound3(unittest.TestCase):
         s = read("admin.html")
         self.assertIn("setInterval", s)
         self.assertIn("INPUT|TEXTAREA|SELECT", s)
+
+class NightRound4(unittest.TestCase):
+    def test_partial_load_failures_surface(self):
+        s = read("merchant.html")
+        self.assertIn("else toast(kargoErr(r2.error),true)", s)
+        self.assertIn("else toast(kargoErr(r.error),true)", s)
+    def test_edit_does_not_clobber_stock(self):
+        self.assertIn("delete patch.stock", read("merchant.html"))
