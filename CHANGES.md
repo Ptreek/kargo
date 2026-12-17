@@ -1,5 +1,21 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Nile Signal light/dark theme
+
+- New `theme.js` + token system in `shared.css`: every page (landing,
+  login, cafe, merchant, admin) now has an eye-comfortable light and dark
+  mode (navy/cyan Nile Signal palette, IBM Plex Sans Arabic, tabular
+  numbers). The toggle in each header persists in `localStorage`
+  (`kargo_theme`), respects `prefers-color-scheme` on first visit, applies
+  before first paint, and stays in sync across pages/tabs.
+- Dashboard components (`app.css`), status pills, tables, inputs, toast,
+  cart bar and Chart.js charts all read the same tokens; charts redraw
+  with the new palette when the theme changes. No business logic, schema
+  or Supabase settings changed.
+- Interface copy polished to plain, credible Egyptian Arabic (suggested
+  order with its reason, no "smart"/real-time/one-tap promises), with
+  matching English strings.
+
 ## 2026-12-17 — Recipes, consumption analysis, reports & suggested orders
 
 Connected end to end: recipes (menu items x ingredients) -> cashier sales

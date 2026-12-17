@@ -4,32 +4,36 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3F6F9">
+<script src="theme.js"></script>
 <title>Kargo | تسجيل الدخول</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared.css">
 <style>
 body{display:grid;grid-template-columns:1fr;background:var(--bg)}
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
-.side{display:none;padding:48px;background:radial-gradient(700px 500px at 20% 10%,rgba(99,102,241,.35),transparent),radial-gradient(600px 500px at 90% 90%,rgba(56,189,248,.25),transparent),var(--bg2);flex-direction:column;justify-content:space-between;border-inline-end:1px solid var(--border)}
+.side{display:none;padding:48px;background:radial-gradient(700px 500px at 20% 10%,rgba(34,184,216,.20),transparent),radial-gradient(600px 500px at 90% 90%,rgba(37,99,235,.18),transparent),var(--sidebar);color:var(--sidebar-text);flex-direction:column;justify-content:space-between;border-inline-end:1px solid var(--border)}
+.side .brand{color:var(--sidebar-text)}
 @media(min-width:900px){.side{display:flex}}
 .side h2{font-size:36px;line-height:1.25;font-weight:800;margin:0 0 14px}
-.side p{color:var(--muted);max-width:420px}
+.side p{color:var(--sidebar-muted);max-width:420px}
 .pts{list-style:none;display:grid;gap:12px;margin-top:26px}
-.pts li{display:flex;gap:12px;align-items:center;color:#dbe7f7}.pts i{color:var(--accent)}
+.pts li{display:flex;gap:12px;align-items:center;color:var(--sidebar-text)}.pts i{color:#22B8D8}
 .main{display:grid;place-items:center;padding:28px 20px}
 .box{width:100%;max-width:410px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 h1{font-size:28px;font-weight:800;margin-bottom:6px}.hint{color:var(--muted);margin-bottom:22px;font-size:14.5px}
 .f{display:grid;gap:15px}
 label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
-input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--txt);font:400 15px 'Cairo',system-ui,sans-serif}
-input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:400 15px var(--font)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 #go{width:100%;justify-content:center;padding:13px;font-size:15px;margin-top:4px}
 #go:disabled{opacity:.6;cursor:wait}
 #msg{min-height:22px;font-size:13.5px;margin-top:12px;text-align:center}
 .sw{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
-.sw button{background:none;border:0;color:var(--accent);font:600 14px 'Cairo',system-ui,sans-serif;cursor:pointer}
+.sw button{background:none;border:0;color:var(--accent-strong);font:600 14px var(--font);cursor:pointer}
 #signupOnly{display:none;gap:15px}
 </style>
 </head>
@@ -37,20 +41,20 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 <aside class="side">
   <a href="index.html" class="brand"><i class="fa-solid fa-cube"></i>Kargo</a>
   <div>
-    <h2 data-i="sh">توريد أذكى للكافيهات والموردين</h2>
-    <p data-i="sp">اطلب، تتبّع، وسدّد من مكان واحد.</p>
+    <h2 data-i="sh">توريد الكافيهات، محسوب على استهلاكك الفعلي</h2>
+    <p data-i="sp">اطلب من موردينك وتابع حالة الطلب من مكان واحد.</p>
     <ul class="pts">
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">تتبّع الطلبات لحظة بلحظة</span></li>
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">اقتراحات طلب ذكية من استهلاكك الفعلي</span></li>
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">بياناتك خاصة بك فقط</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">حالة كل طلب واضحة خطوة بخطوة</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">طلب مقترح من استهلاكك الفعلي ومخزونك</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">بيانات كل منشأة خاصة بيها</span></li>
     </ul>
   </div>
-  <small style="color:var(--muted)">&copy; 2026 Kargo</small>
+  <small style="color:var(--sidebar-muted)">&copy; 2026 Kargo</small>
 </aside>
 <main class="main"><div class="box">
   <div class="top">
     <a href="index.html" class="brand" style="font-size:18px"><i class="fa-solid fa-cube"></i>Kargo</a>
-    <button class="btn" id="lang" type="button" style="padding:8px 14px"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button>
+    <span class="top-actions"><span data-theme-toggle></span><button class="btn" id="lang" type="button" style="padding:8px 14px"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button></span>
   </div>
   <h1 id="ttl" data-i="t_in">أهلاً بعودتك</h1>
   <p class="hint" id="hnt" data-i="h_in">سجّل الدخول للمتابعة إلى لوحتك.</p>
@@ -61,7 +65,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <label><span data-i="role">نوع الحساب</span><select id="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد</option></select></label>
       <label><span data-i="org">اسم المنشأة</span><input id="org" type="text" maxlength="100"></label>
     </div>
-    <button class="btn btn-primary" id="go" type="button" data-i="b_in">دخول</button>
+    <button class="btn btn-primary" id="go" type="button" data-i="b_in">تسجيل الدخول</button>
   </div>
   <div id="msg" role="status" aria-live="polite"></div>
   <div class="sw" id="forgotWrap"><button id="forgot" type="button" data-i="forgot">نسيت كلمة المرور؟</button></div>
@@ -71,13 +75,13 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="kargo.js"></script>
 <script>
-const D={ar:{sh:"توريد أذكى للكافيهات والموردين",sp:"اطلب وتتبّع من مكان واحد.",p1:"تتبّع الطلبات لحظة بلحظة",p2:"اقتراحات طلب ذكية من استهلاكك الفعلي",p3:"بياناتك خاصة بك فقط",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
- t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"دخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
- t_up:"أنشئ حسابك",h_up:"ابدأ مع Kargo في دقيقة.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
+const D={ar:{sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"حالة كل طلب واضحة خطوة بخطوة",p2:"طلب مقترح من استهلاكك الفعلي ومخزونك",p3:"بيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
+ t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"تسجيل الدخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
+ t_up:"أنشئ حسابك",h_up:"ابدأ بفرع واحد، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
  bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني"},
-en:{sh:"Smarter supply for cafes and suppliers",sp:"Order and track from one place.",p1:"Track orders in real time",p2:"Smart order suggestions from your real usage",p3:"Your data stays yours only",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
+en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Every order status, clear step by step",p2:"Suggested orders from your real usage and stock",p3:"Each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
- t_up:"Create your account",h_up:"Get started with Kargo in a minute.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
+ t_up:"Create your account",h_up:"Start with one branch and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
  bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again"}};
 let L='ar',signup=false,recovery=/[#&]type=recovery\b/.test(location.hash);
 try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}

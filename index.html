@@ -4,35 +4,38 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kargo | شبكة التوريد الذكية للكافيهات</title>
-<meta name="description" content="Kargo connects cafes with suppliers: order raw materials, track shipments, and cut stock waste.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<meta name="theme-color" content="#F3F6F9">
+<script src="theme.js"></script>
+<title>Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي</title>
+<meta name="description" content="Kargo connects cafes with suppliers: order from your suppliers, follow order status, and know your daily usage in one place.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared.css">
 <style>
-body{background:radial-gradient(900px 500px at 80% -10%,rgba(99,102,241,.22),transparent),radial-gradient(800px 500px at 10% 0%,rgba(56,189,248,.16),transparent),var(--bg)}
+body{background:radial-gradient(900px 500px at 80% -10%,var(--accent-soft),transparent),radial-gradient(800px 500px at 10% 0%,var(--blue-soft),transparent),var(--bg)}
 .wrap{max-width:1100px;margin:auto;padding:0 20px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-nav .r{display:flex;gap:10px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0}
+nav .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hero{text-align:center;padding:70px 0 50px}
-.badge{display:inline-block;padding:6px 16px;border:1px solid var(--border);border-radius:99px;color:var(--accent);font-size:13px;background:rgba(56,189,248,.08)}
+.badge{display:inline-block;padding:6px 16px;border:1px solid var(--border);border-radius:99px;color:var(--accent-strong);font-size:13px;font-weight:700;background:var(--accent-soft)}
 h1{font-size:clamp(32px,6vw,58px);line-height:1.2;font-weight:800;margin:22px auto 16px;max-width:820px}
-h1 span{background:linear-gradient(135deg,var(--accent),#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{color:var(--accent-strong)}
 .sub{color:var(--muted);font-size:18px;max-width:640px;margin:0 auto 30px}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 section{padding:50px 0}
 h2{font-size:28px;text-align:center;margin-bottom:8px;font-weight:800}
 .lead{color:var(--muted);text-align:center;margin-bottom:30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--border);border-radius:18px;padding:24px;transition:.2s}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:border-color .2s,transform .2s}
 .card:hover{border-color:var(--accent);transform:translateY(-3px)}
-.ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:rgba(56,189,248,.12);color:var(--accent);font-size:19px;margin-bottom:14px}
+.ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);font-size:19px;margin-bottom:14px}
 .card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--muted);font-size:14.5px}
-.step{counter-increment:s}.step .n{font-weight:800;font-size:30px;color:var(--accent);opacity:.9}
+.step{counter-increment:s}.step .n{font-weight:800;font-size:30px;color:var(--accent-strong)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .two .card{padding:30px}.two .btn{margin-top:18px}
-.final{text-align:center;background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(99,102,241,.18));border:1px solid var(--border);border-radius:24px;padding:46px 20px;margin:20px 0 50px}
+.final{text-align:center;background:linear-gradient(135deg,var(--accent-soft),var(--blue-soft));border:1px solid var(--border);border-radius:24px;padding:46px 20px;margin:20px 0 50px}
 footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:640px){.hero{padding:44px 0 36px}.sub{font-size:16px}section{padding:36px 0}nav .btn{padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -40,6 +43,7 @@ footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font
 <nav>
   <a href="index.html" class="brand"><i class="fa-solid fa-cube"></i>Kargo</a>
   <div class="r">
+    <span data-theme-toggle></span>
     <button class="btn" id="lang" aria-label="Language"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button>
     <a class="btn btn-primary" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> <span data-i="login">تسجيل الدخول</span></a>
   </div>
@@ -47,58 +51,58 @@ footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font
 
 <header class="hero">
   <span class="badge" data-i="badge">إطلاق تجريبي — المعادي</span>
-  <h1><span data-i="h1a">توريد أذكى</span> <span data-i="h1b" style="-webkit-text-fill-color:var(--txt);color:var(--txt)">لكل كافيه في مصر</span></h1>
-  <p class="sub" data-i="sub">منصة تربط الكافيهات بالموردين: اطلب الخامات، تتبّع الشحنات، وقلّل هدر المخزون من مكان واحد.</p>
+  <h1><span data-i="h1a">توريد الكافيهات،</span> <span data-i="h1b" style="-webkit-text-fill-color:var(--txt);color:var(--txt)">محسوب على استهلاكك الفعلي</span></h1>
+  <p class="sub" data-i="sub">اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك يوم بيوم — من مكان واحد.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="login.html"><span data-i="start">ابدأ الآن</span> <i class="fa-solid fa-arrow-left flip"></i></a>
-    <a class="btn" href="#how" data-i="how_btn">كيف يعمل؟</a>
+    <a class="btn btn-primary" href="login.html"><span data-i="start">ابدأ بفرع واحد</span> <i class="fa-solid fa-arrow-left flip"></i></a>
+    <a class="btn" href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
   </div>
 </header>
 
 <section id="how">
   <h2 data-i="how">كيف يعمل Kargo</h2>
-  <p class="lead" data-i="how_s">ثلاث خطوات من الطلب إلى الاستلام</p>
+  <p class="lead" data-i="how_s">ثلاث خطوات من الطلب للاستلام</p>
   <div class="grid">
-    <div class="card step"><div class="n">1</div><h3 data-i="s1t">اطلب</h3><p data-i="s1d">اختر الخامات من كتالوج الموردين واطلب بضغطة واحدة.</p></div>
-    <div class="card step"><div class="n">2</div><h3 data-i="s2t">تتبّع</h3><p data-i="s2d">المورد يجهّز ويشحن، وأنت ترى حالة الطلب لحظة بلحظة.</p></div>
-    <div class="card step"><div class="n">3</div><h3 data-i="s3t">استلم وتابع</h3><p data-i="s3d">افحص الشحنة عند الاستلام وتابع حالة طلبك.</p></div>
+    <div class="card step"><div class="n">1</div><h3 data-i="s1t">اطلب من موردينك</h3><p data-i="s1d">اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.</p></div>
+    <div class="card step"><div class="n">2</div><h3 data-i="s2t">تابع حالة الطلب</h3><p data-i="s2d">المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.</p></div>
+    <div class="card step"><div class="n">3</div><h3 data-i="s3t">استلم وراجع</h3><p data-i="s3d">راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.</p></div>
   </div>
 </section>
 
 <section>
-  <h2 data-i="feat">كل ما تحتاجه في مكان واحد</h2>
-  <p class="lead" data-i="feat_s">أدوات بسيطة تقلل الوقت والهدر</p>
+  <h2 data-i="feat">كل اللي محتاجه في مكان واحد</h2>
+  <p class="lead" data-i="feat_s">أدوات بسيطة تقلّل الوقت والهدر</p>
   <div class="grid">
-    <div class="card"><div class="ic"><i class="fa-solid fa-lightbulb"></i></div><h3 data-i="f1t">اقتراحات ذكية</h3><p data-i="f1d">اقتراحات طلب مبنية على استهلاكك الفعلي ومخزونك الحالي.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-truck-fast"></i></div><h3 data-i="f2t">تتبّع الطلبات</h3><p data-i="f2d">حالات واضحة من الجديد حتى التسليم، ومتابعة فورية لكل طلب.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-boxes-stacked"></i></div><h3 data-i="f3t">مخزون ذكي</h3><p data-i="f3d">احسب استهلاك الخامات يوميًا من مبيعات المنيو والوصفات.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-shield-halved"></i></div><h3 data-i="f4t">حسابات آمنة</h3><p data-i="f4d">كل منشأة ترى بياناتها فقط، بحماية على مستوى قاعدة البيانات.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-lightbulb"></i></div><h3 data-i="f1t">طلب مقترح من استهلاكك</h3><p data-i="f1d">كمية مقترحة من استهلاكك الفعلي ومخزونك الحالي، وسببها مكتوب جنبها.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-truck-fast"></i></div><h3 data-i="f2t">متابعة الطلبات</h3><p data-i="f2d">حالات واضحة من الجديد لحد التسليم، لكل طلب.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-boxes-stacked"></i></div><h3 data-i="f3t">استهلاك محسوب</h3><p data-i="f3d">استهلاك الخامات محسوب من مبيعات الكاشير ووصفات المنيو.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-shield-halved"></i></div><h3 data-i="f4t">بياناتك خاصة بيك</h3><p data-i="f4d">بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.</p></div>
   </div>
 </section>
 
 <section>
   <div class="two">
-    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع الشحنات، وراقب المخزون.</p><a class="btn btn-primary" href="login.html" data-i="c_b">سجّل ككافيه</a></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر المنتجات والمخزون، واستقبل الطلبات وحدّث حالتها.</p><a class="btn btn-primary" href="login.html" data-i="m_b">سجّل كمورد</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html" data-i="c_b">سجّل ككافيه</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn btn-primary" href="login.html" data-i="m_b">سجّل كمورد</a></div>
   </div>
 </section>
 
 <div class="final">
-  <h2 data-i="fin">جاهز تبدأ؟</h2>
-  <p class="lead" data-i="fin_s" style="margin-bottom:20px">أنشئ حسابك في دقيقة.</p>
-  <a class="btn btn-primary" href="login.html" data-i="start">ابدأ الآن</a>
+  <h2 data-i="fin">ابدأ بفرع واحد</h2>
+  <p class="lead" data-i="fin_s" style="margin-bottom:20px">وشوف أول طلب مقترح من بياناتك.</p>
+  <a class="btn btn-primary" href="login.html" data-i="start">ابدأ بفرع واحد</a>
 </div>
 <footer>&copy; 2026 Kargo</footer>
 </div>
 
 <script>
-const D={ar:{login:"تسجيل الدخول",badge:"إطلاق تجريبي — المعادي",h1a:"توريد أذكى",h1b:"لكل كافيه في مصر",sub:"منصة تربط الكافيهات بالموردين: اطلب الخامات، تتبّع الشحنات، وقلّل هدر المخزون من مكان واحد.",start:"ابدأ الآن",how_btn:"كيف يعمل؟",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب إلى الاستلام",s1t:"اطلب",s1d:"اختر الخامات من كتالوج الموردين واطلب بضغطة واحدة.",s2t:"تتبّع",s2d:"المورد يجهّز ويشحن، وأنت ترى حالة الطلب لحظة بلحظة.",s3t:"استلم وتابع",s3d:"افحص الشحنة عند الاستلام وتابع حالة طلبك.",feat:"كل ما تحتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلل الوقت والهدر",f1t:"اقتراحات ذكية",f1d:"اقتراحات طلب مبنية على استهلاكك الفعلي ومخزونك الحالي.",f2t:"تتبّع الطلبات",f2d:"حالات واضحة من الجديد حتى التسليم، وخريطة للموردين.",f3t:"مخزون ذكي",f3d:"احسب استهلاك الخامات يوميًا من مبيعات المنيو والوصفات.",f4t:"حسابات آمنة",f4d:"كل منشأة ترى بياناتها فقط، بحماية على مستوى قاعدة البيانات.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع الشحنات، وراقب المخزون.",c_b:"سجّل ككافيه",m_t:"للموردين",m_d:"أدر المنتجات والمخزون، واستقبل الطلبات وحدّث حالتها.",m_b:"سجّل كمورد",fin:"جاهز تبدأ؟",fin_s:"أنشئ حسابك في دقيقة.",langTxt:"English"},
-en:{login:"Log in",badge:"Pilot launch — Maadi",h1a:"Smarter supply",h1b:"for every cafe in Egypt",sub:"One platform linking cafes and suppliers: order raw materials, track shipments, and cut stock waste.",start:"Get started",how_btn:"How it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order",s1d:"Pick materials from supplier catalogs and order in one tap.",s2t:"Track",s2d:"The supplier prepares and ships; you follow the status live.",s3t:"Receive & track",s3d:"Inspect the delivery and follow your order status.",feat:"Everything in one place",feat_s:"Simple tools that save time and waste",f1t:"Smart suggestions",f1d:"Order suggestions based on your real usage and current stock.",f2t:"Order tracking",f2d:"Clear statuses from New to Delivered, with live updates on every order.",f3t:"Smart inventory",f3d:"Calculate daily material use from menu sales and recipes.",f4t:"Secure accounts",f4d:"Each business sees only its own data, enforced at the database.",c_t:"For cafes",c_d:"Order materials, follow shipments, and watch stock.",c_b:"Sign up as a cafe",m_t:"For suppliers",m_d:"Manage products and stock, receive orders and update their status.",m_b:"Sign up as a supplier",fin:"Ready to start?",fin_s:"Create your account in a minute.",langTxt:"العربية"}};
+const D={ar:{login:"تسجيل الدخول",badge:"إطلاق تجريبي — المعادي",h1a:"توريد الكافيهات،",h1b:"محسوب على استهلاكك الفعلي",sub:"اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك يوم بيوم — من مكان واحد.",start:"ابدأ بفرع واحد",how_btn:"شوف بيشتغل إزاي",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب للاستلام",s1t:"اطلب من موردينك",s1d:"اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.",s2t:"تابع حالة الطلب",s2d:"المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.",s3t:"استلم وراجع",s3d:"راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.",feat:"كل اللي محتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلّل الوقت والهدر",f1t:"طلب مقترح من استهلاكك",f1d:"كمية مقترحة من استهلاكك الفعلي ومخزونك الحالي، وسببها مكتوب جنبها.",f2t:"متابعة الطلبات",f2d:"حالات واضحة من الجديد لحد التسليم، لكل طلب.",f3t:"استهلاك محسوب",f3d:"استهلاك الخامات محسوب من مبيعات الكاشير ووصفات المنيو.",f4t:"بياناتك خاصة بيك",f4d:"بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.",c_b:"سجّل ككافيه",m_t:"للموردين",m_d:"أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.",m_b:"سجّل كمورد",fin:"ابدأ بفرع واحد",fin_s:"وشوف أول طلب مقترح من بياناتك.",langTxt:"English"},
+en:{login:"Log in",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Order from your suppliers, follow order status, and know your daily usage — in one place.",start:"Start with one branch",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Suggested order from your usage",f1d:"Quantities suggested from real usage and current stock, with the reason shown.",f2t:"Order follow-up",f2d:"Clear statuses from New to Delivered, for every order.",f3t:"Calculated usage",f3d:"Material usage calculated from cashier sales and menu recipes.",f4t:"Your data stays yours",f4d:"Each business sees only its own numbers.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers",m_d:"Manage your products and stock, receive orders and update their status.",m_b:"Sign up as a supplier",fin:"Start with one branch",fin_s:"And see your first suggested order from your own data.",langTxt:"العربية"}};
 let L='ar';try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
 function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=D[L][e.dataset.i]);
  document.getElementById('langTxt').textContent=D[L].langTxt;
- document.title=L==='ar'?'Kargo | شبكة التوريد الذكية للكافيهات':'Kargo | Smart supply network for cafes'}
+ document.title=L==='ar'?'Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي':'Kargo | Cafe supply, calculated from your real usage'}
 document.getElementById('lang').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
 apply();
 </script>
