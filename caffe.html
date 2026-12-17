@@ -743,7 +743,7 @@ function renderPlan(){
   const name=typeof plan==='string'?plan:(L==='ar'?plan.name_ar:plan.name_en)||plan.name||'';
   if(!name)return;
   $('planline').style.display='block';
-  $('planpill').textContent=t('plan')+': '+name+
+  $('planpill').textContent=t('plan')+': '+name+(window.__mySub!==undefined&&window.kargoSubLabel?' · '+kargoSubLabel(window.__mySub):'')+
     (plan.price?' · '+egp(plan.price)+' ج.م'+(plan.period==='month'?' / '+(L==='ar'?'شهر':'month'):''):'')}
 function render(){
   document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
@@ -780,6 +780,7 @@ function forecastRows(){
 /* ---------- load + wiring ---------- */
 async function load(){
   $('refresh').disabled=true;
+  if(window.kargoMySub&&window.__mySub===undefined)kargoMySub(sb).then(s=>{window.__mySub=s;renderPlan()});
   // Degrade per section: one failing query must not blank the whole dashboard.
   const[c,o,i,m,ls,dy,dy60,oi,st,nt]=await Promise.allSettled([
     sb.from('catalog').select('*').order('name_en'),
