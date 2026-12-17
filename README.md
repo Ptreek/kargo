@@ -1,5 +1,7 @@
 # Kargo – B2B supply chain for cafes & suppliers
 
+Live at https://kargo.software/
+
 Static front-end (`index.html`, `caffe.html`, `merchant.html`, `admin.html`) +
 a Python cashier connector (`cashier_sync.py`) that turns daily sales CSVs
 into product consumption logs in Supabase.
