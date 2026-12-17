@@ -1,5 +1,52 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Recipes, consumption analysis, reports & suggested orders
+
+Connected end to end: recipes (menu items x ingredients) -> cashier sales
+sync -> consumption logs -> analysis/reports -> suggested orders -> merchant
+demand forecast. Both dashboards read the same data; demo rows stay
+client-side and labelled when no real consumption exists yet.
+
+### Recipes (cafe dashboard)
+- Menu items can now be renamed and deleted (not just added); ingredient
+  quantities can be edited in place, ingredients removed, and re-adding an
+  existing ingredient updates it instead of duplicating (upsert).
+- Ingredients and products carry a unit (kg / liter / piece / box / pack);
+  the recipe form defaults to the selected product's unit. Duplicate menu
+  names and invalid quantities are rejected in the UI and by DB constraints.
+- Stored in `menu_items` / `recipe_ingredients` with the existing cafe-only
+  RLS; demo recipes remain read-only sample data.
+
+### Consumption analysis & reports (cafe dashboard)
+- Analysis window selector (7 / 14 / 30 days) plus cover days, lead time
+  and safety-stock % inputs; suggestions recalculate from
+  `cafe_insights(p_days, p_cover_days, p_lead_days, p_safety_pct)`.
+- Each suggestion shows its reasoning: daily average, on hand, days of cover.
+  Suggested qty = avg/day x (cover + lead) x (1 + safety%) - on hand.
+- New reports section: materials tracked, low-stock alerts, total consumed,
+  top-consumed table with period total / daily average / days of cover /
+  status, a daily-consumption chart (`consumption_daily(p_days)` RPC), and
+  one-click CSV export (summary + daily series).
+
+### Merchant dashboard
+- Demand forecast takes the same 7 / 14 / 30-day window
+  (`merchant_demand(p_days)`), and now shows trend %, units, and how many
+  cafes are running low per product (count only - cafes stay anonymous),
+  plus a top-demanded list and a running-low KPI.
+- Products get a unit selector when created.
+
+### Schema
+- `products.unit`, `recipe_ingredients.unit` + quantity sanity check.
+- `cafe_insights` / `merchant_demand` replaced with parameterised versions
+  (defaults keep old no-arg calls working); new `consumption_daily` RPC.
+  All security-definer with role checks; merchant sees aggregates for own
+  products only, cafe sees only its own logs. Re-running `schema.sql` is
+  required for the new RPCs/units (back up first).
+
+### Tests
+- 17 Python tests pass (13 sync + 4 front-end/schema contract), JS syntax
+  checks pass on all pages, all pages serve HTTP 200 locally.
+
 ## 2026-12-17 — Sample data + cashier-sync setup from the UI
 
 Problem: a fresh cafe opening the platform saw

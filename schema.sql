@@ -33,6 +33,7 @@ create table if not exists products (
   stock integer not null default 0 check (stock >= 0),
   cost  numeric(12,2) not null check (cost >= 0),
   price numeric(12,2) not null check (price >= cost),
+  unit text not null default 'piece' check (unit in ('kg','liter','piece','box','pack')),
   created_at timestamptz default now(),
   unique (merchant_id, sku)
 );
@@ -100,6 +101,22 @@ create table if not exists inventory_logs (
   created_at timestamptz default now(),
   unique (cafe_id, material_id, log_date)
 );
+
+alter table products add column if not exists unit text not null default 'piece';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname='products_unit_check') then
+    alter table products add constraint products_unit_check check (unit in ('kg','liter','piece','box','pack'));
+  end if;
+end $$;
+alter table recipe_ingredients add column if not exists unit text not null default 'piece';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname='recipe_unit_check') then
+    alter table recipe_ingredients add constraint recipe_unit_check check (unit in ('kg','liter','piece','box','pack'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname='recipe_qty_sane') then
+    alter table recipe_ingredients add constraint recipe_qty_sane check (quantity > 0 and quantity <= 100000);
+  end if;
+end $$;
 
 create table if not exists cafe_stock (
   cafe_id uuid not null references auth.users on delete cascade,
@@ -345,7 +362,7 @@ insert into profiles(id, role, org_name)
 
 -- ---------------------------------------------------------------- catalogue
 create or replace view catalog with (security_invoker = false) as
-  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price,
+  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, p.unit,
          pr.org_name as supplier
   from products p join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
   where p.stock > 0;
@@ -512,65 +529,102 @@ revoke all on function place_order(uuid, jsonb) from public, anon;
 grant execute on function place_order(uuid, jsonb) to authenticated;
 
 -- ---------------------------------------------------------------- insights
--- Per-product usage for the signed-in cafe over the last 14 days.
-create or replace function cafe_insights()
+-- Analysis + reports + suggested orders, all from the same consumption logs
+-- (cashier sales x recipes). Windows/lead/safety are parameters, clamped.
+drop function if exists cafe_insights();
+drop function if exists merchant_demand();
+create or replace function cafe_insights(p_days integer default 14,
+  p_cover_days integer default 7, p_lead_days integer default 2,
+  p_safety_pct numeric default 20)
 returns table(product_id uuid, name_ar text, name_en text, supplier text,
               supplier_stock integer, on_hand numeric, avg_daily numeric,
-              trend_pct numeric, days_cover numeric, suggested_qty integer)
+              trend_pct numeric, days_cover numeric, suggested_qty integer,
+              unit text, total_used numeric, low_stock boolean)
 language sql stable security definer set search_path = public as $$
-  with usage as (
-    select material_id,
-           sum(consumed_quantity) as total14,
-           sum(consumed_quantity) filter (where log_date > current_date - 7) as last7,
-           sum(consumed_quantity) filter (where log_date <= current_date - 7) as prior7
-    from inventory_logs
-    where cafe_id = auth.uid() and log_date > current_date - 14
-    group by material_id
-  )
+  with cfg as (select greatest(1,least(coalesce(p_days,14),90)) d,
+                      greatest(0,least(coalesce(p_cover_days,7),60)) cover,
+                      greatest(0,least(coalesce(p_lead_days,2),30)) lead,
+                      greatest(0,least(coalesce(p_safety_pct,20),200)) safety),
+  usage as (
+    select material_id, sum(consumed_quantity) as total,
+      sum(consumed_quantity) filter (where log_date > current_date - greatest(1,(select d/2 from cfg))) as recent,
+      sum(consumed_quantity) filter (where log_date <= current_date - greatest(1,(select d/2 from cfg))) as prior
+    from inventory_logs, cfg
+    where cafe_id = auth.uid() and log_date > current_date - cfg.d
+    group by material_id)
   select p.id, p.name_ar, p.name_en, pr.org_name, p.stock,
-         coalesce(cs.on_hand, 0),
-         round(u.total14 / 14.0, 2),
-         case when coalesce(u.prior7,0) > 0
-              then round((coalesce(u.last7,0) - u.prior7) / u.prior7 * 100, 1) end,
-         case when u.total14 > 0
-              then round(coalesce(cs.on_hand,0) / (u.total14 / 14.0), 1) end,
-         greatest(0, ceil(u.total14 / 14.0 * 7 * 1.2 - coalesce(cs.on_hand,0)))::int
-  from usage u
-  join products p on p.id = u.material_id
-  join profiles pr on pr.id = p.merchant_id
-  left join cafe_stock cs on cs.cafe_id = auth.uid() and cs.product_id = p.id
-  where u.total14 > 0
+         coalesce(cs.on_hand,0), round(u.total/cfg.d,2),
+         case when coalesce(u.prior,0)>0 then round((coalesce(u.recent,0)-u.prior)/u.prior*100,1) end,
+         case when u.total>0 then round(coalesce(cs.on_hand,0)/(u.total/cfg.d),1) end,
+         greatest(0, ceil(u.total/cfg.d*(cfg.cover+cfg.lead)*(1+cfg.safety/100.0)-coalesce(cs.on_hand,0)))::int,
+         p.unit, round(u.total,2),
+         (u.total>0 and coalesce(cs.on_hand,0)/(u.total/cfg.d) < cfg.lead+1)
+  from usage u cross join cfg
+  join products p on p.id=u.material_id
+  join profiles pr on pr.id=p.merchant_id
+  left join cafe_stock cs on cs.cafe_id=auth.uid() and cs.product_id=p.id
+  where u.total>0 and my_role()='cafe'
   order by 9 nulls first;
 $$;
 
+-- Daily consumption series for reports/charts/CSV export (own cafe only).
+create or replace function consumption_daily(p_days integer default 14)
+returns table(log_date date, product_id uuid, name_ar text, name_en text,
+              unit text, consumed numeric)
+language sql stable security definer set search_path = public as $$
+  select il.log_date, p.id, p.name_ar, p.name_en, p.unit,
+         round(sum(il.consumed_quantity),3)
+  from inventory_logs il join products p on p.id=il.material_id
+  where il.cafe_id=auth.uid() and my_role()='cafe'
+    and il.log_date > current_date - greatest(1,least(coalesce(p_days,14),90))
+  group by il.log_date, p.id, p.name_ar, p.name_en, p.unit
+  order by il.log_date, p.name_en;
+$$;
+
 -- Aggregated, anonymised demand for the signed-in merchant's own products.
-create or replace function merchant_demand()
+-- Cafes are never identified; low_stock_cafes is a count only.
+create or replace function merchant_demand(p_days integer default 14)
 returns table(product_id uuid, name_ar text, name_en text, stock integer,
               cafes bigint, cafe_daily numeric, days_left numeric,
-              ordered_30d bigint, restock_qty integer)
+              ordered_30d bigint, restock_qty integer, unit text,
+              trend_pct numeric, low_stock_cafes bigint)
 language sql stable security definer set search_path = public as $$
-  with usage as (
+  with cfg as (select greatest(1,least(coalesce(p_days,14),90)) d),
+  per_cafe as (
+    select il.material_id, il.cafe_id, sum(il.consumed_quantity)/cfg.d as daily
+    from inventory_logs il cross join cfg
+    where il.log_date > current_date - cfg.d
+    group by il.material_id, il.cafe_id, cfg.d),
+  usage as (
     select il.material_id, count(distinct il.cafe_id) as cafes,
-           sum(il.consumed_quantity) / 14.0 as daily
-    from inventory_logs il
-    where il.log_date > current_date - 14
-    group by il.material_id
-  ), ordered as (
+      sum(il.consumed_quantity)/cfg.d as daily,
+      sum(il.consumed_quantity) filter (where il.log_date > current_date-greatest(1,cfg.d/2)) as recent,
+      sum(il.consumed_quantity) filter (where il.log_date <= current_date-greatest(1,cfg.d/2)) as prior
+    from inventory_logs il cross join cfg
+    where il.log_date > current_date - cfg.d
+    group by il.material_id, cfg.d),
+  low as (
+    select pc.material_id, count(*) as n from per_cafe pc
+    left join cafe_stock cs on cs.cafe_id=pc.cafe_id and cs.product_id=pc.material_id
+    where pc.daily>0 and coalesce(cs.on_hand,0)/pc.daily < 3
+    group by pc.material_id),
+  ordered as (
     select oi.product_id, sum(oi.qty) as qty
-    from order_items oi join orders o on o.id = oi.order_id
-    where o.merchant_id = auth.uid() and o.created_at > now() - interval '30 days'
-      and o.status <> 'Cancelled'
-    group by oi.product_id
-  )
-  select p.id, p.name_ar, p.name_en, p.stock,
-         coalesce(u.cafes, 0), round(coalesce(u.daily,0), 2),
-         case when coalesce(u.daily,0) > 0 then round(p.stock / u.daily, 1) end,
-         coalesce(o.qty, 0),
-         greatest(0, ceil(coalesce(u.daily,0) * 14 - p.stock))::int
+    from order_items oi join orders o on o.id=oi.order_id
+    where o.merchant_id=auth.uid() and o.created_at > now()-interval '30 days'
+      and o.status<>'Cancelled' group by oi.product_id)
+  select p.id,p.name_ar,p.name_en,p.stock,coalesce(u.cafes,0),
+    round(coalesce(u.daily,0),2),
+    case when coalesce(u.daily,0)>0 then round(p.stock/u.daily,1) end,
+    coalesce(o.qty,0), greatest(0,ceil(coalesce(u.daily,0)*14-p.stock))::int,
+    p.unit,
+    case when coalesce(u.prior,0)>0 then round((coalesce(u.recent,0)-u.prior)/u.prior*100,1) end,
+    coalesce(l.n,0)
   from products p
-  left join usage u on u.material_id = p.id
-  left join ordered o on o.product_id = p.id
-  where p.merchant_id = auth.uid() and my_role() = 'merchant'
+  left join usage u on u.material_id=p.id
+  left join ordered o on o.product_id=p.id
+  left join low l on l.material_id=p.id
+  where p.merchant_id=auth.uid() and my_role()='merchant'
   order by 7 nulls last;
 $$;
 
@@ -583,23 +637,22 @@ begin
   if not is_admin() then raise exception 'admins only'; end if;
   return query
   with usage as (
-    select cafe_id, material_id, sum(consumed_quantity) / 14.0 as daily
-    from inventory_logs where log_date > current_date - 14
-    group by cafe_id, material_id
-  )
-  select cp.org_name, p.name_en, mp.org_name, coalesce(cs.on_hand,0),
-         round(u.daily, 2), round(coalesce(cs.on_hand,0) / u.daily, 1)
-  from usage u
-  join products p on p.id = u.material_id
-  join profiles cp on cp.id = u.cafe_id
-  join profiles mp on mp.id = p.merchant_id
-  left join cafe_stock cs on cs.cafe_id = u.cafe_id and cs.product_id = p.id
-  where u.daily > 0 and coalesce(cs.on_hand,0) / u.daily < 3
-  order by 6;
+    select cafe_id, material_id, sum(consumed_quantity)/14.0 as daily
+    from inventory_logs where log_date > current_date-14
+    group by cafe_id, material_id)
+  select cp.org_name,p.name_en,mp.org_name,coalesce(cs.on_hand,0),
+         round(u.daily,2),round(coalesce(cs.on_hand,0)/u.daily,1)
+  from usage u join products p on p.id=u.material_id
+  join profiles cp on cp.id=u.cafe_id
+  join profiles mp on mp.id=p.merchant_id
+  left join cafe_stock cs on cs.cafe_id=u.cafe_id and cs.product_id=p.id
+  where u.daily>0 and coalesce(cs.on_hand,0)/u.daily<3 order by 6;
 end $$;
 
-revoke all on function cafe_insights(), merchant_demand(), admin_risk() from public, anon;
-grant execute on function cafe_insights(), merchant_demand(), admin_risk() to authenticated;
+revoke all on function cafe_insights(integer,integer,integer,numeric),
+  consumption_daily(integer), merchant_demand(integer), admin_risk() from public, anon;
+grant execute on function cafe_insights(integer,integer,integer,numeric),
+  consumption_daily(integer), merchant_demand(integer), admin_risk() to authenticated;
 
 -- ---------------------------------------------------------------- cashier sync
 -- Atomic consumption write for cashier_sync.py (service role only): upserts the

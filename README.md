@@ -7,6 +7,20 @@ into product consumption logs in Supabase.
 A "material" a cafe consumes **is** a supplier product: recipes, inventory
 logs and cafe stock all reference `products`. There is no wallet.
 
+## Recipes, analysis, reports & suggested orders
+
+- Cafe dashboard: define menu items and recipes (ingredient + quantity +
+  unit), edit/rename/delete them; cashier sales sync turns them into
+  consumption logs.
+- Analysis window 7/14/30 days with cover days, lead time and safety-stock %;
+  suggested order qty = daily average x (cover + lead) x (1 + safety%) -
+  on hand, with the reasoning shown per row and one-click add to cart.
+- Reports section: daily average, period totals, top consumed, low-stock
+  alerts, daily chart, CSV export.
+- Merchant dashboard: aggregated anonymous demand forecast over the same
+  window, trend, low-stock cafe counts, top demanded products, incoming
+  orders. Demo/sample data is client-side only until real data arrives.
+
 ## Run locally
 
 ### What you need to install

@@ -9,18 +9,18 @@
 
   // Same shape as the cafe_insights() RPC.
   const cafeInsights = [
-    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", supplier: "مورد تجريبي", supplier_stock: 120, on_hand: 6,  avg_daily: 2.4, trend_pct: 12.5, days_cover: 2.5, suggested_qty: 15 },
-    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   supplier: "مورد تجريبي", supplier_stock: 300, on_hand: 38, avg_daily: 9.6, trend_pct: 4.2,  days_cover: 4.0, suggested_qty: 43 },
-    { product_id: "demo-sugar",  name_ar: "سكر (تجريبي)",          name_en: "Sugar (demo)",        supplier: "مورد تجريبي", supplier_stock: 200, on_hand: 22, avg_daily: 1.8, trend_pct: -3.1, days_cover: 12.2, suggested_qty: 0 },
-    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   supplier: "مورد تجريبي", supplier_stock: 500, on_hand: 140, avg_daily: 46, trend_pct: 8.0, days_cover: 3.0, suggested_qty: 247 },
-    { product_id: "demo-syrup",  name_ar: "سيرب فانيليا (تجريبي)",  name_en: "Vanilla syrup (demo)", supplier: "مورد تجريبي", supplier_stock: 60, on_hand: 9,  avg_daily: 0.7, trend_pct: 0,    days_cover: 12.9, suggested_qty: 0 },
+    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", supplier: "مورد تجريبي", supplier_stock: 120, on_hand: 6,  avg_daily: 2.4, trend_pct: 12.5, days_cover: 2.5, suggested_qty: 15, unit: "kg", total_used: 33.6, low_stock: true },
+    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   supplier: "مورد تجريبي", supplier_stock: 300, on_hand: 38, avg_daily: 9.6, trend_pct: 4.2,  days_cover: 4.0, suggested_qty: 43, unit: "liter", total_used: 134.4, low_stock: false },
+    { product_id: "demo-sugar",  name_ar: "سكر (تجريبي)",          name_en: "Sugar (demo)",        supplier: "مورد تجريبي", supplier_stock: 200, on_hand: 22, avg_daily: 1.8, trend_pct: -3.1, days_cover: 12.2, suggested_qty: 0, unit: "kg", total_used: 25.2, low_stock: false },
+    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   supplier: "مورد تجريبي", supplier_stock: 500, on_hand: 140, avg_daily: 46, trend_pct: 8.0, days_cover: 3.0, suggested_qty: 247, unit: "piece", total_used: 644, low_stock: true },
+    { product_id: "demo-syrup",  name_ar: "سيرب فانيليا (تجريبي)",  name_en: "Vanilla syrup (demo)", supplier: "مورد تجريبي", supplier_stock: 60, on_hand: 9,  avg_daily: 0.7, trend_pct: 0,    days_cover: 12.9, suggested_qty: 0, unit: "liter", total_used: 9.8, low_stock: false },
   ];
 
   // Same shape as the merchant_demand() RPC.
   const merchantDemand = [
-    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", stock: 120, cafes: 7, cafe_daily: 16.8, days_left: 7.1, ordered_30d: 340, restock_qty: 116 },
-    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   stock: 300, cafes: 9, cafe_daily: 86.4, days_left: 3.5, ordered_30d: 1900, restock_qty: 910 },
-    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   stock: 500, cafes: 5, cafe_daily: 230,  days_left: 2.2, ordered_30d: 5200, restock_qty: 2720 },
+    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", stock: 120, cafes: 7, cafe_daily: 16.8, days_left: 7.1, ordered_30d: 340, restock_qty: 116, unit: "kg", trend_pct: 12.5, low_stock_cafes: 3 },
+    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   stock: 300, cafes: 9, cafe_daily: 86.4, days_left: 3.5, ordered_30d: 1900, restock_qty: 910, unit: "liter", trend_pct: 4.2, low_stock_cafes: 5 },
+    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   stock: 500, cafes: 5, cafe_daily: 230,  days_left: 2.2, ordered_30d: 5200, restock_qty: 2720, unit: "piece", trend_pct: 8.0, low_stock_cafes: 2 },
   ];
 
   // Demo menu + recipes, shown only when the cafe has none yet.
@@ -28,6 +28,15 @@
     { item_name: "Latte (تجريبي)", recipe: [["بن إسبريسو", "0.018"], ["لبن كامل الدسم", "0.22"]] },
     { item_name: "Cappuccino (تجريبي)", recipe: [["بن إسبريسو", "0.018"], ["لبن كامل الدسم", "0.15"]] },
   ];
+
+  // Demo daily series (same shape as consumption_daily RPC), 14 days.
+  const daily = [];
+  for (let d = 13; d >= 0; d--) {
+    const day = new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+    daily.push({ log_date: day, product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", unit: "kg", consumed: +(2.1 + ((d * 7) % 5) * 0.15).toFixed(2) });
+    daily.push({ log_date: day, product_id: "demo-milk", name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)", unit: "liter", consumed: +(8.8 + ((d * 5) % 4) * 0.4).toFixed(2) });
+    daily.push({ log_date: day, product_id: "demo-cups", name_ar: "أكواب ورقية (تجريبي)", name_en: "Paper cups (demo)", unit: "piece", consumed: 40 + ((d * 3) % 9) });
+  }
 
   function demoOn() { try { return localStorage.getItem(DEMO_KEY) !== "0"; } catch (e) { return true; } }
   function setDemo(on) { try { localStorage.setItem(DEMO_KEY, on ? "1" : "0"); } catch (e) {} }
@@ -89,5 +98,5 @@
     ].join("\n");
   }
 
-  window.KARGO_DEMO = { cafeInsights, merchantDemand, menu, demoOn, setDemo, loadSetup, saveSetup, newSyncKey, download, sampleSalesCsv, syncEnv };
+  window.KARGO_DEMO = { cafeInsights, merchantDemand, menu, daily, demoOn, setDemo, loadSetup, saveSetup, newSyncKey, download, sampleSalesCsv, syncEnv };
 })();
