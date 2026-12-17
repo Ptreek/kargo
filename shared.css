@@ -182,6 +182,8 @@ a.notify-item:hover{background:var(--surface-2)}
 .notify-item.is-warn i{color:var(--warn-text)}
 .notify-item.is-ok i{color:var(--ok-text)}
 .notify-item.is-info i{color:var(--accent-strong)}
+.notify-text b{display:block}
+.notify-body{display:block;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Checklist (plan features, setup steps). li.is-off = not included. */
 .checklist{list-style:none;display:grid;gap:10px;font-size:14.5px}

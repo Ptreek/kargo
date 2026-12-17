@@ -1,5 +1,21 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Fix: admin messages now reach cafe/merchant bells
+
+- Root cause was receiving-side only (rows were stored correctly with
+  title/body in `meta`): the cafe page never queried the
+  `notifications` table, and the merchant page rendered every
+  non-`new_order` row through the order-status template, so
+  `admin_message` showed as an empty order update.
+- Shared `kargoNotifItem()` in `ui.js` renders `admin_message` verbatim
+  (exact title/body, tagged "From kargo admin" / «من إدارة kargo»,
+  textContent-safe); the bell dropdown shows title + body.
+- Cafe dashboard now loads its notifications (unread first in the
+  decision queue + bell count, mark-all-read), merchant uses the same
+  helper, and both pages poll notifications every 60s so new admin
+  messages appear without a reload. No schema change.
+- Tests: `node tests/notifications.test.js` (6 checks).
+
 ## 2026-12-17 — Admin control center (PR9 schema pending live approval)
 
 - **Admin dashboard is now a control center:** accounts with email
