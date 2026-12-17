@@ -1,5 +1,24 @@
 # Kargo — latest changes
 
+## 2026-12-17 late night — Audit backlog cleared (PRs #31–#34)
+
+- Forecast: MAPE capped (zero-consumption days cannot explode it),
+  zero demand means zero stockout risk, NaN/Infinity options sanitized,
+  corrupt values no longer count as samples or raise confidence.
+- Cafe: no false empty states before first load; hidden suggested
+  products show unavailable instead of vanishing; forecast series runs
+  to today (Africa/Cairo); settings/minimums/expiries/order memory and
+  sync setup are per-account on shared devices; params clamped.
+- Cashier: deterministic pagination order; watch processes oldest
+  first and skips stale files that would overwrite a correction.
+  Proposed per-cafe sync token in supabase/proposed_cashier_tokens.sql
+  (NOT applied live; needs explicit approval) so cashier machines can
+  drop the project-wide service key.
+- CSS: disabled text readable (no opacity fade), offline bar no longer
+  covers the header, printing from dark mode forces light tokens.
+- Tests: 78 Python + 16 forecast + 6 notifications + reliability.
+  Live at https://kargo.software
+
 ## 2026-12-17 night — Reliability audit rounds (PRs #16–#29)
 
 - Admin can no longer resurrect a cancelled order from a stale screen
