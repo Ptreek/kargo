@@ -1,11 +1,14 @@
 -- =====================================================================
--- PROPOSED ONLY — NOT APPLIED TO LIVE. Needs Youssef's explicit approval.
+-- APPLIED TO LIVE 2026-12-17 (migration kargo_cashier_sync_tokens)
+-- after Youssef's explicit approval. Kept as the canonical record;
+-- pgcrypto lives in the extensions schema on Supabase, so its calls
+-- are schema-qualified (the functions pin search_path = public).
 -- =====================================================================
 -- Problem: cashier_sync.py currently needs the Supabase service_role key
 -- on the cashier machine. That key bypasses RLS for the WHOLE project, so
 -- a leaked cashier .env compromises every cafe/merchant, not just one.
 --
--- Proposal: a per-cafe sync token.
+-- Design: a per-cafe sync token.
 --   * The cafe (or admin) rotates a token from the dashboard; the plain
 --     token is shown ONCE and only its SHA-256 hash is stored.
 --   * The cashier machine then uses the public anon key + its cafe token.
@@ -16,9 +19,9 @@
 --   * Revoking/rotating a token cuts off that machine instantly without
 --     touching any other cafe or the project keys.
 --
--- cashier_sync.py already supports this opt-in via KARGO_SYNC_TOKEN +
--- SUPABASE_ANON_KEY; until this file is approved and applied, leave
--- KARGO_SYNC_TOKEN unset and the service-key path keeps working.
+-- cashier_sync.py supports this opt-in via KARGO_SYNC_TOKEN +
+-- SUPABASE_ANON_KEY; cashiers without a token keep using the
+-- service-key path until they are migrated.
 --
 -- Rollback: drop the two RPCs and the table; cashiers fall back to the
 -- service key. No existing table/policy/function is changed.
@@ -53,9 +56,9 @@ begin
   if not exists (select 1 from profiles where id = target and role = 'cafe') then
     raise exception 'cafe not found';
   end if;
-  plain := 'kargo_sync_' || encode(gen_random_bytes(24), 'hex');
+  plain := 'kargo_sync_' || encode(extensions.gen_random_bytes(24), 'hex');
   insert into cafe_sync_tokens(cafe_id, token_hash, created_at, last_used_at, revoked_at)
-  values (target, encode(digest(plain, 'sha256'), 'hex'), now(), null, null)
+  values (target, encode(extensions.digest(plain, 'sha256'), 'hex'), now(), null, null)
   on conflict (cafe_id) do update
     set token_hash = excluded.token_hash, created_at = now(),
         last_used_at = null, revoked_at = null;
@@ -90,7 +93,7 @@ begin
     raise exception 'invalid sync token';
   end if;
   select cafe_id into cid from cafe_sync_tokens
-   where token_hash = encode(digest(p_token, 'sha256'), 'hex')
+   where token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
      and revoked_at is null;
   if cid is null then raise exception 'invalid sync token'; end if;
   update cafe_sync_tokens set last_used_at = now() where cafe_id = cid;
@@ -137,7 +140,7 @@ revoke all on function public.apply_consumption_token(text, date, jsonb) from pu
 grant execute on function public.apply_consumption_token(text, date, jsonb)
   to anon, authenticated;
 
--- Notes for whoever applies this (after explicit approval):
+-- Notes:
 --  * The token travels in the RPC body over TLS and is hashed at rest;
 --    treat the cashier .env as a secret anyway (it is one cafe's secret,
 --    not the whole project's).

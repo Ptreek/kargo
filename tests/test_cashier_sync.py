@@ -241,13 +241,15 @@ class CashierAuditFixes(unittest.TestCase):
         self.assertEqual(db.rpc_calls[0][1]["p_token"], "kargo_sync_test")
         self.assertNotIn("p_cafe", db.rpc_calls[0][1])
 
-    def test_proposed_token_schema_is_marked_not_applied(self):
+    def test_token_schema_is_marked_applied_and_qualified(self):
         sql = (Path(cashier_sync.__file__).parent
                / "supabase" / "proposed_cashier_tokens.sql").read_text(encoding="utf-8")
-        self.assertIn("NOT APPLIED TO LIVE", sql)
+        self.assertIn("APPLIED TO LIVE", sql)
+        self.assertIn("extensions.digest", sql)
+        self.assertIn("extensions.gen_random_bytes", sql)
         self.assertIn("cafe_sync_tokens", sql)
         self.assertIn("apply_consumption_token", sql)
-        # The live schema must not silently gain the proposal.
+        # schema.sql stays the base schema; tokens live in this file.
         live = (Path(cashier_sync.__file__).parent / "schema.sql").read_text(encoding="utf-8")
         self.assertNotIn("cafe_sync_tokens", live)
 

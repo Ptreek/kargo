@@ -1,5 +1,15 @@
 # Kargo — latest changes
 
+## 2026-12-17 late night — Cashier sync tokens applied live
+
+- Per-cafe cashier sync tokens applied to live Supabase (migration
+  kargo_cashier_sync_tokens) after Youssef's approval:
+  cafe_sync_tokens + rotate/revoke/sync_menu/apply_consumption_token
+  RPCs. Repo record supabase/proposed_cashier_tokens.sql now matches
+  live exactly (pgcrypto calls qualified as extensions.*).
+- Cashiers can now drop the project-wide service key once each cafe
+  rotates a token and sets KARGO_SYNC_TOKEN + SUPABASE_ANON_KEY.
+
 ## 2026-12-17 late night — Audit backlog cleared (PRs #31–#34)
 
 - Forecast: MAPE capped (zero-consumption days cannot explode it),
