@@ -74,21 +74,24 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 const D={ar:{sh:"توريد أذكى للكافيهات والموردين",sp:"اطلب وتتبّع من مكان واحد.",p1:"تتبّع الطلبات لحظة بلحظة",p2:"اقتراحات طلب ذكية من استهلاكك الفعلي",p3:"بياناتك خاصة بك فقط",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"دخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
  t_up:"أنشئ حسابك",h_up:"ابدأ مع Kargo في دقيقة.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
- bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم"},
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني"},
 en:{sh:"Smarter supply for cafes and suppliers",sp:"Order and track from one place.",p1:"Track orders in real time",p2:"Smart order suggestions from your real usage",p3:"Your data stays yours only",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
  t_up:"Create your account",h_up:"Get started with Kargo in a minute.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
- bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support"}};
-let L='ar',signup=false;
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again"}};
+let L='ar',signup=false,recovery=/[#&]type=recovery\b/.test(location.hash);
 try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
 const $=id=>document.getElementById(id);
 const t=k=>D[L][k];
 function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('langTxt').textContent=t('langTxt');
- const s=signup?'up':'in';
- $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);$('go').textContent=t('b_'+s);$('swq').textContent=t('q_'+s);$('toggle').textContent=t('sw_'+s);
- $('signupOnly').style.display=signup?'grid':'none';$('forgotWrap').style.display=signup?'none':'block';$('password').autocomplete=signup?'new-password':'current-password';
+ const s=recovery?'rec':(signup?'up':'in');
+ $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);$('go').textContent=t('b_'+s);
+ if(!recovery){$('swq').textContent=t('q_'+s);$('toggle').textContent=t('sw_'+s)}
+ document.querySelector('.sw:last-child').style.display=recovery?'none':'block';
+ $('email').closest('label').style.display=recovery?'none':'grid';
+ $('signupOnly').style.display=signup&&!recovery?'grid':'none';$('forgotWrap').style.display=signup||recovery?'none':'block';$('password').autocomplete=signup||recovery?'new-password':'current-password';
  document.title='Kargo | '+t('t_'+s)}
 const say=(k,ok)=>{$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--danger)'};
 $('forgot').onclick=async()=>{
@@ -104,6 +107,17 @@ async function redirectByRole(){
   if(p&&HOME[p.role])location.replace(HOME[p.role]);else say('no_profile')}
 $('go').onclick=async()=>{
   const email=$('email').value.trim(),password=$('password').value;
+  if(recovery){
+    if(password.length<8)return say('short');
+    $('go').disabled=true;say('');
+    try{
+      const{error}=await sb.auth.updateUser({password});
+      if(error)return say('rec_bad');
+      recovery=false;history.replaceState(null,'',location.pathname);
+      await sb.auth.signOut();apply();say('rec_done',true);
+    }finally{$('go').disabled=false}
+    return;
+  }
   if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
   if(password.length<8)return say('short');
   $('go').disabled=true;say('');
@@ -120,7 +134,8 @@ $('go').onclick=async()=>{
   }finally{$('go').disabled=false}
 };
 ['email','password','org'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()}));
-sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()});
+sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;apply()}});
+if(!recovery)sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()});
 apply();
 </script>
 </body>

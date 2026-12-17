@@ -54,10 +54,14 @@ pip install -r requirements.txt
 Put the downloaded `.env` next to `cashier_sync.py` (or copy `.env.example`
 to `.env`) and fill in `SUPABASE_SERVICE_KEY` in it — that secret lives on
 the sync machine only, never in the web app or in git. Then:
-- Try it with sample data: `python cashier_sync.py <cafe_uuid> sample_sales.csv`
+- Try it with sample data: `python cashier_sync.py sample_sales.csv`
+  (cafe id comes from `KARGO_CAFE_ID` in `.env`; passing `<cafe_uuid>`
+  explicitly still works and overrides it. Add `--dry-run` to preview
+  without writing. Exit code is non-zero if nothing matched a recipe.)
   (CSV columns: `item_name,quantity_sold[,date]`; item names must match the
   menu items/recipes defined in the dashboard)
-- Continuous sync: `python cashier_sync.py <cafe_uuid> --watch ./exports --every 300`
+- Continuous sync: `python cashier_sync.py --watch ./exports --every 300`
+  (or just `--watch` to use `KARGO_EXPORT_FOLDER` from `.env`)
 - `python main.py <cafe_uuid> sales.csv 2026-06-06` still works; it is a
   thin wrapper around the same sync.
 
