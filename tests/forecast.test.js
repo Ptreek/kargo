@@ -212,4 +212,41 @@ check('default dates ascend and align with values (no reversal)', () => {
   assert.deepStrictEqual(noDates.daily, withDates.daily);
 });
 
+check('MAPE cannot explode on zero-consumption holdout days', () => {
+  const v = [...Array(21).fill(100), ...Array(7).fill(0)];
+  const r = F.forecastSeries(v);
+  assert.ok(r.mape !== null && r.mape <= 200, 'mape capped, got ' + r.mape);
+  r.scores.forEach(sc => assert.ok(sc.mape <= 200, sc.model + ' ' + sc.mape));
+});
+
+check('no demand means no stockout risk (not 50%)', () => {
+  const a = F.analyzeSeries(Array(20).fill(0), { onHand: 0, leadDays: 2 });
+  assert.strictEqual(a.stockoutRisk, 0);
+  assert.strictEqual(a.reorder.qty, 0);
+});
+
+check('NaN/Infinity options never hang or leak NaN', () => {
+  const a = F.analyzeSeries(Array(20).fill(5),
+    { onHand: 10, leadDays: NaN, coverDays: Infinity, safetyPct: Infinity, horizon: NaN });
+  assert.ok(isFinite(a.stockoutRisk));
+  assert.ok(isFinite(a.reorder.qty) && a.reorder.qty >= 0);
+  assert.ok(isFinite(a.suggestedQty(Infinity, Infinity, Infinity)));
+  const b = F.analyzeSeries(Array(20).fill(5), { onHand: Infinity });
+  assert.strictEqual(b.stockoutRisk, null);
+  assert.strictEqual(F.forecastSeries(Array(20).fill(5), { horizon: Infinity }).daily.length, 7);
+});
+
+check('corrupt values do not count as samples or raise confidence', () => {
+  const r = F.forecastSeries([...Array(15).fill(NaN), ...Array(15).fill(5)]);
+  assert.strictEqual(r.samples, 15);
+  assert.strictEqual(r.invalidSamples, 15);
+  assert.strictEqual(r.confidence, 'low');
+  const mostly = F.forecastSeries([...Array(25).fill('x'), ...Array(5).fill(5)]);
+  assert.strictEqual(mostly.fallback, true);
+  assert.strictEqual(mostly.samples, 5);
+  // Real zero-consumption days still count as samples.
+  assert.strictEqual(F.forecastSeries(Array(20).fill(0)).samples, 20);
+});
+
+
 console.log(`\n${passed} tests passed`);
