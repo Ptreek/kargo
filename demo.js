@@ -83,12 +83,15 @@
   function demoOn() { try { return localStorage.getItem(DEMO_KEY) !== "0"; } catch (e) { return true; } }
   function setDemo(on) { try { localStorage.setItem(DEMO_KEY, on ? "1" : "0"); } catch (e) {} }
 
-  function loadSetup() {
-    try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "{}"); } catch (e) { return {}; }
+  // Sync setup (cashier name/folder/pairing key) is per account: cafes
+  // sharing one device must not see or overwrite each other's setup.
+  function setupKey(accountId) { return SYNC_KEY + "_" + (accountId || "anon"); }
+  function loadSetup(accountId) {
+    try { return JSON.parse(localStorage.getItem(setupKey(accountId)) || "{}"); } catch (e) { return {}; }
   }
-  function saveSetup(patch) {
-    const next = Object.assign(loadSetup(), patch);
-    try { localStorage.setItem(SYNC_KEY, JSON.stringify(next)); } catch (e) {}
+  function saveSetup(accountId, patch) {
+    const next = Object.assign(loadSetup(accountId), patch);
+    try { localStorage.setItem(setupKey(accountId), JSON.stringify(next)); } catch (e) {}
     return next;
   }
   // A local pairing identifier for the cafe's own sync machine. This is NOT a
