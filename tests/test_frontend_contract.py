@@ -154,3 +154,8 @@ class NightRound9(unittest.TestCase):
         self.assertIn("kargoMySub", read("ui.js"))
         self.assertIn("kargoSubLabel(mySub)", read("merchant.html"))
         self.assertIn("kargoSubLabel(window.__mySub)", read("caffe.html"))
+
+class NightRound10(unittest.TestCase):
+    def test_toast_aria_live_and_search_shortcut(self):
+        self.assertIn('aria-live="polite"', read("caffe.html"))
+        self.assertIn("input[type=\"search\"]", read("ui.js"))
