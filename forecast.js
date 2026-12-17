@@ -87,6 +87,14 @@
 
   // ------------------------------------------------------------- utilities
   function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
+  // Numeric option guard: NaN/Infinity/non-numeric fall back to a sane
+  // default instead of poisoning loops (demandOver(Infinity) never ends)
+  // or leaking NaN into risk/qty outputs.
+  function numOpt(v, dflt, lo, hi) {
+    var x = Number(v);
+    if (!isFinite(x)) x = dflt;
+    return clamp(x, lo, hi);
+  }
   function mean(a) {
     if (!a.length) return 0;
     var s = 0; for (var i = 0; i < a.length; i++) s += a[i];
@@ -169,6 +177,20 @@
       var x = Number(v);
       return isFinite(x) && x > 0 ? x : 0;
     });
+  }
+  // A point only counts as a real sample when it is a finite, non-negative
+  // number (0 consumption is real). NaN/Infinity/negative/garbage entries
+  // are zero-filled for date alignment but must not inflate `samples` or
+  // the confidence claim.
+  function validCount(values) {
+    if (!Array.isArray(values)) return 0;
+    var c = 0;
+    values.forEach(function (v) {
+      if (v === null || v === undefined || v === '') return;
+      var x = Number(v);
+      if (isFinite(x) && x >= 0) c++;
+    });
+    return c;
   }
   // Generous sanity cap so no model (esp. recursive MLP / Holt trend) can
   // run away to absurd quantities on noisy cafe data.
@@ -398,11 +420,15 @@
   // --------------------------------------------------------------- backtest
   function scorePredictions(actual, preds, seriesMean) {
     var mae = 0, mape = 0;
-    var floor = Math.max(0.01 * seriesMean, 1e-9); // zero-day protection
+    // Zero-day protection: denominator floored at 10% of the series mean
+    // AND each day's term capped at 200%, so a run of zero-consumption
+    // days after a busy period cannot explode MAPE to thousands of
+    // percent. MAE stays the primary, uncapped selection metric.
+    var floor = Math.max(0.1 * seriesMean, 1e-9);
     for (var i = 0; i < actual.length; i++) {
       var err = Math.abs(actual[i] - preds[i]);
       mae += err;
-      mape += err / Math.max(Math.abs(actual[i]), floor);
+      mape += Math.min(err / Math.max(Math.abs(actual[i]), floor), 2);
     }
     return {
       mae: mae / actual.length,
@@ -433,15 +459,16 @@
   // ------------------------------------------------------------ forecasting
   function forecastSeries(values, opts) {
     opts = opts || {};
-    var horizon = clamp(Math.round(opts.horizon || 7), 1, 90);
+    var horizon = Math.round(numOpt(opts.horizon, 7, 1, 90));
     var vals = cleanValues(values);
     var n = vals.length;
+    var valid = validCount(values);
     var datesMs = seriesDatesMs(n, opts.dates);
     var lastMs = n ? datesMs[n - 1] : Math.floor(Date.now() / DAY_MS) * DAY_MS;
     var futureMs = futureDatesMs(lastMs, horizon);
     var futureIso = futureMs.map(isoOf);
 
-    if (n < MIN_POINTS) {
+    if (n < MIN_POINTS || valid < MIN_POINTS) {
       var mu = mean(vals), sd = std(vals, mu);
       var dailyFb = [], lowerFb = [], upperFb = [];
       for (var i = 0; i < horizon; i++) {
@@ -453,7 +480,7 @@
         model: 'mean-fallback', modelLabel: FALLBACK_LABEL,
         daily: dailyFb, dates: futureIso, total: round(mu * horizon),
         lower: lowerFb, upper: upperFb,
-        mae: null, mape: null, samples: n,
+        mae: null, mape: null, samples: valid, invalidSamples: n - valid,
         confidence: 'low', fallback: true, scores: [], backtestDays: 0
       };
     }
@@ -479,8 +506,8 @@
 
     var mape = chosenScore ? chosenScore.mape : null;
     var confidence = 'low';
-    if (mape != null && n >= 35 && mape <= 20) confidence = 'high';
-    else if (mape != null && n >= 21 && mape <= 35) confidence = 'medium';
+    if (mape != null && valid >= 35 && mape <= 20) confidence = 'high';
+    else if (mape != null && valid >= 21 && mape <= 35) confidence = 'medium';
 
     return {
       model: chosenId, modelLabel: chosen.label,
@@ -488,7 +515,7 @@
       total: round(daily.reduce(function (a, b) { return a + b; }, 0)),
       lower: lower, upper: upper,
       mae: chosenScore ? chosenScore.mae : null,
-      mape: mape, samples: n,
+      mape: mape, samples: valid, invalidSamples: n - valid,
       confidence: confidence, fallback: false,
       scores: bt.scores, backtestDays: bt.holdout
     };
@@ -535,16 +562,18 @@
   // --------------------------------------------------------------- analysis
   function analyzeSeries(values, opts) {
     opts = opts || {};
-    var leadDays = clamp(Math.round(opts.leadDays == null ? 2 : opts.leadDays), 0, 60);
-    var horizon = opts.horizon || Math.max(14, 2 * leadDays);
+    var leadDays = Math.round(numOpt(opts.leadDays, 2, 0, 60));
+    var horizon = Math.round(numOpt(opts.horizon, Math.max(14, 2 * leadDays), 1, 90));
     var fc = forecastSeries(values, {
       horizon: horizon, dates: opts.dates, model: opts.model
     });
     var vals = cleanValues(values);
     var avgDailyForecast = fc.daily.length ? fc.total / fc.daily.length : 0;
-    var onHand = opts.onHand == null ? null : Math.max(0, Number(opts.onHand) || 0);
+    var onHand = opts.onHand == null || !isFinite(Number(opts.onHand))
+      ? null : Math.max(0, Number(opts.onHand));
 
     function demandOver(days) {
+      days = Math.round(numOpt(days, 0, 0, 365));
       var sum = 0;
       for (var i = 0; i < days; i++) {
         sum += i < fc.daily.length ? fc.daily[i] : avgDailyForecast;
@@ -552,9 +581,9 @@
       return sum;
     }
     function suggestedQty(coverDays, lead, safetyPct) {
-      var cover = coverDays == null ? 7 : Math.max(0, coverDays);
-      var ld = lead == null ? leadDays : Math.max(0, lead);
-      var safety = safetyPct == null ? 20 : Math.max(0, safetyPct);
+      var cover = numOpt(coverDays, 7, 0, 90);
+      var ld = numOpt(lead, leadDays, 0, 60);
+      var safety = numOpt(safetyPct, 20, 0, 200);
       var need = demandOver(Math.round(cover + ld)) * (1 + safety / 100);
       return round(Math.max(0, need - (onHand || 0)), 2);
     }
@@ -564,9 +593,13 @@
       var muLead = demandOver(leadDays);
       var sigmaLead = (fc.mae != null ? 1.25 * fc.mae : 0.3 * avgDailyForecast) *
         Math.sqrt(Math.max(leadDays, 1));
-      stockoutRisk = leadDays === 0
-        ? (onHand <= 0 && avgDailyForecast > 0 ? 1 : 0)
-        : round(clamp(1 - normCdf((onHand - muLead) / Math.max(sigmaLead, 1e-9)), 0, 1), 3);
+      // No forecast demand at all -> no stockout risk (previously the
+      // zero-variance normal approx. returned a meaningless 50%).
+      // Zero variance with real demand is deterministic: risk is 0 or 1.
+      if (muLead <= 0 && avgDailyForecast <= 0) stockoutRisk = 0;
+      else if (leadDays === 0) stockoutRisk = onHand <= 0 && avgDailyForecast > 0 ? 1 : 0;
+      else if (sigmaLead <= 0) stockoutRisk = onHand < muLead ? 1 : 0;
+      else stockoutRisk = round(clamp(1 - normCdf((onHand - muLead) / sigmaLead), 0, 1), 3);
 
       if (avgDailyForecast > 0) {
         var cum = 0, cover = null;
@@ -580,8 +613,8 @@
         if (cover == null) cover = fc.daily.length + (onHand - cum) / avgDailyForecast;
         daysCoverForecast = round(Math.min(cover, 365), 1);
       }
-      var coverDays = opts.coverDays == null ? 7 : opts.coverDays;
-      var safetyPct = opts.safetyPct == null ? 20 : opts.safetyPct;
+      var coverDays = numOpt(opts.coverDays, 7, 0, 90);
+      var safetyPct = numOpt(opts.safetyPct, 20, 0, 200);
       reorder = {
         qty: suggestedQty(coverDays, leadDays, safetyPct),
         coverDays: coverDays, leadDays: leadDays, safetyPct: safetyPct,
