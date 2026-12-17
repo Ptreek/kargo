@@ -1,0 +1,47 @@
+"""Contract checks: front-end RPC/table references exist in schema.sql,
+and demo rows carry the fields the dashboards render."""
+import pathlib, re, unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+class ContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = (ROOT / "schema.sql").read_text(encoding="utf-8")
+        cls.pages = {n: (ROOT / n).read_text(encoding="utf-8")
+                     for n in ("caffe.html", "merchant.html", "admin.html", "login.html", "index.html")}
+        cls.demo = (ROOT / "demo.js").read_text(encoding="utf-8")
+
+    def test_every_rpc_exists_in_schema(self):
+        rpcs = set()
+        for html in self.pages.values():
+            rpcs |= set(re.findall(r"\.rpc\('([a-z_]+)'", html))
+        self.assertTrue(rpcs)
+        for rpc in rpcs:
+            self.assertIn(f"function {rpc}(", self.schema, rpc)
+
+    def test_analysis_features_present(self):
+        cafe, merch = self.pages["caffe.html"], self.pages["merchant.html"]
+        for token in ("consumption_daily", "cafe_insights", "dlrep", "win",
+                      "menu_items').update", "menu_items').delete",
+                      "recipe_ingredients').upsert", "recipe_ingredients').update"):
+            self.assertIn(token, cafe, token)
+        for token in ("merchant_demand", "low_stock_cafes", "top", "unit"):
+            self.assertIn(token, merch, token)
+        for fn in ("cafe_insights(p_days", "consumption_daily(p_days",
+                   "merchant_demand(p_days"):
+            self.assertIn(fn, self.schema, fn)
+
+    def test_demo_rows_have_analysis_fields(self):
+        for field in ("avg_daily", "days_cover", "suggested_qty", "total_used",
+                      "low_stock", "unit", "cafe_daily", "low_stock_cafes",
+                      "trend_pct", "daily"):
+            self.assertIn(field, self.demo, field)
+
+    def test_no_workflows_or_secrets(self):
+        self.assertFalse((ROOT / ".github" / "workflows").exists())
+        for name, html in self.pages.items():
+            self.assertNotIn("service_role", html, name)
+
+if __name__ == "__main__":
+    unittest.main()
