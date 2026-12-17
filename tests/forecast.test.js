@@ -205,4 +205,11 @@ check('demo.js: 42 days x 5 materials, spike visible, forecastable', () => {
   });
 });
 
+check('default dates ascend and align with values (no reversal)', () => {
+  const { values, dates } = seasonalSeries(42, 10, 0.004, 0.05);
+  const withDates = F.forecastSeries(values, { dates, horizon: 7 });
+  const noDates = F.forecastSeries(values, { horizon: 7 });
+  assert.deepStrictEqual(noDates.daily, withDates.daily);
+});
+
 console.log(`\n${passed} tests passed`);
