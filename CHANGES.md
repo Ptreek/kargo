@@ -1,5 +1,14 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Kargo K logo
+
+- The wavy dark-blue K mark (from Youssef's logo image, cropped cleanly
+  from its sky background) is now `logo.svg` (2.2 KB, transparent) in every
+  header/sidebar next to the Kargo wordmark, on a sky glass tile so it
+  reads in light, dark, and on navy. `favicon.svg` is the same K on a sky
+  rounded tile, linked from all five pages. Replaces the placeholder cube
+  icon.
+
 ## 2026-12-17 — Aurora background + frosted glass
 
 - Subtle static aurora glows (cyan/blue with a hint of green, Nile Signal

@@ -96,8 +96,13 @@ a{color:inherit;text-decoration:none}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
 
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--text)}
-.brand i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;
-  background:var(--sidebar);color:#22B8D8;font-size:16px;flex:none}
+/* Kargo K mark (logo.svg, original dark blue) on a sky glass tile so it
+   stays visible in light, dark, and on the navy sidebar alike. */
+.brand .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;flex:none;
+  background:linear-gradient(145deg,rgba(199,238,248,.92),rgba(148,216,238,.82));
+  border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.brand .logo img{height:26px;width:auto;display:block}
 
 .theme-toggle{padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .theme-toggle i{color:var(--accent-strong)}
