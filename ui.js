@@ -40,3 +40,168 @@ function chart(id,type,labels,data,label,color){
 document.addEventListener('kargo-theme-change',()=>{
  Object.values(chartRegistry).forEach(args=>chart(...args))});
 const cover=d=>d==null?'—':d<3?'bad':d<7?'warn':'ok';
+
+// ---- Subscription plan: single source of truth for pricing copy ----
+// Landing, login, and dashboards read price/trial/features from here so
+// the numbers never drift between pages. Features list only what the
+// system actually does today — no invented limits or accuracy claims.
+window.KARGO_PLAN={
+ name_ar:'الخطة الاحترافية',name_en:'Professional plan',
+ price:1000,currency:'EGP',period:'month',trialDays:14,
+ features_ar:[
+  'تنبؤ بالاستهلاك وطلبات مقترحة من بياناتك الفعلية، مع سبب كل اقتراح',
+  'ربط الكاشير وحساب استهلاك الخامات من وصفات المنيو',
+  'تنبيهات قبل نفاد المخزون ومتابعة حالات الطلبات خطوة بخطوة',
+  'تقارير استهلاك ومشتريات قابلة للتصدير CSV والطباعة',
+  'لوحات منفصلة للكافيه والمورد/الموزع والإدارة، وبيانات كل منشأة خاصة بيها',
+  'عربي وإنجليزي، ووضع فاتح وداكن'],
+ features_en:[
+  'Consumption forecast and suggested orders from your real data, with the reason for each suggestion',
+  'Cashier sync that calculates material usage from menu recipes',
+  'Low-stock alerts and order statuses you can follow step by step',
+  'Consumption and purchasing reports, exportable to CSV and printable',
+  'Separate dashboards for cafes, suppliers/distributors, and admin; each business sees only its own data',
+  'Arabic and English, light and dark modes']};
+
+// Escape text for safe interpolation into HTML strings.
+function kargoEsc(s){return String(s==null?'':s)
+ .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+ .replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+// kargoCsv(name, rows): download rows (array of arrays) as a CSV file.
+// UTF-8 BOM so Excel reads Arabic correctly; RFC-4180 quoting; string
+// cells starting with = + - @ are prefixed with ' so spreadsheets do
+// not execute them as formulas. Returns true when the download starts.
+function kargoCsv(name,rows){
+ const cell=v=>{
+  if(v==null)return '';
+  if(typeof v==='number')return String(v);
+  let s=String(v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const body=(Array.isArray(rows)?rows:[])
+  .map(r=>(Array.isArray(r)?r:[r]).map(cell).join(',')).join('\r\n');
+ const blob=new Blob(['\uFEFF'+body],{type:'text/csv;charset=utf-8'});
+ const file=String(name||'kargo-export').replace(/[\\/:*?"<>|]/g,'-')
+  .replace(/\.csv$/i,'')+'.csv';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=file;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ return true}
+
+// kargoPrint(title, lines): open a clean printable invoice/order sheet.
+// lines items are strings (paragraphs) or [label, value] pairs (rows);
+// {label, value} objects are accepted too. Everything is HTML-escaped.
+// If the popup is blocked, falls back to printing from a hidden iframe.
+// Returns true when a print dialog was triggered.
+function kargoPrint(title,lines){
+ const ar=L==='ar';
+ const rows=(Array.isArray(lines)?lines:[]).map(line=>{
+  if(Array.isArray(line))
+   return '<tr><th>'+kargoEsc(line[0])+'</th><td>'+kargoEsc(line[1])+'</td></tr>';
+  if(line&&typeof line==='object')
+   return '<tr><th>'+kargoEsc(line.label)+'</th><td>'+kargoEsc(line.value)+'</td></tr>';
+  return '<tr><td colspan="2" class="note">'+kargoEsc(line)+'</td></tr>'}).join('');
+ const date=new Date().toLocaleString(ar?'ar-EG':'en-EG',
+  {dateStyle:'medium',timeStyle:'short'});
+ const doc='<!DOCTYPE html><html lang="'+(ar?'ar':'en')+'" dir="'+(ar?'rtl':'ltr')+'"><head>'
+  +'<meta charset="UTF-8"><title>'+kargoEsc(title)+'</title><style>'
+  +'*{box-sizing:border-box}body{font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif;'
+  +'color:#12212F;margin:32px;line-height:1.7}'
+  +'.brand{font-weight:800;font-size:22px;color:#0E7490}'
+  +'h1{font-size:20px;margin:6px 0 2px}.date{color:#5C7186;font-size:13px;margin-bottom:20px}'
+  +'table{width:100%;border-collapse:collapse;font-size:15px}'
+  +'th,td{text-align:start;padding:9px 10px;border-bottom:1px solid #DCE5EE;vertical-align:top}'
+  +'th{color:#5C7186;font-weight:600;width:38%}td{font-variant-numeric:tabular-nums}'
+  +'.note{color:#12212F}.foot{margin-top:26px;color:#5C7186;font-size:12.5px}'
+  +'@media print{body{margin:12mm}}'
+  +'</style></head><body>'
+  +'<div class="brand">Kargo</div><h1>'+kargoEsc(title)+'</h1>'
+  +'<div class="date">'+kargoEsc(date)+'</div>'
+  +'<table>'+rows+'</table>'
+  +'<div class="foot">Kargo</div></body></html>';
+ const w=window.open('','_blank');
+ if(w&&w.document){
+  w.document.open();w.document.write(doc);w.document.close();
+  w.focus();setTimeout(()=>{try{w.print()}catch(e){}},300);
+  return true}
+ // Popup blocked: print the same sheet from a hidden iframe instead.
+ try{
+  const f=document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const d=f.contentWindow.document;
+  d.open();d.write(doc);d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}
+   setTimeout(()=>f.remove(),60000)},300);
+  return true}catch(e){
+  if($('toast'))toast(ar?'المتصفح منع نافذة الطباعة، اسمح بالنوافذ المنبثقة وحاول تاني'
+   :'The browser blocked the print window; allow popups and try again',true);
+  return false}}
+
+// kargoNotify(items): bell button + dropdown in .top-actions.
+// items = [{level:'bad'|'warn'|'ok'|'info', text, href?}]. Text is set
+// via textContent (XSS-safe); href is only honoured for same-site
+// relative links. Call again with fresh items to update count and list
+// in place (open/closed state is preserved). Closes on Esc or outside
+// click. Returns the wrapper element, or null if there is no
+// .top-actions on the page. Wording follows the current language (L),
+// so re-call it after a language switch.
+const NOTIFY_ICON={bad:'fa-circle-exclamation',warn:'fa-triangle-exclamation',
+ ok:'fa-circle-check',info:'fa-circle-info'};
+function kargoNotify(items){
+ const bar=document.querySelector('.top-actions');if(!bar)return null;
+ const list=Array.isArray(items)?items:[];
+ let wrap=bar.querySelector('.notify-wrap');
+ if(!wrap){
+  wrap=el('span','notify-wrap');
+  const btn=el('button','btn notify-btn');btn.type='button';
+  btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
+  const icon=el('i','fa-solid fa-bell');icon.setAttribute('aria-hidden','true');
+  btn.append(icon,el('span','notify-count'));
+  const panel=el('div','notify-panel');panel.hidden=true;
+  panel.setAttribute('role','menu');
+  wrap.append(btn,panel);
+  bar.prepend(wrap);
+  const close=()=>{panel.hidden=true;btn.setAttribute('aria-expanded','false')};
+  btn.onclick=e=>{e.stopPropagation();
+   panel.hidden=!panel.hidden;
+   btn.setAttribute('aria-expanded',String(!panel.hidden))};
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target))close()});
+  wrap.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!panel.hidden){close();btn.focus()}});
+ }
+ const ar=L==='ar';
+ const btn=wrap.querySelector('.notify-btn');
+ const panel=wrap.querySelector('.notify-panel');
+ const count=wrap.querySelector('.notify-count');
+ btn.setAttribute('aria-label',ar?'التنبيهات':'Notifications');
+ btn.title=ar?'التنبيهات':'Notifications';
+ count.textContent=list.length>99?'99+':String(list.length);
+ count.hidden=list.length===0;
+ count.className='notify-count'+(list.some(i=>i&&i.level==='bad')?' is-bad'
+  :list.some(i=>i&&i.level==='warn')?' is-warn':'');
+ panel.replaceChildren(el('div','notify-head',ar?'التنبيهات':'Notifications'));
+ if(!list.length){
+  panel.appendChild(el('div','notify-empty',
+   ar?'لا توجد تنبيهات حاليًا':'No notifications right now'));
+ }else{
+  const ul=el('div','notify-list');
+  list.forEach(item=>{
+   if(!item)return;
+   const level=NOTIFY_ICON[item.level]?item.level:'info';
+   const href=typeof item.href==='string'&&/^[\w\-./#?=&%]+$/.test(item.href)
+    &&!item.href.startsWith('//')?item.href:null;
+   const node=el(href?'a':'div','notify-item is-'+level);
+   if(href){node.href=href;node.setAttribute('role','menuitem')}
+   const icon=el('i','fa-solid '+NOTIFY_ICON[level]);
+   icon.setAttribute('aria-hidden','true');
+   node.append(icon,el('span','notify-text',String(item.text==null?'':item.text)));
+   ul.appendChild(node)});
+  panel.appendChild(ul);
+ }
+ return wrap}
+window.kargoCsv=kargoCsv;window.kargoPrint=kargoPrint;
+window.kargoNotify=kargoNotify;window.kargoEsc=kargoEsc;

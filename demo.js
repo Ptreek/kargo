@@ -7,20 +7,25 @@
   const DEMO_KEY = "kargo_demo";       // "1" show demo when no real data, "0" hide
   const SYNC_KEY = "kargo_sync_setup"; // local setup form (no secrets in here)
 
-  // Same shape as the cafe_insights() RPC.
+  // Same shape as the cafe_insights() RPC. avg_daily / trend_pct below are
+  // approximate matches for the 42-day demo series generated further down
+  // (last-14-day average and its change vs the previous 14 days), so the
+  // insights table, the daily chart and the forecast engine all tell the
+  // same story. They are sample numbers, not measurements.
   const cafeInsights = [
-    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", supplier: "مورد تجريبي", supplier_stock: 120, on_hand: 6,  avg_daily: 2.4, trend_pct: 12.5, days_cover: 2.5, suggested_qty: 15, unit: "kg", total_used: 33.6, low_stock: true },
-    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   supplier: "مورد تجريبي", supplier_stock: 300, on_hand: 38, avg_daily: 9.6, trend_pct: 4.2,  days_cover: 4.0, suggested_qty: 43, unit: "liter", total_used: 134.4, low_stock: false },
-    { product_id: "demo-sugar",  name_ar: "سكر (تجريبي)",          name_en: "Sugar (demo)",        supplier: "مورد تجريبي", supplier_stock: 200, on_hand: 22, avg_daily: 1.8, trend_pct: -3.1, days_cover: 12.2, suggested_qty: 0, unit: "kg", total_used: 25.2, low_stock: false },
-    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   supplier: "مورد تجريبي", supplier_stock: 500, on_hand: 140, avg_daily: 46, trend_pct: 8.0, days_cover: 3.0, suggested_qty: 247, unit: "piece", total_used: 644, low_stock: true },
+    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", supplier: "مورد تجريبي", supplier_stock: 120, on_hand: 6,  avg_daily: 2.3, trend_pct: 7.0,  days_cover: 2.6, suggested_qty: 15, unit: "kg", total_used: 32.2, low_stock: true },
+    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   supplier: "مورد تجريبي", supplier_stock: 300, on_hand: 38, avg_daily: 9.6, trend_pct: 1.5,  days_cover: 4.0, suggested_qty: 43, unit: "liter", total_used: 134.4, low_stock: false },
+    { product_id: "demo-sugar",  name_ar: "سكر (تجريبي)",          name_en: "Sugar (demo)",        supplier: "مورد تجريبي", supplier_stock: 200, on_hand: 22, avg_daily: 1.8, trend_pct: -2.0, days_cover: 12.2, suggested_qty: 0, unit: "kg", total_used: 25.2, low_stock: false },
+    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   supplier: "مورد تجريبي", supplier_stock: 500, on_hand: 140, avg_daily: 46, trend_pct: 5.0, days_cover: 3.0, suggested_qty: 247, unit: "piece", total_used: 644, low_stock: true },
     { product_id: "demo-syrup",  name_ar: "سيرب فانيليا (تجريبي)",  name_en: "Vanilla syrup (demo)", supplier: "مورد تجريبي", supplier_stock: 60, on_hand: 9,  avg_daily: 0.7, trend_pct: 0,    days_cover: 12.9, suggested_qty: 0, unit: "liter", total_used: 9.8, low_stock: false },
   ];
 
-  // Same shape as the merchant_demand() RPC.
+  // Same shape as the merchant_demand() RPC. cafe_daily ~= cafe avg_daily
+  // (above) x number of cafes, trend_pct matches the demo series.
   const merchantDemand = [
-    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", stock: 120, cafes: 7, cafe_daily: 16.8, days_left: 7.1, ordered_30d: 340, restock_qty: 116, unit: "kg", trend_pct: 12.5, low_stock_cafes: 3 },
-    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   stock: 300, cafes: 9, cafe_daily: 86.4, days_left: 3.5, ordered_30d: 1900, restock_qty: 910, unit: "liter", trend_pct: 4.2, low_stock_cafes: 5 },
-    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   stock: 500, cafes: 5, cafe_daily: 230,  days_left: 2.2, ordered_30d: 5200, restock_qty: 2720, unit: "piece", trend_pct: 8.0, low_stock_cafes: 2 },
+    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", stock: 120, cafes: 7, cafe_daily: 16.1, days_left: 7.5, ordered_30d: 340, restock_qty: 116, unit: "kg", trend_pct: 7.0, low_stock_cafes: 3 },
+    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   stock: 300, cafes: 9, cafe_daily: 86.4, days_left: 3.5, ordered_30d: 1900, restock_qty: 910, unit: "liter", trend_pct: 1.5, low_stock_cafes: 5 },
+    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   stock: 500, cafes: 5, cafe_daily: 230,  days_left: 2.2, ordered_30d: 5200, restock_qty: 2720, unit: "piece", trend_pct: 5.0, low_stock_cafes: 2 },
   ];
 
   // Demo menu + recipes, shown only when the cafe has none yet.
@@ -29,13 +34,50 @@
     { item_name: "Cappuccino (تجريبي)", recipe: [["بن إسبريسو", "0.018"], ["لبن كامل الدسم", "0.15"]] },
   ];
 
-  // Demo daily series (same shape as consumption_daily RPC), 14 days.
+  // Demo daily series (same shape as the consumption_daily RPC): 42 days
+  // for all five materials, oldest first, ending today. This is SAMPLE
+  // data generated in the browser — never written to Supabase — shaped to
+  // look like a real cafe so the analysis/forecast views have something
+  // honest to chew on before the cashier is connected:
+  //   value = base x (1 + trend x dayIndex) x weekdayFactor x (1 + noise)
+  // with a Friday/Saturday weekend peak, deterministic pseudo-noise (same
+  // shape every load; only the calendar alignment shifts), and ONE clear
+  // spike in coffee ~32 days ago so anomaly detection has a real example
+  // to surface. Bases are tuned so each material's last-14-day average
+  // roughly matches cafeInsights.avg_daily above.
+  const DEMO_DAYS = 42;
+  // Index 0 = Sunday .. 6 = Saturday (Date.getUTCDay). Egypt weekend:
+  // Friday highest, Saturday close behind, early week quietest.
+  const WEEKDAY_FACTOR = [0.95, 0.92, 0.94, 0.98, 1.05, 1.28, 1.22];
+  const DEMO_MATERIALS = [
+    { product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", unit: "kg",    base: 1.95, trend: 0.0035, noise: 0.09, decimals: 2, spikeDaysAgo: 32, spikeFactor: 2.6 },
+    { product_id: "demo-milk",   name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)",   unit: "liter", base: 8.7,  trend: 0.0015, noise: 0.07, decimals: 1 },
+    { product_id: "demo-sugar",  name_ar: "سكر (تجريبي)",          name_en: "Sugar (demo)",        unit: "kg",    base: 1.79, trend: -0.001, noise: 0.08, decimals: 2 },
+    { product_id: "demo-cups",   name_ar: "أكواب ورقية (تجريبي)",   name_en: "Paper cups (demo)",   unit: "piece", base: 40.5, trend: 0.0025, noise: 0.08, decimals: 0 },
+    { product_id: "demo-syrup",  name_ar: "سيرب فانيليا (تجريبي)",  name_en: "Vanilla syrup (demo)", unit: "liter", base: 0.66, trend: 0.0005, noise: 0.10, decimals: 2 },
+  ];
+  // Deterministic hash noise in [0,1): stable across loads for a given
+  // (material, dayIndex) pair, no Math.random involved.
+  function demoNoise(materialIndex, dayIndex) {
+    const x = Math.sin((dayIndex + 1) * 12.9898 + materialIndex * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
   const daily = [];
-  for (let d = 13; d >= 0; d--) {
-    const day = new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
-    daily.push({ log_date: day, product_id: "demo-coffee", name_ar: "بن إسبريسو (تجريبي)", name_en: "Espresso beans (demo)", unit: "kg", consumed: +(2.1 + ((d * 7) % 5) * 0.15).toFixed(2) });
-    daily.push({ log_date: day, product_id: "demo-milk", name_ar: "لبن كامل الدسم (تجريبي)", name_en: "Whole milk (demo)", unit: "liter", consumed: +(8.8 + ((d * 5) % 4) * 0.4).toFixed(2) });
-    daily.push({ log_date: day, product_id: "demo-cups", name_ar: "أكواب ورقية (تجريبي)", name_en: "Paper cups (demo)", unit: "piece", consumed: 40 + ((d * 3) % 9) });
+  for (let i = 0; i < DEMO_DAYS; i++) {
+    const daysAgo = DEMO_DAYS - 1 - i;
+    const date = new Date(Date.now() - daysAgo * 86400000);
+    const day = date.toISOString().slice(0, 10);
+    const weekday = date.getUTCDay();
+    DEMO_MATERIALS.forEach((m, mi) => {
+      let consumed = m.base * (1 + m.trend * i) * WEEKDAY_FACTOR[weekday] *
+        (1 + (demoNoise(mi, i) - 0.5) * 2 * m.noise);
+      if (m.spikeDaysAgo === daysAgo) consumed *= m.spikeFactor;
+      daily.push({
+        log_date: day, product_id: m.product_id, name_ar: m.name_ar,
+        name_en: m.name_en, unit: m.unit,
+        consumed: +consumed.toFixed(m.decimals),
+      });
+    });
   }
 
   function demoOn() { try { return localStorage.getItem(DEMO_KEY) !== "0"; } catch (e) { return true; } }

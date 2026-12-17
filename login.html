@@ -38,6 +38,16 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .sw{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
 .sw button{background:none;border:0;color:var(--accent-strong);font:600 14px var(--font);cursor:pointer}
 #signupOnly{display:none;gap:15px}
+.plan-note{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:13.5px;line-height:1.7;text-align:center}
+.plan-note b{color:var(--accent-strong)}
+#msg{border-radius:10px;padding:0 10px}
+#msg.ok{background:var(--ok-soft);color:var(--ok-text);padding:9px 10px}
+#msg.bad{background:var(--danger-soft);color:var(--danger-text);padding:9px 10px}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-inline-end:46px}
+.pw-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;font-size:15px}
+.pw-toggle:hover{color:var(--accent-strong)}
+#resendWrap{display:none}
 </style>
 </head>
 <body>
@@ -47,9 +57,9 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <h2 data-i="sh">توريد الكافيهات، محسوب على استهلاكك الفعلي</h2>
     <p data-i="sp">اطلب من موردينك وتابع حالة الطلب من مكان واحد.</p>
     <ul class="pts">
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">حالة كل طلب واضحة خطوة بخطوة</span></li>
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">طلب مقترح من استهلاكك الفعلي ومخزونك</span></li>
-      <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">بيانات كل منشأة خاصة بيها</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p1">تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p2">تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة</span></li>
+      <li><i class="fa-solid fa-circle-check"></i><span data-i="p3">تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها</span></li>
     </ul>
   </div>
   <small style="color:var(--sidebar-muted)">&copy; 2026 Kargo</small>
@@ -61,89 +71,161 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   </div>
   <h1 id="ttl" data-i="t_in">أهلاً بعودتك</h1>
   <p class="hint" id="hnt" data-i="h_in">سجّل الدخول للمتابعة إلى لوحتك.</p>
-  <div class="f">
-    <label><span data-i="email">البريد الإلكتروني</span><input id="email" type="email" autocomplete="email" inputmode="email" dir="ltr"></label>
-    <label><span data-i="pass">كلمة المرور</span><input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+  <form class="f" id="authForm" novalidate>
+    <label><span data-i="email">البريد الإلكتروني</span><input id="email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required></label>
+    <label><span data-i="pass">كلمة المرور</span><span class="pw-wrap"><input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required><button class="pw-toggle" id="pwToggle" type="button" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
     <div id="signupOnly">
-      <label><span data-i="role">نوع الحساب</span><select id="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد</option></select></label>
-      <label><span data-i="org">اسم المنشأة</span><input id="org" type="text" maxlength="100"></label>
+      <label><span data-i="role">نوع الحساب</span><select id="role" name="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد / موزع</option></select></label>
+      <label><span data-i="org">اسم المنشأة</span><input id="org" name="org" type="text" maxlength="100" autocomplete="organization" required></label>
     </div>
-    <button class="btn btn-primary" id="go" type="button" data-i="b_in">تسجيل الدخول</button>
-  </div>
+    <button class="btn btn-primary" id="go" type="submit" data-i="b_in">تسجيل الدخول</button>
+  </form>
   <div id="msg" role="status" aria-live="polite"></div>
+  <div class="sw" id="resendWrap"><button id="resend" type="button" data-i="resend">إعادة إرسال بريد التأكيد</button></div>
   <div class="sw" id="forgotWrap"><button id="forgot" type="button" data-i="forgot">نسيت كلمة المرور؟</button></div>
-  <div class="sw"><span id="swq" data-i="q_in">ليس لديك حساب؟</span> <button id="toggle" type="button" data-i="sw_in">إنشاء حساب</button></div>
+  <div class="sw" id="switchWrap"><span id="swq" data-i="q_in">ليس لديك حساب؟</span> <button id="toggle" type="button" data-i="sw_in">إنشاء حساب</button></div>
+  <div class="plan-note" id="planNote"></div>
 </div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="kargo.js"></script>
+<script src="ui.js"></script>
 <script>
-const D={ar:{sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"حالة كل طلب واضحة خطوة بخطوة",p2:"طلب مقترح من استهلاكك الفعلي ومخزونك",p3:"بيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد",org:"اسم المنشأة",
+const D={ar:{sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك",p2:"تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة",p3:"تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد / موزع",org:"اسم المنشأة",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"تسجيل الدخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
- t_up:"أنشئ حسابك",h_up:"ابدأ بفرع واحد، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
- bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب",wait:"محاولات كثيرة، حاول لاحقًا",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني"},
-en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Every order status, clear step by step",p2:"Suggested orders from your real usage and stock",p3:"Each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier",org:"Business name",
+ t_up:"أنشئ حسابك",h_up:"ابدأ تجربتك المجانية، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور"},
+en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Forecast and suggested orders from your real usage and stock",p2:"Low-stock alerts and every order status, step by step",p3:"Consumption and purchasing reports; each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier / distributor",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
- t_up:"Create your account",h_up:"Start with one branch and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
- bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_login:"Invalid email or password",check:"Check your email to confirm your account",wait:"Too many attempts, try again later",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again"}};
-let L='ar',signup=false,recovery=/[#&]type=recovery\b/.test(location.hash);
-try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
-const $=id=>document.getElementById(id);
-const t=k=>D[L][k];
+ t_up:"Create your account",h_up:"Start your free trial and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password"}};
+// L and $ come from ui.js (shared language + helpers + KARGO_PLAN).
+let signup=false,recovery=/[#&]type=recovery\b/.test(location.hash),busy=false;
+const t=k=>D[L][k]||k;
+function planNote(){
+ const p=window.KARGO_PLAN,note=$('planNote');
+ if(!p||recovery){note.style.display='none';return}
+ note.style.display='block';
+ const price=p.price.toLocaleString('en-EG');
+ note.replaceChildren();
+ const b=el('b',null,L==='ar'
+  ?`تجربة ${p.trialDays} يوم مجانًا`
+  :`Free ${p.trialDays}-day trial`);
+ note.append(b,document.createTextNode(L==='ar'
+  ?`، وبعدها ${p.name_ar} ${price} جنيه/شهر. التسجيل من غير دفع ومن غير بطاقة.`
+  :`, then the ${p.name_en} at ${price} EGP/month. Sign-up needs no payment and no card.`))}
 function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('langTxt').textContent=t('langTxt');
  const s=recovery?'rec':(signup?'up':'in');
- $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);$('go').textContent=t('b_'+s);
+ $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);
+ if(!busy)$('go').textContent=t('b_'+s);
  if(!recovery){$('swq').textContent=t('q_'+s);$('toggle').textContent=t('sw_'+s)}
- document.querySelector('.sw:last-child').style.display=recovery?'none':'block';
+ $('switchWrap').style.display=recovery?'none':'block';
  $('email').closest('label').style.display=recovery?'none':'grid';
- $('signupOnly').style.display=signup&&!recovery?'grid':'none';$('forgotWrap').style.display=signup||recovery?'none':'block';$('password').autocomplete=signup||recovery?'new-password':'current-password';
+ $('signupOnly').style.display=signup&&!recovery?'grid':'none';
+ $('forgotWrap').style.display=signup||recovery?'none':'block';
+ $('password').autocomplete=signup||recovery?'new-password':'current-password';
+ $('pwToggle').setAttribute('aria-label',
+  t($('password').type==='password'?'pw_show':'pw_hide'));
+ planNote();
  document.title='Kargo | '+t('t_'+s)}
-const say=(k,ok)=>{$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--danger)'};
+const say=(k,ok)=>{const m=$('msg');m.textContent=k?t(k):'';
+ m.className=k?(ok?'ok':'bad'):''};
+function setBusy(on){busy=on;$('go').disabled=on;
+ if(on)$('go').replaceChildren(el('span','spinner'),
+  document.createTextNode(t('loading')));
+ else apply()}
+function invalid(id,key){const f=$(id);f.setAttribute('aria-invalid','true');
+ say(key);f.focus();return false}
+['email','password','org'].forEach(i=>$(i).addEventListener('input',
+ ()=>$(i).removeAttribute('aria-invalid')));
+$('pwToggle').onclick=()=>{const f=$('password');
+ f.type=f.type==='password'?'text':'password';
+ $('pwToggle').querySelector('i').className=
+  'fa-solid '+(f.type==='password'?'fa-eye':'fa-eye-slash');
+ $('pwToggle').setAttribute('aria-label',
+  t(f.type==='password'?'pw_show':'pw_hide'));f.focus()};
 $('forgot').onclick=async()=>{
+  if(busy)return;
   const email=$('email').value.trim();
-  if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
-  await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('login.html',location.href).href});
-  say('reset_sent',true)};
-$('lang').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
-$('toggle').onclick=()=>{signup=!signup;say('');apply()};
+  if(!/^\S+@\S+\.\S+$/.test(email))return invalid('email','bad_email');
+  setBusy(true);
+  try{
+    const{error}=await sb.auth.resetPasswordForEmail(email,
+     {redirectTo:new URL('login.html',location.href).href});
+    // Stay vague about whether the email exists; only surface throttling.
+    if(error&&error.status===429)say('wait');else say('reset_sent',true);
+  }catch(e){say('net')}finally{setBusy(false)}};
+$('resend').onclick=async()=>{
+  if(busy)return;
+  const email=$('email').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return invalid('email','bad_email');
+  setBusy(true);
+  try{
+    const{error}=await sb.auth.resend({type:'signup',email,
+     options:{emailRedirectTo:new URL('login.html',location.href).href}});
+    if(error)say(error.status===429?'wait':'bad_signup');
+    else say('resent',true);
+  }catch(e){say('net')}finally{setBusy(false)}};
+$('lang').onclick=()=>{L=L==='ar'?'en':'ar';
+ try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
+$('toggle').onclick=()=>{signup=!signup;say('');
+ $('resendWrap').style.display='none';apply()};
 async function redirectByRole(){
-  const{data:{session}}=await sb.auth.getSession();if(!session)return;
-  const{data:p}=await sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle();   // admins can read every profile
-  if(p&&HOME[p.role])location.replace(HOME[p.role]);else say('no_profile')}
-$('go').onclick=async()=>{
+  try{
+    const{data:{session},error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(!session)return;
+    const{data:p,error:pe}=await sb.from('profiles').select('role')
+     .eq('id',session.user.id).maybeSingle();   // admins can read every profile
+    if(pe)throw pe;
+    if(p&&HOME[p.role])location.replace(HOME[p.role]);else say('no_profile');
+  }catch(e){say('net')}}
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(busy)return;
   const email=$('email').value.trim(),password=$('password').value;
   if(recovery){
-    if(password.length<8)return say('short');
-    $('go').disabled=true;say('');
+    if(password.length<8)return invalid('password','short');
+    setBusy(true);say('');
     try{
       const{error}=await sb.auth.updateUser({password});
-      if(error)return say('rec_bad');
+      if(error){say('rec_bad');return}
       recovery=false;history.replaceState(null,'',location.pathname);
-      await sb.auth.signOut();apply();say('rec_done',true);
-    }finally{$('go').disabled=false}
+      await sb.auth.signOut();say('rec_done',true);
+    }catch(err){say('net')}finally{setBusy(false)}
     return;
   }
-  if(!/^\S+@\S+\.\S+$/.test(email))return say('bad_email');
-  if(password.length<8)return say('short');
-  $('go').disabled=true;say('');
+  if(!/^\S+@\S+\.\S+$/.test(email))return invalid('email','bad_email');
+  if(password.length<8)return invalid('password','short');
+  if(signup&&$('org').value.trim().length<2)return invalid('org','bad_org');
+  setBusy(true);say('');
   try{
     if(signup){
-      const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:new URL('login.html',location.href).href,data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
-      if(error)return say(error.status===429?'wait':'bad_signup')
-      if(!data.session)return say('check',true)
+      const{data,error}=await sb.auth.signUp({email,password,options:{
+       emailRedirectTo:new URL('login.html',location.href).href,
+       data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
+      if(error){say(error.status===429?'wait':'bad_signup');return}
+      if(!data.session){say('check',true);
+       $('resendWrap').style.display='block';return}
     }else{
       const{error}=await sb.auth.signInWithPassword({email,password});
-      if(error)return say(error.status===429?'wait':'bad_login')
+      if(error){say(error.status===429?'wait':'bad_login');return}
     }
     await redirectByRole()
-  }finally{$('go').disabled=false}
-};
-['email','password','org'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()}));
+  }catch(err){say('net')}finally{setBusy(false)}
+});
 sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;apply()}});
-if(!recovery)sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()});
-apply();
+// Expired/used confirmation or recovery links land here with an error hash.
+if(/[#&]error(_code|_description)?=/.test(location.hash)){
+  history.replaceState(null,'',location.pathname);
+  apply();say('link_bad');
+}else if(!recovery){
+  sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()})
+   .catch(()=>{});
+  apply();
+}else apply();
 </script>
 </body>
 </html>
