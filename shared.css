@@ -18,6 +18,10 @@
   --danger:#C62828;--danger-text:#B71C1C;--danger-soft:#FDE8E8;
   --shadow:0 1px 2px rgba(11,31,58,.05),0 8px 24px rgba(11,31,58,.06);
   --chart:#0891B2;--chart-2:#2563EB;--chart-grid:#DCE5EE;
+  /* Aurora glows + frosted glass (barely-there pastel in light). */
+  --aurora-1:rgba(8,145,178,.13);--aurora-2:rgba(37,99,235,.09);--aurora-3:rgba(14,159,110,.07);
+  --glass:rgba(255,255,255,.60);--glass-strong:rgba(255,255,255,.80);
+  --glass-border:rgba(120,160,190,.35);--glass-shadow:0 8px 32px rgba(11,31,58,.08);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -31,15 +35,51 @@
   --danger:#F28B8B;--danger-text:#F28B8B;--danger-soft:#3D1D22;
   --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.35);
   --chart:#22B8D8;--chart-2:#6FA3F7;--chart-grid:#22344E;
+  /* Aurora glows + frosted glass (deeper glow, bg stays dark). */
+  --aurora-1:rgba(34,184,216,.15);--aurora-2:rgba(37,99,235,.13);--aurora-3:rgba(62,207,151,.06);
+  --glass:rgba(17,28,46,.55);--glass-strong:rgba(17,28,46,.75);
+  --glass-border:rgba(120,170,210,.20);--glass-shadow:0 8px 32px rgba(0,0,0,.35);
 }
 /* Legacy aliases so older page styles keep resolving through tokens. */
 :root{--bg2:var(--surface-2);--card:var(--surface);--txt:var(--text);--accent2:var(--blue)}
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;
+body{font-family:var(--font);color:var(--text);line-height:1.6;
   min-height:100vh;font-variant-numeric:tabular-nums;
+  /* Static aurora: soft cyan/blue/green glows over the base bg.
+     No animation, so nothing moves behind the data. */
+  background:
+    radial-gradient(900px 520px at 85% -10%,var(--aurora-1),transparent 65%),
+    radial-gradient(800px 500px at 8% -5%,var(--aurora-2),transparent 65%),
+    radial-gradient(700px 460px at 55% 110%,var(--aurora-3),transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
   transition:background-color .25s ease,color .25s ease}
+
+/* Frosted glass for selected windows/cards only; dense data surfaces
+   (long tables, forms) stay solid for readability. */
+.glass{background:var(--glass);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);
+  backdrop-filter:blur(14px) saturate(1.35)}
+.glass-strong{background:var(--glass-strong);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35);
+  backdrop-filter:blur(14px) saturate(1.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.glass-strong{background:var(--surface)}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root[data-theme]{--aurora-1:transparent;--aurora-2:transparent;--aurora-3:transparent;
+    --glass:var(--surface);--glass-strong:var(--surface)}
+  .glass,.glass-strong,.top,.kpi,.cart,#toast,.card,.box{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(max-width:640px){
+  .glass,.glass-strong{-webkit-backdrop-filter:blur(9px) saturate(1.25);
+    backdrop-filter:blur(9px) saturate(1.25)}
+}
 a{color:inherit;text-decoration:none}
 ::selection{background:var(--accent-soft);color:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}

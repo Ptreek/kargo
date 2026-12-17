@@ -11,9 +11,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared.css">
 <style>
-body{display:grid;grid-template-columns:1fr;background:var(--bg)}
+body{display:grid;grid-template-columns:1fr}/* aurora bg from shared.css */
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
-.side{display:none;padding:48px;background:radial-gradient(700px 500px at 20% 10%,rgba(34,184,216,.20),transparent),radial-gradient(600px 500px at 90% 90%,rgba(37,99,235,.18),transparent),var(--sidebar);color:var(--sidebar-text);flex-direction:column;justify-content:space-between;border-inline-end:1px solid var(--border)}
+.side{display:none;padding:48px;background:radial-gradient(700px 500px at 20% 10%,rgba(34,184,216,.22),transparent 65%),radial-gradient(600px 500px at 90% 90%,rgba(37,99,235,.20),transparent 65%),radial-gradient(520px 420px at 60% 55%,rgba(62,207,151,.10),transparent 65%),var(--sidebar);color:var(--sidebar-text);flex-direction:column;justify-content:space-between;border-inline-end:1px solid var(--border)}
 .side .brand{color:var(--sidebar-text)}
 @media(min-width:900px){.side{display:flex}}
 .side h2{font-size:36px;line-height:1.25;font-weight:800;margin:0 0 14px}
@@ -21,7 +21,9 @@ body{display:grid;grid-template-columns:1fr;background:var(--bg)}
 .pts{list-style:none;display:grid;gap:12px;margin-top:26px}
 .pts li{display:flex;gap:12px;align-items:center;color:var(--sidebar-text)}.pts i{color:#22B8D8}
 .main{display:grid;place-items:center;padding:28px 20px}
-.box{width:100%;max-width:410px}
+.box{width:100%;max-width:450px;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:30px 28px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.box{background:var(--surface)}}
+@media(max-width:640px){.box{padding:24px 18px}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:34px}
 .top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 h1{font-size:28px;font-weight:800;margin-bottom:6px}.hint{color:var(--muted);margin-bottom:22px;font-size:14.5px}
