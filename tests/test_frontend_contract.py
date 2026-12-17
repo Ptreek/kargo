@@ -124,3 +124,13 @@ class NightRound4(unittest.TestCase):
         self.assertIn("else toast(kargoErr(r.error),true)", s)
     def test_edit_does_not_clobber_stock(self):
         self.assertIn("delete patch.stock", read("merchant.html"))
+
+class NightRound5(unittest.TestCase):
+    def test_landing_numbers_from_plan(self):
+        s = read("index.html")
+        self.assertIn('[data-i="a1"]', s)
+        self.assertIn("p.trialDays", s)
+
+class NightRound6(unittest.TestCase):
+    def test_truncated_tables_disclose_counts(self):
+        self.assertIn("countRow(ob,Math.min(list.length,100)", read("admin.html"))
