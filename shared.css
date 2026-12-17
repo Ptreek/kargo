@@ -212,7 +212,15 @@ a.notify-item:hover{background:var(--surface-2)}
 /* Print: clean sheet, no chrome. kargoPrint builds its own document;
    this covers printing a page directly. */
 @media print{
+  :root[data-theme]{color-scheme:light;
+    --bg:#fff;--surface:#fff;--surface-2:#EDF3F8;--border:#DCE5EE;
+    --text:#12212F;--muted:#44586B;--accent:#0891B2;--accent-strong:#0E7490;
+    --accent-soft:#E0F2F7;--on-accent:#fff;--blue-text:#1D4ED8;--blue-soft:#E3ECFD;
+    --ok-text:#0B7A55;--ok-soft:#E2F5EC;--warn-text:#9A4308;--warn-soft:#FDF0DC;
+    --danger-text:#B71C1C;--danger-soft:#FDE8E8;
+    --glass:#fff;--glass-strong:#fff;--glass-border:#DCE5EE}
   body{background:#fff!important;color:#12212F}
+  .offline-bar{display:none!important}
   nav,.top,.top-actions,#toast,.btn,.notify-wrap,.theme-toggle,
   .modal-backdrop{display:none!important}
   .card,.panel,.kpi,.box{box-shadow:none!important;break-inside:avoid;
@@ -245,7 +253,7 @@ a.notify-item:hover{background:var(--surface-2)}
 body{min-height:100dvh}
 input:-webkit-autofill{-webkit-text-fill-color:var(--text);caret-color:var(--text);box-shadow:0 0 0 1000px var(--surface) inset}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
-.offline-bar{position:fixed;top:0;inset-inline:0;z-index:70;text-align:center;padding:9px 14px;font-size:13.5px;font-weight:700;background:var(--warn-soft);color:var(--warn-text);border-bottom:1px solid var(--warn)}
+.offline-bar{position:sticky;top:0;inset-inline:0;z-index:70;text-align:center;padding:9px 14px;font-size:13.5px;font-weight:700;background:var(--warn-soft);color:var(--warn-text);border-bottom:1px solid var(--warn)}
 @media(max-width:640px){
   .sk-card{height:88px}
   body{background-attachment:scroll!important}
@@ -259,3 +267,8 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
 @media(prefers-reduced-transparency:reduce){
   .badge,.faq details,.brand .logo{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+/* Offline bar is in-flow sticky (prepended by ui.js), so it pushes the
+   header down instead of covering it; the sticky header then parks
+   below the bar via --offline-h set from the bar's real height. */
+body:has(.offline-bar) .top{top:var(--offline-h,0px)}

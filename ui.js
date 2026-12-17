@@ -322,8 +322,10 @@ window.kargoBusy=kargoBusy;
   bar.setAttribute('role','alert');
   bar.textContent=L==='ar'?'انت أوفلاين دلوقتي — التغييرات مش هتتحفظ لحد ما النت يرجع.'
                           :'You are offline — changes will not save until connection returns.';
-  document.body.appendChild(bar)}
+  document.body.prepend(bar);
+  document.documentElement.style.setProperty('--offline-h',bar.offsetHeight+'px')}
  function hide(){if(bar){bar.remove();bar=null;
+   document.documentElement.style.removeProperty('--offline-h');
   if(typeof toast==='function'&&document.getElementById('toast'))
    toast(L==='ar'?'النت رجع، تقدر تكمل.':'Back online — you can continue.')}}
  window.addEventListener('offline',show);

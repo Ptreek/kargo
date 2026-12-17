@@ -194,3 +194,24 @@ class CafeAuditFixes(unittest.TestCase):
                       "clampN($('leadd').value,2,0,30)",
                       "clampN($('safety').value,20,0,200)"):
             self.assertIn(token, s, token)
+
+class CssAuditFixes(unittest.TestCase):
+    def test_disabled_text_not_faded_by_opacity(self):
+        self.assertNotIn("opacity:.5", read("app.css"))
+        self.assertNotIn("#go:disabled{opacity:.", read("login.html"))
+        self.assertIn("opacity:1;background:var(--surface-2);color:var(--muted)",
+                      read("app.css"))
+
+    def test_offline_bar_does_not_cover_header(self):
+        css, ui = read("shared.css"), read("ui.js")
+        self.assertIn(".offline-bar{position:sticky", css)
+        self.assertNotIn(".offline-bar{position:fixed", css)
+        self.assertIn("document.body.prepend(bar)", ui)
+        self.assertIn("body:has(.offline-bar) .top{top:var(--offline-h", css)
+
+    def test_print_forces_light_tokens(self):
+        css = read("shared.css")
+        print_block = css[css.index("@media print{"):]
+        self.assertIn(":root[data-theme]{color-scheme:light", print_block)
+        self.assertIn("--text:#12212F", print_block)
+        self.assertIn(".offline-bar{display:none!important}", print_block)
