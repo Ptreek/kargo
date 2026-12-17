@@ -1,5 +1,43 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Admin control center (PR9 schema pending live approval)
+
+- **Admin dashboard is now a control center:** accounts with email
+  (search/filter, edit organisation name and role with confirmation,
+  self-demotion and last-admin guards), every supplier's products
+  (edit price/stock/alert threshold, hide/show, soft-archive — no hard
+  delete), all orders (details, next status, cancel through
+  `cancel_order()` only), a cafe inspector (stock, menu/recipes,
+  aggregated consumption, on-hand editing), subscription controls
+  (activate/stop/expire/extend +30 days/end-date editing, expiry
+  indicators, search/filter), admin notifications (one account, all
+  cafes, all suppliers, or all businesses) with a notification log, an
+  audit-log view, and CSV export for accounts, products, orders,
+  subscriptions, notifications, audit log, cafe stock, and stock risks.
+  Arabic/English throughout; Nile Signal light/dark unchanged.
+- **Works immediately** with current live permissions: metrics, charts,
+  forecast, alerts/health, orders, account/catalog/cafe read views,
+  plans and all subscription controls, notification log.
+- **`schema.sql` PR9 section (file only, NOT applied live):** append-only
+  `audit_log` (admin-select RLS, no client write path), admin-only
+  security-definer RPCs `admin_list_profiles`, `admin_set_profile`
+  (self/last-admin guards, advisory-lock serialization, profiles +
+  auth metadata sync), `admin_update_product`,
+  `admin_archive_product`, `admin_set_cafe_stock`,
+  `admin_send_notification` (`admin_message` kind), audit triggers for
+  direct admin writes to orders/plans/subscriptions, and a central
+  restock trigger on New/Preparing -> Cancelled that closes the
+  direct-status-update restock bypass (`cancel_order` no longer
+  restocks manually, so cancellation restocks exactly once on every
+  path). No existing policy or grant is widened.
+- Until Youssef separately approves applying the PR9 section to live
+  Supabase as one migration, the new write controls stay disabled in
+  the UI with an explanatory note; nothing claims success before then.
+- Tests: 44/44 Python (27 new admin-control contract/security checks),
+  11/11 forecast, JS syntax checks, pages served locally HTTP 200.
+  No local Postgres was available, so SQL was not executed locally;
+  a live smoke test follows schema application.
+
 ## 2026-12-17 — Complete platform: forecasting ML/DL, alerts, plans
 
 - **Forecasting engine (`forecast.js`, no libraries):** five honest models
@@ -36,12 +74,13 @@
   `kargoNotify`); login fixes for silent network errors, expired
   confirm/recovery links, required business name, loading states,
   show/hide password, and resend-confirmation.
-- **schema.sql additions only (not yet applied to the live database):**
-  `products.min_stock` / `products.is_active` (catalog excludes hidden
-  products; ordering a hidden product by id is rejected),
-  `subscription_plans` + `subscriptions`, and `notifications` written by
-  order triggers. All with narrow RLS. The UI degrades gracefully before
-  the migration is applied; applying it needs the owner's explicit go-ahead.
+- **schema.sql additions:** `products.min_stock` / `products.is_active`
+  (catalog excludes hidden products; ordering a hidden product by id is
+  rejected), `subscription_plans` + `subscriptions`, and `notifications`
+  written by order triggers. All with narrow RLS. Applied to the live
+  database on 2026-12-17 as migration
+  `kargo_pr8_plans_notifications_visibility` after the owner's explicit
+  approval.
 - Tests: 17/17 Python, 11/11 forecast (`node tests/forecast.test.js`).
 
 ## 2026-12-17 — Kargo K logo
