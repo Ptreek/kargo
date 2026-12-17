@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /kargo/index.html
+Allow: /kargo/login.html
+Disallow: /kargo/admin.html
+Disallow: /kargo/caffe.html
+Disallow: /kargo/merchant.html
+Sitemap: https://ptreek.github.io/kargo/sitemap.xml
