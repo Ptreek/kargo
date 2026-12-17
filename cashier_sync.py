@@ -24,6 +24,11 @@ Env (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY (server-side secret key - never
 put it in the web app), KARGO_CAFE_ID, KARGO_EXPORT_FOLDER, and KARGO_SYNC_KEY
 (a local pairing identifier generated in the dashboard - NOT a credential; it
 grants no access by itself, the service key is the real secret).
+
+Preferred once the proposed per-cafe token schema is approved and applied
+(supabase/proposed_cashier_tokens.sql): set KARGO_SYNC_TOKEN to the cafe's own
+token and SUPABASE_ANON_KEY instead of the service key. The token is scoped
+to one cafe server-side, so a leaked cashier .env cannot touch other cafes.
 """
 import argparse
 import csv
@@ -63,8 +68,16 @@ class PartialSync(RuntimeError):
     so re-running never double-deducts)."""
 
 
+def sync_token():
+    return os.getenv("KARGO_SYNC_TOKEN") or None
+
+
 def client():
-    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_KEY")
+    url = os.getenv("SUPABASE_URL")
+    # With a per-cafe token the public anon key is enough (the token is the
+    # credential, checked server-side); without it the service key is used.
+    key = (os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_KEY")
+           if sync_token() else os.getenv("SUPABASE_SERVICE_KEY"))
     if not url or not key:
         raise SystemExit("Set SUPABASE_URL and SUPABASE_SERVICE_KEY in .env (see .env.example)")
     if os.getenv("KARGO_SYNC_KEY"):
@@ -155,8 +168,27 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
     uuid.UUID(cafe_id)  # raises ValueError on a bad id
     sales = read_sales(sales_path, default_date or date.today().isoformat())
 
-    menu = fetch_all(lambda: db.table("menu_items").select("id,item_name").eq("cafe_id", cafe_id),
-                     "menu_items query")
+    token = sync_token()
+    token_recipes = None
+    if token:
+        # One RPC returns this cafe's menu + recipes; the token decides the
+        # cafe server-side, so cafe_id here is only a cross-check.
+        data = with_retries(
+            lambda: db.rpc("sync_menu", {"p_token": token}).execute().data,
+            "sync_menu rpc") or {}
+        if data.get("cafe_id") and str(data["cafe_id"]) != str(cafe_id):
+            raise NothingSynced("KARGO_SYNC_TOKEN belongs to a different cafe than KARGO_CAFE_ID")
+        menu = data.get("menu") or []
+        token_recipes = {m["id"]: [(i["material_id"], float(i["quantity"]))
+                                    for i in m.get("ingredients") or []
+                                    if math.isfinite(float(i["quantity"])) and float(i["quantity"]) > 0]
+                         for m in menu}
+    else:
+        # Deterministic order: paging without ORDER BY can repeat/skip rows
+        # between pages when the table changes mid-scan.
+        menu = fetch_all(lambda: db.table("menu_items").select("id,item_name")
+                         .eq("cafe_id", cafe_id).order("id"),
+                         "menu_items query")
     by_name = {}
     for m in menu:
         key = m["item_name"].strip().lower()
@@ -169,20 +201,24 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
             f"No menu items for cafe {cafe_id} - define menu items and recipes "
             "in the dashboard first; nothing synced")
 
-    menu_ids = list(by_name.values())
-    rec = []
-    for i in range(0, len(menu_ids), ID_CHUNK):
-        chunk = menu_ids[i:i + ID_CHUNK]
-        rec.extend(fetch_all(
-            lambda chunk=chunk: db.table("recipe_ingredients")
-            .select("menu_item_id,material_id,quantity")
-            .in_("menu_item_id", chunk),
-            "recipe_ingredients query"))
-    recipes = defaultdict(list)
-    for r in rec:
-        qty = float(r["quantity"])
-        if math.isfinite(qty) and qty > 0:
-            recipes[r["menu_item_id"]].append((r["material_id"], qty))
+    if token_recipes is not None:
+        recipes = defaultdict(list, token_recipes)
+    else:
+        menu_ids = list(by_name.values())
+        rec = []
+        for i in range(0, len(menu_ids), ID_CHUNK):
+            chunk = menu_ids[i:i + ID_CHUNK]
+            rec.extend(fetch_all(
+                lambda chunk=chunk: db.table("recipe_ingredients")
+                .select("menu_item_id,material_id,quantity")
+                .in_("menu_item_id", chunk)
+                .order("menu_item_id").order("material_id"),
+                "recipe_ingredients query"))
+        recipes = defaultdict(list)
+        for r in rec:
+            qty = float(r["quantity"])
+            if math.isfinite(qty) and qty > 0:
+                recipes[r["menu_item_id"]].append((r["material_id"], qty))
 
     synced = 0
     unmatched = []
@@ -206,11 +242,18 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
             log.info("%s: [dry-run] would sync %d product(s): %s",
                      day, len(payload), payload)
         else:
-            with_retries(
-                lambda day=day, payload=payload: db.rpc(
-                    "apply_consumption",
-                    {"p_cafe": cafe_id, "p_day": day, "p_used": payload}).execute(),
-                f"apply_consumption {day}")
+            if token:
+                with_retries(
+                    lambda day=day, payload=payload: db.rpc(
+                        "apply_consumption_token",
+                        {"p_token": token, "p_day": day, "p_used": payload}).execute(),
+                    f"apply_consumption_token {day}")
+            else:
+                with_retries(
+                    lambda day=day, payload=payload: db.rpc(
+                        "apply_consumption",
+                        {"p_cafe": cafe_id, "p_day": day, "p_used": payload}).execute(),
+                    f"apply_consumption {day}")
             log.info("%s: synced %d product(s)", day, len(payload))
         synced += len(payload)
     if unmatched and synced:
@@ -231,12 +274,26 @@ def watch_once(db, cafe_id, folder, seen, failures, default_date=None,
     `failures` maps (file, mtime) -> consecutive failure count. A file that
     keeps failing is given up on after max_failures tries (until it changes)
     instead of being retried every cycle forever."""
-    for f in sorted(Path(folder).glob("*.csv")):
+    # Oldest first, newest last: when an old export and a newer correction
+    # for the same day sit in the folder, the correction must win (sync
+    # writes absolute daily quantities). Name order cannot guarantee that.
+    files = []
+    for f in Path(folder).glob("*.csv"):
         try:
-            mtime = f.stat().st_mtime
+            files.append((f.stat().st_mtime, f))
         except OSError:
             continue
+    for mtime, f in sorted(files):
         if seen.get(f) == mtime:
+            continue
+        # A never-synced file older than everything already synced is most
+        # likely a stale copy dropped in late; applying it would overwrite
+        # a newer correction. Skip it loudly (touch the file to force it).
+        if seen and f not in seen and mtime < max(seen.values()):
+            log.warning("%s is older than the last synced file - skipping so "
+                        "it cannot overwrite a newer correction (touch it to force)",
+                        f.name)
+            seen[f] = mtime
             continue
         if failures.get((f, mtime), 0) >= max_failures:
             continue
