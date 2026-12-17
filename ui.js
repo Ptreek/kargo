@@ -241,3 +241,53 @@ if (typeof navigator!=='undefined' && 'serviceWorker' in navigator && typeof loc
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
+
+// ---- Reliability helpers ----
+// kargoErr(error): friendly bilingual message; never leak raw
+// English/Postgres text to Arabic users. Known cases get specific
+// guidance, everything else a clear retry message.
+function kargoErr(error){
+ const ar=L==='ar';
+ const msg=String((error&&error.message)||error||'');
+ const code=String((error&&error.code)||'');
+ if(!navigator.onLine||/failed to fetch|network|load failed/i.test(msg))
+  return ar?'مفيش اتصال بالإنترنت. راجع النت وحاول تاني.':'No internet connection. Check your connection and try again.';
+ if(code==='PGRST301'||/jwt|token.*expired|session/i.test(msg))
+  return ar?'جلستك انتهت. سجّل دخولك تاني عشان تكمل.':'Your session expired. Sign in again to continue.';
+ if(code==='23505'||/duplicate|unique/i.test(msg))
+  return ar?'العنصر ده موجود بالفعل، جرّب اسم أو قيمة مختلفة.':'This already exists — try a different name or value.';
+ if(code==='23503'||/foreign key/i.test(msg))
+  return ar?'مش قادرين نكمل لأن العنصر مرتبط ببيانات تانية.':'Cannot complete: this item is linked to other data.';
+ if(/permission|rls|policy|not allowed|42501/i.test(msg+code))
+  return ar?'مش مسموح لحسابك يعمل الإجراء ده.':'Your account is not allowed to do this.';
+ if(/invalid login|invalid credentials/i.test(msg))
+  return ar?'الإيميل أو كلمة المرور غلط.':'Email or password is incorrect.';
+ return ar?'حصلت مشكلة غير متوقعة. حاول تاني، ولو استمرت كلّم إدارة kargo.'
+          :'Something went wrong. Try again; if it persists, contact kargo admin.'}
+window.kargoErr=kargoErr;
+
+// kargoBusy(btn, fn): double-submit guard with busy state.
+async function kargoBusy(btn,fn){
+ if(!btn||btn.disabled&&btn.getAttribute('aria-busy')==='true')return;
+ const was=btn.disabled;btn.disabled=true;btn.setAttribute('aria-busy','true');
+ try{return await fn()}finally{btn.disabled=was;btn.removeAttribute('aria-busy')}}
+window.kargoBusy=kargoBusy;
+
+// Offline banner: clear, bilingual, auto-hides when back online.
+(function(){
+ if(typeof window==='undefined'||!window.addEventListener||typeof document==='undefined')return;
+ let bar=null;
+ function show(){
+  if(bar)return;bar=document.createElement('div');bar.className='offline-bar';
+  bar.setAttribute('role','alert');
+  bar.textContent=L==='ar'?'انت أوفلاين دلوقتي — التغييرات مش هتتحفظ لحد ما النت يرجع.'
+                          :'You are offline — changes will not save until connection returns.';
+  document.body.appendChild(bar)}
+ function hide(){if(bar){bar.remove();bar=null;
+  if(typeof toast==='function'&&document.getElementById('toast'))
+   toast(L==='ar'?'النت رجع، تقدر تكمل.':'Back online — you can continue.')}}
+ window.addEventListener('offline',show);
+ window.addEventListener('online',hide);
+ if(typeof navigator!=='undefined'&&!navigator.onLine)
+  document.addEventListener('DOMContentLoaded',show);
+})();

@@ -170,3 +170,32 @@ input.mini{width:110px;padding:7px 9px;font-size:13px}
   th,td{border-bottom:1px solid #DCE5EE;white-space:normal}
   .pill,.risk{border:1px solid #DCE5EE;background:#fff!important}
 }
+
+/* ---- Reliability & polish round ---- */
+.q button{width:44px;height:44px;border-color:var(--border-strong)}
+.chip button{min-width:32px;min-height:32px}
+input,select,textarea{font-size:16px;min-height:44px;border-color:var(--border-strong)}
+textarea{width:100%;padding:11px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:400 16px var(--font)}
+input.mini{font-size:16px;min-height:44px;width:120px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent-strong)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px;box-shadow:0 0 0 4px var(--accent-soft)}
+.tw{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;padding-bottom:4px}
+.tw.sticky-head{max-height:min(70dvh,640px)}
+.tw.sticky-head thead th{box-shadow:inset 0 -1px 0 var(--border)}
+tbody tr:focus-within{background:var(--surface-2)}
+.kpi b,.pc h3,h2{overflow-wrap:anywhere}
+.pc .m{flex-wrap:wrap;gap:10px}
+.empty{border:1px dashed var(--border-strong);border-radius:var(--radius)}
+.empty-error{background:var(--danger-soft);border:1px solid var(--danger);border-radius:var(--radius);padding:18px}
+#toast{z-index:60;bottom:calc(22px + env(safe-area-inset-bottom));width:max-content}
+.cart{bottom:calc(14px + env(safe-area-inset-bottom))}
+main:has(.cart){padding-bottom:130px}
+@media(max-width:640px){
+  .top{position:static}
+  .top .btn{padding:10px 12px;font-size:14px;min-height:44px}
+  .sm{min-height:44px;padding:10px 14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+  .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+  .kpi{-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+}
+@media(max-width:380px){.top .brand{font-size:0!important}.top .brand .logo{width:40px;height:40px}}

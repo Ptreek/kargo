@@ -150,7 +150,7 @@ function renderAlerts(){
   if(notifs&&(notifs||[]).some(n=>!n.read_at)){
     const b=el('button','btn sm',t('markread'));b.type='button';b.style.marginTop='8px';
     b.onclick=async()=>{let q=sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(ME)q=q.eq('user_id',ME);const{error}=await q;
-      if(error)return toast(error.message,true);toast(t('saved'));load()};
+      if(error)return toast(kargoErr(error),true);toast(t('saved'));load()};
     box.appendChild(b)}}
 
 function renderOnboarding(){
@@ -196,11 +196,11 @@ function renderOrders(){
     const det=el('button','btn sm',t('details'));det.type='button';det.onclick=()=>showDetail(o);
     let a='';if(NEXT[o.status]){a=el('button','btn btn-primary sm','→ '+t(NEXT[o.status]));a.type='button';
       a.onclick=async()=>{const{error}=await sb.from('orders').update({status:NEXT[o.status]}).eq('id',o.id);
-        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+        if(error)return toast(kargoErr(error),true);toast(t('saved'));load()}}
     let x='';if(o.status==='New'||o.status==='Preparing'){x=el('button','btn sm',t('cancel'));x.type='button';
       x.onclick=async()=>{if(!confirm(fmt('cancel_q',{})+' PO-'+o.code_no))return;
         const{error}=await sb.rpc('cancel_order',{p_order:o.id});
-        if(error)return toast(error.message,true);toast(t('saved'));load()}}
+        if(error)return toast(kargoErr(error),true);toast(t('saved'));load()}}
     row(ob,['PO-'+o.code_no,o.client_name,o.items.length>40?o.items.slice(0,40)+'…':o.items,egp(o.value),
       new Date(o.created_at).toLocaleDateString(L==='ar'?'ar-EG':'en-GB'),
       el('span','pill '+o.status,t(o.status)),det,a,x])});
@@ -311,7 +311,7 @@ function renderProducts(){
     const i=el('input');i.type='number';i.min=1;i.value=10;i.style.width='80px';
     const b=el('button','btn sm','+');b.type='button';
     b.onclick=async()=>{const{error}=await sb.rpc('add_stock',{p_product:p.id,p_qty:parseInt(i.value,10)||0});
-      if(error)return toast(error.message,true);toast(t('saved'));load()};
+      if(error)return toast(kargoErr(error),true);toast(t('saved'));load()};
     const w=el('div','q');w.append(i,b);
     const ed=el('button','btn sm',t('edit'));ed.type='button';ed.onclick=()=>startEdit(p);
     const act=isActive(p);
@@ -326,7 +326,7 @@ async function toggleActive(p,act){
   if(cols.is_active){
     if(act&&!confirm(t('hide_q')))return;
     const{error}=await sb.from('products').update({is_active:!act}).eq('id',p.id);
-    if(error)return toast(error.message,true);
+    if(error)return toast(kargoErr(error),true);
   }else{
     // Pre-schema fallback: catalog only lists stock>0, so zeroing stock hides
     // the product; remember the quantity locally to restore it on Show.
@@ -335,11 +335,11 @@ async function toggleActive(p,act){
       if(!confirm(t('hide_local_q')))return;
       hidden[p.id]=Number(p.stock);lsSet('kargo_hidden_stock',hidden);
       const{error}=await sb.from('products').update({stock:0}).eq('id',p.id);
-      if(error){delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);return toast(error.message,true)}
+      if(error){delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);return toast(kargoErr(error),true)}
     }else{
       const prev=hidden[p.id]??0;delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);
       const{error}=await sb.from('products').update({stock:prev}).eq('id',p.id);
-      if(error)return toast(error.message,true);
+      if(error)return toast(kargoErr(error),true);
     }}
   toast(t('saved'));load()}
 
@@ -407,7 +407,7 @@ async function load(){
     if(!r.error)lines=r.data}
   render();notifyOut(buildAlerts());
   const bad=[o,dm].find(r=>!ok(r));
-  if(bad)toast(bad.status==='fulfilled'?bad.value.error.message:String(bad.reason),true)}
+  if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
 
 $('add').onclick=async()=>{
   const r={sku:$('sku').value.trim().toUpperCase(),name_ar:$('nar').value.trim(),name_en:$('nen').value.trim(),
@@ -421,7 +421,7 @@ $('add').onclick=async()=>{
   let error,id=editing;
   if(editing){const{sku,...patch}=r;({error}=await sb.from('products').update(patch).eq('id',editing))}
   else{const res=await sb.from('products').insert(r).select('id').single();error=res.error;id=res.data&&res.data.id}
-  if(error)return toast(error.message,true);
+  if(error)return toast(kargoErr(error),true);
   if(!cols.min_stock&&id){const m=lsGet('kargo_min_stock',{});m[id]=minS;lsSet('kargo_min_stock',m)}
   endEdit();toast(t('saved'));load()};
 $('canceledit').onclick=endEdit;
