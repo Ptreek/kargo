@@ -193,7 +193,7 @@ fc_t:'التنبؤ الذكي بالاستهلاك',fc_csv:'تصدير التن�
 dlall:'تصدير شامل CSV',purch_t:'ملخص المشتريات في الفترة',purch_n:'طلبات الفترة',purch_tot:'قيمة مشتريات الفترة (ج.م)',purch_del:'مستلمة في الفترة',purch_avg:'متوسط قيمة الطلب (ج.م)',
 inv_t:'المخزون وحدود التنبيه',inv_h:'عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.',minlvl:'الحد الأدنى (محلي)',expiry:'تاريخ الانتهاء (محلي)',inv_none:'لا توجد خامات في المخزون بعد — هتظهر هنا بعد أول استهلاك أو طلب',exp_soon:'قرب ينتهي',expired:'منتهي',belowmin:'تحت الحد الأدنى',
 dlord:'تصدير الطلبات CSV',details:'التفاصيل',print:'طباعة',reorder:'إعادة طلب',re_added:'اتضاف للسلة من الطلب القديم',re_skip:'صنف مش متاح دلوقتي في الكتالوج',re_none:'تفاصيل أصناف الطلب ده مش متاحة لإعادة الطلب',ord_title:'طلب شراء',
-set_t:'إعدادات الكافيه (محلية)',set_h:'أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.',set_alert:'نبّهني لما التغطية تقل عن (يوم)',set_reset:'رجّع الافتراضي',set_saved:'الإعدادات محفوظة على جهازك',
+set_t:'إعدادات الكافيه (محلية)',set_h:'أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.',set_alert:'نبّهني لما التغطية تقل عن (يوم)',set_reset:'رجّع الافتراضي',set_saved:'الإعدادات محفوظة على جهازك',bad_stock:'اكتب مخزون صحيح صفر أو أكبر',
 rev_t:'مراجعة الطلب قبل الإرسال',rev_h:'راجع الأصناف والكميات والإجمالي لكل مورد. الكمية صفر بتشيل الصنف. هيتعمل طلب منفصل لكل مورد في عملية واحدة.',rev_total:'الإجمالي الكلي',rev_send:'ابعت الطلب',rev_back:'رجوع للتعديل',rev_empty:'السلة فاضية',subtotal:'إجمالي المورد',needname:'اكتب اسم الصنف الأول',needcat:'لا توجد خامات في الكتالوج لربطها بالوصفة',needmenu:'ضيف صنف منيو الأول'},
 en:{k_open:'Open orders',k_del:'Delivered orders',k_sp:'Total spend (EGP)',k_alert:'Needs your decision',cat:'Supplier catalog',order:'Review & send order',mine:'My orders',items:'Items',val:'Value',st:'Status',dt:'Date',New:'New',Preparing:'Preparing',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled',cancel:'Cancel',sug:'Suggested order for today',addall:'Add suggested to order',sug_h:'Calculated from cashier sales, menu recipes and current stock. Review quantities before sending — suggested = daily avg × (cover + lead days) × (1 + safety%) − on hand.',mat:'Material',sup:'Supplier',oh:'On hand',avg:'Avg / day',tr:'Trend',dc:'Days of cover',sg:'Suggested',cov_t:'Days of cover per material',rec:'Menu & recipes',rec_h:'Define what each drink uses, and usage is calculated from cashier sales automatically.',mi:'Item name (same as in the cashier)',mi2:'Item',qty:'Quantity per unit',addm:'Add menu item',addr:'Add ingredient',add:'Add',nosug:'No usage data yet — connect the cashier with cashier_sync.py',norec:'No recipes yet',none:'No products available yet',noo:'No orders yet',inst:'in stock',sent:'Order placed',pcs:'items',demo_t:'Sample data only',demo_h:'No real cashier usage has arrived yet, so the dashboard shows sample numbers. They are never saved and disappear once the link works.',demo_off:'Hide sample',demo_on:'Show sample data',demo_setup:'Connect the cashier',sync_t:'Connect the cashier (kargo sync)',sync_h:'Connect cashier sales so usage and suggestions become real. Fill this in, download the config and a sample sales file, then run cashier_sync.py on the cashier machine.',sync_status:'Connection status',sync_cafe:'Cafe ID',sync_name:'Cashier / branch name',sync_folder:'Sales export folder',sync_key:'Sync key',sync_gen:'Generate sync key',sync_copy:'Copy cafe ID',sync_env:'Download config (.env)',sync_csv:'Download sample sales (CSV)',sync_s1:'Define menu items and recipes above with the exact cashier names.',sync_s2:'On the cashier machine: install Python, run pip install -r requirements.txt, put the downloaded .env next to cashier_sync.py and fill in SUPABASE_SERVICE_KEY there only (never share it).',sync_s3:'Try it with the sample sales:',sync_s4:'For continuous sync from the export folder:',sync_preview:'Preview a sales CSV before connecting (not uploaded or saved)',sync_connected:'Connected — real data',sync_waiting:'Not connected yet',sync_last:'Last sync: ',sync_copied:'Copied',sync_rows:'sales rows',sync_badcsv:'File must be a CSV with item_name and quantity_sold',win:'Based on last (days)',coverd:'Cover days',leadd:'Lead time (days)',safety:'Safety stock %',recalc:'Refresh suggestion',why:'Why suggested',rep:'Consumption reports',dlrep:'Export consumption CSV',rep_top:'Top consumed & low-stock alerts',rep_daily:'Daily consumption (all materials)',tot:'Period total',st2:'Status',low:'Low stock',okst:'OK',unit:'Unit',edit:'Edit',del:'Delete',save:'Save',perday:'day',avgday:'avg/day',stockleft:'on hand',daysleft:'days cover',dup:'Item already exists',badq:'Invalid quantity',rep_alerts:'Low-stock alerts',rep_items:'Materials tracked',rep_total:'Total units consumed',
 loading:'Loading…',loaderr:'This section failed to load — try refreshing the data',refresh:'Refresh data',all:'All',search:'Search',sort:'Sort',sort_name:'Name',sort_pa:'Price: lowest first',sort_pd:'Price: highest first',sort_sd:'Supplier stock: highest',sort_sa:'Supplier stock: lowest',cat_ph:'Search a material or supplier…',ord_ph:'Order number or item…',clearcart:'Clear cart',cart_restored:'Restored your unsent cart draft',cart_adjusted:'some items were adjusted to current stock',nomatch:'No matching results',outst:'Out of stock at supplier',sup_low:'Supplier stock is low',per:'/',plan:'Your plan',
@@ -203,7 +203,7 @@ fc_t:'Smart consumption forecast',fc_csv:'Export forecast CSV',fc_h:'We compare 
 dlall:'Export all CSV',purch_t:'Purchases summary for the period',purch_n:'Orders in period',purch_tot:'Purchase value in period (EGP)',purch_del:'Delivered in period',purch_avg:'Average order value (EGP)',
 inv_t:'Inventory & alert limits',inv_h:'Edit what you have on hand, and set a minimum level and expiry date per material. Minimum and expiry are local settings on this device (no database column yet) and they feed the alerts above.',minlvl:'Minimum level (local)',expiry:'Expiry date (local)',inv_none:'No materials in inventory yet — they appear after first usage or order',exp_soon:'Expiring soon',expired:'Expired',belowmin:'Below minimum',
 dlord:'Export orders CSV',details:'Details',print:'Print',reorder:'Reorder',re_added:'added to cart from the old order',re_skip:'items no longer available in the catalog',re_none:'This order has no item details available to reorder',ord_title:'Purchase order',
-set_t:'Cafe settings (local)',set_h:'Cover days, lead time and safety above are saved on this device and applied every time you open the dashboard. The alert limit decides when we warn you a material is running low.',set_alert:'Warn me when cover drops below (days)',set_reset:'Reset defaults',set_saved:'Settings saved on this device',
+set_t:'Cafe settings (local)',set_h:'Cover days, lead time and safety above are saved on this device and applied every time you open the dashboard. The alert limit decides when we warn you a material is running low.',set_alert:'Warn me when cover drops below (days)',set_reset:'Reset defaults',set_saved:'Settings saved on this device',bad_stock:'Enter a valid stock of zero or more',
 rev_t:'Review order before sending',rev_h:'Check items, quantities and the total per supplier. Quantity zero removes the item. A separate order per supplier is created in one operation.',rev_total:'Grand total',rev_send:'Send order',rev_back:'Back to editing',rev_empty:'Cart is empty',subtotal:'Supplier total',needname:'Type the item name first',needcat:'No catalog materials to link to the recipe',needmenu:'Add a menu item first'}};
 const t=k=>(D[L]&&D[L][k])||k;
 let cat=[],orders=[],cart={},ins=[],menu=[],daily=[],daily60=[],orderItems=[],stockRows=[],uid=null,checkoutKey=null,orderInFlight=false,lastSync=null,loaded=false;
@@ -490,7 +490,7 @@ function renderCatalog(){
   saveCart()}
 function setQty(p,d){if(orderInFlight)return;checkoutKey=null;
   const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));
-  if(v)cart[p.id]=v;else delete cart[p.id];render()}
+  if(v)cart[p.id]=v;else delete cart[p.id];renderCatalog()}
 function renderReview(){
   const body=$('reviewbody');body.replaceChildren();
   const lines=cat.filter(p=>cart[p.id]);
@@ -603,9 +603,13 @@ function renderInventory(){
   rows.forEach(r=>{
     const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
     oh.style.width='92px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
-    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
-      .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
-      if(error)return toast(kargoErr(error),true);load()};
+    oh.onchange=async()=>{const v=parseFloat(oh.value);
+      if(!isFinite(v)||v<0){oh.value=r.on_hand;return toast(t('bad_stock'),true)}
+      oh.disabled=true;
+      const{error}=await sb.from('cafe_stock')
+        .upsert({cafe_id:uid,product_id:r.product_id,on_hand:v});
+      oh.disabled=false;
+      if(error){oh.value=r.on_hand;return toast(kargoErr(error),true)}load()};
     const minI=el('input');minI.type='number';minI.min=0;minI.step='0.1';
     minI.value=mn[r.product_id]??'';minI.style.width='92px';minI.disabled=demo;
     minI.onchange=()=>{const m=mins(),v=parseFloat(minI.value);
@@ -642,9 +646,13 @@ function renderIns(){
   rows.forEach(r=>{
     const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
     oh.style.width='84px';oh.disabled=demo;oh.setAttribute('aria-label',nm(r));
-    oh.onchange=async()=>{const{error}=await sb.from('cafe_stock')
-      .upsert({cafe_id:uid,product_id:r.product_id,on_hand:Math.max(0,parseFloat(oh.value)||0)});
-      if(error)return toast(kargoErr(error),true);load()};
+    oh.onchange=async()=>{const v=parseFloat(oh.value);
+      if(!isFinite(v)||v<0){oh.value=r.on_hand;return toast(t('bad_stock'),true)}
+      oh.disabled=true;
+      const{error}=await sb.from('cafe_stock')
+        .upsert({cafe_id:uid,product_id:r.product_id,on_hand:v});
+      oh.disabled=false;
+      if(error){oh.value=r.on_hand;return toast(kargoErr(error),true)}load()};
     const tr=r.trend_pct==null?'—':el('span',r.trend_pct>=0?'up':'down',
       (r.trend_pct>=0?'▲ ':'▼ ')+Math.abs(r.trend_pct)+'%');
     const s=Math.min(r.suggested_qty,r.supplier_stock),
@@ -826,8 +834,12 @@ function wire(){
     ins.forEach(r=>{const s=Math.min(r.suggested_qty,r.supplier_stock);
       if(s)cart[r.product_id]=s});render()};
   $('fcsel').onchange=()=>drawForecastChart();
-  ['catq','ordq'].forEach(id=>$(id).oninput=()=>render());
-  ['catsup','catsort','ordst'].forEach(id=>$(id).onchange=()=>render());
+  // Partial renders: search typing / qty taps must not rebuild the
+  // whole dashboard or wipe unsaved inputs in other sections.
+  $('catq').oninput=()=>renderCatalog();
+  $('ordq').oninput=()=>renderOrders();
+  ['catsup','catsort'].forEach(id=>$(id).onchange=()=>renderCatalog());
+  $('ordst').onchange=()=>renderOrders();
   $('clearcart').onclick=()=>{cart={};checkoutKey=null;render()};
   $('reviewbtn').onclick=()=>{renderReview();$('reviewwrap').classList.add('open')};
   $('reviewclose').onclick=()=>$('reviewwrap').classList.remove('open');
@@ -841,14 +853,16 @@ function wire(){
   $('dlfc').onclick=()=>csvDownload('kargo-forecast.csv',forecastRows());
   $('dlall').onclick=()=>csvDownload('kargo-report-all.csv',
     [['consumption']].concat(consumptionRows(),[[]],['orders'],orderRows(),[[]],['forecast'],forecastRows()));
-  $('addm').onclick=async()=>{const n=$('mn').value.trim();
+  $('addm').onclick=async()=>{if($('addm').disabled)return;$('addm').disabled=true;try{await addMenuItem()}finally{$('addm').disabled=false}};
+  async function addMenuItem(){const n=$('mn').value.trim();
     if(!n)return toast(t('needname'),true);
     if(menu.some(x=>x.item_name.trim().toLowerCase()===n.toLowerCase()))
       return toast(t('dup'),true);
     const{error}=await sb.from('menu_items').insert({item_name:n});
     if(error)return toast(kargoErr(error),true);$('mn').value='';load()};
   $('mn').addEventListener('keydown',e=>{if(e.key==='Enter')$('addm').click()});
-  $('addr').onclick=async()=>{
+  $('addr').onclick=async()=>{if($('addr').disabled)return;$('addr').disabled=true;try{await addRecipe()}finally{$('addr').disabled=false}};
+  async function addRecipe(){
     if(!menu.length)return toast(t('needmenu'),true);
     if(!cat.length)return toast(t('needcat'),true);
     const q=parseFloat($('rq').value);
