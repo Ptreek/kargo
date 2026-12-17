@@ -182,14 +182,16 @@ function showDetail(o){
      new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')]);
   box.appendChild(b)}
 
-function renderOrders(){
+function visibleOrders(){
   const q=$('oq').value.trim().toLowerCase(),st=$('ost').value;
+  return orders.filter(o=>(!st||o.status===st)&&
+    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||(o.items||'').toLowerCase().includes(q)))}
+function renderOrders(){
   const sum=$('osum');sum.replaceChildren();
   ['New','Preparing','Shipped','Delivered','Cancelled'].forEach(s=>{
     const g=orders.filter(o=>o.status===s);
     sum.appendChild(el('span','chip',t(s)+': '+g.length+' · '+egp(g.reduce((a,o)=>a+Number(o.value),0))))});
-  const list=orders.filter(o=>(!st||o.status===st)&&
-    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||(o.items||'').toLowerCase().includes(q)));
+  const list=visibleOrders();
   const ob=$('ord');ob.replaceChildren();
   if(!list.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=9;tr.appendChild(td);ob.appendChild(tr)}
   list.forEach(o=>{
@@ -439,9 +441,14 @@ $('pcsv').onclick=()=>csvOut('kargo-products.csv',
      (p.price-p.cost).toFixed(2),isActive(p)?'yes':'no'])]);
 $('ocsv').onclick=()=>csvOut('kargo-orders.csv',
   [['code','cafe','items','value_egp','status','created_at'],
-   ...orders.map(o=>['PO-'+o.code_no,o.client_name,o.items,o.value,o.status,o.created_at])]);
-['oq','pq'].forEach(id=>$(id).addEventListener('input',render));
-['ost','pf','psort','hz'].forEach(id=>$(id).addEventListener('change',render));
+   ...visibleOrders().map(o=>['PO-'+o.code_no,o.client_name,o.items,o.value,o.status,o.created_at])]);
+// Partial renders: typing in search must not rebuild charts/forecast
+// or wipe unsaved inputs elsewhere on the page.
+$('oq').addEventListener('input',renderOrders);
+$('pq').addEventListener('input',renderProducts);
+$('ost').addEventListener('change',renderOrders);
+['pf','psort'].forEach(id=>$(id).addEventListener('change',renderProducts));
+$('hz').addEventListener('change',renderDemand);
 async function refreshNotifs(){
   if(document.hidden)return;
   const{data,error}=await sb.from('notifications')

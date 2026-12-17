@@ -104,3 +104,15 @@ class NightRound2(unittest.TestCase):
         self.assertIn("kargoDayKey(o.created_at)", read("admin.html"))
     def test_add_stock_validates_qty(self):
         self.assertIn("qty<1", read("merchant.html"))
+
+class NightRound3(unittest.TestCase):
+    def test_partial_renders(self):
+        self.assertIn("$('oq').addEventListener('input',renderOrders)", read("merchant.html"))
+        self.assertIn("_partial", read("admin.html"))
+    def test_filtered_order_csv(self):
+        self.assertIn("...visibleOrders().map", read("merchant.html"))
+        self.assertIn("...visibleOrders().map", read("admin.html"))
+    def test_admin_auto_refresh_guarded(self):
+        s = read("admin.html")
+        self.assertIn("setInterval", s)
+        self.assertIn("INPUT|TEXTAREA|SELECT", s)

@@ -310,15 +310,17 @@ function showDetail(o){
      t('st')+': '+t(o.status),new Date(o.created_at).toLocaleString(L==='ar'?'ar-EG':'en-GB')]);
   box.appendChild(b)}
 
-function renderOrders(){
+function visibleOrders(){
   const q=$('oq').value.trim().toLowerCase(),st=$('ost').value;
+  return data.od.filter(o=>(!st||o.status===st)&&
+    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||
+     (o.items||'').toLowerCase().includes(q)||orgName(o.merchant_id).toLowerCase().includes(q)))}
+function renderOrders(){
   const sum=$('osum');sum.replaceChildren();
   ['New','Preparing','Shipped','Delivered','Cancelled'].forEach(s=>{
     const g=data.od.filter(o=>o.status===s);
     sum.appendChild(el('span','chip',t(s)+': '+g.length+' · '+egp(g.reduce((a,o)=>a+Number(o.value),0))))});
-  const list=data.od.filter(o=>(!st||o.status===st)&&
-    (!q||String(o.code_no).includes(q)||(o.client_name||'').toLowerCase().includes(q)||
-     (o.items||'').toLowerCase().includes(q)||orgName(o.merchant_id).toLowerCase().includes(q)));
+  const list=visibleOrders();
   const ob=$('ord');ob.replaceChildren();
   if(!list.length){const tr=el('tr'),td=el('td','empty',t('noo'));td.colSpan=10;tr.appendChild(td);ob.appendChild(tr)}
   list.slice(0,100).forEach(o=>{
@@ -780,7 +782,7 @@ $('subsave').onclick=async()=>{
 $('plslug').addEventListener('change',fillPlanForm);
 $('ocsv').onclick=()=>{if(!data)return toast(t('loading'),true);csvOut('kargo-admin-orders.csv',
   [['code','cafe','supplier','items','value_egp','status','created_at'],
-   ...data.od.map(o=>['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),o.items,o.value,o.status,o.created_at])])};
+   ...visibleOrders().map(o=>['PO-'+o.code_no,o.client_name,orgName(o.merchant_id),o.items,o.value,o.status,o.created_at])])};
 $('acsv').onclick=()=>{if(!data)return toast(t('loading'),true);csvOut('kargo-accounts.csv',
   [['business','email','role','created_at','orders_loaded','value_egp','products','subscription'],
    ...visibleAccounts().map(u=>{const s=accountStats(u);
@@ -833,11 +835,23 @@ $('nsend').onclick=e=>{
     if(error)return toast(kargoErr(error),true);
     toast(fmt('sent_n',{n:n??0}));
     $('ntitle').value='';$('nbody').value='';await load()})};
-['oq','aq','cq','sq','nq','auq'].forEach(id=>$(id).addEventListener('input',render));
-['ost','arole','cf','period','sf'].forEach(id=>$(id).addEventListener('change',render));
-requireAuth('admin').then(async p=>{i18n(D,()=>{render();fillPlanForm()});
+// Partial renders per section: search typing must not rebuild the
+// whole page or wipe unsaved edits in other sections.
+const _partial={oq:renderOrders,aq:renderAccounts,cq:renderCatalog,
+ sq:renderSubs,nq:renderNotifs,auq:renderAudit,ost:renderOrders,
+ arole:renderAccounts,cf:renderCatalog,sf:renderSubs};
+Object.entries(_partial).forEach(([id,fn])=>{
+ const e=$(id);if(e)e.addEventListener(id.endsWith('q')?'input':'change',()=>{if(data)fn()})});
+$('period').addEventListener('change',render);
+requireAuth('admin').then(async p=>{i18n(D,render);
   $('who').textContent=p.org_name||'';
   try{const{data:s}=await sb.auth.getSession();
     meId=s&&s.session?s.session.user.id:null}catch(e){meId=null}
-  load().then(fillPlanForm)});
+  load().then(fillPlanForm);
+  // Live refresh like the other dashboards, but never while the
+  // admin is typing in a field (would wipe unsaved edits).
+  setInterval(()=>{if(document.hidden)return;
+   const a=document.activeElement;
+   if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+   load()},60000)});
 </script></body></html>
