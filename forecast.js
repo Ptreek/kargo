@@ -154,7 +154,7 @@
     }
     endMs = Math.floor(endMs / DAY_MS) * DAY_MS;
     var out = [];
-    for (var i = n - 1; i >= 0; i--) out.unshift(endMs - i * DAY_MS);
+    for (var i = n - 1; i >= 0; i--) out.push(endMs - i * DAY_MS); // ascending, aligned with values
     return out;
   }
   function futureDatesMs(lastMs, horizon) {
