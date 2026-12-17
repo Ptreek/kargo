@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Kargo | Admin</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3F6F9">
+<script src="theme.js"></script><title>Kargo | لوحة الإدارة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="shared.css"><link rel="stylesheet" href="app.css"></head>
 <body><div id="shell"></div>
@@ -33,9 +35,9 @@ function render(){if(!data)return;const{pr,od,pc}=data;
   $('samplenote').textContent=t('sample').replace('{o}',od.length).replace('{a}',(data.it||[]).length);
   const days={};for(let i=29;i>=0;i--){days[new Date(Date.now()-i*864e5).toISOString().slice(0,10)]=0}
   od.forEach(o=>{const k=(o.created_at||'').slice(0,10);if(k in days)days[k]++});
-  chart('ch','line',Object.keys(days).map(k=>k.slice(5)),Object.values(days),t('k_o'),'#38bdf8');
+  chart('ch','line',Object.keys(days).map(k=>k.slice(5)),Object.values(days),t('k_o'),'accent');
   const tot={};(data.it||[]).forEach(i=>{const n=i.products?(L==='ar'?i.products.name_ar:i.products.name_en):'?';tot[n]=(tot[n]||0)+i.qty});
-  const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,6);chart('ch2','bar',top.map(x=>x[0]),top.map(x=>x[1]),t('tp'),'#a78bfa');
+  const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,6);chart('ch2','bar',top.map(x=>x[0]),top.map(x=>x[1]),t('tp'),'blue');
   const rb=$('risk');rb.replaceChildren();if(!data.rk.length){const tr=el('tr'),td=el('td','empty',t('nor'));td.colSpan=6;tr.appendChild(td);rb.appendChild(tr)}
   data.rk.forEach(r=>row(rb,[r.cafe||'—',r.product,r.supplier,r.on_hand,r.avg_daily,el('span','pill '+cover(r.days_cover),r.days_cover+'d')]));
   const ob=$('ord');ob.replaceChildren();

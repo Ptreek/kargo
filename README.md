@@ -46,6 +46,10 @@ page, `login.html` signs in, cafes land on `caffe.html`, suppliers on
 directly, so login redirects and relative links behave like production.
 Stop the server with Ctrl+C. Nothing to install for this part.
 
+Every page has a light/dark **Nile Signal** theme toggle in its header.
+The choice is saved in the browser (`localStorage`) and the first visit
+follows the device's `prefers-color-scheme`.
+
 The UI talks to the live Supabase project using the publishable key in
 `kargo.js`. Until real consumption data exists, the cafe and supplier
 dashboards show clearly-labelled **sample/demo data** (client-side only,
