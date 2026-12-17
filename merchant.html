@@ -109,7 +109,8 @@ function printOut(title,ls){
   ls.forEach(s=>{const p=w.document.createElement('p');p.textContent=s;w.document.body.appendChild(p)});
   w.document.body.style.fontFamily='sans-serif';w.focus();w.print()}
 function notifyOut(items){
-  if(typeof window.kargoNotify==='function'){try{window.kargoNotify(items)}catch(e){}}}
+  if(typeof window.kargoNotify==='function'){try{window.kargoNotify(
+    items.map(a=>({level:a.level,title:a.title,body:a.text,href:a.href})))}catch(e){}}}
 function planInfo(){
   const P=window.KARGO_PLAN||{};
   const price=P.price_egp??P.price??P.monthly??P.monthly_egp??1000;
@@ -133,9 +134,10 @@ function buildAlerts(){
   rows.filter(d=>Number(d.low_stock_cafes)>0).slice(0,5)
     .forEach(d=>out.push({level:'warn',title:t('lowcafes'),text:fmt('a_cafes',{x:pname(d),n:d.low_stock_cafes})}));
   const unread=(notifs||[]).filter(n=>!n.read_at);
-  unread.slice(0,5).forEach(n=>out.push({level:'info',title:t('alerts'),
-    text:n.kind==='new_order'?fmt('n_new',{c:(n.meta||{}).code_no??''})
-      :fmt('n_status',{c:(n.meta||{}).code_no??'',s:t((n.meta||{}).status||'')})}));
+  unread.slice(0,10).forEach(n=>{
+    const it=window.kargoNotifItem?kargoNotifItem(n,s=>t(s))
+      :{level:'info',title:t('alerts'),body:''};
+    out.push({level:it.level,title:it.title,text:it.body})});
   return out}
 
 function renderAlerts(){
@@ -146,7 +148,7 @@ function renderAlerts(){
     d.append(el('span','pill '+(a.level==='bad'?'bad':a.level==='warn'?'warn':'ok'),a.title),document.createTextNode(' '+a.text));box.appendChild(d)});
   if(notifs&&(notifs||[]).some(n=>!n.read_at)){
     const b=el('button','btn sm',t('markread'));b.type='button';b.style.marginTop='8px';
-    b.onclick=async()=>{const{error}=await sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+    b.onclick=async()=>{let q=sb.from('notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(ME)q=q.eq('user_id',ME);const{error}=await q;
       if(error)return toast(error.message,true);toast(t('saved'));load()};
     box.appendChild(b)}}
 
@@ -431,7 +433,17 @@ $('ocsv').onclick=()=>csvOut('kargo-orders.csv',
    ...orders.map(o=>['PO-'+o.code_no,o.client_name,o.items,o.value,o.status,o.created_at])]);
 ['oq','pq'].forEach(id=>$(id).addEventListener('input',render));
 ['ost','pf','psort','hz'].forEach(id=>$(id).addEventListener('change',render));
+async function refreshNotifs(){
+  if(document.hidden)return;
+  const{data,error}=await sb.from('notifications')
+    .select('id,kind,meta,read_at,created_at')
+    .order('created_at',{ascending:false}).limit(20);
+  if(error||!data)return;
+  const before=JSON.stringify(notifs);
+  notifs=data;
+  if(JSON.stringify(notifs)!==before){renderAlerts();notifyOut(buildAlerts())}}
 requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
-  $('win').onchange=()=>load();load()});
+  $('win').onchange=()=>load();load();
+  setInterval(refreshNotifs,60000)});
 </script></body></html>

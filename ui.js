@@ -141,6 +141,27 @@ function kargoPrint(title,lines){
    :'The browser blocked the print window; allow popups and try again',true);
   return false}}
 
+// kargoNotifItem(n, statusLabel): one notifications-table row ->
+// {level,title,body} for the bell and alerts panels. admin_message
+// rows carry the admin's exact title/body in meta and must render
+// verbatim (tagged as from kargo admin), never as an order template.
+// statusLabel maps an order status code to the page's wording.
+function kargoNotifItem(n,statusLabel){
+ const m=(n&&n.meta)||{},ar=L==='ar';
+ if(n&&n.kind==='admin_message')
+  return{level:'info',
+   title:(ar?'من إدارة kargo':'From kargo admin')+(m.title?': '+m.title:''),
+   body:String(m.body==null?'':m.body)};
+ if(n&&n.kind==='new_order')
+  return{level:'warn',title:ar?'طلب جديد':'New order',
+   body:(ar?'طلب جديد PO-':'New order PO-')+(m.code_no==null?'':m.code_no)};
+ return{level:m.status==='Delivered'?'ok':'warn',
+  title:ar?'تحديث طلب':'Order update',
+  body:(ar?'طلب PO-':'Order PO-')+(m.code_no==null?'':m.code_no)+
+   (m.status?' '+(ar?'بقى: ':'is now: ')+
+    (statusLabel?statusLabel(m.status):m.status):'')}}
+window.kargoNotifItem=kargoNotifItem;
+
 // kargoNotify(items): bell button + dropdown in .top-actions.
 // items = [{level:'bad'|'warn'|'ok'|'info', text, href?}]. Text is set
 // via textContent (XSS-safe); href is only honoured for same-site
@@ -198,7 +219,14 @@ function kargoNotify(items){
    if(href){node.href=href;node.setAttribute('role','menuitem')}
    const icon=el('i','fa-solid '+NOTIFY_ICON[level]);
    icon.setAttribute('aria-hidden','true');
-   node.append(icon,el('span','notify-text',String(item.text==null?'':item.text)));
+   const tx=el('span','notify-text');
+   if(item.title){
+    tx.appendChild(el('b','',String(item.title)));
+    const body=item.body==null?item.text:item.body;
+    if(body!=null&&String(body)!=='')
+     tx.appendChild(el('span','notify-body',String(body)));
+   }else tx.textContent=String(item.text==null?'':item.text);
+   node.append(icon,tx);
    ul.appendChild(node)});
   panel.appendChild(ul);
  }
