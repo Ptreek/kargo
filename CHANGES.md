@@ -1,6 +1,6 @@
 # Kargo — latest changes
 
-## 2026-12-17 night — Reliability audit rounds (PRs #16–#23)
+## 2026-12-17 night — Reliability audit rounds (PRs #16–#29)
 
 - Admin can no longer resurrect a cancelled order from a stale screen
   (status predicate + affected-row check); subscription edits preserve
@@ -23,7 +23,7 @@
   watch mode retries after the recipe is fixed instead of marking the
   file seen forever (re-running is delta-safe).
 - Cafe and merchant dashboards show their own subscription status and
-  expiry. Tests grew 46 -> 63 Python plus forecast/notifications/
+  expiry. Tests grew 46 -> 66 Python plus forecast/notifications/
   reliability suites, all passing.
 
 ## 2026-12-17 — Cafe cart draft survives reloads
