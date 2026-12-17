@@ -12,7 +12,7 @@ const egp=n=>Number(n||0).toLocaleString(L==='ar'?'ar-EG':'en-EG',{maximumFracti
 function toast(m,bad){const e=$('toast');e.textContent=m;e.style.borderColor=bad?'var(--danger)':'var(--accent)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 const NEXT={New:'Preparing',Preparing:'Shipped',Shipped:'Delivered'};
 function row(tb,cells){const tr=el('tr');cells.forEach(c=>{const td=el('td');if(c instanceof Node)td.appendChild(c);else td.textContent=c;tr.appendChild(td)});tb.appendChild(tr);return tr}
-const SHELL=(sub)=>`<header class="top"><div style="display:flex;align-items:center"><a href="index.html" class="brand" style="font-size:19px"><i class="fa-solid fa-cube"></i>Kargo</a><span class="who" id="who"></span></div><div class="top-actions"><span data-theme-toggle></span><button class="btn" id="lang" type="button"><i class="fa-solid fa-globe"></i> <span id="langTxt"></span></button></div></header>`;
+const SHELL=(sub)=>`<header class="top"><div style="display:flex;align-items:center"><a href="index.html" class="brand" style="font-size:19px"><span class="logo"><img src="logo.svg" alt=""></span>Kargo</a><span class="who" id="who"></span></div><div class="top-actions"><span data-theme-toggle></span><button class="btn" id="lang" type="button"><i class="fa-solid fa-globe"></i> <span id="langTxt"></span></button></div></header>`;
 
 // Charts read Nile Signal tokens at draw time and redraw on theme change,
 // so bars/lines/grid/labels always match the active light/dark mode.
