@@ -233,3 +233,11 @@ function kargoNotify(items){
  return wrap}
 window.kargoCsv=kargoCsv;window.kargoPrint=kargoPrint;
 window.kargoNotify=kargoNotify;window.kargoEsc=kargoEsc;
+
+// Installable PWA: register the app-shell service worker (same-origin
+// static assets only; API/auth traffic is never cached — see sw.js).
+if (typeof navigator!=='undefined' && 'serviceWorker' in navigator && typeof location!=='undefined' && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}

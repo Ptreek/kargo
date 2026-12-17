@@ -38,6 +38,22 @@ class ContractTest(unittest.TestCase):
                       "trend_pct", "daily"):
             self.assertIn(field, self.demo, field)
 
+    def test_pwa_shell_is_installable_and_safe(self):
+        import json
+        manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertTrue(manifest["icons"])
+        for name, html in self.pages.items():
+            self.assertIn('rel="manifest"', html, name)
+        sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+        # API/CDN traffic must never be cached: same-origin GET only.
+        self.assertIn("url.origin !== self.location.origin", sw)
+        self.assertIn("request.method !== 'GET'", sw)
+        self.assertIn("offline.html", sw)
+        self.assertTrue((ROOT / "offline.html").exists())
+        ui = (ROOT / "ui.js").read_text(encoding="utf-8")
+        self.assertIn("serviceWorker.register('sw.js')", ui)
+
     def test_no_workflows_or_secrets(self):
         self.assertFalse((ROOT / ".github" / "workflows").exists())
         for name, html in self.pages.items():

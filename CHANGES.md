@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-17 — Installable PWA with offline fallback
+
+- `manifest.webmanifest` (Kargo name/logo, standalone display, Nile
+  Signal colors) linked from all five pages, so cafes/suppliers can
+  install kargo on their phone home screen like an app.
+- `sw.js` service worker caches only the same-origin static shell
+  (pages/CSS/JS/logo); navigations are network-first with the cached
+  shell or bilingual `offline.html` as fallback. Supabase/API/CDN
+  traffic is never intercepted or cached, so live data, auth and
+  orders always come from the network. No schema/data change.
+- Registered from shared `ui.js`; contract test covers manifest,
+  registration, and the same-origin/GET-only safety rules.
+
 ## 2026-12-17 — Fix: admin messages now reach cafe/merchant bells
 
 - Root cause was receiving-side only (rows were stored correctly with
