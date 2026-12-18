@@ -1,5 +1,20 @@
 # Kargo — latest changes
 
+## 2026-12-18 — Cashier token management in the cafe dashboard
+
+- The cafe dashboard now issues the real per-cafe cashier sync token:
+  generate/rotate and revoke call the live rotate_sync_token /
+  revoke_sync_token RPCs with confirmations and a double-submit guard.
+  The token is shown once, kept only in page memory (never
+  localStorage), and the legacy local pairing key is dropped.
+- The downloaded .env is ready to use (KARGO_SYNC_TOKEN + public
+  publishable key as SUPABASE_ANON_KEY) — no project service key on
+  cashier machines; setup copy and .env.example say to remove any old
+  SUPABASE_SERVICE_KEY after the first successful sync.
+- cashier_sync.py config errors in token mode now name
+  SUPABASE_ANON_KEY instead of the service key.
+- Tests: 82 Python + 16 forecast + 6 notifications + reliability.
+
 ## 2026-12-17 late night — Cashier sync tokens applied live
 
 - Per-cafe cashier sync tokens applied to live Supabase (migration

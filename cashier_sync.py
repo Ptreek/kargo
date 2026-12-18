@@ -79,6 +79,9 @@ def client():
     key = (os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_KEY")
            if sync_token() else os.getenv("SUPABASE_SERVICE_KEY"))
     if not url or not key:
+        if sync_token():
+            raise SystemExit("Set SUPABASE_URL and SUPABASE_ANON_KEY in .env "
+                             "(token mode; see .env.example)")
         raise SystemExit("Set SUPABASE_URL and SUPABASE_SERVICE_KEY in .env (see .env.example)")
     if os.getenv("KARGO_SYNC_KEY"):
         # Presence only: the sync key identifies this machine locally, it is

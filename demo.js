@@ -83,7 +83,7 @@
   function demoOn() { try { return localStorage.getItem(DEMO_KEY) !== "0"; } catch (e) { return true; } }
   function setDemo(on) { try { localStorage.setItem(DEMO_KEY, on ? "1" : "0"); } catch (e) {} }
 
-  // Sync setup (cashier name/folder/pairing key) is per account: cafes
+  // Sync setup (cashier name/folder) is per account: cafes
   // sharing one device must not see or overwrite each other's setup.
   function setupKey(accountId) { return SYNC_KEY + "_" + (accountId || "anon"); }
   function loadSetup(accountId) {
@@ -94,9 +94,9 @@
     try { localStorage.setItem(setupKey(accountId), JSON.stringify(next)); } catch (e) {}
     return next;
   }
-  // A local pairing identifier for the cafe's own sync machine. This is NOT a
-  // Supabase credential and grants no access by itself; the real secret
-  // (SUPABASE_SERVICE_KEY) stays in the .env on the sync machine only.
+  // Legacy local pairing identifier, kept only for backward compatibility.
+  // The dashboard now issues a real per-cafe token server-side
+  // (rotate_sync_token); that token is shown once and never stored here.
   function newSyncKey() {
     const bytes = new Uint8Array(18);
     crypto.getRandomValues(bytes);
@@ -124,21 +124,25 @@
     return rows.join("\n") + "\n";
   }
 
-  // Config the cafe saves next to cashier_sync.py. No secret values: the
-  // service key placeholder must be filled in on that machine only.
-  function syncEnv(cafeId, setup) {
+  // Config the cafe saves next to cashier_sync.py. When the cafe just
+  // generated its token, the file is ready to use: the per-cafe token is
+  // the credential (checked server-side, scoped to this cafe) and the
+  // publishable key below is the same public key the web app ships.
+  // No project service key belongs on a cashier machine any more.
+  function syncEnv(cafeId, setup, token) {
     return [
       "# Kargo cashier sync config - keep this file on the sync machine only, never commit it.",
       "# Cafe: " + (setup.cashier || "my cafe"),
       "# cashier_sync.py reads KARGO_CAFE_ID from here (a CLI cafe_id overrides it).",
       "KARGO_CAFE_ID=" + (cafeId || "<cafe uuid>"),
-      "# Local pairing identifier only - NOT a credential, grants no access.",
-      "KARGO_SYNC_KEY=" + (setup.key || "<generate one in the dashboard>"),
+      "# Per-cafe sync token from the dashboard (shown once there).",
+      "# Rotating or revoking it in the dashboard cuts this machine off.",
+      "KARGO_SYNC_TOKEN=" + (token || "<generate a token in the dashboard, then re-download>"),
       "KARGO_EXPORT_FOLDER=" + (setup.folder || "./exports"),
       "SUPABASE_URL=" + (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "https://<project>.supabase.co"),
-      "# Supabase Dashboard > Project Settings > API Keys > service_role / secret key.",
-      "# Server-side ONLY: never paste this key into the web app or share it.",
-      "SUPABASE_SERVICE_KEY=<paste service key here>",
+      "# Public publishable key (same one the web app uses) - not a secret.",
+      "SUPABASE_ANON_KEY=" + (typeof SUPABASE_KEY !== "undefined" ? SUPABASE_KEY : "<publishable key>"),
+      "# Do NOT add SUPABASE_SERVICE_KEY here; remove it if an old .env has one.",
       "",
     ].join("\n");
   }

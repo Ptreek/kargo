@@ -17,8 +17,13 @@ class ContractTest(unittest.TestCase):
         for html in self.pages.values():
             rpcs |= set(re.findall(r"\.rpc\('([a-z_]+)'", html))
         self.assertTrue(rpcs)
+        # Applied-live additions recorded outside the base schema
+        # (cashier sync tokens) count too.
+        extra = (ROOT / "supabase" / "proposed_cashier_tokens.sql").read_text(
+            encoding="utf-8")
         for rpc in rpcs:
-            self.assertIn(f"function {rpc}(", self.schema, rpc)
+            self.assertTrue(f"function {rpc}(" in self.schema
+                            or f"function public.{rpc}(" in extra, rpc)
 
     def test_analysis_features_present(self):
         cafe, merch = self.pages["caffe.html"], self.pages["merchant.html"]
@@ -215,3 +220,40 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(":root[data-theme]{color-scheme:light", print_block)
         self.assertIn("--text:#12212F", print_block)
         self.assertIn(".offline-bar{display:none!important}", print_block)
+
+class CashierTokenUi(unittest.TestCase):
+    """The cafe dashboard issues the real per-cafe sync token (live RPCs),
+    shows it once, and never persists it in the browser."""
+
+    def test_rotate_revoke_wired_with_guards(self):
+        s = read("caffe.html")
+        self.assertIn("sb.rpc('rotate_sync_token',{p_cafe:null})", s)
+        self.assertIn("sb.rpc('revoke_sync_token',{p_cafe:null})", s)
+        # Confirm before both destructive actions, double-submit guard,
+        # and a malformed token response is never shown as a credential.
+        self.assertIn("confirm(t('sync_rotate_q'))", s)
+        self.assertIn("confirm(t('sync_revoke_q'))", s)
+        self.assertIn("if(tokenBusy)return", s)
+        self.assertIn("data.startsWith('kargo_sync_')", s)
+        for key in ("sync_token_hint", "sync_rotate_q", "sync_revoke_q",
+                    "sync_token_done", "sync_revoked"):
+            self.assertEqual(s.count(key + ":"), 2, key)  # ar + en
+
+    def test_token_never_persisted_locally(self):
+        s = read("caffe.html")
+        self.assertNotIn("synckey", s)
+        self.assertNotIn("newSyncKey()", s)
+        self.assertIn("saveSetup(uid,{key:''})", s)  # legacy key dropped
+        self.assertNotIn("saveSetup(uid,{key:", s.replace(
+            "saveSetup(uid,{key:''})", ""))
+
+    def test_env_download_is_token_first_no_service_key(self):
+        d = read("demo.js")
+        self.assertIn('"KARGO_SYNC_TOKEN=" + (token ||', d)
+        self.assertIn('"SUPABASE_ANON_KEY="', d)
+        self.assertNotIn("SUPABASE_SERVICE_KEY=<paste", d)
+        self.assertNotIn('"KARGO_SYNC_KEY="', d)
+        env = read(".env.example")
+        self.assertIn("KARGO_SYNC_TOKEN=", env)
+        self.assertIn("SUPABASE_ANON_KEY=", env)
+        self.assertNotIn("\nSUPABASE_SERVICE_KEY=", env)
