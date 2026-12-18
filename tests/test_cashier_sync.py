@@ -241,6 +241,23 @@ class CashierAuditFixes(unittest.TestCase):
         self.assertEqual(db.rpc_calls[0][1]["p_token"], "kargo_sync_test")
         self.assertNotIn("p_cafe", db.rpc_calls[0][1])
 
+    def test_token_mode_missing_anon_key_error_is_honest(self):
+        # In token mode the fix is the anon/publishable key, never the
+        # project service key on a cashier machine.
+        saved = {k: os.environ.pop(k, None) for k in
+                 ("SUPABASE_ANON_KEY", "SUPABASE_SERVICE_KEY")}
+        os.environ["SUPABASE_URL"] = "https://example.supabase.co"
+        os.environ["KARGO_SYNC_TOKEN"] = "kargo_sync_test"
+        try:
+            with self.assertRaises(SystemExit) as cm:
+                cashier_sync.client()
+            self.assertIn("SUPABASE_ANON_KEY", str(cm.exception))
+        finally:
+            del os.environ["KARGO_SYNC_TOKEN"]
+            for k, v in saved.items():
+                if v is not None:
+                    os.environ[k] = v
+
     def test_token_schema_is_marked_applied_and_qualified(self):
         sql = (Path(cashier_sync.__file__).parent
                / "supabase" / "proposed_cashier_tokens.sql").read_text(encoding="utf-8")
