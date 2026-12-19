@@ -1,5 +1,16 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Landing link previews declare the official domain
+
+- The landing page's `og:image` was a relative `logo.svg`, which link
+  scrapers (WhatsApp/Facebook/search) ignore, so shared links showed
+  no preview image. It is now the absolute
+  `https://kargo.software/logo.svg`, mirrored as `twitter:image`, and
+  the page declares `og:url` plus a canonical link to
+  `https://kargo.software/` so the official domain is the page's
+  identity everywhere it is shared or indexed.
+- Tests: 84 Python + 16 forecast + 6 notifications + reliability.
+
 ## 2026-12-19 — Merchant hide/show survives double clicks and stale screens
 
 - The product Hide/Show button now runs under the shared busy guard, so a
