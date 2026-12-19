@@ -201,6 +201,8 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <a href="#pricing" data-i="nav_price">الأسعار</a>
     <a href="#faq" data-i="nav_faq">الأسئلة الشائعة</a>
     <a href="login.html" data-i="login">تسجيل الدخول</a>
+    <a href="privacy.html" data-i="privacy">الخصوصية</a>
+    <a href="terms.html" data-i="terms">الشروط</a>
   </div>
   &copy; 2026 Kargo
 </footer>
@@ -216,7 +218,7 @@ const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:
  q3:"لازم أربط الكاشير عشان أبدأ؟",a3:"لا. تقدر تبدأ بالطلبات والمخزون يدويًا، وربط الكاشير خطوة اختيارية بعدين بتخلي حساب الاستهلاك تلقائي من المبيعات ووصفات المنيو.",
  q4:"بياناتي بتظهر لموردين أو كافيهات تانية؟",a4:"لا. كل منشأة تشوف بياناتها بس، والمورد يشوف الطلبات اللي وصلته هو، من غير أرقام أو بيانات منشآت تانية.",
  q5:"أنا مورد أو موزع، السيستم ينفعني؟",a5:"أيوه. ليك لوحة خاصة تدير منها منتجاتك ومخزونك، تستقبل الطلبات وتحدّث حالتها، وتشوف مؤشرات طلب على منتجاتك.",
- fin:"ابدأ بفرع واحد",fin_s:"جرّب 14 يوم مجانًا، وشوف أول طلب مقترح من بياناتك."},
+ privacy:"الخصوصية",terms:"الشروط",fin:"ابدأ بفرع واحد",fin_s:"جرّب 14 يوم مجانًا، وشوف أول طلب مقترح من بياناتك."},
 en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Order from your suppliers, follow order status, and know your usage and how many days your stock covers — with a forecast and suggested order from your real data, in one place.",start:"Start a free 14-day trial",trial_micro:"No card — confirm by email and start on your own data.",mock_t:"Suggested order for today",mock_sample:"Sample data",mock_r1:"Coffee — 3 days cover",mock_r1v:"Order 10 kg",mock_r2:"Milk — 6 days cover",mock_r2v:"Fine for now",mock_r3:"Every suggestion shows its reason",mock_r3v:"You approve it",see_price:"See pricing",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Forecast & suggested orders",f1d:"A usage forecast from your real history and quantities suggested from current stock — each with its reason shown, and you approve the order.",f2t:"Order follow-up",f2d:"The supplier prepares and ships; you see every order status step by step.",f3t:"Cashier sync",f3d:"Material usage calculated from cashier sales and menu recipes, instead of daily manual counts.",f4t:"Low-stock alerts",f4d:"An alert when a material runs low, with clear order statuses from New to Delivered.",f5t:"Ready reports",f5d:"Consumption and purchasing reports over different periods, exportable to CSV or printable.",f6t:"Your data stays yours",f6d:"Each business sees only its own numbers.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers & distributors",m_d:"Manage your products and stock, receive orders and update their status from your own dashboard.",m_b:"Sign up as a supplier",
  price_t:"Pricing",price_s:"Try it on your own data first, then decide.",trial_t:"Trial plan",trial_unit:"days free",trial_note:"No payment and no card. Sign up and try the system on your business data.",trial_f1:"Create a cafe or supplier account and try the full dashboard",trial_f2:"Your first suggested order from your usage and stock",trial_f3:"Reports and alerts on your real data",trial_b:"Start the trial",pro_tag:"After the trial ends",pro_unit:"EGP / month",pro_note:"All the supply, forecast, and reporting tools in one simple subscription.",pro_b:"Sign up and start the trial",
  faq_t:"Frequently asked questions",faq_s:"Short answers before you start",
@@ -225,7 +227,7 @@ en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maa
  q3:"Do I have to connect my cashier to start?",a3:"No. You can start with orders and stock manually; cashier sync is an optional later step that calculates usage automatically from sales and menu recipes.",
  q4:"Can other suppliers or cafes see my data?",a4:"No. Each business sees only its own data, and a supplier sees only the orders sent to them — no other business numbers.",
  q5:"I am a supplier or distributor — does it work for me?",a5:"Yes. You get your own dashboard to manage products and stock, receive orders, update their status, and see demand signals for your products.",
- fin:"Start with one branch",fin_s:"Try it free for 14 days and see your first suggested order from your own data."}};
+ privacy:"Privacy",terms:"Terms",fin:"Start with one branch",fin_s:"Try it free for 14 days and see your first suggested order from your own data."}};
 // Price, trial length, and plan features come from KARGO_PLAN (ui.js),
 // the single source of truth shared with login and the dashboards.
 function renderPlan(){
