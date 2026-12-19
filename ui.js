@@ -9,10 +9,11 @@ function i18n(D,after){const t=k=>(D[L]&&D[L][k])||k;
  apply();return t}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const egp=n=>Number(n||0).toLocaleString(L==='ar'?'ar-EG':'en-EG',{maximumFractionDigits:2});
-function toast(m,bad){const e=$('toast');e.textContent=m;e.style.borderColor=bad?'var(--danger)':'var(--accent)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const money=n=>egp(n)+(L==='ar'?' ج.م':' EGP');
+function toast(m,bad){const e=$('toast');e.textContent=m;e.setAttribute('role',bad?'alert':'status');e.setAttribute('aria-live',bad?'assertive':'polite');e.style.borderColor=bad?'var(--danger)':'var(--accent)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',bad?8000:3200)}
 const NEXT={New:'Preparing',Preparing:'Shipped',Shipped:'Delivered'};
 function row(tb,cells){const tr=el('tr');cells.forEach(c=>{const td=el('td');if(c instanceof Node)td.appendChild(c);else td.textContent=c;tr.appendChild(td)});tb.appendChild(tr);return tr}
-const SHELL=(sub)=>`<header class="top"><div style="display:flex;align-items:center"><a href="index.html" class="brand" style="font-size:19px"><span class="logo"><img src="logo.svg" alt=""></span>Kargo</a><span class="who" id="who"></span></div><div class="top-actions"><span data-theme-toggle></span><button class="btn" id="lang" type="button"><i class="fa-solid fa-globe"></i> <span id="langTxt"></span></button></div></header>`;
+const SHELL=(sub)=>`<header class="top"><div style="display:flex;align-items:center"><a href="index.html" class="brand" style="font-size:19px"><span class="logo"><img src="logo.svg" alt=""></span>Kargo</a><span class="who" id="who"></span></div><div class="top-actions"><span data-theme-toggle></span><button class="btn" id="lang" type="button"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span id="langTxt"></span></button></div></header>`;
 
 // Charts read Nile Signal tokens at draw time and redraw on theme change,
 // so bars/lines/grid/labels always match the active light/dark mode.
@@ -28,6 +29,9 @@ function chartColor(color){
 function chart(id,type,labels,data,label,color){
  chartRegistry[id]=[id,type,labels,data,label,color];
  const c=$(id);if(!c)return;
+ const nums=(data||[]).map(Number).filter(isFinite);
+ c.setAttribute('role','img');
+ c.setAttribute('aria-label',(label||id)+(nums.length?': '+(L==='ar'?'الأخير ':'latest ')+nums[nums.length-1]+(L==='ar'?'، الأعلى ':' , max ')+Math.max(...nums):''));
  if(!window.Chart){const box=c.closest('.chartbox')||c.parentElement;
   if(box&&!box.querySelector('.chart-fallback'))box.appendChild(
    el('div','hint chart-fallback',L==='ar'?'تعذر تحميل الرسم البياني، الأرقام في الجداول لسه متاحة.':'Chart could not load; the numbers in the tables are still available.'));

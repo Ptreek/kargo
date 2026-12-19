@@ -1,5 +1,30 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Agency-team audit round (engineering, security, UX, marketing)
+
+- Checkout idempotency now survives reload: the checkout key is saved
+  with the cart draft before the RPC and restored only for the exact
+  same cart fingerprint, so a lost response + retry returns the
+  original order instead of duplicating it.
+- Cashier watch mode no longer gives up on transient failures
+  (partial sync awaiting a recipe fix, network/database outage,
+  rotated token): it retries forever with capped cycle backoff.
+  Permanent file errors still stop after 5 tries.
+- Setup guidance no longer tells anyone to put the project service
+  key on the cashier machine (dashboard fallback text and README now
+  match the per-cafe token flow).
+- Checkout modal manages focus (in on open, Tab trapped, restored on
+  close, quantity edits refocus); catalog +/− buttons are labelled per
+  product with a live count and keep keyboard focus; charts carry a
+  text summary; error toasts stay 8s as alerts; money renders EGP in
+  English mode; logout is localized; login inputs are 16px/44px.
+- Cafe dashboard gains a sticky section nav (catalog, orders,
+  inventory, recipes, cashier sync) so the core task is one tap away
+  on mobile. Landing gains a sample-labelled suggested-order visual,
+  Arabic meta description + og:locale, a <main> landmark, and
+  no-card/email-confirmation microcopy under the trial CTA.
+- Tests: 89 Python + 16 forecast + 6 notifications + reliability.
+
 ## 2026-12-20 — Landing link previews declare the official domain
 
 - The landing page's `og:image` was a relative `logo.svg`, which link

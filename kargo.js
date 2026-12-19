@@ -60,8 +60,10 @@ async function requireAuth(role) {
 function addLogoutButton() {
   const bar = document.querySelector(".top-actions"); if (!bar) return;
   const b = document.createElement("button");
-  b.className = "btn btn-outline"; b.title = "Logout"; b.setAttribute("aria-label", "Logout");
-  b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
+  b.className = "btn btn-outline";
+  let ar = true; try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
+  b.title = ar ? "تسجيل الخروج" : "Logout"; b.setAttribute("aria-label", b.title);
+  b.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>';
   b.onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} finally { location.replace("login.html"); } };
   bar.appendChild(b);
 }

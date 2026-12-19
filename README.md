@@ -98,9 +98,11 @@ python -m venv .venv              # optional but recommended
 .venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
-Put the downloaded `.env` next to `cashier_sync.py` (or copy `.env.example`
-to `.env`) and fill in `SUPABASE_SERVICE_KEY` in it — that secret lives on
-the sync machine only, never in the web app or in git. Then:
+Put the downloaded `.env` next to `cashier_sync.py` — it already carries
+the per-cafe `KARGO_SYNC_TOKEN` plus the public anon key, so the project
+service key never needs to live on the cashier machine; if an old
+`SUPABASE_SERVICE_KEY` is still there, remove it after the first successful
+sync. Then:
 - Try it with sample data: `python cashier_sync.py sample_sales.csv`
   (cafe id comes from `KARGO_CAFE_ID` in `.env`; passing `<cafe_uuid>`
   explicitly still works and overrides it. Add `--dry-run` to preview

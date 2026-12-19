@@ -17,7 +17,10 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://kargo.software/logo.svg">
 <link rel="canonical" href="https://kargo.software/">
-<meta name="description" content="Kargo connects cafes with suppliers: order from your suppliers, follow order status, and know your daily usage in one place.">
+<meta name="description" content="اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية.">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:title" content="Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي">
+<meta name="twitter:description" content="اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -31,6 +34,15 @@ body{background:radial-gradient(1000px 560px at 82% -12%,var(--aurora-1),transpa
 nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0}
 nav .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hero{text-align:center;padding:70px 0 50px}
+.mock{max-width:760px;margin:38px auto 0;text-align:start;background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;padding:22px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mock{background:var(--surface)}}
+.mock .mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.mock .mtag{font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);padding:4px 12px;border-radius:99px}
+.mock .bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin:8px 0 16px}
+.mock .bars i{flex:1;border-radius:8px 8px 0 0;background:var(--accent);opacity:.55}
+.mock .bars i.hot{background:var(--accent-strong);opacity:1}
+.mock .mrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14.5px}
+.mock .mrow b{color:var(--accent-strong)}
 .badge{display:inline-block;padding:6px 16px;border:1px solid var(--glass-border);border-radius:99px;color:var(--accent-strong);font-size:13px;font-weight:700;background:var(--glass);-webkit-backdrop-filter:blur(10px) saturate(1.35);backdrop-filter:blur(10px) saturate(1.35)}
 h1{font-size:clamp(32px,6vw,58px);line-height:1.2;font-weight:800;margin:22px auto 16px;max-width:820px}
 h1 span{color:var(--accent-strong)}
@@ -78,8 +90,8 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <a class="btn" href="#pricing" data-i="nav_price">الأسعار</a>
     <a class="btn" href="#faq" data-i="nav_faq">الأسئلة الشائعة</a>
     <span data-theme-toggle></span>
-    <button class="btn" id="lang" aria-label="Language"><i class="fa-solid fa-globe"></i> <span id="langTxt">English</span></button>
-    <a class="btn btn-primary" href="login.html"><i class="fa-solid fa-right-to-bracket"></i> <span data-i="login">تسجيل الدخول</span></a>
+    <button class="btn" id="lang" aria-label="Language"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span id="langTxt">English</span></button>
+    <a class="btn btn-primary" href="login.html"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span data-i="login">تسجيل الدخول</span></a>
   </div>
 </nav>
 
@@ -88,12 +100,20 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <h1><span data-i="h1a">توريد الكافيهات،</span> <span data-i="h1b" style="-webkit-text-fill-color:var(--txt);color:var(--txt)">محسوب على استهلاكك الفعلي</span></h1>
   <p class="sub" data-i="sub">اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية، من مكان واحد.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="login.html?mode=signup"><span data-i="start">ابدأ تجربة 14 يوم مجانًا</span> <i class="fa-solid fa-arrow-left flip"></i></a>
+    <a class="btn btn-primary" href="login.html?mode=signup"><span data-i="start">ابدأ تجربة 14 يوم مجانًا</span> <i class="fa-solid fa-arrow-left flip" aria-hidden="true"></i></a>
     <a class="btn" href="#pricing" data-i="see_price">شوف الأسعار</a>
     <a class="btn" href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
   </div>
+  <p class="lead" data-i="trial_micro" style="margin:16px auto 0">من غير بطاقة — تأكيد بالإيميل وتبدأ على بياناتك.</p>
+  <div class="mock" role="img" aria-label="Kargo suggested order preview">
+    <div class="mhead"><b data-i="mock_t">طلب مقترح لليوم</b><span class="mtag" data-i="mock_sample">بيانات تجريبية</span></div>
+    <div class="bars" aria-hidden="true"><i style="height:38%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i class="hot" style="height:96%"></i><i style="height:63%"></i><i style="height:80%"></i></div>
+    <div class="mrow"><span data-i="mock_r1">بن — يكفي 3 أيام</span><b data-i="mock_r1v">اطلب 10 كجم</b></div>
+    <div class="mrow"><span data-i="mock_r2">لبن — يكفي 6 أيام</span><b data-i="mock_r2v">تمام دلوقتي</b></div>
+    <div class="mrow"><span data-i="mock_r3">سبب الاقتراح مكتوب جنب كل صنف</span><b data-i="mock_r3v">انت اللي يعتمد</b></div>
+  </div>
 </header>
-
+<main>
 <section id="how">
   <h2 data-i="how">كيف يعمل Kargo</h2>
   <p class="lead" data-i="how_s">ثلاث خطوات من الطلب للاستلام</p>
@@ -108,19 +128,19 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <h2 data-i="feat">كل اللي محتاجه في مكان واحد</h2>
   <p class="lead" data-i="feat_s">أدوات بسيطة تقلّل الوقت والهدر</p>
   <div class="grid">
-    <div class="card"><div class="ic"><i class="fa-solid fa-chart-line"></i></div><h3 data-i="f1t">تنبؤ وطلب مقترح</h3><p data-i="f1d">تنبؤ باستهلاكك من تاريخك الفعلي، وكمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-cash-register"></i></div><h3 data-i="f3t">ربط الكاشير</h3><p data-i="f3d">استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-bell"></i></div><h3 data-i="f4t">تنبيهات قبل النفاد</h3><p data-i="f4d">تنبيه لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-truck-fast"></i></div><h3 data-i="f2t">متابعة الطلبات</h3><p data-i="f2d">المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-chart-column"></i></div><h3 data-i="f5t">تقارير جاهزة</h3><p data-i="f5d">تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-shield-halved"></i></div><h3 data-i="f6t">بياناتك خاصة بيك</h3><p data-i="f6d">بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div><h3 data-i="f1t">تنبؤ وطلب مقترح</h3><p data-i="f1d">تنبؤ باستهلاكك من تاريخك الفعلي، وكمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></div><h3 data-i="f3t">ربط الكاشير</h3><p data-i="f3d">استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-bell" aria-hidden="true"></i></div><h3 data-i="f4t">تنبيهات قبل النفاد</h3><p data-i="f4d">تنبيه لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div><h3 data-i="f2t">متابعة الطلبات</h3><p data-i="f2d">المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div><h3 data-i="f5t">تقارير جاهزة</h3><p data-i="f5d">تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3 data-i="f6t">بياناتك خاصة بيك</h3><p data-i="f6d">بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.</p></div>
   </div>
 </section>
 
 <section>
   <div class="two">
-    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html?mode=signup&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn btn-primary" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html?mode=signup&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn btn-primary" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a></div>
   </div>
 </section>
 
@@ -174,6 +194,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <p class="lead" data-i="fin_s" style="margin-bottom:20px">جرّب 14 يوم مجانًا، وشوف أول طلب مقترح من بياناتك.</p>
   <a class="btn btn-primary" href="login.html?mode=signup" data-i="start">ابدأ تجربة 14 يوم مجانًا</a>
 </div>
+</main>
 <footer>
   <div class="flinks">
     <a href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
@@ -187,7 +208,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
 
 <script src="ui.js"></script>
 <script>
-const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:"الأسئلة الشائعة",badge:"إطلاق تجريبي — المعادي",h1a:"توريد الكافيهات،",h1b:"محسوب على استهلاكك الفعلي",sub:"اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية، من مكان واحد.",start:"ابدأ تجربة 14 يوم مجانًا",see_price:"شوف الأسعار",how_btn:"شوف بيشتغل إزاي",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب للاستلام",s1t:"اطلب من موردينك",s1d:"اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.",s2t:"تابع حالة الطلب",s2d:"المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.",s3t:"استلم وراجع",s3d:"راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.",feat:"كل اللي محتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلّل الوقت والهدر",f1t:"تنبؤ وطلب مقترح",f1d:"تنبؤ باستهلاكك من تاريخك الفعلي، وكمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.",f2t:"متابعة الطلبات",f2d:"المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.",f3t:"ربط الكاشير",f3d:"استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.",f4t:"تنبيهات قبل النفاد",f4d:"تنبيه لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم.",f5t:"تقارير جاهزة",f5d:"تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.",f6t:"بياناتك خاصة بيك",f6d:"بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.",c_b:"سجّل ككافيه",m_t:"للموردين والموزعين",m_d:"أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها من لوحتك الخاصة.",m_b:"سجّل كمورد",
+const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:"الأسئلة الشائعة",badge:"إطلاق تجريبي — المعادي",h1a:"توريد الكافيهات،",h1b:"محسوب على استهلاكك الفعلي",sub:"اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية، من مكان واحد.",start:"ابدأ تجربة 14 يوم مجانًا",trial_micro:"من غير بطاقة — تأكيد بالإيميل وتبدأ على بياناتك.",mock_t:"طلب مقترح لليوم",mock_sample:"بيانات تجريبية",mock_r1:"بن — يكفي 3 أيام",mock_r1v:"اطلب 10 كجم",mock_r2:"لبن — يكفي 6 أيام",mock_r2v:"تمام دلوقتي",mock_r3:"سبب الاقتراح مكتوب جنب كل صنف",mock_r3v:"انت اللي يعتمد",see_price:"شوف الأسعار",how_btn:"شوف بيشتغل إزاي",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب للاستلام",s1t:"اطلب من موردينك",s1d:"اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.",s2t:"تابع حالة الطلب",s2d:"المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.",s3t:"استلم وراجع",s3d:"راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.",feat:"كل اللي محتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلّل الوقت والهدر",f1t:"تنبؤ وطلب مقترح",f1d:"تنبؤ باستهلاكك من تاريخك الفعلي، وكمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.",f2t:"متابعة الطلبات",f2d:"المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.",f3t:"ربط الكاشير",f3d:"استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.",f4t:"تنبيهات قبل النفاد",f4d:"تنبيه لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم.",f5t:"تقارير جاهزة",f5d:"تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.",f6t:"بياناتك خاصة بيك",f6d:"بيانات كل منشأة خاصة بيها، ومحدش يشوف أرقام غيره.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.",c_b:"سجّل ككافيه",m_t:"للموردين والموزعين",m_d:"أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها من لوحتك الخاصة.",m_b:"سجّل كمورد",
  price_t:"الأسعار",price_s:"جرّب الأول على بياناتك، وبعدين قرّر.",trial_t:"الخطة التجريبية",trial_unit:"يوم مجانًا",trial_note:"من غير دفع ومن غير بطاقة. سجّل وجرّب السيستم على بيانات منشأتك.",trial_f1:"إنشاء حساب كافيه أو مورد وتجربة اللوحة كاملة",trial_f2:"أول طلب مقترح من استهلاكك ومخزونك",trial_f3:"تقارير وتنبيهات على بياناتك الفعلية",trial_b:"ابدأ التجربة",pro_tag:"بعد انتهاء التجربة",pro_unit:"جنيه / شهر",pro_note:"كل أدوات التوريد والتنبؤ والتقارير في اشتراك واحد بسيط.",pro_b:"سجّل وابدأ التجربة",
  faq_t:"أسئلة شائعة",faq_s:"إجابات قصيرة قبل ما تبدأ",
  q1:"التجربة المجانية بتشتغل إزاي؟",a1:"بتسجّل حسابك وبتجرّب السيستم 14 يوم على بيانات منشأتك، من غير دفع ومن غير بطاقة. بعد التجربة، الاشتراك في الخطة الاحترافية 1,000 جنيه شهريًا.",
@@ -196,7 +217,7 @@ const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:
  q4:"بياناتي بتظهر لموردين أو كافيهات تانية؟",a4:"لا. كل منشأة تشوف بياناتها بس، والمورد يشوف الطلبات اللي وصلته هو، من غير أرقام أو بيانات منشآت تانية.",
  q5:"أنا مورد أو موزع، السيستم ينفعني؟",a5:"أيوه. ليك لوحة خاصة تدير منها منتجاتك ومخزونك، تستقبل الطلبات وتحدّث حالتها، وتشوف مؤشرات طلب على منتجاتك.",
  fin:"ابدأ بفرع واحد",fin_s:"جرّب 14 يوم مجانًا، وشوف أول طلب مقترح من بياناتك."},
-en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Order from your suppliers, follow order status, and know your usage and how many days your stock covers — with a forecast and suggested order from your real data, in one place.",start:"Start a free 14-day trial",see_price:"See pricing",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Forecast & suggested orders",f1d:"A usage forecast from your real history and quantities suggested from current stock — each with its reason shown, and you approve the order.",f2t:"Order follow-up",f2d:"The supplier prepares and ships; you see every order status step by step.",f3t:"Cashier sync",f3d:"Material usage calculated from cashier sales and menu recipes, instead of daily manual counts.",f4t:"Low-stock alerts",f4d:"An alert when a material runs low, with clear order statuses from New to Delivered.",f5t:"Ready reports",f5d:"Consumption and purchasing reports over different periods, exportable to CSV or printable.",f6t:"Your data stays yours",f6d:"Each business sees only its own numbers.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers & distributors",m_d:"Manage your products and stock, receive orders and update their status from your own dashboard.",m_b:"Sign up as a supplier",
+en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Order from your suppliers, follow order status, and know your usage and how many days your stock covers — with a forecast and suggested order from your real data, in one place.",start:"Start a free 14-day trial",trial_micro:"No card — confirm by email and start on your own data.",mock_t:"Suggested order for today",mock_sample:"Sample data",mock_r1:"Coffee — 3 days cover",mock_r1v:"Order 10 kg",mock_r2:"Milk — 6 days cover",mock_r2v:"Fine for now",mock_r3:"Every suggestion shows its reason",mock_r3v:"You approve it",see_price:"See pricing",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Forecast & suggested orders",f1d:"A usage forecast from your real history and quantities suggested from current stock — each with its reason shown, and you approve the order.",f2t:"Order follow-up",f2d:"The supplier prepares and ships; you see every order status step by step.",f3t:"Cashier sync",f3d:"Material usage calculated from cashier sales and menu recipes, instead of daily manual counts.",f4t:"Low-stock alerts",f4d:"An alert when a material runs low, with clear order statuses from New to Delivered.",f5t:"Ready reports",f5d:"Consumption and purchasing reports over different periods, exportable to CSV or printable.",f6t:"Your data stays yours",f6d:"Each business sees only its own numbers.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers & distributors",m_d:"Manage your products and stock, receive orders and update their status from your own dashboard.",m_b:"Sign up as a supplier",
  price_t:"Pricing",price_s:"Try it on your own data first, then decide.",trial_t:"Trial plan",trial_unit:"days free",trial_note:"No payment and no card. Sign up and try the system on your business data.",trial_f1:"Create a cafe or supplier account and try the full dashboard",trial_f2:"Your first suggested order from your usage and stock",trial_f3:"Reports and alerts on your real data",trial_b:"Start the trial",pro_tag:"After the trial ends",pro_unit:"EGP / month",pro_note:"All the supply, forecast, and reporting tools in one simple subscription.",pro_b:"Sign up and start the trial",
  faq_t:"Frequently asked questions",faq_s:"Short answers before you start",
  q1:"How does the free trial work?",a1:"Sign up and try the system for 14 days on your business data, with no payment and no card. After the trial, the Professional plan is 1,000 EGP per month.",

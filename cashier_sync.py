@@ -54,7 +54,7 @@ MAX_QUANTITY = 1_000_000  # per row; guards against fat-fingered exports
 PAGE_SIZE = 1000
 ID_CHUNK = 100            # menu ids per recipe query (keeps request URLs short)
 RETRIES = 3               # attempts per database call, exponential backoff
-WATCH_MAX_FAILURES = 5    # give up on one unchanged file after this many tries
+WATCH_MAX_FAILURES = 5    # permanent file errors: give up after this many tries
 
 
 class NothingSynced(RuntimeError):
@@ -274,9 +274,12 @@ def sync(db, cafe_id, sales_path, default_date=None, dry_run=False):
 def watch_once(db, cafe_id, folder, seen, failures, default_date=None,
                dry_run=False, max_failures=WATCH_MAX_FAILURES, settle=1):
     """One pass over the watch folder. `seen` maps file -> synced mtime,
-    `failures` maps (file, mtime) -> consecutive failure count. A file that
-    keeps failing is given up on after max_failures tries (until it changes)
-    instead of being retried every cycle forever."""
+    `failures` maps (file, mtime) -> consecutive failure count. Permanent
+    file errors (bad CSV, nothing matched) are given up on after
+    max_failures tries until the file changes. Transient failures —
+    PartialSync (recipe fixed later in the dashboard), network/database
+    outages, a rotated token — are retried forever with capped cycle
+    backoff, because the fix happens outside the file."""
     # Oldest first, newest last: when an old export and a newer correction
     # for the same day sit in the folder, the correction must win (sync
     # writes absolute daily quantities). Name order cannot guarantee that.
@@ -298,7 +301,12 @@ def watch_once(db, cafe_id, folder, seen, failures, default_date=None,
                         f.name)
             seen[f] = mtime
             continue
-        if failures.get((f, mtime), 0) >= max_failures:
+        if failures.get((f, mtime), 0) >= max_failures and \
+                not failures.get((f, mtime, "transient")):
+            continue
+        skip = failures.get((f, mtime, "skip"), 0)
+        if skip > 0:
+            failures[(f, mtime, "skip")] = skip - 1
             continue
         # Let the cashier finish writing before reading the file.
         if settle:
@@ -308,16 +316,24 @@ def watch_once(db, cafe_id, folder, seen, failures, default_date=None,
                 continue
             sync(db, cafe_id, f, default_date, dry_run=dry_run)
             seen[f] = mtime
-            failures.pop((f, mtime), None)
+            for k in [(f, mtime), (f, mtime, "skip"), (f, mtime, "transient")]:
+                failures.pop(k, None)
         except Exception as e:
             failures[(f, mtime)] = failures.get((f, mtime), 0) + 1
-            if failures[(f, mtime)] >= max_failures:
-                log.error("%s: %s (giving up after %d attempts; "
-                          "fix the file and it will be retried when it changes)",
-                          f.name, e, max_failures)
+            n = failures[(f, mtime)]
+            if isinstance(e, (ValueError, NothingSynced)):
+                if n >= max_failures:
+                    log.error("%s: %s (giving up after %d attempts; "
+                              "fix the file and it will be retried when it changes)",
+                              f.name, e, max_failures)
+                else:
+                    log.error("%s: %s (attempt %d/%d)", f.name, e, n, max_failures)
             else:
-                log.error("%s: %s (attempt %d/%d)",
-                          f.name, e, failures[(f, mtime)], max_failures)
+                # Fixable outside the file: never give up, just back off.
+                failures[(f, mtime, "transient")] = True
+                failures[(f, mtime, "skip")] = min(2 ** (n - 1), 16)
+                log.error("%s: %s (attempt %d; will keep retrying with backoff)",
+                          f.name, e, n)
 
 
 def watch(db, cafe_id, folder, every, default_date=None, dry_run=False):
