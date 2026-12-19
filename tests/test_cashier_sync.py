@@ -168,6 +168,21 @@ class WatchAndArgsTest(unittest.TestCase):
             self.assertEqual(list(failures.values()), [2])
             self.assertEqual(seen, {})
 
+    def test_watch_retries_transient_failures_forever(self):
+        # PartialSync = recipe fixed later in the dashboard; the file
+        # itself never changes, so giving up would strand it forever.
+        cafe = "00000000-0000-0000-0000-000000000001"
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "mix.csv").write_text(
+                "item_name,quantity_sold\nLatte,1\nUnknown,1\n")
+            seen, failures = {}, {}
+            for _ in range(30):
+                cashier_sync.watch_once(FakeDB(), cafe, d, seen, failures,
+                                       "2026-12-12", max_failures=2, settle=0)
+            counts = [v for k, v in failures.items()
+                      if isinstance(v, int) and len(k) == 2]
+            self.assertTrue(counts and counts[0] > 2)  # kept retrying
+
     def test_watch_marks_synced_file_seen(self):
         cafe = "00000000-0000-0000-0000-000000000001"
         with tempfile.TemporaryDirectory() as d:

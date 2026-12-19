@@ -58,6 +58,13 @@ details.panel summary::-webkit-details-marker{display:none}
 </style></head>
 <body><div id="shell"></div>
 <main>
+ <nav class="secnav" aria-label="Sections">
+  <a href="#catalog" data-i="cat">كتالوج الموردين</a>
+  <a href="#ordersec" data-i="mine">طلباتي</a>
+  <a href="#inventory" data-i="inv_t">المخزون وحدود التنبيه</a>
+  <a href="#recipesec" data-i="rec">المنيو والوصفات</a>
+  <a href="#syncsetup" data-i="sync_t">ربط الكاشير (kargo sync)</a>
+ </nav>
  <div class="planline" id="planline" style="display:none"><span class="pill ok" id="planpill"></span></div>
  <div class="kpis"><div class="kpi"><small data-i="k_open">طلبات جارية</small><b id="k1">–</b></div><div class="kpi"><small data-i="k_del">طلبات مستلمة</small><b id="k2">–</b></div><div class="kpi"><small data-i="k_sp">إجمالي المشتريات (ج.م)</small><b id="k3">–</b></div><div class="kpi"><small data-i="k_alert">محتاج قرارك</small><b id="k4">–</b></div></div>
 
@@ -112,7 +119,7 @@ details.panel summary::-webkit-details-marker{display:none}
   </select></label>
  </div>
  <div class="pgrid" id="cat"><div class="empty" data-i="loading">جارٍ التحميل…</div></div>
- <div class="cart" id="cart" style="display:none"><div><b id="cn"></b> <span id="ct" style="color:var(--accent);font-weight:800"></span></div><span class="rowbtns"><button class="btn sm" id="clearcart" type="button" data-i="clearcart">فضّي السلة</button><button class="btn btn-primary" id="reviewbtn" type="button" data-i="order">راجع الطلب وابعت</button></span></div>
+ <div class="cart" id="cart" style="display:none"><div><b id="cn"></b> <span id="ct" style="color:var(--accent-strong);font-weight:800"></span></div><span class="rowbtns"><button class="btn sm" id="clearcart" type="button" data-i="clearcart">فضّي السلة</button><button class="btn btn-primary" id="reviewbtn" type="button" data-i="order">راجع الطلب وابعت</button></span></div>
 
  <h2 id="inventory"><i class="fa-solid fa-boxes-stacked"></i><span data-i="inv_t">المخزون وحدود التنبيه</span></h2>
  <p class="hint" data-i="inv_h">عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.</p>
@@ -146,7 +153,7 @@ details.panel summary::-webkit-details-marker{display:none}
   <p class="hint" style="margin-top:10px" data-i="sync_token_hint">التوكن بيظهر مرة واحدة ومش بيتحفظ في المتصفح — انسخه أو نزّل ملف .env وحطه على جهاز الكاشير بس. توليد توكن جديد بيوقف القديم فورًا، والإلغاء بيقطع الربط فورًا. التوكن خاص بكافيهك بس، فمش محتاج مفتاح خدمة المشروع على جهاز الكاشير.</p>
   <ol class="hint" style="margin-top:14px;padding-inline-start:20px;line-height:2">
    <li data-i="sync_s1">عرّف أصناف المنيو ووصفاتها فوق بنفس أسماء الكاشير.</li>
-   <li data-i="sync_s2">على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt وحط ملف .env اللي نزلته جنب cashier_sync.py واملأ SUPABASE_SERVICE_KEY فيه (على الجهاز ده بس، ما تشاركهوش).</li>
+   <li data-i="sync_s2">على جهاز الكاشير: ثبّت Python ثم pip install -r requirements.txt ونزّل ملف .env (بيبقى جاهز بالتوكن) وحطه جنب cashier_sync.py. لو كان عندك SUPABASE_SERVICE_KEY قديم على الجهاز، شيله بعد أول مزامنة ناجحة.</li>
    <li><span data-i="sync_s3">جرّب بالمبيعات التجريبية:</span> <code dir="ltr" id="synccmd1">python cashier_sync.py &lt;cafe_id&gt; sample_sales.csv</code></li>
    <li><span data-i="sync_s4">وللربط المستمر مع مجلد التصدير:</span> <code dir="ltr" id="synccmd2">python cashier_sync.py &lt;cafe_id&gt; --watch ./exports --every 300</code></li>
   </ol>
@@ -230,8 +237,10 @@ const settings=()=>Object.assign({win:14,cover:7,lead:2,safety:20,alertDays:3}, 
    and a failed catalog load leaves the stored draft untouched. */
 let cartReady=false;
 const cartKey=()=>'kargo_cafe_cart_'+uid;
+const cartFingerprint=()=>Object.keys(cart).sort().map(k=>k+':'+cart[k]).join('|');
 function saveCart(){if(!cartReady||!uid)return;
-  if(Object.keys(cart).length)setj(cartKey(),{saved_at:Date.now(),items:cart});
+  if(Object.keys(cart).length)setj(cartKey(),{saved_at:Date.now(),items:cart,
+    checkout_key:checkoutKey||null,checkout_fp:checkoutKey?cartFingerprint():null});
   else try{localStorage.removeItem(cartKey())}catch(e){}}
 function clampCart(){let adjusted=0;
   Object.keys(cart).forEach(pid=>{const p=cat.find(x=>x.id===pid);
@@ -249,6 +258,10 @@ function restoreCart(){
     const q=Math.floor(Number(qty));
     if(q>0&&q<=100000)cart[pid]=q;else invalid++});
   const adjusted=invalid+clampCart(),restored=Object.keys(cart).length;
+  // A checkout key survives reload only for the exact same cart, so a
+  // lost response + retry returns the original order instead of a dup.
+  if(draft.checkout_key&&draft.checkout_fp===cartFingerprint())
+    checkoutKey=draft.checkout_key;
   if(restored)toast(t('cart_restored')+(adjusted?' · '+t('cart_adjusted'):''),!!adjusted);
   saveCart()}
 const mins=()=>uid?$j(MIN_KEY(),{}):{}, expiries=()=>uid?$j(EXP_KEY(),{}):{};
@@ -500,42 +513,49 @@ function renderCatalog(){
     c.append(el('h3','',nm(p)),el('div','s',p.supplier+' · '+stockLine));
     if(p.stock>0&&p.stock<=5)c.appendChild(el('span','pill warn',t('sup_low')));
     if(!(p.stock>0))c.appendChild(el('span','pill bad',t('outst')));
-    c.appendChild(el('div','pr',egp(p.price)+' ج.م'+(p.unit?' '+t('per')+' '+p.unit:'')));
+    c.appendChild(el('div','pr',money(p.price)+(p.unit?' '+t('per')+' '+p.unit:'')));
     const m=el('div','m'),qq=el('div','q'),n=el('b','',cart[p.id]||0),
       mn=el('button','','−'),pl=el('button','','+');
     mn.type=pl.type='button';mn.disabled=!(cart[p.id]>0);pl.disabled=(cart[p.id]||0)>=p.stock;
+    mn.setAttribute('aria-label',(L==='ar'?'قلل ':'Decrease ')+nm(p));pl.setAttribute('aria-label',(L==='ar'?'زود ':'Increase ')+nm(p));
+    n.setAttribute('aria-live','polite');n.setAttribute('aria-label',nm(p));
     mn.onclick=()=>setQty(p,-1);pl.onclick=()=>setQty(p,1);
     qq.append(mn,n,pl);m.appendChild(qq);c.appendChild(m);g.appendChild(c)});
   const lines=cat.filter(p=>cart[p.id]),tot=lines.reduce((a,p)=>a+p.price*cart[p.id],0),
     cnt=lines.reduce((a,p)=>a+cart[p.id],0);
   $('cart').style.display=cnt?'flex':'none';
-  $('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=egp(tot)+' ج.م';
+  $('cn').textContent=cnt+' '+t('pcs');$('ct').textContent=money(tot);
   saveCart()}
 function setQty(p,d){if(orderInFlight)return;checkoutKey=null;
   const v=Math.max(0,Math.min(p.stock,(cart[p.id]||0)+d));
-  if(v)cart[p.id]=v;else delete cart[p.id];renderCatalog()}
+  if(v)cart[p.id]=v;else delete cart[p.id];renderCatalog();
+  const lbl=(L==='ar'?(d>0?'زود ':'قلل '):(d>0?'Increase ':'Decrease '))+nm(p);
+  const btn=[...document.querySelectorAll('#cat button')].find(b=>b.getAttribute('aria-label')===lbl);
+  if(btn&&!btn.disabled)btn.focus()}
 function renderReview(){
   const body=$('reviewbody');body.replaceChildren();
   const lines=cat.filter(p=>cart[p.id]);
-  if(!lines.length){body.appendChild(el('div','empty',t('rev_empty')));$('reviewgrand').textContent='0 ج.م';$('buy').disabled=true;return}
+  if(!lines.length){body.appendChild(el('div','empty',t('rev_empty')));$('reviewgrand').textContent=money(0);$('buy').disabled=true;return}
   $('buy').disabled=false;
   const bySup={};lines.forEach(p=>(bySup[p.supplier]=bySup[p.supplier]||[]).push(p));
   let grand=0;
   Object.keys(bySup).sort().forEach(sup=>{
     const sub=bySup[sup].reduce((a,p)=>a+p.price*cart[p.id],0);grand+=sub;
     const head=el('div','suphead');head.append(el('span','',sup),
-      el('span','',t('subtotal')+': '+egp(sub)+' ج.م'));body.appendChild(head);
+      el('span','',t('subtotal')+': '+money(sub)));body.appendChild(head);
     bySup[sup].forEach(p=>{
       const line=el('div','line');
       const left=el('div');left.append(el('b','',nm(p)),
-        el('div','mini',egp(p.price)+' ج.م'+(p.unit?' '+t('per')+' '+p.unit:'')+' · '+p.stock+' '+t('inst')));
+        el('div','mini',money(p.price)+(p.unit?' '+t('per')+' '+p.unit:'')+' · '+p.stock+' '+t('inst')));
       const q=el('input');q.type='number';q.min=0;q.max=p.stock;q.step=1;q.value=cart[p.id];
       q.setAttribute('aria-label',nm(p));
       q.onchange=()=>{if(orderInFlight){q.value=cart[p.id]||0;return}checkoutKey=null;const v=Math.max(0,Math.min(p.stock,Math.floor(+q.value)||0));
-        if(v)cart[p.id]=v;else delete cart[p.id];render();renderReview()};
-      const lt=el('b','',egp(p.price*cart[p.id])+' ج.م');
+        if(v)cart[p.id]=v;else delete cart[p.id];render();renderReview();
+        const again=[...$('reviewbody').querySelectorAll('input')].find(x=>x.getAttribute('aria-label')===nm(p));
+        if(again)again.focus()};
+      const lt=el('b','',money(p.price*cart[p.id]));
       line.append(left,q,lt);body.appendChild(line)})});
-  $('reviewgrand').textContent=egp(grand)+' ج.م'}
+  $('reviewgrand').textContent=money(grand)}
 async function placeOrder(){
   if(orderInFlight)return;
   const lines=cat.filter(p=>cart[p.id]);if(!lines.length)return;
@@ -546,6 +566,7 @@ async function placeOrder(){
   // One atomic, idempotent checkout across merchants. The key is kept until
   // success, so retrying after a network failure cannot duplicate orders.
   checkoutKey=checkoutKey||(crypto.randomUUID?crypto.randomUUID():'k-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  saveCart(); // persist key+fingerprint before the RPC, not after
   const payload=Object.keys(by).map(m=>({merchant_id:m,items:by[m]}));
   try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
     if(error)throw error;
@@ -873,12 +894,27 @@ function wire(){
   ['catsup','catsort'].forEach(id=>$(id).onchange=()=>renderCatalog());
   $('ordst').onchange=()=>renderOrders();
   $('clearcart').onclick=()=>{cart={};checkoutKey=null;render()};
-  $('reviewbtn').onclick=()=>{renderReview();$('reviewwrap').classList.add('open')};
-  $('reviewclose').onclick=()=>$('reviewwrap').classList.remove('open');
+  let reviewReturnFocus=null;
+  const openReview=()=>{reviewReturnFocus=document.activeElement;renderReview();
+    $('reviewwrap').classList.add('open');
+    const f=$('reviewbody').querySelector('input')||$('buy');f.focus()};
+  const closeReview=()=>{if(!$('reviewwrap').classList.contains('open'))return;
+    $('reviewwrap').classList.remove('open');
+    if(reviewReturnFocus&&reviewReturnFocus.focus)reviewReturnFocus.focus()};
+  $('reviewbtn').onclick=openReview;
+  $('reviewclose').onclick=closeReview;
   $('reviewwrap').addEventListener('click',e=>{
-    if(e.target===$('reviewwrap'))$('reviewwrap').classList.remove('open')});
+    if(e.target===$('reviewwrap'))closeReview()});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape')$('reviewwrap').classList.remove('open')});
+    if(!$('reviewwrap').classList.contains('open'))return;
+    if(e.key==='Escape'){closeReview();return}
+    if(e.key!=='Tab')return;
+    const f=[...$('reviewwrap').querySelectorAll('button,input')]
+      .filter(x=>!x.disabled&&x.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
   $('buy').onclick=placeOrder;
   $('dlrep').onclick=()=>csvDownload('kargo-consumption-report.csv',consumptionRows());
   $('dlord').onclick=()=>csvDownload('kargo-orders.csv',orderRows());

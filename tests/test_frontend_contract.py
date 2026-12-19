@@ -298,3 +298,35 @@ class LandingShareMetadata(unittest.TestCase):
         self.assertIn(
             '<link rel="canonical" href="https://kargo.software/">', s)
         self.assertNotIn('content="logo.svg"', s)
+
+class AgencyTeamRound(unittest.TestCase):
+    """Multi-division audit fixes: checkout idempotency survives reload,
+    checkout modal focus management, labelled qty controls, localized
+    money, Arabic landing meta, no service-key setup guidance."""
+
+    def test_checkout_key_persisted_with_fingerprint(self):
+        s = read("caffe.html")
+        self.assertIn("checkout_key:checkoutKey||null", s)
+        self.assertIn("draft.checkout_fp===cartFingerprint()", s)
+        # Key is saved before the RPC, not after a successful response.
+        self.assertLess(s.index("saveCart(); // persist key"),
+                        s.index("sb.rpc('place_orders'"))
+
+    def test_modal_and_qty_accessibility(self):
+        s = read("caffe.html")
+        self.assertIn("reviewReturnFocus=document.activeElement", s)
+        self.assertIn("e.key==='Escape'", s)
+        self.assertIn("aria-label',(L==='ar'?'زود ':'Increase ')", s)
+        self.assertIn("n.setAttribute('aria-live','polite')", s)
+
+    def test_money_localized_and_landing_meta_arabic(self):
+        self.assertIn("const money=n=>egp(n)+(L==='ar'?' ج.م':' EGP')",
+                      read("ui.js"))
+        idx = read("index.html")
+        self.assertIn('<meta property="og:locale" content="ar_EG">', idx)
+        self.assertNotIn("Kargo connects cafes with suppliers", idx)
+        self.assertIn("<main>", idx)
+
+    def test_no_service_key_setup_guidance(self):
+        self.assertNotIn("املأ SUPABASE_SERVICE_KEY", read("caffe.html"))
+        self.assertNotIn("fill in `SUPABASE_SERVICE_KEY`", read("README.md"))
