@@ -438,3 +438,9 @@ were consistent; these were the real gaps, now fixed:
   the database fixes above), then smoke-test cafe/supplier accounts.
 - Add `.github/workflows/ci.yml` yourself if CI is wanted (the Muse
   GitHub App cannot push workflow files).
+
+## Agency follow-through (PR #42)
+- Privacy/terms pages (bilingual, placeholder entity/contact marked for edit), footer links.
+- Trial/subscription ended state shown in UI when ends_at passes (UI only, no schema).
+- Cafe invite-supplier link copy button; local-only funnel counters (never sent).
+- docs/security-schema-fixes-plan.md: ready-to-approve plan, not applied.

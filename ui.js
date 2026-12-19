@@ -267,9 +267,10 @@ function kargoSubLabel(sub){
  if(!sub)return ar?'لسه مفيش اشتراك مربوط بحسابك — كلّم إدارة kargo للتفعيل.'
                   :'No subscription linked to your account yet — contact kargo admin to activate.';
  const name=sub.plan?(ar?sub.plan.name_ar:sub.plan.name_en):'';
- const st={trial:ar?'تجربة مجانية':'Free trial',active:ar?'ساري':'Active',
+ const ended=sub.ends_at&&new Date(sub.ends_at)<new Date()&&['trial','active'].includes(sub.status);
+ const st=ended?(ar?'انتهى — كلّم إدارة kargo للتجديد':'Ended — contact kargo admin to renew'):({trial:ar?'تجربة مجانية':'Free trial',active:ar?'ساري':'Active',
   past_due:ar?'مستحق الدفع':'Past due',expired:ar?'منتهي':'Expired',
-  cancelled:ar?'ملغي':'Cancelled'}[sub.status]||sub.status;
+  cancelled:ar?'ملغي':'Cancelled'}[sub.status]||sub.status);
  let s=(ar?'اشتراكك: ':'Your subscription: ')+(name?name+' · ':'')+st;
  if(sub.ends_at)s+=(ar?' · ينتهي ':' · ends ')+
   new Date(sub.ends_at).toLocaleDateString(ar?'ar-EG':'en-GB');
@@ -345,3 +346,6 @@ document.addEventListener('keydown',e=>{
  if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
  const q=document.querySelector('input[type="search"]');
  if(q){e.preventDefault();q.focus();q.select()}});
+
+// Privacy-safe funnel: local counters only, never sent anywhere.
+window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.parse(localStorage.getItem(k)||'{}');o[step]=(o[step]||0)+1;localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
