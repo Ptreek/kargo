@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-19 — Merchant hide/show survives double clicks and stale screens
+
+- The product Hide/Show button now runs under the shared busy guard, so a
+  double click cannot fire two visibility writes.
+- Both paths are predicated on the rendered state: the is_active update
+  only flips from the state on screen, the pre-schema fallback only
+  zeroes the exact stock it remembered, and Show only restores into a
+  still-zero stock. A repeat Show after success used to write stock=0
+  over the quantity it had just restored; now it reports the data
+  changed elsewhere and refreshes. The remembered quantity is forgotten
+  only after a confirmed restore.
+- Tests: 83 Python + 16 forecast + 6 notifications + reliability.
+
 ## 2026-12-18 — Cashier token management in the cafe dashboard
 
 - The cafe dashboard now issues the real per-cafe cashier sync token:
