@@ -278,3 +278,23 @@ class MerchantVisibilityToggle(unittest.TestCase):
         show = s[s.index("const prev=hidden[p.id]"):]
         self.assertLess(show.index("if(!upd||!upd.length)"),
                         show.index("delete hidden[p.id]"))
+
+class LandingShareMetadata(unittest.TestCase):
+    """Link previews (WhatsApp/Facebook/search) need absolute URLs:
+    a relative og:image is ignored by scrapers, so shared links showed
+    no image, and without canonical/og:url the official domain was
+    not declared as the page's identity."""
+
+    def test_absolute_share_and_canonical_urls(self):
+        s = read("index.html")
+        self.assertIn(
+            '<meta property="og:image" '
+            'content="https://kargo.software/logo.svg">', s)
+        self.assertIn(
+            '<meta name="twitter:image" '
+            'content="https://kargo.software/logo.svg">', s)
+        self.assertIn(
+            '<meta property="og:url" content="https://kargo.software/">', s)
+        self.assertIn(
+            '<link rel="canonical" href="https://kargo.software/">', s)
+        self.assertNotIn('content="logo.svg"', s)
