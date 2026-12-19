@@ -327,7 +327,7 @@ function renderProducts(){
     const ed=el('button','btn sm',t('edit'));ed.type='button';ed.onclick=()=>startEdit(p);
     const act=isActive(p);
     const tg=el('button','btn sm',t(act?'hide':'show'));tg.type='button';
-    tg.onclick=()=>toggleActive(p,act);
+    tg.onclick=()=>kargoBusy(tg,()=>toggleActive(p,act));
     row(pb,[p.sku,pname(p)+(p.unit?' ('+p.unit+')':''),
       el('span','pill '+(isLow(p)?'bad':'ok'),String(p.stock)),minOf(p),
       egp(p.cost),egp(p.price),egp(p.price-p.cost),
@@ -336,9 +336,12 @@ function renderProducts(){
 async function toggleActive(p,act){
   if(cols.is_active){
     if(act&&!confirm(t('hide_q')))return;
-    const{data:upd,error}=await sb.from('products').update({is_active:!act}).eq('id',p.id).select('id');
+    // Predicate on the state we rendered: a stale screen (or a second
+    // click before reload) must not flip visibility back.
+    const{data:upd,error}=await sb.from('products').update({is_active:!act})
+      .eq('id',p.id).eq('is_active',act).select('id');
     if(error)return toast(kargoErr(error),true);
-    if(!upd||!upd.length)return toast(t('stale'),true);
+    if(!upd||!upd.length){toast(t('stale'),true);return load()}
   }else{
     // Pre-schema fallback: catalog only lists stock>0, so zeroing stock hides
     // the product; remember the quantity locally to restore it on Show.
@@ -346,12 +349,22 @@ async function toggleActive(p,act){
     if(act){
       if(!confirm(t('hide_local_q')))return;
       hidden[p.id]=Number(p.stock);lsSet('kargo_hidden_stock',hidden);
-      const{error}=await sb.from('products').update({stock:0}).eq('id',p.id);
+      // Only zero the exact stock we remembered; if it moved (restock or
+      // an order), remembering the old number would lose the difference.
+      const{data:upd,error}=await sb.from('products').update({stock:0})
+        .eq('id',p.id).eq('stock',p.stock).select('id');
       if(error){delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);return toast(kargoErr(error),true)}
+      if(!upd||!upd.length){delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);
+        toast(t('stale'),true);return load()}
     }else{
       const prev=hidden[p.id]??0;
-      const{error}=await sb.from('products').update({stock:prev}).eq('id',p.id);
+      // Only restore into a still-zero stock: a repeat Show click after
+      // the first succeeded (prev already forgotten -> 0) or a restock
+      // that landed meanwhile must never be overwritten back to zero.
+      const{data:upd,error}=await sb.from('products').update({stock:prev})
+        .eq('id',p.id).eq('stock',0).select('id');
       if(error)return toast(kargoErr(error),true);
+      if(!upd||!upd.length){toast(t('stale'),true);return load()}
       delete hidden[p.id];lsSet('kargo_hidden_stock',hidden);
     }}
   toast(t('saved'));load()}

@@ -257,3 +257,24 @@ class CashierTokenUi(unittest.TestCase):
         self.assertIn("KARGO_SYNC_TOKEN=", env)
         self.assertIn("SUPABASE_ANON_KEY=", env)
         self.assertNotIn("\nSUPABASE_SERVICE_KEY=", env)
+
+class MerchantVisibilityToggle(unittest.TestCase):
+    """Hide/Show must survive double clicks and stale screens: in the
+    pre-schema fallback a repeat Show used to write stock=0 over the
+    quantity it had just restored (the remembered value is deleted on
+    success, so the second click read prev=0)."""
+
+    def test_toggle_busy_guarded_and_predicated(self):
+        s = read("merchant.html")
+        self.assertIn("tg.onclick=()=>kargoBusy(tg,()=>toggleActive(p,act))", s)
+        # is_active path only flips from the rendered state.
+        self.assertIn(".eq('id',p.id).eq('is_active',act).select('id')", s)
+        # Fallback hide zeroes only the exact remembered stock, and
+        # fallback show restores only into a still-zero stock.
+        self.assertIn(".eq('id',p.id).eq('stock',p.stock).select('id')", s)
+        self.assertIn(".eq('id',p.id).eq('stock',0).select('id')", s)
+        # The remembered quantity is forgotten only after a confirmed
+        # restore, so a failed/stale Show can be retried.
+        show = s[s.index("const prev=hidden[p.id]"):]
+        self.assertLess(show.index("if(!upd||!upd.length)"),
+                        show.index("delete hidden[p.id]"))
