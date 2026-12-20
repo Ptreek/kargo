@@ -9,7 +9,7 @@ const CACHE = 'kargo-shell-v2';
 const SHELL = [
   './', './index.html', './login.html', './caffe.html', './merchant.html',
   './admin.html', './offline.html', './shared.css', './app.css',
-  './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js',
+  './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js', './ops.js', './ops-ui.js',
   './logo.svg', './favicon.svg', './manifest.webmanifest'
 ];
 const STATIC_RE = /\.(?:html|css|js|svg|png|webmanifest)$/;
