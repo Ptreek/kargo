@@ -4,7 +4,7 @@
 // Content before the first <h2> (plan line, KPIs, onboarding) becomes
 // the Overview pane. Hash deep-links (#catalog, #ordersec, ...) keep
 // working and select the matching pane. Desktop: collapsible rail
-// (persisted). Mobile: drawer with backdrop. RTL-aware via logical
+// (persisted). Mobile: in-flow expanding nav. RTL-aware via logical
 // CSS; labels reuse each page's data-i dictionary.
 (function(){
   function init(){
@@ -108,7 +108,6 @@
     function closeDrawer(){
       aside.classList.remove('open');backdrop.hidden=true;
       toggle.setAttribute('aria-expanded','false');
-      document.body.classList.remove('sidedrawer-open');
     }
     function show(id,focus){
       if(!links[id])id='overview';
@@ -131,7 +130,6 @@
       var open=aside.classList.toggle('open');
       backdrop.hidden=!open;
       toggle.setAttribute('aria-expanded',String(open));
-      document.body.classList.toggle('sidedrawer-open',open);
     });
     backdrop.addEventListener('click',closeDrawer);
     document.addEventListener('keydown',function(e){
