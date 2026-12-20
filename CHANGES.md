@@ -1,5 +1,14 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Public active-plan reading applied live
+
+- Migration kargo_public_plans_read (20261220010851) applied to live
+  Supabase at Youssef's explicit approval: grant select on
+  subscription_plans to anon + policy plans_select_public (is_active
+  only). Signed-out landing visitors now see admin plan edits.
+  Verified: anon reads active plans only, anon update and profiles
+  read denied, row counts preserved, rollback dry-run passed.
+
 ## 2026-12-20 — Dashboard look + live plans reflect outside admin
 
 - Dashboards (cafe/merchant/admin) restyled with reference patterns

@@ -1,4 +1,5 @@
--- PROPOSED, NOT APPLIED. Needs Youssef explicit approval (RLS widening).
+-- APPLIED TO LIVE 2026-12-20 at Youssef explicit approval
+-- (migration kargo_public_plans_read, version 20261220010851).
 -- Lets signed-out landing visitors read active subscription plans so
 -- admin plan edits reflect on pricing. Read-only, active rows only.
 grant select on subscription_plans to anon;

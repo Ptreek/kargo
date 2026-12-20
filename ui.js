@@ -127,8 +127,8 @@ window.KARGO_PLAN={
 // Live plans: admin edits in subscription_plans must reflect outside
 // admin (landing, login, cafe, merchant). Authenticated pages read via
 // the signed-in Supabase client (RLS: signed-in may read active plans).
-// Public pages try the anon REST read; until anon select is approved
-// (docs/public-plans-schema-plan.md) that fails quietly and the static
+// Public pages use the anon REST read (anon select on active plans
+// applied live 2026-12-20, docs/public-plans-schema-plan.md); the static
 // KARGO_PLAN above stays as the honest fallback. Last live copy is
 // cached so a plan edit shows immediately on the same device.
 window.KARGO_PLANS_LIVE=false;
