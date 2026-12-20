@@ -1,0 +1,236 @@
+/* kargo operations UI: waste log, incoming QA + OTP handshake, Kargo Wallet
+   ledger (InstaPay/wallet references only — no gateway, no money moves here),
+   WhatsApp reorder links, PO draft, merchant velocity/clearance and map.
+   Local-first: records live in per-account localStorage until the schema
+   migration in docs/vision-schema-plan.md is approved and applied. */
+(function () {
+  'use strict';
+  if (!window.KargoOps) return;
+  const Ops = window.KargoOps;
+  const ar = () => { try { return (localStorage.getItem('kargo_lang') || 'ar') === 'ar'; } catch (e) { return true; } };
+  const T = {
+    ar: { ops: 'مركز العمليات', local: 'سجلات محلية على جهازك لحد ما تتوافق على ترحيل قاعدة البيانات — مش بتتحرك فلوس من هنا.',
+      waste: 'سجل الهدر', mat: 'الخامة', qty: 'الكمية', cost: 'تكلفة الوحدة (ج.م)', type: 'النوع', recipe: 'هدر وصفة', accidental: 'هدر عرضي', add: 'ضيف', total_waste: 'إجمالي تكلفة الهدر',
+      qa: 'فحص الاستلام وتأكيد التسليم OTP', qa_qty: 'الكمية مطابقة', qa_quality: 'الجودة سليمة', qa_temp: 'الحرارة/التغليف سليم', gen_otp: 'ولّد كود تسليم', otp_hint: 'ادّي الكود للمندوب وقت التسليم بس. بيتحفظ مشفر (hash) محليًا.', verify: 'تأكيد الكود', otp_ok: 'تم تأكيد التسليم ✅', otp_bad: 'الكود مش مطابق',
+      wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
+      reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
+      analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
+      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.' },
+    en: { ops: 'Operations center', local: 'Local records on this device until the database migration is approved — no money moves here.',
+      waste: 'Waste log', mat: 'Material', qty: 'Quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste', add: 'Add', total_waste: 'Total waste cost',
+      qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
+      wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
+      reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
+      analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
+      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.' }
+  };
+  const t = k => (T[ar() ? 'ar' : 'en'][k] || k);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => (typeof window.uid !== 'undefined' && window.uid) || 'device';
+  const key = n => 'kargo_ops_' + n + '_' + uid();
+  const get = (n, d) => { try { const v = JSON.parse(localStorage.getItem(key(n)) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+  const set = (n, v) => { try { localStorage.setItem(key(n), JSON.stringify(v)); } catch (e) {} };
+  const el = html => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
+  const field = (id, label, type, extra) =>
+    `<label><span>${esc(label)}</span><input id="${id}" type="${type || 'text'}" ${extra || ''}></label>`;
+  const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  const num = id => Number(val(id)) || 0;
+
+  function cafeSection() {
+    const s = el(`<section id="opscenter"><h2><i class="fa-solid fa-gears"></i><span>${t('ops')}</span></h2>
+    <p class="hint">${t('local')}</p>
+    <div class="cols two">
+     <div class="panel"><b>${t('waste')}</b><div class="form" style="margin-top:10px">
+      ${field('op_w_mat', t('mat'))}${field('op_w_qty', t('qty'), 'number', 'min="0" step="0.001"')}
+      ${field('op_w_cost', t('cost'), 'number', 'min="0" step="0.01"')}
+      <label><span>${t('type')}</span><select id="op_w_type"><option value="recipe">${t('recipe')}</option><option value="accidental">${t('accidental')}</option></select></label>
+      <button class="btn btn-primary" id="op_w_add" type="button">${t('add')}</button></div>
+      <div id="op_w_out" style="margin-top:10px"></div></div>
+     <div class="panel"><b>${t('qa')}</b><div class="form" style="margin-top:10px">
+      <label><input type="checkbox" id="op_qa_qty"> ${t('qa_qty')}</label>
+      <label><input type="checkbox" id="op_qa_quality"> ${t('qa_quality')}</label>
+      <label><input type="checkbox" id="op_qa_temp"> ${t('qa_temp')}</label>
+      <button class="btn btn-primary" id="op_otp_gen" type="button">${t('gen_otp')}</button>
+      <p class="hint">${t('otp_hint')}</p><div id="op_otp_show" dir="ltr" style="font-weight:800;font-size:20px"></div>
+      ${field('op_otp_in', 'OTP', 'text', 'inputmode="numeric" maxlength="6" dir="ltr"')}
+      <button class="btn" id="op_otp_verify" type="button">${t('verify')}</button>
+      <div id="op_otp_out" style="margin-top:8px"></div></div></div>
+    </div>
+    <div class="cols two" style="margin-top:14px">
+     <div class="panel"><b>${t('wallet')}</b><div class="form" style="margin-top:10px">
+      ${field('op_tx_amt', t('amount'), 'number', 'min="0" step="0.01"')}
+      <label><span>${t('method')}</span><select id="op_tx_method"><option>InstaPay</option><option>Mobile wallet</option><option>Cash</option></select></label>
+      ${field('op_tx_ref', t('ref'))}${field('op_tx_inv', t('invoice'))}
+      ${field('op_comm', t('commission'), 'number', 'min="0" max="100" step="0.1" value="5"')}
+      <span class="rowbtns"><button class="btn btn-primary" id="op_tx_add" type="button">${t('add_tx')}</button>
+      <button class="btn" id="op_inv_add" type="button">${t('add_inv')}</button></span></div>
+      <div id="op_wallet_out" style="margin-top:10px"></div></div>
+     <div class="panel"><b>${t('reorder')}</b><div class="form" style="margin-top:10px">
+      ${field('op_phone', t('phone'), 'tel', 'dir="ltr" placeholder="20..."')}
+      <label><span>${t('po_lines')}</span><textarea id="op_po" rows="4" dir="ltr" placeholder="Coffee beans,10,450&#10;Milk,20,35"></textarea></label>
+      <span class="rowbtns"><button class="btn btn-primary" id="op_wa" type="button">${t('wa')}</button>
+      <button class="btn" id="op_inv_dl" type="button">${t('invoice_dl')}</button></span></div>
+      <div id="op_po_out" style="margin-top:10px"></div></div>
+    </div></section>`);
+    const renderWaste = () => {
+      const logs = get('waste', []);
+      const r = Ops.analyze_waste_cost(logs, []);
+      document.getElementById('op_w_out').innerHTML =
+        logs.slice(-5).map(l => `<div>${esc(l.material)} — ${esc(l.quantity)} (${esc(l.type)})</div>`).join('')
+        + `<p><b>${t('total_waste')}: ${r.total_waste_cost} EGP</b></p>`;
+    };
+    const renderWallet = () => {
+      const txs = get('wallet_tx', []), invs = get('wallet_inv', []);
+      const rec = Ops.reconcile_wallet_transactions(txs, invs);
+      const bal = txs.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+      const last = invs[invs.length - 1];
+      const settle = last ? Ops.calculate_commission_and_settlement(last.total, num('op_comm')) : null;
+      document.getElementById('op_wallet_out').innerHTML =
+        `<div>${t('balance')}: <b>${bal.toFixed(2)} EGP</b></div>
+         <div>${t('open_debt')}: <b>${rec.total_open_debt} EGP</b></div>`
+        + (settle ? `<div>${t('settle')}: <b>${settle.supplier_settlement} EGP</b> (kargo ${settle.kargo_commission})</div>` : '');
+    };
+    const po = () => {
+      const lines = val('op_po').split('\n').filter(Boolean).map(line => {
+        const [material, q, p] = line.split(',').map(x => x.trim());
+        return { material, suggested_qty: Number(q) || 0, unit_price: Number(p) || 0,
+          line_total: Math.round((Number(q) || 0) * (Number(p) || 0) * 100) / 100 };
+      });
+      return { cafe_id: uid(), lines, total: lines.reduce((a, l) => a + l.line_total, 0) };
+    };
+    s.querySelector('#op_w_add').onclick = () => {
+      if (!val('op_w_mat') || num('op_w_qty') <= 0) return;
+      const logs = get('waste', []);
+      logs.push({ material: val('op_w_mat'), quantity: num('op_w_qty'), unit_cost: num('op_w_cost'),
+        type: val('op_w_type'), at: new Date().toISOString() });
+      set('waste', logs); renderWaste();
+    };
+    s.querySelector('#op_otp_gen').onclick = async () => {
+      const otp = Ops.makeOtp(), salt = uid() + Date.now();
+      set('otp', { hash: await Ops.hashOtp(otp, salt), salt, at: Date.now(),
+        qa: { qty: document.getElementById('op_qa_qty').checked,
+          quality: document.getElementById('op_qa_quality').checked,
+          temp: document.getElementById('op_qa_temp').checked } });
+      document.getElementById('op_otp_show').textContent = otp;
+    };
+    s.querySelector('#op_otp_verify').onclick = async () => {
+      const saved = get('otp', null), out = document.getElementById('op_otp_out');
+      const ok = saved && (await Ops.hashOtp(val('op_otp_in'), saved.salt)) === saved.hash;
+      out.textContent = ok ? t('otp_ok') : t('otp_bad');
+      if (ok) { const log = get('deliveries', []); log.push({ at: new Date().toISOString(), qa: saved.qa }); set('deliveries', log); }
+    };
+    s.querySelector('#op_tx_add').onclick = () => {
+      if (num('op_tx_amt') <= 0) return;
+      const txs = get('wallet_tx', []);
+      txs.push({ amount: num('op_tx_amt'), method: val('op_tx_method'), reference: val('op_tx_ref'),
+        invoice_id: val('op_tx_inv') || null, at: new Date().toISOString() });
+      set('wallet_tx', txs); renderWallet();
+    };
+    s.querySelector('#op_inv_add').onclick = () => {
+      if (num('op_tx_amt') <= 0) return;
+      const invs = get('wallet_inv', []);
+      invs.push({ id: val('op_tx_inv') || ('INV-' + (invs.length + 1)), total: num('op_tx_amt'),
+        reference: val('op_tx_ref') || null });
+      set('wallet_inv', invs); renderWallet();
+    };
+    s.querySelector('#op_comm').oninput = renderWallet;
+    s.querySelector('#op_wa').onclick = () => {
+      const p = po();
+      document.getElementById('op_po_out').textContent = 'PO total: ' + p.total + ' EGP';
+      window.open(Ops.whatsappReorderLink(val('op_phone'), p, ar() ? 'ar' : 'en'), '_blank', 'noopener');
+    };
+    s.querySelector('#op_inv_dl').onclick = () => {
+      const blob = new Blob([Ops.invoiceText(po())], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'kargo-invoice.txt'; a.click(); URL.revokeObjectURL(a.href);
+    };
+    setTimeout(() => { renderWaste(); renderWallet(); }, 0);
+    return s;
+  }
+
+  function merchantSection() {
+    const s = el(`<section id="opscenter"><h2><i class="fa-solid fa-chart-column"></i><span>${t('analytics')}</span></h2>
+    <p class="hint">${t('local')}</p>
+    <div class="cols two">
+     <div class="panel"><div class="form">
+      ${field('op_sku', t('sku'), 'text', 'dir="ltr"')}${field('op_sname', t('name'))}
+      ${field('op_sstock', t('stock'), 'number', 'min="0"')}${field('op_scost', t('cost'), 'number', 'min="0" step="0.01"')}
+      ${field('op_sprice', t('price'), 'number', 'min="0" step="0.01"')}${field('op_ssold', t('sold'), 'number', 'min="0"')}
+      ${field('op_sidle', t('idle'), 'number', 'min="0"')}
+      <button class="btn btn-primary" id="op_sku_add" type="button">${t('add_sku')}</button></div>
+      <div id="op_vel_out" style="margin-top:10px"></div></div>
+     <div class="panel"><b>${t('map')}</b>
+      <div id="op_map" style="height:280px;border-radius:12px;overflow:hidden;margin-top:10px;background:var(--surface-2)"></div>
+      <div class="form" style="margin-top:10px">${field('op_loc', t('loc_name'))}
+      ${field('op_lat', t('lat'), 'number', 'step="0.000001" dir="ltr"')}${field('op_lng', t('lng'), 'number', 'step="0.000001" dir="ltr"')}
+      <button class="btn" id="op_loc_add" type="button">${t('add_loc')}</button></div>
+      <div id="op_loc_out" style="margin-top:8px"></div></div>
+    </div></section>`);
+    const render = () => {
+      const items = get('sku_analytics', []);
+      const catalog = items.map(i => ({ sku: i.sku, name: i.name, stock: i.stock, cost: i.cost, price: i.price }));
+      const orders = items.filter(i => i.sold > 0).map(i => ({ sku: i.sku, name: i.name, quantity: i.sold,
+        date: new Date(Date.now() - i.idle * 86400000).toISOString() }));
+      const vel = Ops.compute_sku_velocity(orders, catalog);
+      const slow = Ops.detect_slow_moving_skus(orders, 30, catalog);
+      document.getElementById('op_vel_out').innerHTML =
+        `<b>${t('velocity')}</b>` + vel.map(v =>
+          `<div>${esc(v.name)} (${esc(v.sku)}) — ${v.qty} · ${t('margin')} ${v.unit_margin} EGP</div>`).join('')
+        + `<b style="display:block;margin-top:10px">${t('slow')}</b>` + (slow.map(v => {
+          const d = Ops.suggest_clearance_discount(v.stock, v.days_idle ?? 999, v.cost, v.price);
+          return `<div>${esc(v.name)} — ${d.discount_pct}% → ${d.clearance_price} EGP</div>`;
+        }).join('') || '<div>—</div>');
+      const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
+      document.getElementById('op_loc_out').innerHTML =
+        locs.map(l => `<div>${esc(l.name)} — ${esc(l.lat)}, ${esc(l.lng)}</div>`).join('');
+      loadMap(locs);
+    };
+    let mapObj = null;
+    function loadMap(locs) {
+      const box = document.getElementById('op_map');
+      const draw = () => {
+        if (!window.L) { box.innerHTML = `<p class="hint" style="padding:12px">${t('map_fb')}</p>`; return; }
+        if (mapObj) { mapObj.remove(); mapObj = null; }
+        mapObj = window.L.map(box).setView([locs[0].lat, locs[0].lng], 12);
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          { attribution: '© OpenStreetMap contributors' }).addTo(mapObj);
+        locs.forEach(l => window.L.marker([l.lat, l.lng]).addTo(mapObj).bindPopup(esc(l.name)));
+      };
+      if (window.L) return draw();
+      const css = document.createElement('link'); css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+      js.onload = draw; js.onerror = draw;
+      document.head.appendChild(js);
+    }
+    s.querySelector('#op_sku_add').onclick = () => {
+      if (!val('op_sku')) return;
+      const items = get('sku_analytics', []).filter(i => i.sku !== val('op_sku'));
+      items.push({ sku: val('op_sku'), name: val('op_sname') || val('op_sku'), stock: num('op_sstock'),
+        cost: num('op_scost'), price: num('op_sprice'), sold: num('op_ssold'), idle: num('op_sidle') });
+      set('sku_analytics', items); render();
+    };
+    s.querySelector('#op_loc_add').onclick = () => {
+      if (!val('op_loc') || !val('op_lat') || !val('op_lng')) return;
+      const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
+      locs.push({ name: val('op_loc'), lat: num('op_lat'), lng: num('op_lng') });
+      set('locations', locs); render();
+    };
+    setTimeout(render, 0);
+    return s;
+  }
+
+  function mount() {
+    const main = document.querySelector('main');
+    if (!main || document.getElementById('opscenter')) return;
+    const isMerchant = /merchant/.test(location.pathname);
+    const section = isMerchant ? merchantSection() : cafeSection();
+    const plan = document.getElementById('plan');
+    if (plan && plan.parentNode === main) main.insertBefore(section, plan);
+    else main.appendChild(section);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();

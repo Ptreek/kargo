@@ -1,5 +1,22 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Vision operations implemented (client/Python)
+
+- New ops.js + ops.py with every named function: predict_stockout_days,
+  calculate_reorder_point, generate_purchase_order, detect_slow_moving_skus,
+  compute_sku_velocity, suggest_clearance_discount (never below cost),
+  analyze_waste_cost, calculate_commission_and_settlement,
+  reconcile_wallet_transactions, upload_to_r2 (boto3, env credentials only),
+  generate_invoice_pdf (dependency-free).
+- Cafe operations center: waste log with cost, incoming QA checklist +
+  OTP delivery handshake (hash stored locally), Kargo Wallet ledger with
+  InstaPay/wallet references and commission settlement (no gateway, no
+  money moves), WhatsApp reorder wa.me links, PO draft + text invoice.
+- Merchant: SKU velocity/fast-slow analytics, clearance discount
+  suggestions, Leaflet delivery map (Maadi pilot) with list fallback.
+- Records are local per account until docs/vision-schema-plan.md
+  migrations are approved; no live schema/keys/data/RLS touched.
+
 ## 2026-12-20 — Layout tidy pass
 
 - One spacing rhythm across dashboards: wider content column,
