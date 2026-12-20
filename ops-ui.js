@@ -15,17 +15,29 @@
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
-      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة' },
+      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة', bad_waste:'اكتب اسم الخامة وكمية أكبر من صفر وتكلفة مش سالبة', bad_amt:'اكتب مبلغ أكبر من صفر', bad_shift:'اكتب اسم الخامة وجرد آخر الشيفت', bad_sku:'اكتب كود الصنف (SKU) الأول', bad_otp:'اكتب كود التسليم الأول' },
     en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste', add: 'Add', total_waste: 'Total waste cost',
       qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
       reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
       analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
-      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough', my_loc:'My business location', use_geo:'Use my current location', save_loc:'Save my location', loc_saved:'Location saved ✅', loc_bad:'Invalid coordinates', wa_note:'WhatsApp: a wa.me link you tap yourself — no automatic sending until a WhatsApp Business API account is connected.', comm_src:'Commission source' }
+      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough', my_loc:'My business location', use_geo:'Use my current location', save_loc:'Save my location', loc_saved:'Location saved ✅', loc_bad:'Invalid coordinates', wa_note:'WhatsApp: a wa.me link you tap yourself — no automatic sending until a WhatsApp Business API account is connected.', comm_src:'Commission source', bad_waste:'Enter a material, a quantity above zero and a non-negative cost', bad_amt:'Enter an amount above zero', bad_shift:'Enter the material and the closing count', bad_sku:'Enter the SKU first', bad_otp:'Enter the delivery code first' }
   };
   const t = k => (T[ar() ? 'ar' : 'en'][k] || k);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = (m, bad) => { if (typeof toast === 'function') toast(m, bad); };
+  // Double-submit guard for every mutating ops button: a second tap while
+  // the first save is in flight must not duplicate waste/wallet/shift rows
+  // (locally or in Supabase). Reuses ui.js kargoBusy when present.
+  const guard = (btn, fn) => (typeof window.kargoBusy === 'function'
+    ? window.kargoBusy(btn, fn)
+    : (async () => { if (!btn || btn.disabled) return;
+        btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+        try { return await fn(); }
+        finally { btn.disabled = false; btn.removeAttribute('aria-busy'); } })());
+  const clearFields = ids => ids.forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = ''; });
   const uid = () => (typeof window.uid !== 'undefined' && window.uid) || 'device';
   const key = n => 'kargo_ops_' + n + '_' + uid();
   const get = (n, d) => { try { const v = JSON.parse(localStorage.getItem(key(n)) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
@@ -135,15 +147,16 @@
       });
       return { cafe_id: uid(), lines, total: lines.reduce((a, l) => a + l.line_total, 0) };
     };
-    s.querySelector('#op_w_add').onclick = async () => {
-      if (!val('op_w_mat') || num('op_w_qty') <= 0) return;
+    s.querySelector('#op_w_add').onclick = e => guard(e.currentTarget, async () => {
+      if (!val('op_w_mat') || num('op_w_qty') <= 0 || num('op_w_cost') < 0) return say(t('bad_waste'), true);
       const logs = get('waste', []);
       logs.push({ material: val('op_w_mat'), quantity: num('op_w_qty'), unit_cost: num('op_w_cost'),
         type: val('op_w_type'), at: new Date().toISOString() });
       set('waste', logs); renderWaste();
       const c = db(); if (c) { try { await c.from('waste_logs').insert({ cafe_id: uid(), material: val('op_w_mat'), quantity: num('op_w_qty'), unit_cost: num('op_w_cost'), waste_type: val('op_w_type') }); } catch (e) {} }
-    };
-    s.querySelector('#op_otp_gen').onclick = async () => {
+      clearFields(['op_w_qty']);
+    });
+    s.querySelector('#op_otp_gen').onclick = e => guard(e.currentTarget, async () => {
       const otp = Ops.makeOtp(), salt = uid() + Date.now();
       set('otp', { hash: await Ops.hashOtp(otp, salt), salt, at: Date.now(),
         qa: { qty: document.getElementById('op_qa_qty').checked,
@@ -155,31 +168,35 @@
         p_qa_quantity: document.getElementById('op_qa_qty').checked,
         p_qa_quality: document.getElementById('op_qa_quality').checked,
         p_qa_packaging: document.getElementById('op_qa_temp').checked }); } catch (e) {} }
-    };
-    s.querySelector('#op_otp_verify').onclick = async () => {
+    });
+    s.querySelector('#op_otp_verify').onclick = e => guard(e.currentTarget, async () => {
+      if (!val('op_otp_in')) return say(t('bad_otp'), true);
       const saved = get('otp', null), out = document.getElementById('op_otp_out');
       let ok = saved && (await Ops.hashOtp(val('op_otp_in'), saved.salt)) === saved.hash;
       const c = db(), oid = val('op_order_id');
       if (c && oid) { try { const r = await c.rpc('confirm_delivery', { p_order_id: oid, p_otp: val('op_otp_in') }); if (!r.error) ok = r.data === true; } catch (e) {} }
       out.textContent = ok ? t('otp_ok') : t('otp_bad');
-      if (ok) { const log = get('deliveries', []); log.push({ at: new Date().toISOString(), qa: saved.qa }); set('deliveries', log); }
-    };
-    s.querySelector('#op_tx_add').onclick = async () => {
-      if (num('op_tx_amt') <= 0) return;
+      if (ok) { const log = get('deliveries', []); log.push({ at: new Date().toISOString(), qa: saved && saved.qa }); set('deliveries', log);
+        set('otp', null); clearFields(['op_otp_in']);
+        document.getElementById('op_otp_show').textContent = ''; }
+    });
+    s.querySelector('#op_tx_add').onclick = e => guard(e.currentTarget, async () => {
+      if (num('op_tx_amt') <= 0) return say(t('bad_amt'), true);
       const txs = get('wallet_tx', []);
       txs.push({ amount: num('op_tx_amt'), method: val('op_tx_method'), reference: val('op_tx_ref'),
         invoice_id: val('op_tx_inv') || null, at: new Date().toISOString() });
       set('wallet_tx', txs); renderWallet();
       const c = db(); if (c) { const m = { 'InstaPay': 'instapay', 'Mobile wallet': 'mobile_wallet', 'Cash': 'cash' }[val('op_tx_method')] || 'cash';
         try { await c.from('wallet_transactions').insert({ establishment_id: uid(), amount: num('op_tx_amt'), method: m, reference: val('op_tx_ref') || null, invoice_ref: val('op_tx_inv') || null }); } catch (e) {} }
-    };
-    s.querySelector('#op_inv_add').onclick = () => {
-      if (num('op_tx_amt') <= 0) return;
+      clearFields(['op_tx_amt', 'op_tx_ref']);
+    });
+    s.querySelector('#op_inv_add').onclick = e => guard(e.currentTarget, async () => {
+      if (num('op_tx_amt') <= 0) return say(t('bad_amt'), true);
       const invs = get('wallet_inv', []);
       invs.push({ id: val('op_tx_inv') || ('INV-' + (invs.length + 1)), total: num('op_tx_amt'),
         reference: val('op_tx_ref') || null });
-      set('wallet_inv', invs); renderWallet();
-    };
+      set('wallet_inv', invs); renderWallet(); clearFields(['op_tx_amt']);
+    });
     s.querySelector('#op_comm').oninput = renderWallet;
     s.querySelector('#op_wa').onclick = () => {
       const p = po();
@@ -209,7 +226,7 @@
         document.getElementById('op_my_lng').value = pos.coords.longitude.toFixed(6);
       }, () => {});
     };
-    s.querySelector('#op_loc_save').onclick = async () => {
+    s.querySelector('#op_loc_save').onclick = e => guard(e.currentTarget, async () => {
       const v = Ops.validateCoordinates(val('op_my_lat'), val('op_my_lng'));
       const out = document.getElementById('op_my_loc_out');
       if (!v.ok) { out.textContent = t('loc_bad'); return; }
@@ -217,8 +234,9 @@
       const c = db();
       if (c) { try { await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); } catch (e) {} }
       out.textContent = t('loc_saved') + ' ' + v.lat + ', ' + v.lng;
-    };
-    s.querySelector('#op_sh_calc').onclick = async () => {
+    });
+    s.querySelector('#op_sh_calc').onclick = e => guard(e.currentTarget, async () => {
+      if (!val('op_sh_mat') || val('op_sh_close') === '') return say(t('bad_shift'), true);
       const r = Ops.shift_variance(num('op_sh_open'), num('op_sh_recv'),
         num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'));
       const log = get('shifts', []);
@@ -231,7 +249,8 @@
         catch (e) { /* table pending approval: local log stays */ } }
       document.getElementById('op_sh_out').innerHTML =
         log.slice(-5).map(l => `<div>${esc(l.material)} — ${esc(l.status)} ${esc(l.variance_qty)} (${esc(l.variance_cost)} EGP)</div>`).join('');
-    };
+      clearFields(['op_sh_close']);
+    });
     setTimeout(async () => { await centralLoad();
       const cr = await commissionRate();
       const cf = document.getElementById('op_comm'); if (cf) cf.value = cr.commission_pct;
@@ -304,22 +323,26 @@
       js.onload = draw; js.onerror = draw;
       document.head.appendChild(js);
     }
-    s.querySelector('#op_vel_out').onclick = async (e) => {
-      const b = e.target.closest('[data-clear]'); if (!b) return;
+    s.querySelector('#op_vel_out').onclick = (e) => {
+      const b = e.target.closest('[data-clear]'); if (!b || b.disabled) return;
+      // kargoBusy restores disabled=false when done, so re-disable after
+      // it settles if the discount was applied.
+      Promise.resolve(guard(b, async () => {
       const c = db();
       if (c) { const r = await c.from('products')
         .update({ clearance_discount_pct: Number(b.dataset.pct) })
         .eq('merchant_id', uid()).eq('sku', b.dataset.clear);
         if (!r.error) { b.textContent = t('applied'); b.disabled = true; return; } }
       b.textContent = t('applied') + ' (local)'; b.disabled = true;
+      })).then(() => { b.disabled = true; });
     };
-    s.querySelector('#op_sku_add').onclick = () => {
-      if (!val('op_sku')) return;
+    s.querySelector('#op_sku_add').onclick = e => guard(e.currentTarget, async () => {
+      if (!val('op_sku')) return say(t('bad_sku'), true);
       const items = get('sku_analytics', []).filter(i => i.sku !== val('op_sku'));
       items.push({ sku: val('op_sku'), name: val('op_sname') || val('op_sku'), stock: num('op_sstock'),
         cost: num('op_scost'), price: num('op_sprice'), sold: num('op_ssold'), idle: num('op_sidle') });
       set('sku_analytics', items); render();
-    };
+    });
     s.querySelector('#op_geo_m').onclick = () => {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(pos => {
@@ -327,14 +350,15 @@
         document.getElementById('op_lng').value = pos.coords.longitude.toFixed(6);
       }, () => {});
     };
-    s.querySelector('#op_loc_add').onclick = async () => {
+    s.querySelector('#op_loc_add').onclick = e => guard(e.currentTarget, async () => {
       const v = Ops.validateCoordinates(val('op_lat'), val('op_lng'));
       if (!val('op_loc') || !v.ok) { document.getElementById('op_loc_out').textContent = t('loc_bad'); return; }
       const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
       locs.push({ name: val('op_loc'), lat: v.lat, lng: v.lng }); set('my_location', { lat: v.lat, lng: v.lng });
       set('locations', locs); render();
       const c = db(); if (c) { try { await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); } catch (e) {} }
-    };
+      clearFields(['op_loc']);
+    });
     setTimeout(render, 0);
     return s;
   }

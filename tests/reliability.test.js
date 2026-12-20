@@ -26,3 +26,21 @@ const caffe=fs.readFileSync('caffe.html','utf8'),merch=fs.readFileSync('merchant
 assert(caffe.includes('orderInFlight'),'checkout in-flight guard');
 assert(merch.includes(".eq('status',o.status)"),'merchant status predicate');
 console.log('p1 guards ok');
+
+// Ops center: every mutating button is double-submit guarded, invalid
+// input speaks up (ar/en), and a verified OTP is consumed.
+const opsUi=fs.readFileSync('ops-ui.js','utf8');
+for(const id of ['op_w_add','op_otp_gen','op_otp_verify','op_tx_add',
+  'op_inv_add','op_loc_save','op_sh_calc','op_sku_add','op_loc_add']){
+  assert(opsUi.includes("querySelector('#"+id+"').onclick = e => guard(e.currentTarget"),
+    id+' double-submit guard');
+}
+assert(opsUi.includes("data-clear]'); if (!b || b.disabled) return"),'clearance guard');
+assert(opsUi.includes("set('otp', null)"),'OTP consumed after verify');
+for(const k of ['bad_waste','bad_amt','bad_shift','bad_sku','bad_otp']){
+  assert(opsUi.split(k+':').length>=3,k+' defined ar+en');
+  assert(opsUi.includes("say(t('"+k+"'), true)"),k+' shown to user');
+}
+assert(opsUi.includes("clearFields(['op_w_qty'])"),'waste qty cleared');
+assert(opsUi.includes("clearFields(['op_tx_amt', 'op_tx_ref'])"),'wallet fields cleared');
+console.log('ops double-submit guards ok');
