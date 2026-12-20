@@ -5,11 +5,11 @@
 //   data, auth and orders always come from the network.
 // - Navigations are network-first (fresh pages win); the cached shell
 //   or offline.html is only a fallback when the network is gone.
-const CACHE = 'kargo-shell-v2';
+const CACHE = 'kargo-shell-v3';
 const SHELL = [
   './', './index.html', './login.html', './caffe.html', './merchant.html',
   './admin.html', './offline.html', './shared.css', './app.css',
-  './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js', './ops.js', './ops-ui.js',
+  './theme.js', './kargo.js', './ui.js', './demo.js', './forecast.js', './ops.js', './ops-ui.js', './sidebar.js',
   './logo.svg', './favicon.svg', './manifest.webmanifest'
 ];
 const STATIC_RE = /\.(?:html|css|js|svg|png|webmanifest)$/;

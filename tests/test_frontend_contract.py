@@ -366,6 +366,20 @@ class LivePlansContract(unittest.TestCase):
             self.assertIn("kargo-plan-updated", read(page), page)
         self.assertIn("kargoLoadPlans", read("admin.html"))
 
+    def test_sidebar_navigation(self):
+        js = read("sidebar.js")
+        for needle in ("dashlayout", "dashside", "sidelink", "hashchange",
+                       "kargoShowSection", "overview"):
+            self.assertIn(needle, js)
+        css = read("app.css")
+        for needle in (".dashlayout", ".dashside", ".sidelink.active",
+                       ".dashpane[hidden]", "@media(max-width:900px)"):
+            self.assertIn(needle, css)
+        for page in ("caffe.html", "merchant.html", "admin.html"):
+            self.assertIn("sidebar.js", read(page), page)
+            self.assertIn("overview:", read(page), page)
+        self.assertIn("sidebar.js", read("sw.js"))
+
     def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")
         self.assertIn("APPLIED TO LIVE", s)
