@@ -259,3 +259,12 @@ details.panel summary{cursor:pointer;font-weight:800;min-height:44px;
   .head .btn{flex:none}
 }
 @media(max-width:380px){.kpis{grid-template-columns:1fr 1fr}}
+
+/* KafeKufe-inspired dashboard polish, Nile Signal palette */
+.kpi,.panel,.pc{border-radius:20px}
+.kpi{padding:20px;box-shadow:var(--shadow)}
+.panel{padding:24px}
+.chip,.pill{border-radius:999px;font-weight:700}
+.secnav a,.secnav button{border-radius:999px}
+.toolbar{gap:12px}
+.chartbox{border-radius:20px;padding:20px}
