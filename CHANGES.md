@@ -1,5 +1,14 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Real sidebar navigation for dashboards
+
+- Cafe/merchant/admin dashboards now split into a side sidebar
+  (sidebar.js + app.css): Overview plus one entry per section, only
+  the chosen section pane is visible, hash deep-links (#catalog,
+  #ordersec, ...) select their pane, collapsible toggle on mobile,
+  RTL-aware, Nile Signal navy sidebar. All existing sections and
+  functionality preserved; charts resize when their pane opens.
+
 ## 2026-12-20 — Public active-plan reading applied live
 
 - Migration kargo_public_plans_read (20261220010851) applied to live
