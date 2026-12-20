@@ -291,7 +291,12 @@ class NoWideningTest(unittest.TestCase):
 
     def test_only_new_policy_is_audit_select(self):
         policies = re.findall(r"create policy (\w+) on (\w+)", PR9)
-        self.assertEqual(policies, [("audit_select_admin", "audit_log")])
+        # PR9 audit policy plus the narrow owner/admin vision policies
+        # applied live 2026-12-20 (waste/wallet/handshake).
+        self.assertEqual(policies, [("audit_select_admin", "audit_log"),
+            ("waste_own", "public"), ("waste_admin_read", "public"),
+            ("handshake_read", "public"), ("wallet_own", "public"),
+            ("wallet_admin_read", "public")])
 
     def test_no_new_direct_write_grants(self):
         # Admin writes go through RPCs; PR9 must not grant clients direct

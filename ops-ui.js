@@ -1,22 +1,22 @@
 /* kargo operations UI: waste log, incoming QA + OTP handshake, Kargo Wallet
    ledger (InstaPay/wallet references only — no gateway, no money moves here),
    WhatsApp reorder links, PO draft, merchant velocity/clearance and map.
-   Local-first: records live in per-account localStorage until the schema
-   migration in docs/vision-schema-plan.md is approved and applied. */
+   Central-first: waste/wallet/handshake records go to Supabase tables
+   (vision schema applied 2026-12-20) with per-account localStorage fallback. */
 (function () {
   'use strict';
   if (!window.KargoOps) return;
   const Ops = window.KargoOps;
   const ar = () => { try { return (localStorage.getItem('kargo_lang') || 'ar') === 'ar'; } catch (e) { return true; } };
   const T = {
-    ar: { ops: 'مركز العمليات', local: 'سجلات محلية على جهازك لحد ما تتوافق على ترحيل قاعدة البيانات — مش بتتحرك فلوس من هنا.',
+    ar: { ops: 'مركز العمليات', local: 'سجلات مركزية في قاعدة البيانات مع نسخة محلية احتياطية — مش بتتحرك فلوس من هنا.',
       waste: 'سجل الهدر', mat: 'الخامة', qty: 'الكمية', cost: 'تكلفة الوحدة (ج.م)', type: 'النوع', recipe: 'هدر وصفة', accidental: 'هدر عرضي', add: 'ضيف', total_waste: 'إجمالي تكلفة الهدر',
       qa: 'فحص الاستلام وتأكيد التسليم OTP', qa_qty: 'الكمية مطابقة', qa_quality: 'الجودة سليمة', qa_temp: 'الحرارة/التغليف سليم', gen_otp: 'ولّد كود تسليم', otp_hint: 'ادّي الكود للمندوب وقت التسليم بس. بيتحفظ مشفر (hash) محليًا.', verify: 'تأكيد الكود', otp_ok: 'تم تأكيد التسليم ✅', otp_bad: 'الكود مش مطابق',
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
       map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.' },
-    en: { ops: 'Operations center', local: 'Local records on this device until the database migration is approved — no money moves here.',
+    en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste', add: 'Add', total_waste: 'Total waste cost',
       qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
@@ -35,6 +35,16 @@
     `<label><span>${esc(label)}</span><input id="${id}" type="${type || 'text'}" ${extra || ''}></label>`;
   const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const num = id => Number(val(id)) || 0;
+  const db = () => (typeof sb !== 'undefined' && sb && uid() !== 'device') ? sb : null;
+  async function centralLoad() {
+    const c = db(); if (!c) return;
+    try {
+      const w = await c.from('waste_logs').select('*').eq('cafe_id', uid()).order('created_at');
+      if (!w.error && w.data) set('waste', w.data.map(r => ({ material: r.material, quantity: Number(r.quantity), unit_cost: Number(r.unit_cost), type: r.waste_type, at: r.created_at })));
+      const tx = await c.from('wallet_transactions').select('*').eq('establishment_id', uid()).order('created_at');
+      if (!tx.error && tx.data) set('wallet_tx', tx.data.map(r => ({ amount: Number(r.amount), method: r.method, reference: r.reference, invoice_id: r.invoice_ref, at: r.created_at })));
+    } catch (e) { /* local fallback stays */ }
+  }
 
   function cafeSection() {
     const s = el(`<section id="opscenter"><h2><i class="fa-solid fa-gears"></i><span>${t('ops')}</span></h2>
@@ -52,6 +62,7 @@
       <label><input type="checkbox" id="op_qa_temp"> ${t('qa_temp')}</label>
       <button class="btn btn-primary" id="op_otp_gen" type="button">${t('gen_otp')}</button>
       <p class="hint">${t('otp_hint')}</p><div id="op_otp_show" dir="ltr" style="font-weight:800;font-size:20px"></div>
+      ${field('op_order_id', 'Order ID', 'text', 'dir="ltr"')}
       ${field('op_otp_in', 'OTP', 'text', 'inputmode="numeric" maxlength="6" dir="ltr"')}
       <button class="btn" id="op_otp_verify" type="button">${t('verify')}</button>
       <div id="op_otp_out" style="margin-top:8px"></div></div></div>
@@ -98,12 +109,13 @@
       });
       return { cafe_id: uid(), lines, total: lines.reduce((a, l) => a + l.line_total, 0) };
     };
-    s.querySelector('#op_w_add').onclick = () => {
+    s.querySelector('#op_w_add').onclick = async () => {
       if (!val('op_w_mat') || num('op_w_qty') <= 0) return;
       const logs = get('waste', []);
       logs.push({ material: val('op_w_mat'), quantity: num('op_w_qty'), unit_cost: num('op_w_cost'),
         type: val('op_w_type'), at: new Date().toISOString() });
       set('waste', logs); renderWaste();
+      const c = db(); if (c) { try { await c.from('waste_logs').insert({ cafe_id: uid(), material: val('op_w_mat'), quantity: num('op_w_qty'), unit_cost: num('op_w_cost'), waste_type: val('op_w_type') }); } catch (e) {} }
     };
     s.querySelector('#op_otp_gen').onclick = async () => {
       const otp = Ops.makeOtp(), salt = uid() + Date.now();
@@ -112,19 +124,28 @@
           quality: document.getElementById('op_qa_quality').checked,
           temp: document.getElementById('op_qa_temp').checked } });
       document.getElementById('op_otp_show').textContent = otp;
+      const c = db(), oid = val('op_order_id');
+      if (c && oid) { try { await c.rpc('create_delivery_handshake', { p_order_id: oid, p_otp: otp,
+        p_qa_quantity: document.getElementById('op_qa_qty').checked,
+        p_qa_quality: document.getElementById('op_qa_quality').checked,
+        p_qa_packaging: document.getElementById('op_qa_temp').checked }); } catch (e) {} }
     };
     s.querySelector('#op_otp_verify').onclick = async () => {
       const saved = get('otp', null), out = document.getElementById('op_otp_out');
-      const ok = saved && (await Ops.hashOtp(val('op_otp_in'), saved.salt)) === saved.hash;
+      let ok = saved && (await Ops.hashOtp(val('op_otp_in'), saved.salt)) === saved.hash;
+      const c = db(), oid = val('op_order_id');
+      if (c && oid) { try { const r = await c.rpc('confirm_delivery', { p_order_id: oid, p_otp: val('op_otp_in') }); if (!r.error) ok = r.data === true; } catch (e) {} }
       out.textContent = ok ? t('otp_ok') : t('otp_bad');
       if (ok) { const log = get('deliveries', []); log.push({ at: new Date().toISOString(), qa: saved.qa }); set('deliveries', log); }
     };
-    s.querySelector('#op_tx_add').onclick = () => {
+    s.querySelector('#op_tx_add').onclick = async () => {
       if (num('op_tx_amt') <= 0) return;
       const txs = get('wallet_tx', []);
       txs.push({ amount: num('op_tx_amt'), method: val('op_tx_method'), reference: val('op_tx_ref'),
         invoice_id: val('op_tx_inv') || null, at: new Date().toISOString() });
       set('wallet_tx', txs); renderWallet();
+      const c = db(); if (c) { const m = { 'InstaPay': 'instapay', 'Mobile wallet': 'mobile_wallet', 'Cash': 'cash' }[val('op_tx_method')] || 'cash';
+        try { await c.from('wallet_transactions').insert({ establishment_id: uid(), amount: num('op_tx_amt'), method: m, reference: val('op_tx_ref') || null, invoice_ref: val('op_tx_inv') || null }); } catch (e) {} }
     };
     s.querySelector('#op_inv_add').onclick = () => {
       if (num('op_tx_amt') <= 0) return;
@@ -144,7 +165,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'kargo-invoice.txt'; a.click(); URL.revokeObjectURL(a.href);
     };
-    setTimeout(() => { renderWaste(); renderWallet(); }, 0);
+    setTimeout(async () => { await centralLoad(); renderWaste(); renderWallet(); }, 0);
     return s;
   }
 
@@ -212,11 +233,12 @@
         cost: num('op_scost'), price: num('op_sprice'), sold: num('op_ssold'), idle: num('op_sidle') });
       set('sku_analytics', items); render();
     };
-    s.querySelector('#op_loc_add').onclick = () => {
+    s.querySelector('#op_loc_add').onclick = async () => {
       if (!val('op_loc') || !val('op_lat') || !val('op_lng')) return;
       const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
       locs.push({ name: val('op_loc'), lat: num('op_lat'), lng: num('op_lng') });
       set('locations', locs); render();
+      const c = db(); if (c) { try { await c.from('profiles').update({ lat: num('op_lat'), lng: num('op_lng') }).eq('id', uid()); } catch (e) {} }
     };
     setTimeout(render, 0);
     return s;
