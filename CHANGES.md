@@ -1,5 +1,20 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Vision completion pass
+
+- Cafe shift inventory count: opening + received - expected recipe usage
+  vs closing count, variance quantity/cost/status (shift_variance in
+  ops.js + ops.py), saved per account.
+- Reorder-point checker (reorder_alert) beside WhatsApp reorder/PO draft.
+- Invoice PDF download directly in the cafe UI (generate_invoice_pdf in
+  ops.js, dependency-free), alongside the text invoice for WhatsApp.
+- Merchant slow-stock clearance can now be applied: writes
+  clearance_discount_pct to the merchant's own product (DB trigger still
+  blocks below-cost pricing), local note if central write is unavailable.
+- Landing: shift/waste/OTP, InstaPay/wallet settlement, and Maadi
+  asset-light pilot feature cards (Arabic/English).
+- No live schema/keys/data/RLS touched.
+
 ## 2026-12-20 — Vision operations implemented (client/Python)
 
 - New ops.js + ops.py with every named function: predict_stockout_days,

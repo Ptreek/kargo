@@ -276,3 +276,18 @@ def generate_invoice_pdf(po_data, out_path=None):
             f.write(pdf)
         return out_path
     return bytes(pdf)
+
+
+def shift_variance(opening, received, expected_usage, closing_count, unit_cost=0):
+    expected = _r2(_num(opening) + _num(received) - _num(expected_usage))
+    variance = _r2(expected - _num(closing_count))
+    return {"expected_closing": expected, "closing_count": _r2(_num(closing_count)),
+            "variance_qty": variance, "variance_cost": _r2(variance * _num(unit_cost)),
+            "status": "loss" if variance > 0 else "surplus" if variance < 0 else "balanced"}
+
+
+def reorder_alert(avg_daily_usage, lead_time_days, safety_stock, on_hand):
+    rp = calculate_reorder_point(avg_daily_usage, lead_time_days, safety_stock)
+    stock = _num(on_hand)
+    return {**rp, "on_hand": stock, "should_reorder": stock <= rp["reorder_point"],
+            "days_left": _r2(stock / _num(avg_daily_usage)) if _num(avg_daily_usage) > 0 else None}

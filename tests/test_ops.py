@@ -55,5 +55,12 @@ class OpsTest(unittest.TestCase):
             ops.upload_to_r2("invoice.pdf")
 
 
+    def test_shift_and_reorder(self):
+        r = ops.shift_variance(20, 10, 12, 16, 35)
+        self.assertEqual((r["variance_qty"], r["variance_cost"], r["status"]), (2, 70, "loss"))
+        self.assertTrue(ops.reorder_alert(10, 2, 5, 20)["should_reorder"])
+        self.assertFalse(ops.reorder_alert(10, 2, 5, 30)["should_reorder"])
+
+
 if __name__ == "__main__":
     unittest.main()
