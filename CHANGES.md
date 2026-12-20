@@ -1,5 +1,26 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Layout tidy pass
+
+- One spacing rhythm across dashboards: wider content column,
+  consistent section gaps, accent-bar section headings, equal-height
+  KPI/product cards, aligned panel titles and table padding,
+  tidier toolbar/secnav, and a cleaner 2-column KPI grid on mobile.
+  Landing sections get separators and equal-height cards.
+  Nile Signal light/dark preserved.
+
+## 2026-12-20 — Security schema fixes applied live
+
+- Cashier token writes capped: 31-day date window, 500 lines,
+  10,000 per material/day, 120 sync calls/hour/cafe.
+- Consumption corrections track actually-deducted applied_delta, so
+  a downward correction cannot invent stock never deducted.
+- Admin cafe-stock edits use optimistic locking on updated_at;
+  stale screens are rejected with a refresh message.
+- Migrations: kargo_secfix_cashier_token_caps,
+  kargo_secfix_consumption_applied_delta,
+  kargo_secfix_admin_stock_optimistic_lock. Row counts preserved.
+
 ## 2026-12-20 — Agency-team audit round (engineering, security, UX, marketing)
 
 - Checkout idempotency now survives reload: the checkout key is saved

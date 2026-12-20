@@ -509,10 +509,10 @@ function renderCafeDetail(){
     sv.onclick=()=>{const v=parseFloat(inp.value);
       if(!isFinite(v)||v<0)return toast(t('bad_input'),true);
       if(!data.pr9)return schemaWaitToast();
-      busy(sv,async()=>{const{error}=await sb.rpc('admin_set_cafe_stock',
-        {p_cafe:cafeDetailId,p_product:s.product_id,p_on_hand:v});
-        if(error)return toast(kargoErr(error),true);
-        toast(t('saved'));s.on_hand=v})};
+      busy(sv,async()=>{const{data:nu,error}=await sb.rpc('admin_set_cafe_stock',
+        {p_cafe:cafeDetailId,p_product:s.product_id,p_on_hand:v,p_expected_updated_at:s.updated_at});
+        if(error){toast(kargoErr(error),true);if(String(error.message||'').includes('stale stock'))loadCafeDetail(cafeDetailId);return}
+        toast(t('saved'));s.on_hand=v;if(nu)s.updated_at=nu})};
     row(sb1,[(pname(p)||'?')+(p.unit?' ('+p.unit+')':''),
       orgName(p.merchant_id),inp,sv])});
   if(!cafeDetail.menu.length)mn.appendChild(el('span','hint',t('no_menu')));

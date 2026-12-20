@@ -48,10 +48,10 @@ h1{font-size:clamp(32px,6vw,58px);line-height:1.2;font-weight:800;margin:22px au
 h1 span{color:var(--accent-strong)}
 .sub{color:var(--muted);font-size:18px;max-width:640px;margin:0 auto 30px}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-section{padding:50px 0}
+section{padding:56px 0}section+section{border-top:1px solid var(--border)}
 h2{font-size:28px;text-align:center;margin-bottom:8px;font-weight:800}
 .lead{color:var(--muted);text-align:center;margin-bottom:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;align-items:stretch}.card{display:flex;flex-direction:column}
 .card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);transition:border-color .2s,transform .2s}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.badge{background:var(--surface)}}
 .card:hover{border-color:var(--accent);transform:translateY(-3px)}
