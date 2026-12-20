@@ -1,5 +1,21 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Dashboard look + live plans reflect outside admin
+
+- Dashboards (cafe/merchant/admin) restyled with reference patterns
+  only (bold KPI cards with accent gradient, pill section nav, soft
+  rounded panels, pill gradient buttons, zebra tables) in the Nile
+  Signal palette, light/dark preserved.
+- Bug fix: admin subscription-plan edits now reflect outside admin.
+  ui.js loads live subscription_plans (authenticated client; anon REST
+  attempt on public pages), merges price/name/trial/features/commission
+  into KARGO_PLAN, caches the last live copy, and fires
+  kargo-plan-updated; landing, login, cafe, and merchant re-render.
+  Admin save refreshes live plans immediately.
+- Signed-out landing still cannot read plans until anon select is
+  approved: proposal in docs/public-plans-schema-plan.md +
+  supabase/proposed_public_plans.sql (NOT applied).
+
 ## 2026-12-20 — Central shift counts applied live
 
 - Migration kargo_shift_counts_central (20261220003111) applied to live

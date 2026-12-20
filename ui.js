@@ -123,6 +123,59 @@ window.KARGO_PLAN={
   'Separate dashboards for cafes, suppliers/distributors, and admin; each business sees only its own data',
   'Arabic and English, light and dark modes']};
 
+
+// Live plans: admin edits in subscription_plans must reflect outside
+// admin (landing, login, cafe, merchant). Authenticated pages read via
+// the signed-in Supabase client (RLS: signed-in may read active plans).
+// Public pages try the anon REST read; until anon select is approved
+// (docs/public-plans-schema-plan.md) that fails quietly and the static
+// KARGO_PLAN above stays as the honest fallback. Last live copy is
+// cached so a plan edit shows immediately on the same device.
+window.KARGO_PLANS_LIVE=false;
+function kargoApplyPlans(rows){
+ if(!Array.isArray(rows)||!rows.length)return false;
+ const pro=rows.find(r=>r.slug==='pro'),trial=rows.find(r=>r.slug==='trial');
+ if(!pro&&!trial)return false;
+ const P=window.KARGO_PLAN;
+ if(trial&&trial.trial_days!=null)P.trialDays=Number(trial.trial_days);
+ if(pro){
+  if(pro.name_ar)P.name_ar=pro.name_ar;
+  if(pro.name_en)P.name_en=pro.name_en;
+  if(pro.price_egp!=null)P.price=Number(pro.price_egp);
+  if(pro.trial_days)P.trialDays=Number(pro.trial_days);
+  let f=pro.features||[];
+  if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){f=f.split('\n').filter(Boolean)}}
+  if(Array.isArray(f)&&f.length){
+   const comm=f.find(x=>/^commission_pct\s*[:=]/i.test(String(x)));
+   if(comm){const m=String(comm).match(/([0-9.]+)/);if(m)P.commission_pct=Number(m[1])}
+   const shown=f.filter(x=>!/^commission_pct\s*[:=]/i.test(String(x)));
+   if(shown.length){P.features_ar=shown;P.features_en=shown;P.features=shown}}}
+ window.KARGO_PLANS_LIVE=true;
+ try{localStorage.setItem('kargo_plan_live',JSON.stringify({at:Date.now(),rows}))}catch(e){}
+ document.dispatchEvent(new CustomEvent('kargo-plan-updated',{detail:P}));
+ return true}
+window.kargoApplyPlans=kargoApplyPlans;
+try{const c=JSON.parse(localStorage.getItem('kargo_plan_live')||'null');
+ if(c&&c.rows)kargoApplyPlans(c.rows)}catch(e){}
+async function kargoLoadPlans(){
+ try{
+  if(typeof sb!=='undefined'&&sb&&sb.from){
+   const r=await sb.from('subscription_plans')
+    .select('slug,name_ar,name_en,price_egp,trial_days,features,is_active')
+    .eq('is_active',true);
+   if(!r.error&&r.data&&r.data.length)return kargoApplyPlans(r.data)}
+ }catch(e){}
+ try{
+  const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
+  const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
+  const res=await fetch(url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true',
+   {headers:{apikey:key,Authorization:'Bearer '+key}});
+  if(res.ok){const rows=await res.json();return kargoApplyPlans(rows)}
+ }catch(e){}
+ return false}
+window.kargoLoadPlans=kargoLoadPlans;
+document.addEventListener('DOMContentLoaded',()=>{kargoLoadPlans()});
+
 // Legal/pricing placeholders: ONE place to edit before launch.
 // entity/email stay clearly marked until Youssef supplies real values.
 window.KARGO_LEGAL={

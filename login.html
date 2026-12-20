@@ -235,6 +235,7 @@ if(/[#&]error(_code|_description)?=/.test(location.hash)){
    .catch(()=>{});
   apply();
 }else apply();
+document.addEventListener('kargo-plan-updated',()=>{try{planNote()}catch(e){}});
 </script>
 </body>
 </html>

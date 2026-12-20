@@ -1027,3 +1027,4 @@ requireAuth('cafe').then(async p=>{
   $('who').textContent=p.org_name||'';load();
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
+document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});

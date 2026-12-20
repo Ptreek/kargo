@@ -348,3 +348,25 @@ class ChartVisualsContract(unittest.TestCase):
         s = read("caffe.html")
         self.assertIn("kargoChartOptions(tok)", s)
         self.assertIn("usePointStyle:true", s)
+
+
+class LivePlansContract(unittest.TestCase):
+    """Admin plan edits must reflect outside admin."""
+
+    def test_live_plan_loader(self):
+        s = read("ui.js")
+        for needle in ("kargoLoadPlans", "kargoApplyPlans",
+                       "subscription_plans", "kargo-plan-updated",
+                       "kargo_plan_live", "commission_pct"):
+            self.assertIn(needle, s)
+
+    def test_pages_rerender_on_plan_update(self):
+        for page in ("index.html", "login.html", "caffe.html",
+                     "merchant.html"):
+            self.assertIn("kargo-plan-updated", read(page), page)
+        self.assertIn("kargoLoadPlans", read("admin.html"))
+
+    def test_public_plans_proposal_not_applied(self):
+        s = read("supabase/proposed_public_plans.sql")
+        self.assertIn("NOT APPLIED", s)
+        self.assertIn("plans_select_public", s)
