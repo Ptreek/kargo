@@ -1,4 +1,4 @@
-# Vision schema plan — awaiting Youssef approval (NOT applied)
+# Vision schema — APPLIED to live 2026-12-20 at Youssef approval
 
 Client/Python/local parts shipped in ops.js, ops.py, ops-ui.js. The items
 below need live Supabase schema changes, so they are prepared here only.
@@ -55,7 +55,6 @@ alter table public.products add column if not exists clearance_discount_pct nume
 ```
 
 ## Approval needed
-Say "apply vision schema" and each block ships as a separate migration
-with before/after row counts and rollback functional tests, like the
-security fixes. Until then the UI keeps these records locally per account
-and says so honestly.
+Applied as migrations kargo_vision_waste_logs, kargo_vision_delivery_handshakes,
+kargo_vision_wallet_transactions, kargo_vision_geo_clearance with rollback
+functional tests; UI is central-first with local fallback.

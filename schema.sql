@@ -1382,3 +1382,87 @@ drop trigger if exists subscriptions_audit_admin on subscriptions;
 create trigger subscriptions_audit_admin
   after insert or update or delete on subscriptions
   for each row execute function audit_admin_direct_change();
+
+-- Vision schema applied live 2026-12-20 (4 migrations)
+create table public.waste_logs (
+ id uuid primary key default gen_random_uuid(),
+ cafe_id uuid not null references public.profiles(id),
+ material text not null check (length(trim(material))>0),
+ quantity numeric not null check (quantity>0),
+ unit_cost numeric not null default 0 check (unit_cost>=0),
+ waste_type text not null check (waste_type in ('recipe','accidental')),
+ created_at timestamptz not null default now());
+alter table public.waste_logs enable row level security;
+create policy waste_own on public.waste_logs for all to authenticated
+ using (cafe_id=(select auth.uid()) and my_role()='cafe')
+ with check (cafe_id=(select auth.uid()) and my_role()='cafe');
+create policy waste_admin_read on public.waste_logs for select to authenticated using (is_admin());
+revoke all on public.waste_logs from anon, authenticated;
+grant select, insert, update on public.waste_logs to authenticated;
+create table public.delivery_handshakes (
+ id uuid primary key default gen_random_uuid(),
+ order_id uuid not null unique references public.orders(id),
+ otp_hash text not null,
+ qa_quantity boolean, qa_quality boolean, qa_packaging boolean,
+ confirmed_at timestamptz, created_at timestamptz not null default now());
+alter table public.delivery_handshakes enable row level security;
+create policy handshake_read on public.delivery_handshakes for select to authenticated
+ using (is_admin() or exists(select 1 from public.orders o where o.id=order_id and (o.cafe_id=(select auth.uid()) or o.merchant_id=(select auth.uid()))));
+revoke all on public.delivery_handshakes from anon, authenticated;
+grant select on public.delivery_handshakes to authenticated;
+create or replace function public.create_delivery_handshake(p_order_id uuid,p_otp text,p_qa_quantity boolean default null,p_qa_quality boolean default null,p_qa_packaging boolean default null)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare v_id uuid;
+begin
+ if p_otp is null or length(p_otp)<4 then raise exception 'otp too short'; end if;
+ if not exists(select 1 from orders where id=p_order_id and (cafe_id=auth.uid() or is_admin())) then raise exception 'not your order'; end if;
+ insert into delivery_handshakes(order_id,otp_hash,qa_quantity,qa_quality,qa_packaging)
+ values(p_order_id,encode(extensions.digest(p_otp,'sha256'),'hex'),p_qa_quantity,p_qa_quality,p_qa_packaging)
+ on conflict(order_id) do update set otp_hash=excluded.otp_hash,qa_quantity=excluded.qa_quantity,qa_quality=excluded.qa_quality,qa_packaging=excluded.qa_packaging
+   where delivery_handshakes.confirmed_at is null
+ returning id into v_id;
+ if v_id is null then raise exception 'already confirmed'; end if;
+ return v_id;
+end $$;
+create or replace function public.confirm_delivery(p_order_id uuid,p_otp text)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare n int;
+begin
+ if not exists(select 1 from orders where id=p_order_id and (cafe_id=auth.uid() or is_admin())) then raise exception 'not your order'; end if;
+ update delivery_handshakes set confirmed_at=now()
+  where order_id=p_order_id and confirmed_at is null
+    and otp_hash=encode(extensions.digest(coalesce(p_otp,''),'sha256'),'hex');
+ get diagnostics n=row_count;
+ return n=1;
+end $$;
+revoke all on function public.create_delivery_handshake(uuid,text,boolean,boolean,boolean),public.confirm_delivery(uuid,text) from public,anon;
+grant execute on function public.create_delivery_handshake(uuid,text,boolean,boolean,boolean),public.confirm_delivery(uuid,text) to authenticated;
+create table public.wallet_transactions (
+ id uuid primary key default gen_random_uuid(),
+ establishment_id uuid not null references public.profiles(id),
+ amount numeric not null check (amount<>0),
+ method text not null check (method in ('instapay','mobile_wallet','cash')),
+ reference text, invoice_ref text,
+ created_at timestamptz not null default now());
+alter table public.wallet_transactions enable row level security;
+create policy wallet_own on public.wallet_transactions for all to authenticated
+ using (establishment_id=(select auth.uid()))
+ with check (establishment_id=(select auth.uid()));
+create policy wallet_admin_read on public.wallet_transactions for select to authenticated using (is_admin());
+revoke all on public.wallet_transactions from anon, authenticated;
+grant select, insert, update on public.wallet_transactions to authenticated;
+alter table public.profiles add column if not exists lat double precision check (lat is null or lat between -90 and 90);
+alter table public.profiles add column if not exists lng double precision check (lng is null or lng between -180 and 180);
+alter table public.products add column if not exists clearance_discount_pct numeric
+ check (clearance_discount_pct is null or clearance_discount_pct between 0 and 90);
+create or replace function public.enforce_clearance_floor() returns trigger
+language plpgsql set search_path=public as $$
+begin
+ if new.clearance_discount_pct is not null and new.price*(1-new.clearance_discount_pct/100) < coalesce(new.cost,0) then
+   raise exception 'clearance price below cost';
+ end if;
+ return new;
+end $$;
+drop trigger if exists products_clearance_floor on public.products;
+create trigger products_clearance_floor before insert or update on public.products
+ for each row execute function public.enforce_clearance_floor();
