@@ -209,3 +209,50 @@ main:has(.cart){padding-bottom:130px}
 .secnav a:hover{border-color:var(--accent);color:var(--accent-strong)}
 h2[id]{scroll-margin-top:130px}
 @media(max-width:640px){.secnav{top:58px}}
+
+/* ---- Layout tidy pass (agency design/UX lenses) ----
+   One spacing rhythm, clearer hierarchy, aligned surfaces.
+   Nile Signal tokens only; light/dark and glass unchanged. */
+main{max-width:1180px;padding:28px 24px 72px}
+main>*+h2{margin-top:40px}
+h2{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 16px;
+  padding-inline-start:12px;border-inline-start:4px solid var(--accent);
+  line-height:1.35}
+h2.head{padding-inline-start:12px}
+.head h2{margin:0}
+.kpis{gap:16px;margin-bottom:4px}
+.kpi{padding:20px;display:flex;flex-direction:column;justify-content:center;min-height:104px}
+.kpi small{text-transform:none;letter-spacing:.01em}
+.kpi b{font-size:28px;line-height:1.2}
+.panel,.pc{padding:20px}
+.panel>b:first-child,.panel>h3:first-child{display:block;font-size:15.5px;
+  font-weight:800;margin-bottom:14px}
+.cols{gap:20px}
+.pgrid{gap:16px}
+.pc{display:flex;flex-direction:column}
+.pc .m{margin-top:auto;padding-top:14px}
+.toolbar{margin:0 0 16px;padding:14px 16px}
+.panel.toolbar{padding:14px 16px}
+th{padding:12px 12px;letter-spacing:.01em}
+td{padding:12px}
+tbody tr:last-child td{border-bottom:0}
+.form{gap:14px}
+.hint{margin:0 0 14px}
+.secnav{padding:12px 2px;margin-bottom:10px;gap:10px}
+.secnav a{padding:10px 16px}
+details.panel summary{cursor:pointer;font-weight:800;min-height:44px;
+  display:flex;align-items:center}
+@media(max-width:640px){
+  main{padding:20px 14px 64px}
+  main>*+h2{margin-top:32px}
+  h2{font-size:18px;margin-bottom:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:12px}
+  .kpi{min-height:92px;padding:16px}
+  .kpi b{font-size:23px}
+  .panel,.pc{padding:16px}
+  .cols{gap:14px}
+  .toolbar{padding:12px}
+  .head{gap:12px}
+  .head .btn{flex:none}
+}
+@media(max-width:380px){.kpis{grid-template-columns:1fr 1fr}}

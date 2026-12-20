@@ -37,7 +37,7 @@ def function_bodies(name, text=SCHEMA):
     """All $$-quoted bodies of `create or replace function name(...)`."""
     bodies = []
     for m in re.finditer(
-            r"create or replace function " + re.escape(name) + r"\b", text):
+            r"create (?:or replace )?function " + re.escape(name) + r"\b", text):
         start = text.index("$$", m.end())
         end = text.index("$$", start + 2)
         bodies.append(text[start + 2:end])
@@ -49,7 +49,7 @@ def function_headers(name, text=SCHEMA):
     security definer, search_path...)."""
     headers = []
     for m in re.finditer(
-            r"create or replace function " + re.escape(name) + r"\b", text):
+            r"create (?:or replace )?function " + re.escape(name) + r"\b", text):
         headers.append(text[m.end():text.index("$$", m.end())])
     return headers
 
@@ -89,8 +89,10 @@ class AdminRpcTest(unittest.TestCase):
         self.assertIn("returns integer", function_headers(
             "admin_send_notification")[0])
         for name in ("admin_set_profile", "admin_update_product",
-                     "admin_archive_product", "admin_set_cafe_stock"):
+                     "admin_archive_product"):
             self.assertIn("returns void", function_headers(name)[0], name)
+        self.assertIn("returns timestamptz",
+                      function_headers("admin_set_cafe_stock")[0])
 
     def test_every_rpc_admin_only_definer_fixed_search_path(self):
         for name in ADMIN_RPCS:
@@ -169,7 +171,7 @@ class AdminRpcTest(unittest.TestCase):
                     "admin_set_profile(uuid, text, text)",
                     "admin_update_product(uuid, numeric, integer, integer, boolean)",
                     "admin_archive_product(uuid)",
-                    "admin_set_cafe_stock(uuid, uuid, numeric)",
+                    "admin_set_cafe_stock(uuid, uuid, numeric, timestamptz)",
                     "admin_send_notification(text, uuid, text, text)"):
             self.assertIn(sig, PR9)
         self.assertRegex(

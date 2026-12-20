@@ -34,7 +34,9 @@ create table if not exists public.cafe_sync_tokens (
   token_hash   text not null,               -- sha256 hex of the plain token
   created_at   timestamptz not null default now(),
   last_used_at timestamptz,
-  revoked_at   timestamptz
+  revoked_at   timestamptz,
+  sync_calls integer not null default 0,
+  sync_window_start timestamptz
 );
 alter table public.cafe_sync_tokens enable row level security;
 -- No policies on purpose: nobody reads/writes this table directly.
@@ -124,28 +126,65 @@ end $$;
 revoke all on function public.sync_menu(text) from public;
 grant execute on function public.sync_menu(text) to anon, authenticated;
 
--- Cashier write path: delegates to the existing atomic apply_consumption,
--- pinned to the token's cafe. Direct apply_consumption stays
--- service_role-only, so the token can never write for another cafe.
-create or replace function public.apply_consumption_token(
-  p_token text, p_day date, p_used jsonb)
-returns integer
-language plpgsql security definer set search_path = public as $$
-declare cid uuid := public.cafe_for_sync_token(p_token);
+-- Cashier write path with caps (31-day window, 500 lines, 10000/material/day, 120 calls/hour/cafe).
+alter table public.cafe_sync_tokens
+  add column if not exists sync_calls integer not null default 0,
+  add column if not exists sync_window_start timestamptz;
+
+create or replace function public.apply_consumption_token(p_token text, p_day date, p_used jsonb)
+ returns integer
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare
+  cid uuid := public.cafe_for_sync_token(p_token);
+  tok record;
+  line record;
 begin
-  if p_day > current_date then raise exception 'date in the future'; end if;
+  if p_day is null or p_day > current_date or p_day < current_date - 31 then
+    raise exception 'date outside allowed window';
+  end if;
+  if jsonb_typeof(p_used) <> 'array' or jsonb_array_length(p_used) > 500 then
+    raise exception 'invalid usage payload';
+  end if;
+  if exists (select 1 from jsonb_array_elements(p_used) e
+             where coalesce(e->>'material_id','') !~ '^[0-9a-fA-F-]{36}$'
+                or coalesce(e->>'quantity','') !~ '^[0-9]+(\.[0-9]+)?$') then
+    raise exception 'invalid usage payload';
+  end if;
+  for line in
+    select (e->>'material_id')::uuid as pid,
+           sum((e->>'quantity')::numeric) as qty
+    from jsonb_array_elements(p_used) e
+    group by 1
+  loop
+    if line.qty > 10000 then
+      raise exception 'quantity exceeds daily cap';
+    end if;
+  end loop;
+  select * into tok from cafe_sync_tokens where cafe_id = cid for update;
+  if tok.sync_window_start is null or tok.sync_window_start < now() - interval '1 hour' then
+    update cafe_sync_tokens
+       set sync_calls = 1, sync_window_start = now()
+     where cafe_id = cid;
+  elsif tok.sync_calls >= 120 then
+    raise exception 'sync rate limit exceeded';
+  else
+    update cafe_sync_tokens set sync_calls = sync_calls + 1 where cafe_id = cid;
+  end if;
   return public.apply_consumption(cid, p_day, p_used);
-end $$;
+end $function$;
+
 revoke all on function public.apply_consumption_token(text, date, jsonb) from public;
-grant execute on function public.apply_consumption_token(text, date, jsonb)
-  to anon, authenticated;
+grant execute on function public.apply_consumption_token(text, date, jsonb) to anon, authenticated;
 
 -- Notes:
 --  * The token travels in the RPC body over TLS and is hashed at rest;
 --    treat the cashier .env as a secret anyway (it is one cafe's secret,
 --    not the whole project's).
---  * Consider rate-limiting sync_menu/apply_consumption_token at the
---    edge if token guessing ever becomes a concern (192-bit tokens make
+--  * apply_consumption_token is rate-limited in-database (120/hour/cafe);
+--    consider edge limits for sync_menu if token guessing ever becomes a concern (192-bit tokens make
 --    guessing infeasible; this is about abuse noise, not secrecy).
 --  * After applying: rotate a token per cafe, set KARGO_SYNC_TOKEN +
 --    SUPABASE_ANON_KEY on each cashier, verify a sync, then remove

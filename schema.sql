@@ -98,6 +98,7 @@ create table if not exists inventory_logs (
   log_date date not null,
   consumed_quantity  numeric not null default 0 check (consumed_quantity >= 0),
   predicted_quantity numeric not null default 0 check (predicted_quantity >= 0),
+  applied_delta numeric not null default 0,
   created_at timestamptz default now(),
   unique (cafe_id, material_id, log_date)
 );
@@ -686,24 +687,27 @@ grant execute on function cafe_insights(integer,integer,integer,numeric),
 -- Atomic consumption write for cashier_sync.py (service role only): upserts the
 -- day's inventory log and deducts only the delta from cafe_stock, in one
 -- transaction, so a crash/retry cannot double-deduct or lose a deduction.
-create or replace function apply_consumption(p_cafe uuid, p_day date, p_used jsonb)
-returns integer language plpgsql security definer set search_path = public as $$
-declare line record; old_q numeric; delta numeric; n integer := 0;
+create or replace function public.apply_consumption(p_cafe uuid, p_day date, p_used jsonb)
+ returns integer
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare
+  line record; old_q numeric; old_applied numeric; delta numeric;
+  stock numeric; actual numeric; return_amt numeric; new_applied numeric;
+  n integer := 0;
 begin
   if not exists (select 1 from profiles where id = p_cafe and role = 'cafe') then
     raise exception 'cafe not found';
   end if;
   if jsonb_typeof(p_used) <> 'array' then raise exception 'invalid usage payload'; end if;
-  -- Validate every raw line first, so a negative quantity cannot hide inside
-  -- the aggregation below.
   if exists (select 1 from jsonb_array_elements(p_used) e
              where coalesce(e->>'material_id','') !~ '^[0-9a-fA-F-]{36}$'
                 or coalesce(e->>'quantity','') !~ '^[0-9]+(\.[0-9]+)?$') then
     raise exception 'invalid usage payload';
   end if;
   perform pg_advisory_xact_lock(hashtext(p_cafe::text || ':' || p_day::text));
-  -- Aggregate duplicate materials: previously a second line for the same
-  -- product overwrote the first, under-logging and under-deducting.
   for line in
     select (e->>'material_id')::uuid as pid,
            sum((e->>'quantity')::numeric) as qty
@@ -716,25 +720,44 @@ begin
     if not exists (select 1 from products where id = line.pid) then
       raise exception 'unknown product %', line.pid;
     end if;
-    select consumed_quantity into old_q from inventory_logs
+    select consumed_quantity, applied_delta into old_q, old_applied
+      from inventory_logs
      where cafe_id = p_cafe and material_id = line.pid and log_date = p_day
      for update;
-    delta := line.qty - coalesce(old_q, 0);
-    insert into inventory_logs(cafe_id, material_id, log_date, consumed_quantity, predicted_quantity)
-      values (p_cafe, line.pid, p_day, round(line.qty,3), round(line.qty * 1.15, 3))
+    old_q := coalesce(old_q, 0);
+    old_applied := coalesce(old_applied, 0);
+    delta := line.qty - old_q;
+    insert into cafe_stock(cafe_id, product_id, on_hand, updated_at)
+      values (p_cafe, line.pid, 0, clock_timestamp())
+    on conflict (cafe_id, product_id) do nothing;
+    select on_hand into stock from cafe_stock
+     where cafe_id = p_cafe and product_id = line.pid for update;
+    if delta > 0 then
+      actual := least(delta, stock);
+      stock := stock - actual;
+      new_applied := old_applied + actual;
+    elsif delta < 0 then
+      return_amt := greatest(0, old_applied - line.qty);
+      stock := stock + return_amt;
+      new_applied := old_applied - return_amt;
+    else
+      new_applied := old_applied;
+    end if;
+    insert into inventory_logs(cafe_id, material_id, log_date, consumed_quantity, predicted_quantity, applied_delta)
+      values (p_cafe, line.pid, p_day, round(line.qty,3), round(line.qty * 1.15, 3), round(new_applied,3))
     on conflict (cafe_id, material_id, log_date) do update
       set consumed_quantity = excluded.consumed_quantity,
-          predicted_quantity = excluded.predicted_quantity;
-    insert into cafe_stock(cafe_id, product_id, on_hand, updated_at)
-      values (p_cafe, line.pid, greatest(0, -delta), now())
-    on conflict (cafe_id, product_id) do update
-      set on_hand = greatest(0, cafe_stock.on_hand - delta), updated_at = now();
+          predicted_quantity = excluded.predicted_quantity,
+          applied_delta = excluded.applied_delta;
+    update cafe_stock set on_hand = stock, updated_at = greatest(clock_timestamp(), updated_at + interval '1 microsecond')
+     where cafe_id = p_cafe and product_id = line.pid;
     n := n + 1;
   end loop;
   return n;
-end $$;
-revoke all on function apply_consumption(uuid, date, jsonb) from public, anon, authenticated;
-grant execute on function apply_consumption(uuid, date, jsonb) to service_role;
+end $function$;
+
+revoke all on function public.apply_consumption(uuid, date, jsonb) from public, anon, authenticated;
+grant execute on function public.apply_consumption(uuid, date, jsonb) to service_role;
 
 -- =====================================================================
 -- ADDITIVE UPDATE (merchant/admin dashboards): product visibility +
@@ -1186,12 +1209,13 @@ begin
                        'merchant_id', prev.merchant_id));
 end $$;
 
--- Set a cafe's on-hand quantity for a product (upsert). The target must
--- really be a cafe profile and the product must exist.
-create or replace function admin_set_cafe_stock(p_cafe uuid, p_product uuid,
-                                                p_on_hand numeric)
-returns void language plpgsql security definer set search_path = public as $$
-declare prev_on_hand numeric; had_prev boolean;
+-- Set a cafe's on-hand quantity (optimistic locking on updated_at).
+drop function if exists admin_set_cafe_stock(uuid, uuid, numeric);
+drop function if exists admin_set_cafe_stock(uuid, uuid, numeric, timestamptz);
+create function admin_set_cafe_stock(p_cafe uuid, p_product uuid,
+  p_on_hand numeric, p_expected_updated_at timestamptz default null)
+returns timestamptz language plpgsql security definer set search_path = public as $$
+declare prev_on_hand numeric; prev_updated timestamptz; had_prev boolean; new_updated timestamptz;
 begin
   if not is_admin() then raise exception 'admins only'; end if;
   if p_on_hand is null or p_on_hand = 'NaN'::numeric or p_on_hand < 0 then
@@ -1203,20 +1227,31 @@ begin
   if not exists (select 1 from products where id = p_product) then
     raise exception 'product not found';
   end if;
-  select on_hand into prev_on_hand from cafe_stock
+  select on_hand, updated_at into prev_on_hand, prev_updated from cafe_stock
    where cafe_id = p_cafe and product_id = p_product for update;
   had_prev := found;
+  new_updated := greatest(clock_timestamp(), coalesce(prev_updated + interval '1 microsecond', clock_timestamp()));
+  if had_prev and (p_expected_updated_at is null or prev_updated is distinct from p_expected_updated_at) then
+    raise exception 'stale stock: refresh and retry';
+  end if;
+  if not had_prev and p_expected_updated_at is not null then
+    raise exception 'stale stock: refresh and retry';
+  end if;
   insert into cafe_stock(cafe_id, product_id, on_hand, updated_at)
-  values (p_cafe, p_product, p_on_hand, now())
+  values (p_cafe, p_product, p_on_hand, new_updated)
   on conflict (cafe_id, product_id) do update
-    set on_hand = excluded.on_hand, updated_at = now();
+    set on_hand = excluded.on_hand, updated_at = excluded.updated_at;
   perform write_audit('cafe_stock_set', 'cafe_stock',
     p_cafe::text || ':' || p_product::text,
     jsonb_build_object('cafe_id', p_cafe, 'product_id', p_product,
                        'old_on_hand',
                          case when had_prev then prev_on_hand end,
                        'new_on_hand', p_on_hand));
+  return new_updated;
 end $$;
+
+revoke all on function admin_set_cafe_stock(uuid, uuid, numeric, timestamptz) from public, anon;
+grant execute on function admin_set_cafe_stock(uuid, uuid, numeric, timestamptz) to authenticated;
 
 -- Send an admin message as in-app notifications. audience: one user, all
 -- cafes, all merchants, or all businesses (cafes + merchants, never other
@@ -1266,14 +1301,14 @@ revoke all on function admin_list_profiles(),
   admin_set_profile(uuid, text, text),
   admin_update_product(uuid, numeric, integer, integer, boolean),
   admin_archive_product(uuid),
-  admin_set_cafe_stock(uuid, uuid, numeric),
+  admin_set_cafe_stock(uuid, uuid, numeric, timestamptz),
   admin_send_notification(text, uuid, text, text)
   from public, anon;
 grant execute on function admin_list_profiles(),
   admin_set_profile(uuid, text, text),
   admin_update_product(uuid, numeric, integer, integer, boolean),
   admin_archive_product(uuid),
-  admin_set_cafe_stock(uuid, uuid, numeric),
+  admin_set_cafe_stock(uuid, uuid, numeric, timestamptz),
   admin_send_notification(text, uuid, text, text)
   to authenticated;
 -- Re-assert cancel_order's privileges for section-only application
