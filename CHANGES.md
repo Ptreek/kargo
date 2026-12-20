@@ -1,5 +1,14 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Sidebar layout dimensions fixed
+
+- Replaced the fancy sidebar layout with a simple robust one after
+  dimensions broke: fixed 248px rail (220px under 1100px, 72px
+  collapsed) + fluid minmax(0,1fr) content, no horizontal scroll,
+  content/panels/KPIs min-width:0, mobile nav expands in flow
+  instead of a fixed drawer (no backdrop/scroll-lock), sticky rail
+  height tied to viewport. Shell cache bumped to v5.
+
 ## 2026-12-20 — Sidebar redesign (professional SaaS)
 
 - Cafe/merchant/admin sidebar rebuilt: brand header with logo and

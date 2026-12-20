@@ -377,7 +377,9 @@ class LivePlansContract(unittest.TestCase):
         for needle in (".dashlayout", ".dashside", ".sidelink.active",
                        ".dashpane[hidden]", "@media(max-width:900px)",
                        ".sidehead", ".sideicon", ".dashlayout.collapsed",
-                       ".sidebackdrop", ".dashside.open"):
+                       ".sidebackdrop", ".dashside.open",
+                       "grid-template-columns:248px minmax(0,1fr)",
+                       "overflow-x:clip", ".dashcontent,.dashpane{min-width:0"):
             self.assertIn(needle, css)
         for page in ("caffe.html", "merchant.html", "admin.html"):
             self.assertIn("sidebar.js", read(page), page)
