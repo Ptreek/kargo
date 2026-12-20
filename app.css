@@ -82,7 +82,10 @@ input:focus,select:focus{outline:none;border-color:var(--accent);
 }
 .cols{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:980px){.cols.two{grid-template-columns:1.4fr 1fr}}
-.chartbox{position:relative;height:240px}
+.chartbox{position:relative;height:260px;padding-top:6px}
+.chartbox canvas{max-width:100%}
+.chart-note{position:absolute;inset-inline:0;top:42%;text-align:center;padding:0 18px;pointer-events:none}
+.panel .chartbox .chart-note{margin:0}
 .up{color:var(--ok-text)}.down{color:var(--danger-text)}
 .hint{color:var(--muted);font-size:13px;margin:-6px 0 12px;line-height:1.8}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -105,7 +108,7 @@ code{background:var(--surface-2);border:1px solid var(--border);border-radius:6p
   .kpi b{font-size:22px}
   .kpi,.panel,.pc{padding:14px}
   th,td{padding:9px 7px;font-size:13px}
-  .chartbox{height:210px}
+  .chartbox{height:220px}
   h2{font-size:17px}
 }
 
