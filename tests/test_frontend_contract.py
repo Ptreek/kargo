@@ -330,3 +330,21 @@ class AgencyTeamRound(unittest.TestCase):
     def test_no_service_key_setup_guidance(self):
         self.assertNotIn("املأ SUPABASE_SERVICE_KEY", read("caffe.html"))
         self.assertNotIn("fill in `SUPABASE_SERVICE_KEY`", read("README.md"))
+
+
+class ChartVisualsContract(unittest.TestCase):
+    """Chart polish: gradients, rounded bars, honest empty states,
+    reduced motion, shared options for forecast chart."""
+
+    def test_shared_chart_styling(self):
+        s = read("ui.js")
+        for needle in ("kargoGradient", "kargoChartOptions",
+                       "prefers-reduced-motion", "borderRadius:type==='bar'",
+                       "beginAtZero:true", "لا توجد بيانات لعرضها بعد",
+                       "بيانات قليلة لسه"):
+            self.assertIn(needle, s)
+
+    def test_forecast_chart_uses_shared_options(self):
+        s = read("caffe.html")
+        self.assertIn("kargoChartOptions(tok)", s)
+        self.assertIn("usePointStyle:true", s)

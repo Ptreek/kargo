@@ -26,25 +26,70 @@ function chartColor(color){
  const name=CHART_TOKEN[color]||color||'chart';
  const v=window.KARGO_THEME?KARGO_THEME.token(name):'';
  return v||'#0891B2'}
+// Shared chart styling (agency data-viz lens): honest zero baseline,
+// gradient fill, rounded bars, quiet grid, rich tooltip, RTL-aware,
+// reduced-motion respected, empty/thin data stated honestly.
+function kargoChartDefaults(){
+ const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
+ Chart.defaults.color=tok('muted')||'#5C7186';
+ Chart.defaults.font.family='"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif';
+ Chart.defaults.font.size=12;
+ return tok}
+function kargoGradient(ctx,area,color,top,bottom){
+ if(!area)return color+top;
+ const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+ g.addColorStop(0,color+top);g.addColorStop(1,color+bottom);return g}
+function kargoChartOptions(tok,extra){
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const surface=tok('surface')||'#fff',text=tok('text')||'#12212F',muted=tok('muted')||'#5C7186';
+ const o={responsive:true,maintainAspectRatio:false,
+  animation:reduced?false:{duration:650,easing:'easeOutQuart'},
+  interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},
+   tooltip:{rtl:L==='ar',backgroundColor:surface,titleColor:text,bodyColor:text,
+    borderColor:tok('border')||'#DCE5EE',borderWidth:1,padding:12,cornerRadius:10,
+    titleFont:{weight:'700',size:13},bodyFont:{size:12.5},boxPadding:6,usePointStyle:true,
+    callbacks:{label:c=>' '+(c.dataset.label?c.dataset.label+': ':'')+
+     Number(c.parsed.y).toLocaleString(L==='ar'?'ar-EG':'en-EG',{maximumFractionDigits:2})}}},
+  scales:{x:{grid:{display:false},border:{color:tok('chart-grid')},
+    ticks:{color:muted,maxRotation:0,autoSkip:true,maxTicksLimit:window.innerWidth<640?6:12,
+     callback:function(v){const l=this.getLabelForValue(v);return String(l).length>14?String(l).slice(0,13)+'…':l}}},
+   y:{beginAtZero:true,border:{display:false},
+    grid:{color:tok('chart-grid'),lineWidth:1},ticks:{color:muted,maxTicksLimit:6,padding:8,
+     callback:v=>Number(v).toLocaleString(L==='ar'?'ar-EG':'en-EG',{notation:'compact',maximumFractionDigits:1})}}}};
+ return Object.assign(o,extra||{})}
+window.kargoChartOptions=kargoChartOptions;window.kargoGradient=kargoGradient;
+window.kargoChartDefaults=kargoChartDefaults;
 function chart(id,type,labels,data,label,color){
  chartRegistry[id]=[id,type,labels,data,label,color];
  const c=$(id);if(!c)return;
  const nums=(data||[]).map(Number).filter(isFinite);
  c.setAttribute('role','img');
  c.setAttribute('aria-label',(label||id)+(nums.length?': '+(L==='ar'?'الأخير ':'latest ')+nums[nums.length-1]+(L==='ar'?'، الأعلى ':' , max ')+Math.max(...nums):''));
- if(!window.Chart){const box=c.closest('.chartbox')||c.parentElement;
+ const box=c.closest('.chartbox')||c.parentElement;
+ const note=(cls,txt)=>{if(!box)return;let n=box.querySelector('.chart-note');
+  if(!txt){if(n)n.remove();return}
+  if(!n){n=el('div','hint chart-note');box.appendChild(n)}n.textContent=txt};
+ if(!nums.length||nums.every(v=>v===0)){
+  if(c._c){c._c.destroy();c._c=null}
+  note('empty',L==='ar'?'لا توجد بيانات لعرضها بعد — الشارت هيظهر لما تتسجل حركة.':'No data to show yet — the chart appears once activity is recorded.');
+  return}
+ note('thin',nums.length<3?(L==='ar'?'بيانات قليلة لسه، اقرا الشكل بحذر.':'Still thin data — read the shape with care.'):'');
+ if(!window.Chart){
   if(box&&!box.querySelector('.chart-fallback'))box.appendChild(
    el('div','hint chart-fallback',L==='ar'?'تعذر تحميل الرسم البياني، الأرقام في الجداول لسه متاحة.':'Chart could not load; the numbers in the tables are still available.'));
   return}if(c._c)c._c.destroy();
- const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
- Chart.defaults.color=tok('muted')||'#5C7186';
- Chart.defaults.font.family='"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif';
+ const tok=kargoChartDefaults();
  const main=chartColor(color);
- c._c=new Chart(c,{type,data:{labels,datasets:[{label,data,borderColor:main,
-   backgroundColor:main+'66',borderRadius:6,tension:.35,fill:type==='line'}]},
- options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-  scales:{x:{grid:{display:false},ticks:{color:tok('muted')}},
-          y:{beginAtZero:true,grid:{color:tok('chart-grid')},ticks:{color:tok('muted')}}}}})}
+ const ds={label,data,borderColor:main,borderWidth:type==='line'?2.5:0,
+  borderRadius:type==='bar'?{topLeft:8,topRight:8}:0,borderSkipped:false,
+  maxBarThickness:44,categoryPercentage:.72,barPercentage:.82,
+  tension:.38,fill:type==='line',pointRadius:0,pointHoverRadius:5,
+  pointBackgroundColor:main,pointBorderColor:tok('surface')||'#fff',pointBorderWidth:2,
+  backgroundColor:cx=>kargoGradient(cx.chart.ctx,cx.chart.chartArea,main,
+   type==='line'?'4D':'E6',type==='line'?'05':'59'),
+  hoverBackgroundColor:main};
+ c._c=new Chart(c,{type,data:{labels,datasets:[ds]},options:kargoChartOptions(tok)})}
 document.addEventListener('kargo-theme-change',()=>{
  Object.values(chartRegistry).forEach(args=>chart(...args))});
 // Day key in Africa/Cairo (business timezone), not UTC: orders at

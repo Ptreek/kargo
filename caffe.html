@@ -401,20 +401,22 @@ function drawForecastChart(){
   const hist=x.values.slice(-21),hdates=x.dates.slice(-21).map(d=>d.slice(5));
   const pad=a=>Array(Math.max(hist.length-1,0)).fill(null).concat(a);
   const tok=n=>window.KARGO_THEME?KARGO_THEME.token(n):'';
-  Chart.defaults.color=tok('muted')||'#5C7186';
+  kargoChartDefaults();
   const main=chartColor('accent'),ok=chartColor('ok'),warn=chartColor('warn');
-  const ds=[{label:t('fc_hist'),data:hist.concat(Array(x.daily7.length).fill(null)),borderColor:main,
-      backgroundColor:main+'33',tension:.35,fill:false,spanGaps:false}];
+  const ds=[{label:t('fc_hist'),data:hist.concat(Array(x.daily7.length).fill(null)),borderColor:main,borderWidth:2.5,
+      backgroundColor:cx=>kargoGradient(cx.chart.ctx,cx.chart.chartArea,main,'40','05'),
+      tension:.38,fill:true,spanGaps:false,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:main}];
   if(x.daily7.length)ds.push({label:t('fc_pred'),data:pad([hist[hist.length-1]].concat(x.daily7)),
-    borderColor:ok,backgroundColor:ok+'33',borderDash:[6,4],tension:.35,fill:false,spanGaps:false});
+    borderColor:ok,borderWidth:2.5,backgroundColor:ok+'22',borderDash:[7,5],tension:.38,fill:false,spanGaps:false,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:ok});
   if(x.upper.length)ds.push({label:t('fc_upper'),data:pad([hist[hist.length-1]].concat(x.upper.slice(0,7))),
     borderColor:warn,borderDash:[2,4],tension:.35,fill:false,pointRadius:0,spanGaps:false});
   if(x.lower.length)ds.push({label:t('fc_lower'),data:pad([hist[hist.length-1]].concat(x.lower.slice(0,7))),
     borderColor:warn,borderDash:[2,4],tension:.35,fill:false,pointRadius:0,spanGaps:false});
-  c._c=new Chart(c,{type:'line',data:{labels:hdates.concat(x.daily7.map((_,i)=>'+'+(i+1))),datasets:ds},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{boxWidth:12}}},
-     scales:{x:{grid:{display:false},ticks:{color:tok('muted'),maxTicksLimit:10}},
-             y:{beginAtZero:true,grid:{color:tok('chart-grid')},ticks:{color:tok('muted')}}}}});
+  const opts=kargoChartOptions(tok);
+  opts.plugins.legend={display:true,position:'bottom',rtl:L==='ar',
+    labels:{boxWidth:10,boxHeight:10,usePointStyle:true,pointStyle:'circle',padding:16,color:tok('muted')}};
+  opts.scales.x.ticks.maxTicksLimit=10;
+  c._c=new Chart(c,{type:'line',data:{labels:hdates.concat(x.daily7.map((_,i)=>'+'+(i+1))),datasets:ds},options:opts});
   const anoms=Array.isArray(x.f.anomalies)?x.f.anomalies.length:0;
   $('fcmeta').textContent=nm(x.r)+' · '+x.label+' · '+errText(x.f)+(anoms?' · '+anoms+' '+t('anom'):'')}
 document.addEventListener('kargo-theme-change',()=>drawForecastChart());
