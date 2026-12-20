@@ -487,3 +487,4 @@ requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name|
   $('win').onchange=()=>load();load();
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
+document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});

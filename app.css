@@ -268,3 +268,31 @@ details.panel summary{cursor:pointer;font-weight:800;min-height:44px;
 .secnav a,.secnav button{border-radius:999px}
 .toolbar{gap:12px}
 .chartbox{border-radius:20px;padding:20px}
+
+/* Dashboard look (reference patterns only): bold KPI cards, pill
+   section nav, soft-shadow rounded panels, pill buttons — Nile Signal. */
+.top{box-shadow:0 6px 24px rgba(11,31,58,.08)}
+main{max-width:1220px}
+h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.secnav{background:var(--glass-strong);border:1px solid var(--glass-border);
+  border-radius:999px;padding:6px;box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+.secnav a,.secnav button{padding:8px 16px;font-weight:700;color:var(--muted);
+  text-decoration:none;white-space:nowrap}
+.secnav a:hover,.secnav button:hover{color:var(--accent-strong);background:var(--accent-soft)}
+.kpi{position:relative;overflow:hidden;border-radius:22px;padding:22px}
+.kpi::before{content:"";position:absolute;inset-inline:0;top:0;height:5px;
+  background:linear-gradient(90deg,var(--accent),var(--chart-2,var(--accent)))}
+.kpi small{font-size:13px}
+.kpi b{font-size:32px;font-weight:800}
+.panel,.pc{border-radius:22px;box-shadow:0 10px 30px rgba(11,31,58,.07)}
+.panel>b:first-child,.panel>h3:first-child{font-size:17px;font-weight:800}
+.btn{border-radius:999px;font-weight:700}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-strong));
+  border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(8,145,178,.28)}
+table th{text-transform:none;font-size:13px}
+tbody tr:nth-child(even){background:var(--surface-2)}
+.pill{padding:4px 12px}
+input,select,textarea{border-radius:14px}
+.chartbox{background:var(--surface-2);border:1px solid var(--border)}
+@media(max-width:640px){h2{font-size:19px}.kpi b{font-size:25px}.secnav{border-radius:20px}}

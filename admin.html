@@ -784,7 +784,7 @@ $('plsave').onclick=async()=>{
     if(error)return toast(kargoErr(error),true);
   }else{
     const local=lsGet('kargo_plans_local',{});local[slug]=rec;lsSet('kargo_plans_local',local)}
-  toast(t('saved'));load()};
+  toast(t('saved'));if(window.kargoLoadPlans)await kargoLoadPlans();load()};
 $('subsave').onclick=async()=>{
   if(!data||!data.subs)return toast(t('sub_local'),true);
   const plan=(data.plans||[]).find(p=>p.slug===$('subplan').value);

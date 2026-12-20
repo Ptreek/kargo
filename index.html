@@ -254,6 +254,7 @@ function renderPlan(){
 i18n(D,()=>{renderPlan();
  document.title=L==='ar'?'Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي'
   :'Kargo | Cafe supply, calculated from your real usage'});
+document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});
 </script>
 </body>
 </html>
