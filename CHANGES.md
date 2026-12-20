@@ -1,5 +1,20 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Live plans truly variable outside admin
+
+- Root cause of stale 1000 EGP / 14-day trial outside: static
+  fallback numbers in KARGO_PLAN + landing HTML/i18n showed until
+  (or unless) the live fetch landed, a localStorage copy could mask
+  edits, and the pro row's duration (30) overrode the trial row's
+  trial length (90).
+- Fix: no hardcoded price/trial anywhere (null + neutral "—"
+  placeholders until live rows arrive), localStorage plan cache
+  removed, every load reads active subscription_plans fresh via
+  anon REST with no-store + cache-bust (one retry), trial row owns
+  trialDays and pro row owns price/name/features/proDays. Any admin
+  edit now reflects for logged-out visitors on next load.
+- Shell cache bumped to v6.
+
 ## 2026-12-20 — Sidebar layout dimensions fixed
 
 - Replaced the fancy sidebar layout with a simple robust one after

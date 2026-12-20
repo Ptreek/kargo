@@ -118,7 +118,7 @@ function notifyOut(items){
     items.map(a=>({level:a.level,title:a.title,body:a.text,href:a.href})))}catch(e){}}}
 function planInfo(){
   const P=window.KARGO_PLAN||{};
-  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??1000;
+  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??null;
   const name=(L==='ar'?(P.name_ar||P.name):(P.name_en||P.name))||'Kargo Pro';
   let feats=(L==='ar'?(P.features_ar||P.features):(P.features_en||P.features))||[];
   if(typeof feats==='string')feats=feats.split('\n').filter(Boolean);
@@ -386,7 +386,7 @@ function endEdit(){
 
 function renderPlan(){
   const P=planInfo(),box=$('plan');box.replaceChildren();
-  box.appendChild(el('b','',t('plan_t')+': '+P.name+' — '+egp(P.price)+' '+t('plan_m')));
+  box.appendChild(el('b','',t('plan_t')+': '+P.name+(P.price==null?'':' — '+egp(P.price)+' '+t('plan_m'))));
   if(P.feats.length){const d=el('div');d.style.marginTop='8px';
     P.feats.forEach(f=>d.appendChild(el('span','chip',String(f))));box.appendChild(d)}
   const n=el('p','hint',t('plan_note'));n.style.margin='8px 0 0';box.appendChild(n);

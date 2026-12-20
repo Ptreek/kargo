@@ -357,8 +357,21 @@ class LivePlansContract(unittest.TestCase):
         s = read("ui.js")
         for needle in ("kargoLoadPlans", "kargoApplyPlans",
                        "subscription_plans", "kargo-plan-updated",
-                       "kargo_plan_live", "commission_pct"):
+                       "commission_pct", "cache:'no-store'",
+                       "removeItem('kargo_plan_live')", "proDays"):
             self.assertIn(needle, s)
+        # No hardcoded/stale plan numbers may mask a live admin edit.
+        self.assertNotIn("price:1000", s)
+        self.assertNotIn("trialDays:14", s)
+        self.assertNotIn("setItem('kargo_plan_live'", s)
+        self.assertNotIn("getItem('kargo_plan_live'", s)
+        # Pro duration must not override the trial row's trial length.
+        self.assertNotIn("P.trialDays=Number(pro.trial_days)", s)
+        idx = read("index.html")
+        self.assertNotIn('<span id="trialDays">14</span>', idx)
+        self.assertNotIn('<span id="planPrice">1,000</span>', idx)
+        self.assertNotIn("14 يوم مجانًا", idx)
+        self.assertNotIn("14-day trial", idx)
 
     def test_pages_rerender_on_plan_update(self):
         for page in ("index.html", "login.html", "caffe.html",
