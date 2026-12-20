@@ -366,7 +366,7 @@ class LivePlansContract(unittest.TestCase):
             self.assertIn("kargo-plan-updated", read(page), page)
         self.assertIn("kargoLoadPlans", read("admin.html"))
 
-    def test_public_plans_proposal_not_applied(self):
+    def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")
-        self.assertIn("NOT APPLIED", s)
+        self.assertIn("APPLIED TO LIVE", s)
         self.assertIn("plans_select_public", s)
