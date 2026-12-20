@@ -1,5 +1,21 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Remaining vision pass
+
+- Commission rate now comes from admin settings (default 5%, saved in
+  pro plan features as commission_pct); cafe settlement field is
+  read-only and shows its source.
+- Cafe and merchant can set their own map coordinates (geolocation or
+  manual, validated) saved to profiles.
+- WhatsApp reorder is an explicit wa.me fallback abstraction: it never
+  auto-sends; automatic alerts need a Business API account server-side.
+- R2 upload wiring documented in .env.example with names-only
+  r2_config_status(); no credentials in code or browser.
+- Legal/pricing placeholders unified in KARGO_LEGAL (ui.js).
+- Shift counts: central-first UI with local fallback; exact migration
+  in supabase/proposed_shift_counts.sql, NOT applied live pending
+  Youssef's explicit approval.
+
 ## 2026-12-20 — Vision completion pass
 
 - Cafe shift inventory count: opening + received - expected recipe usage

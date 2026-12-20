@@ -78,6 +78,19 @@ window.KARGO_PLAN={
   'Separate dashboards for cafes, suppliers/distributors, and admin; each business sees only its own data',
   'Arabic and English, light and dark modes']};
 
+// Legal/pricing placeholders: ONE place to edit before launch.
+// entity/email stay clearly marked until Youssef supplies real values.
+window.KARGO_LEGAL={
+ entity_ar:'[يُحرَّر قبل الإطلاق: اسم الجهة القانونية]',
+ entity_en:'[EDIT BEFORE LAUNCH: legal entity name]',
+ email:'[بريد التواصل / contact email]',
+ pricing_ar:'السعر لكل منشأة — وسياسة الفروع والمورد تُحسم قبل الإطلاق التجريبي.',
+ pricing_en:'Price is per establishment — branch and supplier pricing to be finalised before pilot launch.'};
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('[data-legal]').forEach(function(el){
+  var k=el.getAttribute('data-legal');
+  if(window.KARGO_LEGAL[k])el.textContent=window.KARGO_LEGAL[k];});});
+
 // Escape text for safe interpolation into HTML strings.
 function kargoEsc(s){return String(s==null?'':s)
  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')

@@ -181,6 +181,48 @@
     return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
   }
 
+  const DEFAULT_COMMISSION_PCT = 5;
+  /* Commission source order: admin setting > plan feature > local > default.
+     Values are percent (5 = 5%); invalid/out-of-range fall through. */
+  function resolveCommissionRate(sources) {
+    const o = sources || {};
+    for (const [name, v] of [['admin', o.admin], ['plan', o.plan], ['local', o.local]]) {
+      const n = Number(v);
+      if (v != null && v !== '' && Number.isFinite(n) && n >= 0 && n <= 100)
+        return { commission_pct: n, source: name };
+    }
+    return { commission_pct: DEFAULT_COMMISSION_PCT, source: 'default' };
+  }
+  function commissionFromPlanFeatures(features) {
+    for (const f of rows(features)) {
+      const m = String(f).match(/commission_pct\s*[:=]\s*([0-9.]+)/i);
+      if (m) return Number(m[1]);
+    }
+    return null;
+  }
+  /* WhatsApp alert abstraction. Without a Business API account configured
+     server-side this NEVER sends: it returns a wa.me link the user taps.
+     business_api_ready only reports intent; sending needs credentials that
+     must never live in the browser. */
+  function whatsappAlert(phone, po, lang, opts) {
+    const o = opts || {};
+    return { channel: 'wa.me', sent: false, requires_user_tap: true,
+      business_api_ready: !!o.business_api_configured,
+      url: whatsappReorderLink(phone, po, lang) };
+  }
+  function validateCoordinates(lat, lng) {
+    const la = Number(lat), ln = Number(lng);
+    const ok = Number.isFinite(la) && Number.isFinite(ln)
+      && la >= -90 && la <= 90 && ln >= -180 && ln <= 180 && !(la === 0 && ln === 0);
+    return { ok, lat: ok ? la : null, lng: ok ? ln : null };
+  }
+  function shiftCountPayload(cafe_id, material, opening, received, expected_usage, closing, unit_cost) {
+    const v = shift_variance(opening, received, expected_usage, closing, unit_cost);
+    return { cafe_id, material, opening: num(opening), received: num(received),
+      expected_usage: num(expected_usage), closing: num(closing),
+      expected_closing: v.expected_closing, variance: v.variance_qty,
+      unit_cost: num(unit_cost), variance_cost: v.variance_cost, status: v.status };
+  }
   function makeOtp() {
     const a = new Uint32Array(1);
     if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(a);
@@ -248,7 +290,9 @@
     shift_variance, reorder_alert, generate_invoice_pdf,
     detect_slow_moving_skus, compute_sku_velocity, suggest_clearance_discount,
     analyze_waste_cost, calculate_commission_and_settlement, reconcile_wallet_transactions,
-    whatsappReorderLink, makeOtp, hashOtp, invoiceText, dailyUsage };
+    whatsappReorderLink, whatsappAlert, resolveCommissionRate,
+    commissionFromPlanFeatures, validateCoordinates, shiftCountPayload,
+    DEFAULT_COMMISSION_PCT, makeOtp, hashOtp, invoiceText, dailyUsage };
   root.KargoOps = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

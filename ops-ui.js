@@ -15,14 +15,14 @@
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
-      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية' },
+      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة' },
     en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste', add: 'Add', total_waste: 'Total waste cost',
       qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
       reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
       analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
-      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough' }
+      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough', my_loc:'My business location', use_geo:'Use my current location', save_loc:'Save my location', loc_saved:'Location saved ✅', loc_bad:'Invalid coordinates', wa_note:'WhatsApp: a wa.me link you tap yourself — no automatic sending until a WhatsApp Business API account is connected.', comm_src:'Commission source' }
   };
   const t = k => (T[ar() ? 'ar' : 'en'][k] || k);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,6 +36,14 @@
   const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const num = id => Number(val(id)) || 0;
   const db = () => (typeof sb !== 'undefined' && sb && uid() !== 'device') ? sb : null;
+  async function commissionRate() {
+    let admin = null, plan = null;
+    try { admin = localStorage.getItem('kargo_commission_pct'); } catch (e) {}
+    const c = db();
+    if (c) { try { const r = await c.from('subscription_plans').select('features').eq('slug', 'pro').maybeSingle();
+      if (!r.error && r.data) plan = Ops.commissionFromPlanFeatures(r.data.features); } catch (e) {} }
+    return Ops.resolveCommissionRate({ admin, plan });
+  }
   async function centralLoad() {
     const c = db(); if (!c) return;
     try {
@@ -72,7 +80,7 @@
       ${field('op_tx_amt', t('amount'), 'number', 'min="0" step="0.01"')}
       <label><span>${t('method')}</span><select id="op_tx_method"><option>InstaPay</option><option>Mobile wallet</option><option>Cash</option></select></label>
       ${field('op_tx_ref', t('ref'))}${field('op_tx_inv', t('invoice'))}
-      ${field('op_comm', t('commission'), 'number', 'min="0" max="100" step="0.1" value="5"')}
+      ${field('op_comm', t('commission'), 'number', 'min="0" max="100" step="0.1" value="5" readonly')}<p class="hint" id="op_comm_src"></p>
       <span class="rowbtns"><button class="btn btn-primary" id="op_tx_add" type="button">${t('add_tx')}</button>
       <button class="btn" id="op_inv_add" type="button">${t('add_inv')}</button></span></div>
       <div id="op_wallet_out" style="margin-top:10px"></div></div>
@@ -84,7 +92,7 @@
       <button class="btn" id="op_pdf_dl" type="button">${t('pdf_dl')}</button></span>
       ${field('op_daily', t('daily'), 'number', 'min="0" step="0.01"')}${field('op_lead', t('lead'), 'number', 'min="0" value="2"')}
       ${field('op_safety', t('safety'), 'number', 'min="0" step="0.01"')}${field('op_onhand', t('onhand'), 'number', 'min="0" step="0.01"')}
-      <button class="btn" id="op_reorder_check" type="button">${t('check_reorder')}</button></div>
+      <button class="btn" id="op_reorder_check" type="button">${t('check_reorder')}</button><p class="hint">${t('wa_note')}</p></div>
       <div id="op_po_out" style="margin-top:10px"></div></div>
     </div>
     <div class="panel" style="margin-top:14px"><b>${t('shift')}</b><div class="form" style="margin-top:10px">
@@ -94,7 +102,13 @@
       ${field('op_sh_close', t('closing'), 'number', 'min="0" step="0.001"')}
       ${field('op_sh_cost', t('cost'), 'number', 'min="0" step="0.01"')}
       <button class="btn btn-primary" id="op_sh_calc" type="button">${t('calc_shift')}</button></div>
-      <div id="op_sh_out" style="margin-top:10px"></div></div></section>`);
+      <div id="op_sh_out" style="margin-top:10px"></div></div>
+    <div class="panel" style="margin-top:14px"><b>${t('my_loc')}</b><div class="form" style="margin-top:10px">
+      ${field('op_my_lat', t('lat'), 'number', 'step="0.000001" dir="ltr"')}
+      ${field('op_my_lng', t('lng'), 'number', 'step="0.000001" dir="ltr"')}
+      <span class="rowbtns"><button class="btn" id="op_geo" type="button">${t('use_geo')}</button>
+      <button class="btn btn-primary" id="op_loc_save" type="button">${t('save_loc')}</button></span></div>
+      <div id="op_my_loc_out" style="margin-top:8px"></div></div></section>`);
     const renderWaste = () => {
       const logs = get('waste', []);
       const r = Ops.analyze_waste_cost(logs, []);
@@ -170,7 +184,7 @@
     s.querySelector('#op_wa').onclick = () => {
       const p = po();
       document.getElementById('op_po_out').textContent = 'PO total: ' + p.total + ' EGP';
-      window.open(Ops.whatsappReorderLink(val('op_phone'), p, ar() ? 'ar' : 'en'), '_blank', 'noopener');
+      const a = Ops.whatsappAlert(val('op_phone'), p, ar() ? 'ar' : 'en'); window.open(a.url, '_blank', 'noopener');
     };
     s.querySelector('#op_inv_dl').onclick = () => {
       const blob = new Blob([Ops.invoiceText(po())], { type: 'text/plain;charset=utf-8' });
@@ -188,16 +202,45 @@
         (r.should_reorder ? t('reorder_now') : t('reorder_ok'))
         + ' · ROP ' + r.reorder_point + (r.days_left != null ? ' · ' + r.days_left + 'd' : '');
     };
-    s.querySelector('#op_sh_calc').onclick = () => {
+    s.querySelector('#op_geo').onclick = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('op_my_lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('op_my_lng').value = pos.coords.longitude.toFixed(6);
+      }, () => {});
+    };
+    s.querySelector('#op_loc_save').onclick = async () => {
+      const v = Ops.validateCoordinates(val('op_my_lat'), val('op_my_lng'));
+      const out = document.getElementById('op_my_loc_out');
+      if (!v.ok) { out.textContent = t('loc_bad'); return; }
+      set('my_location', { lat: v.lat, lng: v.lng });
+      const c = db();
+      if (c) { try { await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); } catch (e) {} }
+      out.textContent = t('loc_saved') + ' ' + v.lat + ', ' + v.lng;
+    };
+    s.querySelector('#op_sh_calc').onclick = async () => {
       const r = Ops.shift_variance(num('op_sh_open'), num('op_sh_recv'),
         num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'));
       const log = get('shifts', []);
       log.push({ material: val('op_sh_mat'), ...r, at: new Date().toISOString() });
       set('shifts', log);
+      const c = db();
+      if (c) { try { await c.from('shift_counts').insert(Ops.shiftCountPayload(
+        uid(), val('op_sh_mat'), num('op_sh_open'), num('op_sh_recv'),
+        num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'))); }
+        catch (e) { /* table pending approval: local log stays */ } }
       document.getElementById('op_sh_out').innerHTML =
         log.slice(-5).map(l => `<div>${esc(l.material)} — ${esc(l.status)} ${esc(l.variance_qty)} (${esc(l.variance_cost)} EGP)</div>`).join('');
     };
-    setTimeout(async () => { await centralLoad(); renderWaste(); renderWallet(); }, 0);
+    setTimeout(async () => { await centralLoad();
+      const cr = await commissionRate();
+      const cf = document.getElementById('op_comm'); if (cf) cf.value = cr.commission_pct;
+      const cs = document.getElementById('op_comm_src');
+      if (cs) cs.textContent = t('comm_src') + ': ' + cr.source;
+      const mine = get('my_location', null);
+      if (mine) { document.getElementById('op_my_lat').value = mine.lat;
+        document.getElementById('op_my_lng').value = mine.lng; }
+      renderWaste(); renderWallet(); }, 0);
     return s;
   }
 
@@ -216,7 +259,8 @@
       <div id="op_map" style="height:280px;border-radius:12px;overflow:hidden;margin-top:10px;background:var(--surface-2)"></div>
       <div class="form" style="margin-top:10px">${field('op_loc', t('loc_name'))}
       ${field('op_lat', t('lat'), 'number', 'step="0.000001" dir="ltr"')}${field('op_lng', t('lng'), 'number', 'step="0.000001" dir="ltr"')}
-      <button class="btn" id="op_loc_add" type="button">${t('add_loc')}</button></div>
+      <span class="rowbtns"><button class="btn" id="op_geo_m" type="button">${t('use_geo')}</button>
+      <button class="btn" id="op_loc_add" type="button">${t('add_loc')}</button></span></div>
       <div id="op_loc_out" style="margin-top:8px"></div></div>
     </div></section>`);
     const render = () => {
@@ -276,12 +320,20 @@
         cost: num('op_scost'), price: num('op_sprice'), sold: num('op_ssold'), idle: num('op_sidle') });
       set('sku_analytics', items); render();
     };
+    s.querySelector('#op_geo_m').onclick = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('op_lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('op_lng').value = pos.coords.longitude.toFixed(6);
+      }, () => {});
+    };
     s.querySelector('#op_loc_add').onclick = async () => {
-      if (!val('op_loc') || !val('op_lat') || !val('op_lng')) return;
+      const v = Ops.validateCoordinates(val('op_lat'), val('op_lng'));
+      if (!val('op_loc') || !v.ok) { document.getElementById('op_loc_out').textContent = t('loc_bad'); return; }
       const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
-      locs.push({ name: val('op_loc'), lat: num('op_lat'), lng: num('op_lng') });
+      locs.push({ name: val('op_loc'), lat: v.lat, lng: v.lng }); set('my_location', { lat: v.lat, lng: v.lng });
       set('locations', locs); render();
-      const c = db(); if (c) { try { await c.from('profiles').update({ lat: num('op_lat'), lng: num('op_lng') }).eq('id', uid()); } catch (e) {} }
+      const c = db(); if (c) { try { await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); } catch (e) {} }
     };
     setTimeout(render, 0);
     return s;

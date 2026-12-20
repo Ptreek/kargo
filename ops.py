@@ -215,6 +215,19 @@ def reconcile_wallet_transactions(ledger_df, invoices=None):
             "total_open_debt": _r2(sum(i["remaining"] for i in balances))}
 
 
+R2_ENV_VARS = ("R2_ENDPOINT_URL", "R2_ACCESS_KEY_ID",
+               "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+
+
+def r2_config_status(env=None):
+    """Report which R2 env vars are present (names only, never values)."""
+    import os as _os
+    e = _os.environ if env is None else env
+    present = [k for k in R2_ENV_VARS if e.get(k)]
+    missing = [k for k in R2_ENV_VARS if not e.get(k)]
+    return {"configured": not missing, "present": present, "missing": missing}
+
+
 def upload_to_r2(file_path, bucket=None, key=None):
     """Upload to Cloudflare R2 via boto3 S3 API. Credentials/endpoint come
     from environment only: R2_ENDPOINT_URL, R2_ACCESS_KEY_ID,
