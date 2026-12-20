@@ -10,7 +10,7 @@
 - Fix: no hardcoded price/trial anywhere (null + neutral "—"
   placeholders until live rows arrive), localStorage plan cache
   removed, every load reads active subscription_plans fresh via
-  anon REST with no-store + cache-bust (one retry), trial row owns
+  anon REST with no-store (no cache-bust param: PostgREST rejects unknown query params) (one retry), trial row owns
   trialDays and pro row owns price/name/features/proDays. Any admin
   edit now reflects for logged-out visitors on next load.
 - Shell cache bumped to v6.

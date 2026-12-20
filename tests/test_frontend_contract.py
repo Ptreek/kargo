@@ -367,6 +367,8 @@ class LivePlansContract(unittest.TestCase):
         self.assertNotIn("getItem('kargo_plan_live'", s)
         # Pro duration must not override the trial row's trial length.
         self.assertNotIn("P.trialDays=Number(pro.trial_days)", s)
+        # PostgREST rejects unknown query params (cache-bust breaks it).
+        self.assertNotIn("is_active=eq.true&_=", s)
         idx = read("index.html")
         self.assertNotIn('<span id="trialDays">14</span>', idx)
         self.assertNotIn('<span id="planPrice">1,000</span>', idx)
