@@ -110,7 +110,7 @@ let signup=_q.get('mode')==='signup',recovery=/[#&]type=recovery\b/.test(locatio
 const t=k=>D[L][k]||k;
 function planNote(){
  const p=window.KARGO_PLAN,note=$('planNote');
- if(!p||recovery){note.style.display='none';return}
+ if(!p||p.price==null||p.trialDays==null||recovery){note.style.display='none';return}
  note.style.display='block';
  const price=p.price.toLocaleString('en-EG');
  note.replaceChildren();

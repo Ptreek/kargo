@@ -106,43 +106,41 @@ const cover=d=>d==null?'—':d<3?'bad':d<7?'warn':'ok';
 // the numbers never drift between pages. Features list only what the
 // system actually does today — no invented limits or accuracy claims.
 window.KARGO_PLAN={
- name_ar:'الخطة الاحترافية',name_en:'Professional plan',
- price:1000,currency:'EGP',period:'month',trialDays:14,
- features_ar:[
-  'تنبؤ بالاستهلاك وطلبات مقترحة من بياناتك الفعلية، مع سبب كل اقتراح',
-  'ربط الكاشير وحساب استهلاك الخامات من وصفات المنيو',
-  'تنبيهات قبل نفاد المخزون ومتابعة حالات الطلبات خطوة بخطوة',
-  'تقارير استهلاك ومشتريات قابلة للتصدير CSV والطباعة',
-  'لوحات منفصلة للكافيه والمورد/الموزع والإدارة، وبيانات كل منشأة خاصة بيها',
-  'عربي وإنجليزي، ووضع فاتح وداكن'],
- features_en:[
-  'Consumption forecast and suggested orders from your real data, with the reason for each suggestion',
-  'Cashier sync that calculates material usage from menu recipes',
-  'Low-stock alerts and order statuses you can follow step by step',
-  'Consumption and purchasing reports, exportable to CSV and printable',
-  'Separate dashboards for cafes, suppliers/distributors, and admin; each business sees only its own data',
-  'Arabic and English, light and dark modes']};
+ name_ar:'',name_en:'',
+ price:null,currency:'EGP',period:'month',trialDays:null,proDays:null,
+ features_ar:[],features_en:[]};
 
 
 // Live plans: admin edits in subscription_plans must reflect outside
-// admin (landing, login, cafe, merchant). Authenticated pages read via
-// the signed-in Supabase client (RLS: signed-in may read active plans).
-// Public pages use the anon REST read (anon select on active plans
-// applied live 2026-12-20, docs/public-plans-schema-plan.md); the static
-// KARGO_PLAN above stays as the honest fallback. Last live copy is
-// cached so a plan edit shows immediately on the same device.
+// admin (landing, login, cafe, merchant) for logged-out visitors too.
+// Values are variable: whatever Youssef saves in admin is what shows.
+// No hardcoded price/trial and no localStorage copy — a stale static
+// or cached number must never mask a live edit. Every load reads the
+// active plans fresh (anon REST, no-store + cache-bust; signed-in
+// pages may use the Supabase client). Until the live rows arrive,
+// price/trialDays stay null and pages show neutral placeholders.
+// The trial row owns the free-trial length; the pro row owns the
+// price/name/features and its own duration (proDays) — pro duration
+// must never override the trial length.
 window.KARGO_PLANS_LIVE=false;
+try{localStorage.removeItem('kargo_plan_live')}catch(e){}
 function kargoApplyPlans(rows){
  if(!Array.isArray(rows)||!rows.length)return false;
  const pro=rows.find(r=>r.slug==='pro'),trial=rows.find(r=>r.slug==='trial');
  if(!pro&&!trial)return false;
  const P=window.KARGO_PLAN;
- if(trial&&trial.trial_days!=null)P.trialDays=Number(trial.trial_days);
+ if(trial){
+  if(trial.trial_days!=null)P.trialDays=Number(trial.trial_days);
+  if(trial.name_ar)P.trial_name_ar=trial.name_ar;
+  if(trial.name_en)P.trial_name_en=trial.name_en;
+  let tf=trial.features||[];
+  if(typeof tf==='string'){try{tf=JSON.parse(tf)}catch(e){tf=tf.split('\n').filter(Boolean)}}
+  if(Array.isArray(tf)&&tf.length)P.trial_features=tf}
  if(pro){
   if(pro.name_ar)P.name_ar=pro.name_ar;
   if(pro.name_en)P.name_en=pro.name_en;
   if(pro.price_egp!=null)P.price=Number(pro.price_egp);
-  if(pro.trial_days)P.trialDays=Number(pro.trial_days);
+  if(pro.trial_days!=null)P.proDays=Number(pro.trial_days);
   let f=pro.features||[];
   if(typeof f==='string'){try{f=JSON.parse(f)}catch(e){f=f.split('\n').filter(Boolean)}}
   if(Array.isArray(f)&&f.length){
@@ -151,30 +149,30 @@ function kargoApplyPlans(rows){
    const shown=f.filter(x=>!/^commission_pct\s*[:=]/i.test(String(x)));
    if(shown.length){P.features_ar=shown;P.features_en=shown;P.features=shown}}}
  window.KARGO_PLANS_LIVE=true;
- try{localStorage.setItem('kargo_plan_live',JSON.stringify({at:Date.now(),rows}))}catch(e){}
  document.dispatchEvent(new CustomEvent('kargo-plan-updated',{detail:P}));
  return true}
 window.kargoApplyPlans=kargoApplyPlans;
-try{const c=JSON.parse(localStorage.getItem('kargo_plan_live')||'null');
- if(c&&c.rows)kargoApplyPlans(c.rows)}catch(e){}
 async function kargoLoadPlans(){
- try{
-  if(typeof sb!=='undefined'&&sb&&sb.from){
-   const r=await sb.from('subscription_plans')
-    .select('slug,name_ar,name_en,price_egp,trial_days,features,is_active')
-    .eq('is_active',true);
-   if(!r.error&&r.data&&r.data.length)return kargoApplyPlans(r.data)}
- }catch(e){}
- try{
-  const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
-  const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
-  const res=await fetch(url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true',
-   {headers:{apikey:key,Authorization:'Bearer '+key}});
-  if(res.ok){const rows=await res.json();return kargoApplyPlans(rows)}
- }catch(e){}
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
+   const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
+   const res=await fetch(url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true&_='+Date.now(),
+    {cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+key,'Cache-Control':'no-cache'}});
+   if(res.ok){const rows=await res.json();if(kargoApplyPlans(rows))return true}
+  }catch(e){}
+  try{
+   if(typeof sb!=='undefined'&&sb&&sb.from){
+    const r=await sb.from('subscription_plans')
+     .select('slug,name_ar,name_en,price_egp,trial_days,features,is_active')
+     .eq('is_active',true);
+    if(!r.error&&r.data&&r.data.length)return kargoApplyPlans(r.data)}
+  }catch(e){}
+  if(attempt===0)await new Promise(r=>setTimeout(r,800))}
  return false}
 window.kargoLoadPlans=kargoLoadPlans;
-document.addEventListener('DOMContentLoaded',()=>{kargoLoadPlans()});
+kargoLoadPlans();
+document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)kargoLoadPlans()});
 
 // Legal/pricing placeholders: ONE place to edit before launch.
 // entity/email stay clearly marked until Youssef supplies real values.

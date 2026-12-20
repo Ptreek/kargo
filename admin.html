@@ -214,14 +214,14 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 function defaultPlans(){
   const P=window.KARGO_PLAN||{};
-  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??1000;
+  const price=P.price_egp??P.price??P.monthly??P.monthly_egp??null;
   let feats=(L==='ar'?(P.features_ar||P.features):(P.features_en||P.features))||[];
   if(typeof feats==='string')feats=feats.split('\n').filter(Boolean);
   const local=lsGet('kargo_plans_local',{});
   const base=[
-    {slug:'trial',name_ar:'تجريبية',name_en:'Trial',price_egp:0,trial_days:P.trialDays??14,features:[]},
+    {slug:'trial',name_ar:'تجريبية',name_en:'Trial',price_egp:0,trial_days:P.trialDays??0,features:[]},
     {slug:'pro',name_ar:P.name_ar||'Kargo الأساسية',name_en:P.name_en||P.name||'Kargo Core',
-     price_egp:price,trial_days:P.trialDays??P.trial_days??0,features:feats}];
+     price_egp:price,trial_days:P.proDays??P.trial_days??0,features:feats}];
   return base.map(b=>Object.assign({},b,local[b.slug]||{}))}
 function currentPlans(){
   if(data&&data.plans&&data.plans.length){
