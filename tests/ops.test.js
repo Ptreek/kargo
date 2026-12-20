@@ -53,3 +53,14 @@ assert.ok(/^\d{6}$/.test(Ops.makeOtp()));
 assert.ok(Ops.invoiceText(po).includes('Total:'));
 
 console.log('ops tests passed');
+
+const shift = Ops.shift_variance(20, 10, 12, 16, 35);
+assert.strictEqual(shift.expected_closing, 18);
+assert.strictEqual(shift.variance_qty, 2);
+assert.strictEqual(shift.variance_cost, 70);
+assert.strictEqual(shift.status, 'loss');
+assert.strictEqual(Ops.reorder_alert(10, 2, 5, 20).should_reorder, true);
+assert.strictEqual(Ops.reorder_alert(10, 2, 5, 30).should_reorder, false);
+const pdf = Ops.generate_invoice_pdf(po);
+assert.strictEqual(new TextDecoder().decode(pdf.slice(0, 4)), '%PDF');
+console.log('ops shift/pdf/reorder tests passed');

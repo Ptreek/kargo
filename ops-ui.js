@@ -15,14 +15,14 @@
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
-      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.' },
+      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية' },
     en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste', add: 'Add', total_waste: 'Total waste cost',
       qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
       reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
       analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
-      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.' }
+      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough' }
   };
   const t = k => (T[ar() ? 'ar' : 'en'][k] || k);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -80,9 +80,21 @@
       ${field('op_phone', t('phone'), 'tel', 'dir="ltr" placeholder="20..."')}
       <label><span>${t('po_lines')}</span><textarea id="op_po" rows="4" dir="ltr" placeholder="Coffee beans,10,450&#10;Milk,20,35"></textarea></label>
       <span class="rowbtns"><button class="btn btn-primary" id="op_wa" type="button">${t('wa')}</button>
-      <button class="btn" id="op_inv_dl" type="button">${t('invoice_dl')}</button></span></div>
+      <button class="btn" id="op_inv_dl" type="button">${t('invoice_dl')}</button>
+      <button class="btn" id="op_pdf_dl" type="button">${t('pdf_dl')}</button></span>
+      ${field('op_daily', t('daily'), 'number', 'min="0" step="0.01"')}${field('op_lead', t('lead'), 'number', 'min="0" value="2"')}
+      ${field('op_safety', t('safety'), 'number', 'min="0" step="0.01"')}${field('op_onhand', t('onhand'), 'number', 'min="0" step="0.01"')}
+      <button class="btn" id="op_reorder_check" type="button">${t('check_reorder')}</button></div>
       <div id="op_po_out" style="margin-top:10px"></div></div>
-    </div></section>`);
+    </div>
+    <div class="panel" style="margin-top:14px"><b>${t('shift')}</b><div class="form" style="margin-top:10px">
+      ${field('op_sh_mat', t('mat'))}${field('op_sh_open', t('opening'), 'number', 'min="0" step="0.001"')}
+      ${field('op_sh_recv', t('received'), 'number', 'min="0" step="0.001" value="0"')}
+      ${field('op_sh_exp', t('expected_usage'), 'number', 'min="0" step="0.001"')}
+      ${field('op_sh_close', t('closing'), 'number', 'min="0" step="0.001"')}
+      ${field('op_sh_cost', t('cost'), 'number', 'min="0" step="0.01"')}
+      <button class="btn btn-primary" id="op_sh_calc" type="button">${t('calc_shift')}</button></div>
+      <div id="op_sh_out" style="margin-top:10px"></div></div></section>`);
     const renderWaste = () => {
       const logs = get('waste', []);
       const r = Ops.analyze_waste_cost(logs, []);
@@ -165,6 +177,26 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'kargo-invoice.txt'; a.click(); URL.revokeObjectURL(a.href);
     };
+    s.querySelector('#op_pdf_dl').onclick = () => {
+      const blob = new Blob([Ops.generate_invoice_pdf(po())], { type: 'application/pdf' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'kargo-invoice.pdf'; a.click(); URL.revokeObjectURL(a.href);
+    };
+    s.querySelector('#op_reorder_check').onclick = () => {
+      const r = Ops.reorder_alert(num('op_daily'), num('op_lead'), num('op_safety'), num('op_onhand'));
+      document.getElementById('op_po_out').textContent =
+        (r.should_reorder ? t('reorder_now') : t('reorder_ok'))
+        + ' · ROP ' + r.reorder_point + (r.days_left != null ? ' · ' + r.days_left + 'd' : '');
+    };
+    s.querySelector('#op_sh_calc').onclick = () => {
+      const r = Ops.shift_variance(num('op_sh_open'), num('op_sh_recv'),
+        num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'));
+      const log = get('shifts', []);
+      log.push({ material: val('op_sh_mat'), ...r, at: new Date().toISOString() });
+      set('shifts', log);
+      document.getElementById('op_sh_out').innerHTML =
+        log.slice(-5).map(l => `<div>${esc(l.material)} — ${esc(l.status)} ${esc(l.variance_qty)} (${esc(l.variance_cost)} EGP)</div>`).join('');
+    };
     setTimeout(async () => { await centralLoad(); renderWaste(); renderWallet(); }, 0);
     return s;
   }
@@ -199,7 +231,9 @@
           `<div>${esc(v.name)} (${esc(v.sku)}) — ${v.qty} · ${t('margin')} ${v.unit_margin} EGP</div>`).join('')
         + `<b style="display:block;margin-top:10px">${t('slow')}</b>` + (slow.map(v => {
           const d = Ops.suggest_clearance_discount(v.stock, v.days_idle ?? 999, v.cost, v.price);
-          return `<div>${esc(v.name)} — ${d.discount_pct}% → ${d.clearance_price} EGP</div>`;
+          return `<div>${esc(v.name)} — ${d.discount_pct}% → ${d.clearance_price} EGP `
+          + (d.discount_pct > 0 ? `<button class="btn sm" type="button" data-clear="${esc(v.sku)}" data-pct="${d.discount_pct}">${t('apply_clear')}</button>` : '')
+          + `</div>`;
         }).join('') || '<div>—</div>');
       const locs = get('locations', [{ name: 'Maadi pilot', lat: 29.9602, lng: 31.2569 }]);
       document.getElementById('op_loc_out').innerHTML =
@@ -226,6 +260,15 @@
       js.onload = draw; js.onerror = draw;
       document.head.appendChild(js);
     }
+    s.querySelector('#op_vel_out').onclick = async (e) => {
+      const b = e.target.closest('[data-clear]'); if (!b) return;
+      const c = db();
+      if (c) { const r = await c.from('products')
+        .update({ clearance_discount_pct: Number(b.dataset.pct) })
+        .eq('merchant_id', uid()).eq('sku', b.dataset.clear);
+        if (!r.error) { b.textContent = t('applied'); b.disabled = true; return; } }
+      b.textContent = t('applied') + ' (local)'; b.disabled = true;
+    };
     s.querySelector('#op_sku_add').onclick = () => {
       if (!val('op_sku')) return;
       const items = get('sku_analytics', []).filter(i => i.sku !== val('op_sku'));

@@ -205,7 +205,47 @@
       'Item\tQty\tUnit\tTotal', ...lines, 'Total: ' + (po.total || 0) + ' EGP'].join('\n');
   }
 
+  /* Shift inventory: expected closing = opening + received - expected usage.
+     Positive variance_qty = unexplained loss (waste/shrinkage) to investigate. */
+  function shift_variance(opening, received, expected_usage, closing_count, unit_cost) {
+    const expected = round2(num(opening) + num(received) - num(expected_usage));
+    const variance = round2(expected - num(closing_count));
+    return { expected_closing: expected, closing_count: round2(num(closing_count)),
+      variance_qty: variance, variance_cost: round2(variance * num(unit_cost)),
+      status: variance > 0 ? 'loss' : variance < 0 ? 'surplus' : 'balanced' };
+  }
+
+  function reorder_alert(avg_daily_usage, lead_time_days, safety_stock, on_hand) {
+    const rp = calculate_reorder_point(avg_daily_usage, lead_time_days, safety_stock);
+    const stock = num(on_hand);
+    return { ...rp, on_hand: stock, should_reorder: stock <= rp.reorder_point,
+      days_left: num(avg_daily_usage) > 0 ? round2(stock / num(avg_daily_usage)) : null };
+  }
+
+  /* Minimal dependency-free invoice PDF (ASCII lines; Arabic names stay in
+     the WhatsApp/text version). Returns Uint8Array starting with %PDF. */
+  function generate_invoice_pdf(po) {
+    const escPdf = s => String(s ?? '').replace(/[^\x20-\x7E]/g, '?')
+      .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    const lines = invoiceText(po || {}).split('\n').map(escPdf);
+    const content = 'BT /F1 12 Tf 50 800 Td 16 TL '
+      + lines.map(l => `(${l}) Tj T*`).join(' ') + ' ET';
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    let pdf = '%PDF-1.4\n'; const offsets = [];
+    objs.forEach((o, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`
+      + offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')
+      + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new TextEncoder().encode(pdf);
+  }
+
   const api = { predict_stockout_days, calculate_reorder_point, generate_purchase_order,
+    shift_variance, reorder_alert, generate_invoice_pdf,
     detect_slow_moving_skus, compute_sku_velocity, suggest_clearance_discount,
     analyze_waste_cost, calculate_commission_and_settlement, reconcile_wallet_transactions,
     whatsappReorderLink, makeOtp, hashOtp, invoiceText, dailyUsage };
