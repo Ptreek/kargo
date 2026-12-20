@@ -62,5 +62,12 @@ class OpsTest(unittest.TestCase):
         self.assertFalse(ops.reorder_alert(10, 2, 5, 30)["should_reorder"])
 
 
+    def test_r2_config_status_names_only(self):
+        st = ops.r2_config_status({"R2_BUCKET": "b"})
+        self.assertFalse(st["configured"])
+        self.assertEqual(st["present"], ["R2_BUCKET"])
+        self.assertNotIn("b", str(st["missing"]))
+
+
 if __name__ == "__main__":
     unittest.main()

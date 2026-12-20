@@ -125,6 +125,13 @@
   <label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px"><span data-i="feats">المزايا (سطر لكل ميزة)</span>
   <textarea id="plfeats" rows="4" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font:400 14px var(--font)"></textarea></label>
  </div>
+ <div class="panel" style="margin-top:14px"><b>عمولة kargo ٪ · kargo commission %</b>
+  <div class="form" style="margin-top:10px">
+   <label><span>Commission % (default 5)</span><input id="comm_pct" type="number" min="0" max="100" step="0.1"></label>
+   <button class="btn btn-primary" id="comm_save" type="button" data-i="save">حفظ</button>
+  </div>
+  <p class="hint" id="comm_note" style="margin:10px 0 0">بتتحفظ هنا وبتتكتب في مزايا خطة pro كـ commission_pct عشان لوحات الكافيه تقراها. النسبة الفعلية ومين يدفعها قرار يوسف.</p>
+ </div>
  <div class="panel" style="margin-top:14px"><b data-i="assign">ربط اشتراك بمنشأة</b>
   <div class="form" style="margin-top:10px">
    <label><span data-i="biz">المنشأة</span><select id="suborg"></select></label>
@@ -865,4 +872,18 @@ requireAuth('admin').then(async p=>{i18n(D,render);
    const a=document.activeElement;
    if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
    load()},60000)});
-</script></body></html>
+</script><script>
+(function(){var i=document.getElementById('comm_pct');if(!i)return;
+ try{i.value=localStorage.getItem('kargo_commission_pct')||'5'}catch(e){i.value='5'}
+ document.getElementById('comm_save').onclick=async function(){
+  var v=Number(i.value);if(!isFinite(v)||v<0||v>100)return;
+  try{localStorage.setItem('kargo_commission_pct',String(v))}catch(e){}
+  var note=document.getElementById('comm_note');
+  try{var r=await sb.from('subscription_plans').select('features').eq('slug','pro').maybeSingle();
+   if(!r.error&&r.data){var f=(r.data.features||[]).filter(function(x){return!/^commission_pct\s*[:=]/i.test(x)});
+    f.push('commission_pct:'+v);
+    var u=await sb.from('subscription_plans').update({features:f}).eq('slug','pro');
+    note.textContent=u.error?'اتحفظت محليًا بس':'اتحفظت ✅ '+v+'%';return;}}catch(e){}
+  note.textContent='اتحفظت محليًا بس';};})();
+</script>
+</body></html>
