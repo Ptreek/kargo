@@ -116,7 +116,7 @@ window.KARGO_PLAN={
 // Values are variable: whatever Youssef saves in admin is what shows.
 // No hardcoded price/trial and no localStorage copy — a stale static
 // or cached number must never mask a live edit. Every load reads the
-// active plans fresh (anon REST, no-store + cache-bust; signed-in
+// active plans fresh (anon REST, no-store (no cache-bust param: PostgREST rejects unknown query params); signed-in
 // pages may use the Supabase client). Until the live rows arrive,
 // price/trialDays stay null and pages show neutral placeholders.
 // The trial row owns the free-trial length; the pro row owns the
@@ -157,7 +157,7 @@ async function kargoLoadPlans(){
   try{
    const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
    const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
-   const res=await fetch(url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true&_='+Date.now(),
+   const res=await fetch(url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true',
     {cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+key,'Cache-Control':'no-cache'}});
    if(res.ok){const rows=await res.json();if(kargoApplyPlans(rows))return true}
   }catch(e){}
