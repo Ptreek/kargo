@@ -1,5 +1,16 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Sidebar redesign (professional SaaS)
+
+- Cafe/merchant/admin sidebar rebuilt: brand header with logo and
+  workspace caption, grouped main menu with icon chips and clear
+  active state (accent bar + gradient chip), full-height sticky rail,
+  desktop collapse to an icon rail (persisted in localStorage,
+  tooltips via title), and a mobile drawer with backdrop, current-
+  section bar, Escape/backdrop close. Section switching, hash
+  deep-links, RTL, Arabic/English and Nile Signal light/dark kept.
+  Service-worker shell cache bumped to v4 so the new look loads.
+
 ## 2026-12-20 — Real sidebar navigation for dashboards
 
 - Cafe/merchant/admin dashboards now split into a side sidebar

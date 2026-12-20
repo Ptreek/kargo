@@ -297,26 +297,96 @@ input,select,textarea{border-radius:14px}
 .chartbox{background:var(--surface-2);border:1px solid var(--border)}
 @media(max-width:640px){h2{font-size:19px}.kpi b{font-size:25px}.secnav{border-radius:20px}}
 
-/* Real sidebar navigation (sidebar.js): one section pane at a time. */
-main{max-width:1400px}
-.dashlayout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
-.dashside{position:sticky;top:84px;background:var(--sidebar);color:var(--sidebar-text);
-  border-radius:24px;padding:16px 12px;box-shadow:var(--shadow)}
-.sidetoggle{display:none;width:100%;justify-content:center;margin-bottom:10px}
-.sidenav{display:grid;gap:4px}
-.sidelink{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;
-  color:var(--sidebar-text);text-decoration:none;font-weight:700;font-size:14px;min-height:46px}
-.sidelink i{width:18px;text-align:center;color:var(--sidebar-muted)}
-.sidelink:hover{background:rgba(255,255,255,.08)}
-.sidelink.active{background:linear-gradient(135deg,var(--accent),var(--accent-strong));color:#fff}
-.sidelink.active i{color:#fff}
+/* Professional SaaS sidebar (sidebar.js): brand header, grouped nav,
+   icon chips, clear active state, collapsible rail on desktop,
+   drawer + backdrop on mobile. Nile Signal tokens only. */
+main{max-width:1440px}
+.dashlayout{display:grid;grid-template-columns:268px minmax(0,1fr);gap:26px;
+  align-items:start;transition:grid-template-columns .25s ease}
+.dashlayout.collapsed{grid-template-columns:80px minmax(0,1fr)}
+.dashside{position:sticky;top:84px;height:calc(100dvh - 108px);min-height:420px;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--sidebar);
+  background:linear-gradient(180deg,var(--sidebar),color-mix(in srgb,var(--sidebar) 88%,#000));
+  color:var(--sidebar-text);border:1px solid rgba(255,255,255,.07);
+  border-radius:24px;box-shadow:0 18px 44px rgba(11,31,58,.20)}
+.sidehead{display:flex;align-items:center;gap:12px;padding:20px 20px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08)}
+.sidelogo{display:grid;place-items:center;width:42px;height:42px;flex:none;
+  border-radius:13px;background:linear-gradient(145deg,rgba(199,238,248,.95),rgba(148,216,238,.85));
+  box-shadow:0 6px 16px rgba(8,145,178,.30)}
+.sidelogo img{height:28px;width:auto;display:block}
+.sidetitle{display:grid;line-height:1.25;min-width:0}
+.sidetitle b{font-size:19px;font-weight:800;color:#fff;letter-spacing:.01em}
+.sidetitle small{font-size:12px;color:var(--sidebar-muted);font-weight:600}
+.sidegroup{padding:18px 22px 8px;font-size:11.5px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--sidebar-muted)}
+.sidenav{display:grid;gap:3px;padding:2px 12px;overflow-y:auto;flex:1;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.sidenav::-webkit-scrollbar{width:5px}
+.sidenav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.20);border-radius:99px}
+.sidelink{position:relative;display:flex;align-items:center;gap:12px;
+  padding:9px 12px;border-radius:14px;color:var(--sidebar-text);
+  text-decoration:none;font-weight:650;font-size:14.5px;min-height:50px;
+  transition:background-color .18s ease,color .18s ease}
+.sidelink::before{content:"";position:absolute;inset-inline-start:-12px;top:22%;
+  height:56%;width:4px;border-radius:99px;background:transparent;
+  transition:background-color .18s ease}
+.sideicon{display:grid;place-items:center;width:34px;height:34px;flex:none;
+  border-radius:11px;background:rgba(255,255,255,.07);color:var(--sidebar-muted);
+  font-size:15px;transition:background-color .18s ease,color .18s ease}
+.sidelabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidelink:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidelink:hover .sideicon{background:rgba(255,255,255,.13);color:#fff}
+.sidelink.active{background:linear-gradient(135deg,rgba(34,184,216,.24),rgba(37,99,235,.18));
+  color:#fff;font-weight:800}
+.sidelink.active::before{background:var(--accent)}
+.sidelink.active .sideicon{background:linear-gradient(135deg,var(--accent),var(--accent-strong));
+  color:#fff;box-shadow:0 6px 14px rgba(8,145,178,.38)}
+.sidelink:focus-visible,.sidecollapse:focus-visible,.sidetoggle:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-2px}
+.sidefoot{padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.sidecollapse{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;
+  border:0;border-radius:14px;background:transparent;color:var(--sidebar-muted);
+  font:700 13.5px var(--font);cursor:pointer;min-height:46px;text-align:start}
+.sidecollapse:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidecollapse i{width:34px;text-align:center;font-size:15px;flex:none}
+.sidetoggle{display:none}
+.sidebackdrop{position:fixed;inset:0;z-index:40;background:rgba(4,14,28,.55);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.sidedrawer-open{overflow:hidden}
 .dashcontent{min-width:0}
 .dashpane[hidden]{display:none}
-.dashpane>h2:first-child,.dashpane>section>h2:first-child{margin-top:6px}
+.dashpane>h2:first-child,.dashpane>section>h2:first-child{margin-top:4px}
+/* Collapsed rail: icons only, labels become tooltips (title attr). */
+.dashlayout.collapsed .sidetitle,.dashlayout.collapsed .sidegroup,
+.dashlayout.collapsed .sidelabel,.dashlayout.collapsed .sidecollapse span{display:none}
+.dashlayout.collapsed .sidehead{justify-content:center;padding-inline:10px}
+.dashlayout.collapsed .sidenav{padding-inline:10px}
+.dashlayout.collapsed .sidelink{justify-content:center;padding-inline:6px}
+.dashlayout.collapsed .sidecollapse{justify-content:center;padding-inline:6px}
+@media(max-width:1100px){
+  .dashlayout{grid-template-columns:232px minmax(0,1fr);gap:20px}
+  .dashlayout.collapsed{grid-template-columns:76px minmax(0,1fr)}
+}
 @media(max-width:900px){
-  .dashlayout{grid-template-columns:1fr;gap:14px}
-  .dashside{position:sticky;top:66px;z-index:6;padding:10px}
-  .sidetoggle{display:inline-flex}
+  .dashlayout,.dashlayout.collapsed{grid-template-columns:1fr;gap:14px}
+  .dashside{position:sticky;top:66px;z-index:41;height:auto;min-height:0;
+    border-radius:18px}
+  .sidehead,.sidegroup,.sidefoot{display:none}
+  .sidetoggle{display:flex;align-items:center;gap:12px;width:100%;
+    padding:14px 18px;border:0;background:transparent;color:#fff;
+    font:800 15px var(--font);cursor:pointer;min-height:54px;text-align:start}
+  .sidetoggle .sidecurrent{flex:1;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .sidetoggle .sidechev{color:var(--sidebar-muted);font-size:13px;
+    transition:transform .2s ease}
+  .dashside.open .sidechev{transform:rotate(180deg)}
   .sidenav{display:none}
-  .dashside.open .sidenav{display:grid}
+  .dashside.open{position:fixed;inset-inline:12px;top:74px;
+    max-height:calc(100dvh - 92px);box-shadow:0 24px 60px rgba(4,14,28,.45)}
+  .dashside.open .sidenav{display:grid;padding:6px 12px 14px}
+  .dashside.open .sidelink{min-height:52px}
+  .dashlayout.collapsed .sidelabel{display:block}
+  .dashlayout.collapsed .sidelink{justify-content:flex-start;padding-inline:12px}
 }

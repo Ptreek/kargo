@@ -1,9 +1,11 @@
-// Real sidebar navigation for cafe/merchant/admin dashboards.
+// Professional SaaS sidebar for cafe/merchant/admin dashboards.
 // Groups each top-level <h2> section (and everything until the next
 // <h2>) into its own pane; the sidebar shows one pane at a time.
 // Content before the first <h2> (plan line, KPIs, onboarding) becomes
 // the Overview pane. Hash deep-links (#catalog, #ordersec, ...) keep
-// working and select the matching pane. RTL-aware via logical CSS.
+// working and select the matching pane. Desktop: collapsible rail
+// (persisted). Mobile: drawer with backdrop. RTL-aware via logical
+// CSS; labels reuse each page's data-i dictionary.
 (function(){
   function init(){
     var main=document.querySelector('main');
@@ -11,8 +13,6 @@
     var heads=[].slice.call(main.querySelectorAll(':scope > h2, :scope > section > h2'));
     if(heads.length<2)return;
     main.dataset.sidebar='1';
-    // Collect top-level blocks: walk main children, start a new pane at
-    // each child that is an h2 or a section containing an h2.
     var panes=[],current={id:'overview',head:null,nodes:[]};
     panes.push(current);
     [].slice.call(main.children).forEach(function(node){
@@ -26,14 +26,25 @@
       }
       current.nodes.push(node);
     });
-    // Build layout: aside + content column inside main.
     var layout=document.createElement('div');layout.className='dashlayout';
     var aside=document.createElement('aside');aside.className='dashside';
     aside.setAttribute('aria-label','Dashboard sections');
+    // Brand header: logo tile + name + workspace caption.
+    var head=document.createElement('div');head.className='sidehead';
+    head.innerHTML='<span class="sidelogo"><img src="logo.svg" alt=""></span>'+
+      '<span class="sidetitle"><b>Kargo</b><small data-i="sideworkspace">مساحة العمل</small></span>';
+    // Mobile bar: current section + open button (drawer below 900px).
     var toggle=document.createElement('button');
-    toggle.type='button';toggle.className='btn sm sidetoggle';
-    toggle.innerHTML='<i class="fa-solid fa-bars" aria-hidden="true"></i> <span data-i="sections">الأقسام</span>';
+    toggle.type='button';toggle.className='sidetoggle';
+    toggle.innerHTML='<i class="fa-solid fa-bars" aria-hidden="true"></i>'+
+      '<span class="sidecurrent" data-i="overview">نظرة عامة</span>'+
+      '<i class="fa-solid fa-chevron-down sidechev" aria-hidden="true"></i>';
     toggle.setAttribute('aria-expanded','false');
+    toggle.setAttribute('aria-haspopup','true');
+    var backdrop=document.createElement('div');backdrop.className='sidebackdrop';
+    backdrop.hidden=true;
+    var group=document.createElement('div');group.className='sidegroup';
+    group.innerHTML='<span data-i="sidemenu">القائمة الرئيسية</span>';
     var nav=document.createElement('nav');nav.className='sidenav';
     var content=document.createElement('div');content.className='dashcontent';
     var links={};
@@ -44,20 +55,61 @@
       content.appendChild(wrap);pane.wrap=wrap;
       var a=document.createElement('a');
       a.href='#'+pane.id;a.className='sidelink';a.dataset.pane=pane.id;
+      var chip=document.createElement('span');chip.className='sideicon';
+      var label=document.createElement('span');label.className='sidelabel';
       if(pane.head){
         var icon=pane.head.querySelector('i');
-        if(icon)a.appendChild(icon.cloneNode(true));
-        var label=pane.head.querySelector('[data-i]');
-        if(label){var c=label.cloneNode(true);c.removeAttribute('id');a.appendChild(c);}
-        else a.appendChild(document.createTextNode(pane.head.textContent.trim()));
+        chip.innerHTML=icon?icon.outerHTML:'<i class="fa-solid fa-layer-group" aria-hidden="true"></i>';
+        var src=pane.head.querySelector('[data-i]');
+        if(src){var c=src.cloneNode(true);c.removeAttribute('id');label.appendChild(c);}
+        else label.textContent=pane.head.textContent.trim();
       }else{
-        a.innerHTML='<i class="fa-solid fa-gauge-high" aria-hidden="true"></i> <span data-i="overview">نظرة عامة</span>';
+        chip.innerHTML='<i class="fa-solid fa-gauge-high" aria-hidden="true"></i>';
+        label.innerHTML='<span data-i="overview">نظرة عامة</span>';
       }
+      a.appendChild(chip);a.appendChild(label);
+      a.title=label.textContent.trim();
       nav.appendChild(a);links[pane.id]=a;
     });
-    aside.appendChild(toggle);aside.appendChild(nav);
+    // Footer: desktop collapse / expand rail.
+    var foot=document.createElement('div');foot.className='sidefoot';
+    var collapse=document.createElement('button');
+    collapse.type='button';collapse.className='sidecollapse';
+    collapse.innerHTML='<i class="fa-solid fa-angles-right flip" aria-hidden="true"></i>'+
+      '<span data-i="sidecollapse">طي القائمة</span>';
+    foot.appendChild(collapse);
+    aside.appendChild(head);aside.appendChild(toggle);
+    aside.appendChild(group);aside.appendChild(nav);aside.appendChild(foot);
     layout.appendChild(aside);layout.appendChild(content);
-    main.appendChild(layout);
+    main.appendChild(layout);document.body.appendChild(backdrop);
+    try{
+      if(localStorage.getItem('kargo_sidebar_collapsed')==='1')
+        layout.classList.add('collapsed');
+    }catch(e){}
+    function syncCollapse(){
+      var c=layout.classList.contains('collapsed');
+      collapse.setAttribute('aria-expanded',String(!c));
+      var t=collapse.querySelector('[data-i]');
+      if(t)t.dataset.i=c?'sideexpand':'sidecollapse';
+      var icon=collapse.querySelector('i');
+      if(icon)icon.className='fa-solid '+(c?'fa-angles-left':'fa-angles-right')+' flip';
+      // Re-apply page dictionary to the swapped label if available.
+      var lang=document.documentElement.lang;
+      if(t)t.textContent=c?(lang==='en'?'Expand menu':'توسيع القائمة')
+                           :(lang==='en'?'Collapse menu':'طي القائمة');
+    }
+    collapse.addEventListener('click',function(){
+      var c=layout.classList.toggle('collapsed');
+      try{localStorage.setItem('kargo_sidebar_collapsed',c?'1':'0');}catch(e){}
+      syncCollapse();
+      window.dispatchEvent(new Event('resize'));
+    });
+    syncCollapse();
+    function closeDrawer(){
+      aside.classList.remove('open');backdrop.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+      document.body.classList.remove('sidedrawer-open');
+    }
     function show(id,focus){
       if(!links[id])id='overview';
       panes.forEach(function(p){
@@ -66,9 +118,10 @@
         if(p.id===id)links[p.id].setAttribute('aria-current','page');
         else links[p.id].removeAttribute('aria-current');
       });
-      aside.classList.remove('open');
-      toggle.setAttribute('aria-expanded','false');
-      // Charts sized while hidden need a resize once visible.
+      var cur=toggle.querySelector('.sidecurrent');
+      var lab=links[id].querySelector('.sidelabel');
+      if(cur&&lab){cur.removeAttribute('data-i');cur.textContent=lab.textContent.trim();}
+      closeDrawer();
       window.dispatchEvent(new Event('resize'));
       if(focus)content.scrollIntoView({block:'start'});
     }
@@ -76,15 +129,23 @@
     window.addEventListener('hashchange',fromHash);
     toggle.addEventListener('click',function(){
       var open=aside.classList.toggle('open');
+      backdrop.hidden=!open;
       toggle.setAttribute('aria-expanded',String(open));
+      document.body.classList.toggle('sidedrawer-open',open);
     });
-    // In-page anchor links to a section select its pane too.
+    backdrop.addEventListener('click',closeDrawer);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape')closeDrawer();
+    });
     document.addEventListener('click',function(e){
       var a=e.target.closest&&e.target.closest('a[href^="#"]');
       if(a&&links[a.getAttribute('href').slice(1)]){
-        // hashchange will fire; if same hash, show directly.
         if(location.hash===a.getAttribute('href'))show(a.getAttribute('href').slice(1),true);
       }
+    });
+    var langBtn=document.getElementById('lang');
+    if(langBtn)langBtn.addEventListener('click',function(){
+      setTimeout(function(){syncCollapse();fromHash();},0);
     });
     fromHash();
     window.kargoShowSection=show;
