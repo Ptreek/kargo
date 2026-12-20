@@ -1,6 +1,6 @@
--- PROPOSED, NOT APPLIED LIVE. Needs Youssef's separate explicit approval.
--- Central shift-inventory counts (today: per-account localStorage only).
--- Apply as one migration with rollback test; row counts before/after.
+-- APPLIED TO LIVE 2026-12-20 (migration kargo_shift_counts_central, version 20261220003111)
+-- at Youssef's explicit approval. Central shift-inventory counts;
+-- UI is central-first with per-account localStorage fallback.
 
 create table if not exists public.shift_counts (
   id uuid primary key default gen_random_uuid(),

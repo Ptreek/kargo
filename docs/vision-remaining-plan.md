@@ -12,8 +12,8 @@ local fallback.
 
 Needs separate explicit approval / credentials / decisions:
 
-1. Shift counts central table: exact migration ready in
-   supabase/proposed_shift_counts.sql — NOT applied live. Approve to apply.
+1. ~~Shift counts central table~~ — applied live 2026-12-20
+   (kargo_shift_counts_central, 20261220003111) at Youssef's approval.
 2. Actual commission rate and who pays it (default 5% until decided).
 3. Cloudflare R2 bucket + S3 API token in deployment .env
    (R2_ENDPOINT_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET).

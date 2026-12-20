@@ -1,5 +1,13 @@
 # Kargo — latest changes
 
+## 2026-12-20 — Central shift counts applied live
+
+- Migration kargo_shift_counts_central (20261220003111) applied to live
+  Supabase at Youssef's explicit approval: shift_counts with RLS
+  (cafe own select/insert, admin read), generated expected_closing and
+  variance, no authenticated update/delete. Row counts preserved,
+  functional rollback test passed.
+
 ## 2026-12-20 — Remaining vision pass
 
 - Commission rate now comes from admin settings (default 5%, saved in
@@ -13,8 +21,8 @@
   r2_config_status(); no credentials in code or browser.
 - Legal/pricing placeholders unified in KARGO_LEGAL (ui.js).
 - Shift counts: central-first UI with local fallback; exact migration
-  in supabase/proposed_shift_counts.sql, NOT applied live pending
-  Youssef's explicit approval.
+  in supabase/proposed_shift_counts.sql (applied live later that day,
+  see above).
 
 ## 2026-12-20 — Vision completion pass
 
