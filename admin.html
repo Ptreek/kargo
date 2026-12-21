@@ -191,8 +191,10 @@ let data=null,detailId=null,meId=null,editAccId=null,editProdId=null,cafeDetail=
 const roleLabel=r=>t(r==='cafe'?'cafe_r':r);
 const adminCount=()=>data?data.pr.filter(u=>u.role==='admin').length:0;
 // Busy guard: disable the clicked button while its request runs.
-async function busy(btn,fn){if(btn)btn.disabled=true;
-  try{return await fn()}finally{if(btn&&btn.isConnected)btn.disabled=false}}
+async function busy(btn,fn){
+  if(btn&&(btn.disabled&&btn.getAttribute('aria-busy')==='true'))return;
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}
+  try{return await fn()}finally{if(btn&&btn.isConnected){btn.disabled=false;btn.removeAttribute('aria-busy')}}}
 const schemaWaitToast=()=>toast(t('schema_wait'),true);
 
 // Shared ui.js helpers when present, local fallbacks otherwise.
@@ -772,7 +774,7 @@ async function load(){
   const bad=[p,o,it,rk].find(r=>!ok(r));
   if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
 
-$('plsave').onclick=async()=>{
+$('plsave').onclick=e=>busy(e.currentTarget,async()=>{
   if(!data)return toast(t('loading'),true);
   const slug=$('plslug').value;
   const rec={slug,name_ar:$('plnar').value.trim(),name_en:$('plnen').value.trim(),
@@ -785,8 +787,8 @@ $('plsave').onclick=async()=>{
     if(error)return toast(kargoErr(error),true);
   }else{
     const local=lsGet('kargo_plans_local',{});local[slug]=rec;lsSet('kargo_plans_local',local)}
-  toast(t('saved'));if(window.kargoLoadPlans)await kargoLoadPlans();load()};
-$('subsave').onclick=async()=>{
+  toast(t('saved'));if(window.kargoLoadPlans)await kargoLoadPlans();await load()});
+$('subsave').onclick=e=>busy(e.currentTarget,async()=>{
   if(!data||!data.subs)return toast(t('sub_local'),true);
   const plan=(data.plans||[]).find(p=>p.slug===$('subplan').value);
   if(!plan)return toast(t('bad_plan'),true);
@@ -797,7 +799,7 @@ $('subsave').onclick=async()=>{
   if(!rec.org_id)return toast(t('bad_plan'),true);
   const{error}=await sb.from('subscriptions').upsert(rec,{onConflict:'org_id'});
   if(error)return toast(kargoErr(error),true);
-  toast(t('saved'));load()};
+  toast(t('saved'));await load()});
 $('plslug').addEventListener('change',fillPlanForm);
 $('ocsv').onclick=()=>{if(!data)return toast(t('loading'),true);csvOut('kargo-admin-orders.csv',
   [['code','cafe','supplier','items','value_egp','status','created_at'],
@@ -877,14 +879,22 @@ requireAuth('admin').then(async p=>{i18n(D,render);
 (function(){var i=document.getElementById('comm_pct');if(!i)return;
  try{i.value=localStorage.getItem('kargo_commission_pct')||'5'}catch(e){i.value='5'}
  document.getElementById('comm_save').onclick=async function(){
-  var v=Number(i.value);if(!isFinite(v)||v<0||v>100)return;
+  var btn=this,note0=document.getElementById('comm_note');
+  var ar=document.documentElement.lang!=='en';
+  var v=Number(i.value);
+  if(i.value===''||!isFinite(v)||v<0||v>100){
+   note0.textContent=ar?'راجع نسبة العمولة: رقم من 0 لـ 100':'Check the commission: a number from 0 to 100';
+   i.focus();return;}
+  if(btn.disabled)return;btn.disabled=true;btn.setAttribute('aria-busy','true');
+  try{
   try{localStorage.setItem('kargo_commission_pct',String(v))}catch(e){}
   var note=document.getElementById('comm_note');
   try{var r=await sb.from('subscription_plans').select('features').eq('slug','pro').maybeSingle();
    if(!r.error&&r.data){var f=(r.data.features||[]).filter(function(x){return!/^commission_pct\s*[:=]/i.test(x)});
     f.push('commission_pct:'+v);
     var u=await sb.from('subscription_plans').update({features:f}).eq('slug','pro');
-    note.textContent=u.error?'اتحفظت محليًا بس':'اتحفظت ✅ '+v+'%';return;}}catch(e){}
-  note.textContent='اتحفظت محليًا بس';};})();
+    note.textContent=u.error?(ar?'اتحفظت محليًا بس':'Saved locally only'):(ar?'اتحفظت ✅ ':'Saved ✅ ')+v+'%';return;}}catch(e){}
+  note.textContent=ar?'اتحفظت محليًا بس':'Saved locally only';
+  }finally{btn.disabled=false;btn.removeAttribute('aria-busy')}};})();
 </script>
 </body></html>
