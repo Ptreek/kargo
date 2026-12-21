@@ -44,3 +44,21 @@ for(const k of ['bad_waste','bad_amt','bad_shift','bad_sku','bad_otp']){
 assert(opsUi.includes("clearFields(['op_w_qty'])"),'waste qty cleared');
 assert(opsUi.includes("clearFields(['op_tx_amt', 'op_tx_ref'])"),'wallet fields cleared');
 console.log('ops double-submit guards ok');
+
+// Remaining dashboard mutations (2026-12-21): admin plan/subscription/
+// commission saves and cafe menu/recipe/mark-read are double-submit
+// guarded; commission validation speaks instead of silently returning.
+const admin=fs.readFileSync('admin.html','utf8');
+assert(admin.includes("$('plsave').onclick=e=>busy(e.currentTarget"),'plan save guard');
+assert(admin.includes("$('subsave').onclick=e=>busy(e.currentTarget"),'subscription save guard');
+assert(admin.includes("btn.getAttribute('aria-busy')==='true'"),'admin busy re-entry guard');
+assert(admin.includes('Check the commission'),'commission validation en');
+assert(admin.includes('راجع نسبة العمولة'),'commission validation ar');
+assert(!admin.includes('if(!isFinite(v)||v<0||v>100)return;'),'no silent commission return');
+for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
+  'kargoBusy(save,async()','kargoBusy(del,async()',
+  'kargoBusy(sv,async()','kargoBusy(x,async()']){
+  assert(caffe.includes(frag),'cafe guard: '+frag);
+}
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v7'),'shell cache bumped');
+console.log('dashboard mutation guards ok');

@@ -470,13 +470,13 @@ function renderAlerts(){
     box.appendChild(d)});
   if(notifs.some(n=>!n.read_at)){
     const b=el('button','btn sm',t('markread'));b.type='button';b.style.marginTop='8px';
-    b.onclick=async()=>{let q=sb.from('notifications')
+    b.onclick=()=>kargoBusy(b,async()=>{let q=sb.from('notifications')
       .update({read_at:new Date().toISOString()}).is('read_at',null);
       if(uid)q=q.eq('user_id',uid);
       const{error}=await q;
       if(error)return toast(kargoErr(error),true);
       notifs.forEach(n=>{if(!n.read_at)n.read_at=new Date().toISOString()});
-      renderAlerts()};
+      renderAlerts()});
     box.appendChild(b)}
   if(typeof window.kargoNotify==='function'){try{window.kargoNotify(alertItems.map(a=>({level:a.level,title:a.title,body:a.body,href:a.href})))}catch(e){}}}
 function renderOnboarding(){
@@ -766,15 +766,16 @@ function renderRec(){
     const head=el('div');head.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';
     const name=el('input');name.value=m.item_name;name.maxLength=80;name.style.maxWidth='220px';
     const save=el('button','btn sm',t('save'));save.type='button';
-    save.onclick=async()=>{const n=name.value.trim();if(!n)return toast(t('needname'),true);
+    save.onclick=()=>kargoBusy(save,async()=>{const n=name.value.trim();if(!n)return toast(t('needname'),true);
       if(menu.some(x=>x.id!==m.id&&x.item_name.trim().toLowerCase()===n.toLowerCase()))
         return toast(t('dup'),true);
       const{error}=await sb.from('menu_items').update({item_name:n}).eq('id',m.id);
-      if(error)return toast(kargoErr(error),true);load()};
+      if(error)return toast(kargoErr(error),true);await load()});
     const del=el('button','btn sm',t('del'));del.type='button';
-    del.onclick=async()=>{if(!confirm(t('del')+': '+m.item_name+'?'))return;
+    del.onclick=()=>{if(!confirm(t('del')+': '+m.item_name+'?'))return;
+      kargoBusy(del,async()=>{
       const{error}=await sb.from('menu_items').delete().eq('id',m.id);
-      if(error)return toast(kargoErr(error),true);load()};
+      if(error)return toast(kargoErr(error),true);await load()})};
     head.append(name,save,del);d.appendChild(head);
     (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id);
       const c=el('span','chip',(p?nm(p):'?')+' × ');
@@ -782,13 +783,14 @@ function renderRec(){
       q.value=i.quantity;q.style.width='76px';
       const u=el('span','',i.unit||(p&&p.unit)||'');
       const sv=el('button','','✓');sv.type='button';sv.title=t('save');sv.setAttribute('aria-label',t('save'));
-      sv.onclick=async()=>{const v=parseFloat(q.value);
+      sv.onclick=()=>kargoBusy(sv,async()=>{const v=parseFloat(q.value);
         if(!(v>0)||v>100000)return toast(t('badq'),true);
         const{error}=await sb.from('recipe_ingredients').update({quantity:v}).eq('id',i.id);
-        if(error)return toast(kargoErr(error),true);load()};
+        if(error)return toast(kargoErr(error),true);await load()});
       const x=el('button','','×');x.type='button';x.title=t('del');x.setAttribute('aria-label',t('del'));
-      x.onclick=async()=>{if(!confirm(t('del')+'؟'))return;const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);
-        if(error)return toast(kargoErr(error),true);load()};
+      x.onclick=()=>{if(!confirm(t('del')+'؟'))return;kargoBusy(x,async()=>{
+        const{error}=await sb.from('recipe_ingredients').delete().eq('id',i.id);
+        if(error)return toast(kargoErr(error),true);await load()})};
       c.append(q,u,sv,x);d.appendChild(c)});
     r.appendChild(d)})}
 function renderPlan(){
