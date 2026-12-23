@@ -107,7 +107,7 @@ const cover=d=>d==null?'—':d<3?'bad':d<7?'warn':'ok';
 // system actually does today — no invented limits or accuracy claims.
 window.KARGO_PLAN={
  name_ar:'',name_en:'',
- price:null,currency:'EGP',period:'month',trialDays:null,proDays:null,
+ price:null,trialPrice:null,currency:'EGP',period:'month',trialDays:null,proDays:null,
  features_ar:[],features_en:[]};
 
 
@@ -119,7 +119,8 @@ window.KARGO_PLAN={
 // active plans fresh (anon REST, no-store (no cache-bust param: PostgREST rejects unknown query params); signed-in
 // pages may use the Supabase client). Until the live rows arrive,
 // price/trialDays stay null and pages show neutral placeholders.
-// The trial row owns the free-trial length; the pro row owns the
+// The trial row owns the starter period length AND its price
+// (e.g. 90 days for 600 EGP — paid, not free); the pro row owns the
 // price/name/features and its own duration (proDays) — pro duration
 // must never override the trial length.
 window.KARGO_PLANS_LIVE=false;
@@ -131,6 +132,7 @@ function kargoApplyPlans(rows){
  const P=window.KARGO_PLAN;
  if(trial){
   if(trial.trial_days!=null)P.trialDays=Number(trial.trial_days);
+  if(trial.price_egp!=null)P.trialPrice=Number(trial.price_egp);
   if(trial.name_ar)P.trial_name_ar=trial.name_ar;
   if(trial.name_en)P.trial_name_en=trial.name_en;
   let tf=trial.features||[];
@@ -194,8 +196,8 @@ window.KARGO_LEGAL={
  entity_ar:'[يُحرَّر قبل الإطلاق: اسم الجهة القانونية]',
  entity_en:'[EDIT BEFORE LAUNCH: legal entity name]',
  email:'[بريد التواصل / contact email]',
- pricing_ar:'مدة التجربة والسعر الحاليان معروضان في صفحة الأسعار ويتحدثان من إعدادات الخطط.',
- pricing_en:'The current trial length and price are shown on the pricing page and update from plan settings.'};
+ pricing_ar:'مدة خطة البداية وسعرها الحاليان معروضان في صفحة الأسعار ويتحدثان من إعدادات الخطط.',
+ pricing_en:'The current starter-plan length and price are shown on the pricing page and update from plan settings.'};
 document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('[data-legal]').forEach(function(el){
   var k=el.getAttribute('data-legal');
@@ -391,7 +393,7 @@ function kargoSubLabel(sub){
                   :'No subscription linked to your account yet — contact kargo admin to activate.';
  const name=sub.plan?(ar?sub.plan.name_ar:sub.plan.name_en):'';
  const ended=sub.ends_at&&new Date(sub.ends_at)<new Date()&&['trial','active'].includes(sub.status);
- const st=ended?(ar?'انتهى — كلّم إدارة kargo للتجديد':'Ended — contact kargo admin to renew'):({trial:ar?'تجربة مجانية':'Free trial',active:ar?'ساري':'Active',
+ const st=ended?(ar?'انتهى — كلّم إدارة kargo للتجديد':'Ended — contact kargo admin to renew'):({trial:ar?'فترة بداية':'Starter period',active:ar?'ساري':'Active',
   past_due:ar?'مستحق الدفع':'Past due',expired:ar?'منتهي':'Expired',
   cancelled:ar?'ملغي':'Cancelled'}[sub.status]||sub.status);
  let s=(ar?'اشتراكك: ':'Your subscription: ')+(name?name+' · ':'')+st;

@@ -136,7 +136,10 @@ class NightRound5(unittest.TestCase):
         # honest no-number fallback copy until values arrive.
         s = read("index.html")
         self.assertIn("p.trialDays", s)
-        self.assertIn('id="trialDays">تجربة مجانية<', s)
+        self.assertIn("p.trialPrice", s)
+        self.assertNotIn("مجان", s)
+        self.assertIn("Cairo:wght@600;700;800;900", s)
+        self.assertIn('id="trialDays">خطة بداية<', s)
         self.assertIn('id="planPrice">اشتراك شهري بسيط<', s)
         self.assertNotIn(">—<", s)
         # CSP must allow the exact Supabase host or guests never load plans.
@@ -230,7 +233,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v20", read("sw.js"))
+        self.assertIn("kargo-shell-v21", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -398,7 +401,7 @@ class LivePlansContract(unittest.TestCase):
         # keeps no-number fallback copy (never a dash placeholder).
         idx = read("index.html")
         self.assertIn("kargo-plan-updated", idx)
-        self.assertIn('id="trialDays">تجربة مجانية<', idx)
+        self.assertIn('id="trialDays">خطة بداية<', idx)
         self.assertIn('id="planPrice">اشتراك شهري بسيط<', idx)
         self.assertNotIn(">—<", idx)
         for page in ("login.html", "caffe.html", "merchant.html"):
@@ -464,7 +467,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=19", idx)
+        self.assertIn("shared.css?v=20", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
@@ -508,4 +511,4 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v20", read("sw.js"))
+        self.assertIn("kargo-shell-v21", read("sw.js"))
