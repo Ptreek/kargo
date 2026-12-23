@@ -60,5 +60,19 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v22'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v23'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
+
+// Logout must clear the local session even if server sign-out fails,
+// and login must not auto-redirect after explicit logout.
+const kargoJs=fs.readFileSync('kargo.js','utf8');
+const loginHtml=fs.readFileSync('login.html','utf8');
+assert(kargoJs.includes('signOut({ scope: "local" })'),'local sign-out fallback');
+assert(kargoJs.includes('login.html?logged_out=1'),'logout flag redirect');
+assert(loginHtml.includes("has('logged_out')"),'login honors logout flag');
+assert(admin.includes("sb.rpc('admin_delete_account'"),'admin delete RPC call');
+assert(admin.includes('del_acc_q'),'delete confirm copy');
+const schema=fs.readFileSync('schema.sql','utf8');
+assert(schema.includes('cannot delete the last admin'),'last admin delete guard');
+assert(schema.includes('you cannot delete your own account'),'self delete guard');
+console.log('logout + admin delete guards ok');

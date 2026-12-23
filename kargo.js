@@ -64,15 +64,36 @@ function addLogoutButton() {
   let ar = true; try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
   b.title = ar ? "تسجيل الخروج" : "Logout"; b.setAttribute("aria-label", b.title);
   b.innerHTML = '<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>';
-  b.onclick = async () => { try { await sb.auth.signOut(); } catch (e) {} finally { location.replace("login.html"); } };
+  b.onclick = () => kargoLogout(b);
   bar.appendChild(b);
+}
+
+// Robust logout: a failed/slow server sign-out must never leave a live
+// local session behind (login.html would auto-redirect straight back in).
+async function kargoLogout(btn) {
+  if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
+  try {
+    await Promise.race([
+      sb.auth.signOut(),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
+  } catch (e) {}
+  try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+  try {
+    for (const store of [localStorage, sessionStorage]) {
+      Object.keys(store)
+        .filter((k) => k.startsWith("sb-") && k.includes("-auth-token"))
+        .forEach((k) => store.removeItem(k));
+    }
+  } catch (e) {}
+  location.replace("login.html?logged_out=1");
 }
 
 // If the session dies mid-work (expired/revoked), say so clearly
 // instead of letting every button fail silently.
 if (typeof sb !== "undefined" && sb.auth && sb.auth.onAuthStateChange) {
   sb.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT" && !/login\.html$/.test(location.pathname)) {
+    if (event === "SIGNED_OUT" && !/(^|\/)login(\.html)?$/.test(location.pathname)) {
       let ar = true;
       try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
       if (typeof toast === "function" && document.getElementById("toast"))
