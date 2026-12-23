@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles round 2 landing fixes
+
+- Guest pricing fixed at the root: the landing CSP now allows the
+  exact Supabase host, so live plan values load for signed-out
+  visitors instead of leaving dash placeholders. Each value renders
+  independently from the admin-edited plans; until a value arrives
+  the page shows honest no-number copy, never a dash.
+- Restored the six feature cards with a readable honest-limits
+  strip; sample preview gains an axis title, color legend and a
+  supply-flow wave motif. Login recedes to a quiet link with a
+  next-step line, pricing/FAQ widen, nav spacing grows, and small
+  text is larger with stronger muted contrast. Cache v14.
+
 ## 2026-12-23 — Miles round 1 landing fixes
 
 - One decisive conversion path: cafe trial is the strongest action,

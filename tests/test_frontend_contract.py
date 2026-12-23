@@ -132,11 +132,16 @@ class NightRound4(unittest.TestCase):
 
 class NightRound5(unittest.TestCase):
     def test_landing_numbers_from_plan(self):
-        # v1 landing: no plan numbers, no empty placeholders.
+        # Dynamic plan numbers render live; no dash placeholders and
+        # honest no-number fallback copy until values arrive.
         s = read("index.html")
-        self.assertNotIn("p.trialDays", s)
-        self.assertNotIn('id="trialDays"', s)
-        self.assertIn("تجربة مجانية", s)
+        self.assertIn("p.trialDays", s)
+        self.assertIn('id="trialDays">تجربة مجانية<', s)
+        self.assertIn('id="planPrice">اشتراك شهري بسيط<', s)
+        self.assertNotIn(">—<", s)
+        # CSP must allow the exact Supabase host or guests never load plans.
+        self.assertIn(
+            "connect-src 'self' https://nsvrjmnhbwrnblzwfdlk.supabase.co", s)
 
 class NightRound6(unittest.TestCase):
     def test_truncated_tables_disclose_counts(self):
@@ -225,7 +230,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v12", read("sw.js"))
+        self.assertIn("kargo-shell-v14", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -389,13 +394,13 @@ class LivePlansContract(unittest.TestCase):
         self.assertNotIn("14-day trial", idx)
 
     def test_pages_rerender_on_plan_update(self):
-        # Landing v1 shows no plan numbers (no empty placeholders);
-        # other pages still rerender on live plan updates.
+        # Landing rerenders dynamic values on live plan updates and
+        # keeps no-number fallback copy (never a dash placeholder).
         idx = read("index.html")
-        self.assertNotIn('id="trialDays"', idx)
-        self.assertNotIn('id="planPrice"', idx)
-        self.assertIn("تجربة مجانية", idx)
-        self.assertIn("اشتراك شهري بسيط", idx)
+        self.assertIn("kargo-plan-updated", idx)
+        self.assertIn('id="trialDays">تجربة مجانية<', idx)
+        self.assertIn('id="planPrice">اشتراك شهري بسيط<', idx)
+        self.assertNotIn(">—<", idx)
         for page in ("login.html", "caffe.html", "merchant.html"):
             self.assertIn("kargo-plan-updated", read(page), page)
         self.assertIn("kargoLoadPlans", read("admin.html"))
