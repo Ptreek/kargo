@@ -298,49 +298,53 @@ input,select,textarea{border-radius:14px}
 @media(max-width:640px){h2{font-size:19px}.kpi b{font-size:25px}.secnav{border-radius:20px}}
 
 /* Dashboard sidebar — sidebar.js. Gmail-style: light clean rail,
-   full page height, icon+label rows, small section heading, gray
-   pill for the active item. No brand header; collapsible rail,
-   content resizes fluidly (flex + width transition). Theme tokens
-   keep it Nile Signal in light and dark. */
+   full height under the top bar, hamburger (3 lines) at the very
+   top toggles the rail, icon+label rows, gray pill active item.
+   No brand header/logo in the sidebar. Exact dimensions: rail
+   248px open / 72px collapsed; 44px rows; 24px icons whose centre
+   (36px) lines up with the hamburger in both states; labels are
+   display:none when collapsed so icons stay truly centred.
+   Theme tokens keep it Nile Signal in light and dark. */
 html,body{overflow-x:clip}
-main{width:100%;max-width:1400px;margin-inline:auto;
-  padding:0 clamp(14px,2.5vw,28px) 64px}
-.dashlayout{display:flex;gap:24px;align-items:stretch}
-.dashside{position:sticky;top:0;height:100dvh;
-  width:256px;flex:none;display:flex;flex-direction:column;
-  overflow:visible;min-width:0;color:var(--text);
+main{width:100%;max-width:none;margin:0;padding:0}
+.dashlayout{display:flex;gap:0;align-items:stretch}
+.dashside{position:sticky;top:64px;height:calc(100dvh - 64px);
+  width:248px;flex:none;display:flex;flex-direction:column;
+  box-sizing:border-box;overflow:visible;min-width:0;color:var(--text);
   background:var(--surface-2);
   border-inline-end:1px solid var(--border);
-  padding-top:18px;
-  transition:width .38s cubic-bezier(.22,.9,.28,1)}
-.dashlayout.collapsed .dashside{width:74px}
-.dashcontent{flex:1;min-width:0;max-width:100%;padding-top:24px}
-.sidegroup{padding:14px 24px 8px;font-size:12.5px;font-weight:700;
-  letter-spacing:.02em;color:var(--muted);
-  white-space:nowrap;overflow:hidden;transition:opacity .2s ease}
-.sidenav{display:grid;gap:2px;padding:4px 12px;overflow-y:auto;overflow-x:hidden;
-  flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-.sidelink{position:relative;display:flex;align-items:center;gap:14px;min-width:0;
-  padding:8px 16px;border-radius:999px;color:var(--text);
-  text-decoration:none;font-weight:500;font-size:15px;min-height:44px;
+  padding:12px 0 16px;
+  transition:width .32s cubic-bezier(.22,.9,.28,1)}
+.dashlayout.collapsed .dashside{width:72px}
+.dashcontent{flex:1;min-width:0;max-width:none;
+  padding:24px clamp(16px,2.5vw,32px) 64px}
+.sideburger{display:grid;place-items:center;width:44px;height:44px;
+  flex:none;margin-inline-start:14px;padding:0;border:0;
+  border-radius:999px;background:transparent;color:var(--muted);
+  font-size:18px;cursor:pointer;
   transition:background .15s ease,color .15s ease}
-.sideicon{display:grid;place-items:center;width:22px;height:22px;flex:none;
+.sideburger:hover{background:var(--border);color:var(--text)}
+.sidegroup{padding:16px 24px 6px;font-size:12.5px;font-weight:700;
+  letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden}
+.sidenav{display:grid;align-content:start;gap:2px;padding:4px 12px;
+  overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.sidenav::-webkit-scrollbar{width:6px}
+.sidenav::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.sidelink{position:relative;display:flex;align-items:center;gap:14px;
+  box-sizing:border-box;min-width:0;height:44px;padding:0 12px;
+  border-radius:999px;color:var(--text);text-decoration:none;
+  font-weight:500;font-size:15px;
+  transition:background .15s ease,color .15s ease}
+.sideicon{display:grid;place-items:center;width:24px;height:24px;flex:none;
   color:var(--muted);font-size:16px;transition:color .15s ease}
-.sidelabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  transition:opacity .18s ease}
+.sidelabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sidelink:hover{background:var(--border);color:var(--text)}
 .sidelink:hover .sideicon{color:var(--text)}
 .sidelink.active{background:var(--accent-soft);color:var(--accent-strong);font-weight:700}
 .sidelink.active .sideicon{color:var(--accent-strong)}
-.sidelink:focus-visible,.sidecollapse:focus-visible,.sidetoggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.sidefoot{padding:10px 12px;border-top:1px solid var(--border)}
-.sidecollapse{display:flex;align-items:center;gap:14px;width:100%;
-  padding:8px 16px;border:0;border-radius:999px;background:transparent;
-  color:var(--muted);font:600 13.5px var(--font);cursor:pointer;
-  min-height:44px;text-align:start;transition:background .15s ease,color .15s ease}
-.sidecollapse:hover{background:var(--border);color:var(--text)}
-.sidecollapse i{width:22px;text-align:center;flex:none}
-.sidecollapse span{white-space:nowrap;overflow:hidden;transition:opacity .18s ease}
+.sidelink:focus-visible,.sideburger:focus-visible,.sidetoggle:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-2px}
 .sidetoggle{display:none}
 .sidebackdrop{display:none}
 .dashpane{min-width:0;max-width:100%}
@@ -350,11 +354,8 @@ main{width:100%;max-width:1400px;margin-inline:auto;
 .dashcontent img,.dashcontent canvas{max-width:100%}
 .dashcontent .kpis{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .dashcontent .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
-.dashlayout.collapsed .sidegroup,.dashlayout.collapsed .sidelabel,
-.dashlayout.collapsed .sidecollapse span{opacity:0;pointer-events:none}
-.dashlayout.collapsed .sidenav{padding-inline:12px}
-.dashlayout.collapsed .sidelink,.dashlayout.collapsed .sidecollapse{
-  justify-content:center;padding-inline:4px;border-radius:999px}
+.dashlayout.collapsed .sidegroup,.dashlayout.collapsed .sidelabel{display:none}
+.dashlayout.collapsed .sidelink{justify-content:center;padding:0}
 .dashlayout.collapsed .sidelink::after{content:attr(title);
   position:absolute;inset-inline-start:calc(100% + 14px);top:50%;
   transform:translateY(-50%) scale(.96);z-index:9;pointer-events:none;
@@ -366,17 +367,15 @@ main{width:100%;max-width:1400px;margin-inline:auto;
   opacity:1;transform:translateY(-50%) scale(1)}
 @media(max-width:1100px){
   .dashside{width:224px}
-  .dashlayout.collapsed .dashside{width:70px}
-  .dashlayout{gap:18px}
+  .dashlayout.collapsed .dashside{width:72px}
 }
 @media(max-width:900px){
-  main{padding:0 12px 56px}
-  .dashlayout{flex-direction:column;gap:14px}
+  .dashlayout{flex-direction:column;gap:0}
   .dashside,.dashlayout.collapsed .dashside{position:static;height:auto;
-    width:100%;border:1px solid var(--border);border-radius:18px;
-    overflow:hidden;padding-top:0}
-  .dashcontent{width:100%;padding-top:6px}
-  .sidegroup,.sidefoot{display:none}
+    width:100%;border:0;border-bottom:1px solid var(--border);
+    overflow:hidden;padding:0}
+  .dashcontent{width:100%;padding:16px 12px 56px}
+  .sideburger,.sidegroup{display:none}
   .sidetoggle{display:flex;align-items:center;gap:12px;width:100%;
     padding:12px 16px;border:0;background:transparent;color:var(--text);
     font:700 15px var(--font);cursor:pointer;min-height:52px;text-align:start}
@@ -387,11 +386,11 @@ main{width:100%;max-width:1400px;margin-inline:auto;
   .dashside.open .sidechev{transform:rotate(180deg)}
   .sidenav{display:none;overflow:visible}
   .dashside.open .sidenav{display:grid;padding:4px 10px 12px}
-  .dashlayout.collapsed .sidelabel{opacity:1}
-  .dashlayout.collapsed .sidelink{justify-content:flex-start;padding-inline:16px}
+  .dashlayout.collapsed .sidelabel{display:block}
+  .dashlayout.collapsed .sidelink{justify-content:flex-start;padding:0 12px}
   .dashlayout.collapsed .sidelink::after{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .dashside,.sidelink,.sideicon{transition:none}
+  .dashside,.sidelink,.sideicon,.sideburger{transition:none}
 }
 @media print{.dashside{display:none}}
