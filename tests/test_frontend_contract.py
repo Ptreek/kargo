@@ -96,6 +96,16 @@ class NightRound1(unittest.TestCase):
     def test_signup_links_open_signup_mode(self):
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", read("index.html"))
         self.assertIn("mode')==='signup'", read("login.html"))
+    def test_single_password_eye_no_native_reveal(self):
+        login = read("login.html")
+        self.assertEqual(login.count('type="password"'), 1)
+        self.assertEqual(login.count('class="pw-toggle"'), 1)
+        self.assertIn(".pw-wrap{position:relative;display:block;direction:ltr}", login)
+        self.assertIn("input::-ms-reveal", login)
+        self.assertIn("input::-ms-clear{display:none}", login)
+        self.assertIn(".pw-toggle{position:absolute;right:4px", login)
+        self.assertIn("padding-right:52px", login)
+
     def test_password_length_not_on_login(self):
         self.assertIn("if(signup&&password.length<8)", read("login.html"))
 
@@ -233,7 +243,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v21", read("sw.js"))
+        self.assertIn("kargo-shell-v22", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -511,4 +521,4 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v21", read("sw.js"))
+        self.assertIn("kargo-shell-v22", read("sw.js"))
