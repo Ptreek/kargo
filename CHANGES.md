@@ -1,5 +1,16 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles round 3 re-review fixes
+
+- Removed the remaining first-load numeric text swaps (final CTA
+  and trial FAQ keep stable generic copy; live 90/600 values render
+  only in pending/reserved pricing and signup-note slots).
+  Cache-busted shared.css/ui.js (v16) so guests cannot pair new
+  HTML with a stale stylesheet that lacks plan-pending.
+- Every trial CTA now carries plan=trial plus role (cafe/merchant),
+  signup URL sync preserves plan=trial, and /trial (trial.html)
+  redirects to signup instead of showing the landing. Cache v16.
+
 ## 2026-12-23 — Miles round 3: one dynamic source, no text swap
 
 - Landing, terms and signup read trial length/price from the same

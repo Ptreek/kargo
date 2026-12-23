@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js"></script>
+<script src="theme.js"></script><script src="ui.js?v=16"></script>
 <title>Kargo | تسجيل الدخول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="shared.css?v=16">
 <style>
 body{display:grid;grid-template-columns:1fr}/* aurora bg from shared.css */
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
@@ -185,6 +185,7 @@ $('lang').onclick=()=>{L=L==='ar'?'en':'ar';
 function syncUrl(){const u=new URL(location.href);
  if(signup)u.searchParams.set('mode','signup');else u.searchParams.delete('mode');
  u.searchParams.set('role',$('role').value);
+ if(_q.get('plan')==='trial'&&signup)u.searchParams.set('plan','trial');else u.searchParams.delete('plan');
  history.replaceState(null,'',u.pathname+u.search)}
 $('toggle').onclick=()=>{if(busy)return;signup=!signup;say('');
  $('resendWrap').style.display='none';syncUrl();apply()};
