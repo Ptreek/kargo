@@ -230,7 +230,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v17", read("sw.js"))
+        self.assertIn("kargo-shell-v20", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -496,3 +496,16 @@ class LivePlansContract(unittest.TestCase):
         s = read("supabase/proposed_public_plans.sql")
         self.assertIn("APPLIED TO LIVE", s)
         self.assertIn("plans_select_public", s)
+
+class BreadfastStyleLanding(unittest.TestCase):
+    def test_landing_structure_and_honest_claims(self):
+        s = read("index.html")
+        order = [s.index(f'id="{i}"') for i in
+                 ("categories", "benefits", "audiences", "how", "pricing", "faq")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("كل احتياجات التوريد في مكان واحد", s)
+        self.assertIn("All your supply needs in one place", s)
+        self.assertIn("مش رسائل WhatsApp تلقائية", s)
+        self.assertIn("مش بوابة دفع", s)
+        self.assertIn("خطوة إعداد اختيارية", s)
+        self.assertIn("kargo-shell-v20", read("sw.js"))
