@@ -435,7 +435,7 @@ class LivePlansContract(unittest.TestCase):
         # no hardcoded trial/price anywhere guest-facing.
         for page in ("index.html", "login.html", "terms.html"):
             s = read(page)
-            self.assertIn('<script src="theme.js"></script><script src="ui.js?v=17"></script>', s, page)
+            self.assertIn('<script src="theme.js"></script><script src="ui.js?v=', s, page)
             for stale in ("14 يوم", "1,000 جنيه", "14 days, then", "per establishment"):
                 self.assertNotIn(stale, s, page)
         idx = read("index.html")
@@ -465,10 +465,24 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=17", idx)
+        self.assertIn("shared.css?v=18", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
+        # Miles PR73 claims: hero note never swaps to dynamic text,
+        # role=supplier is asserted early + in apply() until manual
+        # change, plan=basic shows a visibly selected trial plan
+        # (not only the reaffirm note), /trial forwards role/plan.
+        self.assertNotIn("$('heroTrialNote').textContent", idx)
+        self.assertNotIn("hn.textContent", idx)
+        self.assertIn("if(_normRole)$('role').value=_normRole;\nlet signup", login)
+        self.assertIn("_roleManual", login)
+        self.assertIn('id="planChoice"', login)
+        self.assertIn('data-plan="trial"', login)
+        self.assertIn('aria-pressed="true"', login)
+        self.assertIn("supplier:'merchant'", trial)
+        self.assertIn("basic:'trial'", trial)
+        self.assertNotIn('http-equiv="refresh"', trial)
 
     def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")

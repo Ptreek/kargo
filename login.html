@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js?v=17"></script>
+<script src="theme.js"></script><script src="ui.js?v=18"></script>
 <title>Kargo | تسجيل الدخول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css?v=17">
+<link rel="stylesheet" href="shared.css?v=18">
 <style>
 body{display:grid;grid-template-columns:1fr}/* aurora bg from shared.css */
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
@@ -44,7 +44,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
 .sw button{background:none;border:0;color:var(--accent-strong);font:600 14px var(--font);cursor:pointer;min-height:44px;padding:10px}
 #signupOnly{display:none;gap:15px}
 .plan-note{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:13.5px;line-height:1.7;text-align:center}
-.plan-note b{color:var(--accent-strong)}.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.7}.consent input{width:auto;margin-top:4px}.consent a{color:var(--accent-strong);font-weight:700}
+.plan-note b{color:var(--accent-strong)}.plan-choice{display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px solid var(--accent-strong);border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;text-align:start;width:100%}.plan-choice i{color:var(--accent-strong)}.plan-choice small{display:block;color:var(--muted);font-weight:600;margin-top:2px}.consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.7}.consent input{width:auto;margin-top:4px}.consent a{color:var(--accent-strong);font-weight:700}
 #msg{border-radius:10px;padding:0 10px}
 #msg.ok{background:var(--ok-soft);color:var(--ok-text);padding:9px 10px}
 #msg.bad{background:var(--danger-soft);color:var(--danger-text);padding:9px 10px}
@@ -82,6 +82,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
     <div id="signupOnly">
       <label><span data-i="role">نوع الحساب</span><select id="role" name="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد / موزع</option></select></label>
       <label><span data-i="org">اسم المنشأة</span><input id="org" name="org" type="text" maxlength="100" autocomplete="organization" required></label>
+      <button type="button" class="plan-choice selected" id="planChoice" data-plan="trial" aria-pressed="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><span data-i="plan_sel">الخطة التجريبية — مختارة</span><small data-i="plan_sel_s">تبدأ بالتجربة، والاشتراك بعد انتهائها بس.</small></span></button>
       <label class="consent"><input id="consent" type="checkbox"> <span id="consentTxt"></span></label>
     </div>
     <button class="btn btn-primary" id="go" type="submit" data-i="b_in">تسجيل الدخول</button>
@@ -99,17 +100,19 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
 const D={ar:{sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك",p2:"تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة",p3:"تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد / موزع",org:"اسم المنشأة",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"تسجيل الدخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
  t_up:"أنشئ حسابك",h_up:"ابدأ تجربتك المجانية، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
- bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور",bad_consent:"وافق على الشروط والخصوصية عشان تكمل"},
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور",bad_consent:"وافق على الشروط والخصوصية عشان تكمل",plan_sel:"الخطة التجريبية — مختارة",plan_sel_s:"تبدأ بالتجربة، والاشتراك بعد انتهائها بس."},
 en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Forecast and suggested orders from your real usage and stock",p2:"Low-stock alerts and every order status, step by step",p3:"Consumption and purchasing reports; each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier / distributor",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
  t_up:"Create your account",h_up:"Start your free trial and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
- bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password",bad_consent:"Please accept the Terms and Privacy to continue"}};
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password",bad_consent:"Please accept the Terms and Privacy to continue",plan_sel:"Trial plan — selected",plan_sel_s:"You start with the trial; the subscription only starts after it ends."}};
 // L and $ come from ui.js (shared language + helpers + KARGO_PLAN).
 const _q=new URLSearchParams(location.search);
 const _roleMap={cafe:'cafe',merchant:'merchant',supplier:'merchant',distributor:'merchant',vendor:'merchant'};
 const _planMap={trial:'trial',basic:'trial',free:'trial'};
 const _normRole=_roleMap[(_q.get('role')||'').toLowerCase()]||null;
 const _normPlan=_planMap[(_q.get('plan')||'').toLowerCase()]||null;
+let _roleManual=false;
+if(_normRole)$('role').value=_normRole;
 let signup=_q.get('mode')==='signup',recovery=/[#&]type=recovery\b/.test(location.hash),busy=false;
 const t=k=>D[L][k]||k;
 function planNote(){
@@ -140,6 +143,8 @@ function apply(){document.documentElement.lang=L;document.documentElement.dir=L=
  $('password').autocomplete=signup||recovery?'new-password':'current-password';
  $('pwToggle').setAttribute('aria-label',
   t($('password').type==='password'?'pw_show':'pw_hide'));
+ if(_normRole&&!_roleManual)$('role').value=_normRole;
+ const pc=$('planChoice');if(pc){pc.classList.add('selected');pc.setAttribute('aria-pressed','true');pc.dataset.plan='trial'}
  planNote();
  $('consentTxt').replaceChildren(document.createTextNode(L==='ar'?'أوافق على ':'I agree to the '),
   Object.assign(el('a',null,L==='ar'?'شروط الاستخدام':'Terms of Use'),{href:'terms.html',target:'_blank',rel:'noopener'}),
@@ -189,11 +194,12 @@ $('lang').onclick=()=>{L=L==='ar'?'en':'ar';
 function syncUrl(){const u=new URL(location.href);
  if(signup)u.searchParams.set('mode','signup');else u.searchParams.delete('mode');
  u.searchParams.set('role',$('role').value);
- if(_normPlan==='trial'&&signup)u.searchParams.set('plan','trial');else u.searchParams.delete('plan');
+ if(signup)u.searchParams.set('plan','trial');else u.searchParams.delete('plan');
  history.replaceState(null,'',u.pathname+u.search)}
 $('toggle').onclick=()=>{if(busy)return;signup=!signup;say('');
  $('resendWrap').style.display='none';syncUrl();apply()};
-$('role').addEventListener('change',syncUrl);
+$('role').addEventListener('change',()=>{_roleManual=true;syncUrl()});
+$('planChoice').onclick=()=>{signup=true;syncUrl();apply()};
 async function redirectByRole(){
   try{
     const{data:{session},error}=await sb.auth.getSession();
