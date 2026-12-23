@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js?v=16"></script>
+<script src="theme.js"></script><script src="ui.js?v=17"></script>
 <title>Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي</title>
 <meta property="og:title" content="Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي">
 <meta property="og:description" content="اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية.">
@@ -21,12 +21,13 @@
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:title" content="Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي">
 <meta name="twitter:description" content="اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم.">
+<link rel="preconnect" href="https://nsvrjmnhbwrnblzwfdlk.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css?v=16">
+<link rel="stylesheet" href="shared.css?v=17">
 <style>
 /* Aurora background comes from shared.css; landing glows a touch stronger. */
 :root[data-theme="light"]{--muted:#425C73}
@@ -118,7 +119,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe"><span data-i="start">ابدأ التجربة المجانية</span> <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
     <a class="btn" href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
   </div>
-  <p class="trial-note" data-i="trial_micro">من غير بطاقة: تأكيد بالإيميل وتبدأ على بياناتك.</p>
+  <p class="trial-note" id="heroTrialNote" data-i="trial_micro">من غير بطاقة: تأكيد بالإيميل وتبدأ على بياناتك.</p>
   </div>
   <div class="mock" role="img" aria-label="Kargo suggested order preview">
     <div class="mhead"><b data-i="mock_t">طلب مقترح لليوم</b><span class="mtag" data-i="mock_sample">بيانات تجريبية</span></div>
@@ -249,6 +250,7 @@ function renderPlan(){
   $('trialDays').textContent=p.trialDays;
   $('trialUnit').textContent=L==='ar'?'يوم مجانًا':'days free';$('trialPrice').classList.remove('plan-pending');
  }
+ if(p.trialDays!=null&&p.price!=null){const hn=$('heroTrialNote');if(hn)hn.textContent=L==='ar'?`تجربة ${p.trialDays} يوم مجانًا من غير بطاقة، وبعدها ${p.price.toLocaleString('en-EG')} جنيه/شهر.`:`${p.trialDays}-day free trial, no card, then ${p.price.toLocaleString('en-EG')} EGP/month.`}
  if(p.price!=null){
   const price=p.price.toLocaleString('en-EG');
   $('planPrice').textContent=price;

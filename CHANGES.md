@@ -1,5 +1,15 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles cold-load + link normalization
+
+- Cold guest load no longer shows empty pricing/hero-note gaps:
+  honest no-number fallback copy is visible immediately in reserved
+  space, then live dynamic trial/price (e.g. 90/600 as saved in
+  admin) replace it. Supabase preconnect speeds the plan fetch.
+- Signup links normalize role=supplier/distributor/vendor to
+  merchant and plan=basic/free to trial, and the URL is rewritten
+  to the canonical values. Cache v17.
+
 ## 2026-12-23 — Miles round 3 re-review fixes
 
 - Removed the remaining first-load numeric text swaps (final CTA
