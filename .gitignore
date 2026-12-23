@@ -1,4 +1,21 @@
+# Secrets / local config (never commit real env files)
 *.env
+.env.*
 !.env.example
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# Node / tooling
+node_modules/
+coverage/
+*.log
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
