@@ -27,6 +27,12 @@ begin
   if order_count > 0 then
     raise exception 'account has % order(s); deletion refused to protect records', order_count;
   end if;
+  if exists (select 1 from waste_logs where cafe_id = p_user) then
+    raise exception 'account has waste_logs records; deletion refused';
+  end if;
+  if exists (select 1 from wallet_transactions where establishment_id = p_user) then
+    raise exception 'account has wallet_transactions records; deletion refused';
+  end if;
   perform write_audit('account_delete', 'profile', p_user::text,
     jsonb_build_object('role', prev.role, 'org_name', prev.org_name,
                        'email', prev.email));
