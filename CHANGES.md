@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles PR73 claims fixed
+
+- Hero CTA note is stable generic copy on cold load; live dynamic
+  trial/price render only in the pricing slots, so no generic-to-
+  numeric text swap under the hero CTA.
+- role=supplier (and distributor/vendor) is asserted on the signup
+  role select immediately and re-asserted in apply() until the user
+  changes it manually; /trial forwards normalized role/plan instead
+  of always landing on cafe.
+- plan=basic/free shows a visibly selected trial-plan choice in
+  signup (aria-pressed), not only the reaffirm note; signup URL
+  always carries plan=trial. Cache v18. No invented legal/contact.
+
 ## 2026-12-23 — Miles cold-load + link normalization
 
 - Cold guest load no longer shows empty pricing/hero-note gaps:
