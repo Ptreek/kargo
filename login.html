@@ -48,10 +48,13 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
 #msg{border-radius:10px;padding:0 10px}
 #msg.ok{background:var(--ok-soft);color:var(--ok-text);padding:9px 10px}
 #msg.bad{background:var(--danger-soft);color:var(--danger-text);padding:9px 10px}
-.pw-wrap{position:relative;display:block}
-.pw-wrap input{padding-inline-end:46px}
-.pw-toggle{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;font-size:15px}
+.pw-wrap{position:relative;display:block;direction:ltr}
+.pw-wrap input{padding-right:52px}
+.pw-wrap input::-ms-reveal,.pw-wrap input::-ms-clear{display:none}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0}
+.pw-toggle i{line-height:1}
 .pw-toggle:hover{color:var(--accent-strong)}
+.pw-toggle:focus-visible{outline:2px solid var(--accent-strong);outline-offset:1px}
 #resendWrap{display:none}
 </style>
 </head>
@@ -79,7 +82,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
   <div class="plan-note plan-pending" id="planNote" aria-live="polite">سعر خطة البداية ومدتها معروضين قبل أي التزام.</div>
   <form class="f" id="authForm" novalidate>
     <label><span data-i="email">البريد الإلكتروني</span><input id="email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required></label>
-    <label><span data-i="pass">كلمة المرور</span><span class="pw-wrap"><input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required><button class="pw-toggle" id="pwToggle" type="button" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
+    <label><span data-i="pass">كلمة المرور</span><span class="pw-wrap"><input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required><button class="pw-toggle" id="pwToggle" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
     <div id="signupOnly">
       <label><span data-i="role">نوع الحساب</span><select id="role" name="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد / موزع</option></select></label>
       <label><span data-i="org">اسم المنشأة</span><input id="org" name="org" type="text" maxlength="100" autocomplete="organization" required></label>
@@ -166,7 +169,8 @@ $('pwToggle').onclick=()=>{const f=$('password');
  $('pwToggle').querySelector('i').className=
   'fa-solid '+(f.type==='password'?'fa-eye':'fa-eye-slash');
  $('pwToggle').setAttribute('aria-label',
-  t(f.type==='password'?'pw_show':'pw_hide'));f.focus()};
+  t(f.type==='password'?'pw_show':'pw_hide'));
+ $('pwToggle').setAttribute('aria-pressed',f.type==='text'?'true':'false');f.focus()};
 $('forgot').onclick=async()=>{
   if(busy)return;
   const email=$('email').value.trim();
