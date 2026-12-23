@@ -725,8 +725,7 @@ async function load(){
     sb.from('orders').select('id,code_no,merchant_id,cafe_id,client_name,items,value,status,created_at')
       .order('created_at',{ascending:false}).limit(500),
     cnt('products'),
-    sb.from('order_items').select('order_id,qty,unit_price,created_at,products(name_ar,name_en)')
-      .order('created_at',{ascending:false}).limit(2000),
+    sb.from('order_items').select('order_id,product_id,qty,unit_price,products(name_ar,name_en)').limit(2000),
     sb.rpc('admin_risk'),cnt('orders'),
     sb.from('inventory_logs').select('log_date').order('log_date',{ascending:false}).limit(1),
     sb.from('subscription_plans').select('id,slug,name_ar,name_en,price_egp,trial_days,features,is_active').order('price_egp'),
