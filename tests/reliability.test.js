@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v23'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v24'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
 
 // Logout must clear the local session even if server sign-out fails,
@@ -76,3 +76,7 @@ const schema=fs.readFileSync('schema.sql','utf8');
 assert(schema.includes('cannot delete the last admin'),'last admin delete guard');
 assert(schema.includes('you cannot delete your own account'),'self delete guard');
 console.log('logout + admin delete guards ok');
+
+assert(admin.includes('del_acc_orders'),'delete orders reason');
+assert(admin.includes('del_acc_records'),'delete records reason');
+console.log('delete reason ok');
