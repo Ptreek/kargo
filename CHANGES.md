@@ -11,7 +11,7 @@
 - Sample consumption bars now have weekday axis labels and a
   supply-flow motif (usage, stock, approved order, supplier).
 - FAQ adds setup/data, outside-Maadi and plain Asset-Light answers;
-  footer/privacy state role/permission visibility. Cache v10.
+  footer/privacy state role/permission visibility. Cache v13 (network-first shell preserved).
 
 ## 2026-12-23 — Taste Skill sidebar
 
