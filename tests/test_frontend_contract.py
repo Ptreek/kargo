@@ -384,14 +384,14 @@ class LivePlansContract(unittest.TestCase):
     def test_sidebar_navigation(self):
         js = read("sidebar.js")
         for needle in ("dashlayout", "dashside", "sidelink", "hashchange",
-                       "kargoShowSection", "overview", "sidehandle",
+                       "kargoShowSection", "overview", "sidegroup",
                        "sideicon", "sidecollapse", "sidebackdrop",
                        "kargo_sidebar_collapsed"):
             self.assertIn(needle, js)
         css = read("app.css")
         for needle in (".dashlayout", ".dashside", ".sidelink.active",
                        ".dashpane[hidden]", "@media(max-width:900px)",
-                       ".sidehandle", ".sideicon", ".dashlayout.collapsed",
+                       ".sidegroup", ".sideicon", ".dashlayout.collapsed",
                        ".sidebackdrop", ".dashside.open",
                        "transition:width", ".dashlayout.collapsed .dashside{width:74px}",
                        "overflow-x:clip", ".dashcontent{flex:1;min-width:0"):

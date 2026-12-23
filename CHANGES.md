@@ -1,5 +1,12 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Taste Skill sidebar
+
+- Simplified dashboard sidebar: flat Nile surface, one-color icons
+  without chips, larger menu labels, plain group label, one collapse
+  control. 248px rail, flexible content, mobile in-place menu and
+  Arabic/English RTL unchanged. Shell cache v9.
+
 ## 2026-12-23 — Taste Skill landing hero
 
 - Recomposed the landing opening: offer text and the labelled sample
