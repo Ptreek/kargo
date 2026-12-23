@@ -132,9 +132,11 @@ class NightRound4(unittest.TestCase):
 
 class NightRound5(unittest.TestCase):
     def test_landing_numbers_from_plan(self):
+        # v1 landing: no plan numbers, no empty placeholders.
         s = read("index.html")
-        self.assertIn('[data-i="a1"]', s)
-        self.assertIn("p.trialDays", s)
+        self.assertNotIn("p.trialDays", s)
+        self.assertNotIn('id="trialDays"', s)
+        self.assertIn("تجربة مجانية", s)
 
 class NightRound6(unittest.TestCase):
     def test_truncated_tables_disclose_counts(self):
@@ -376,22 +378,28 @@ class LivePlansContract(unittest.TestCase):
         self.assertNotIn("14-day trial", idx)
 
     def test_pages_rerender_on_plan_update(self):
-        for page in ("index.html", "login.html", "caffe.html",
-                     "merchant.html"):
+        # Landing v1 shows no plan numbers (no empty placeholders);
+        # other pages still rerender on live plan updates.
+        idx = read("index.html")
+        self.assertNotIn('id="trialDays"', idx)
+        self.assertNotIn('id="planPrice"', idx)
+        self.assertIn("تجربة مجانية", idx)
+        self.assertIn("اشتراك شهري بسيط", idx)
+        for page in ("login.html", "caffe.html", "merchant.html"):
             self.assertIn("kargo-plan-updated", read(page), page)
         self.assertIn("kargoLoadPlans", read("admin.html"))
 
     def test_sidebar_navigation(self):
         js = read("sidebar.js")
         for needle in ("dashlayout", "dashside", "sidelink", "hashchange",
-                       "kargoShowSection", "overview", "sidegroup",
+                       "kargoShowSection", "overview", "sidehandle",
                        "sideicon", "sidecollapse", "sidebackdrop",
                        "kargo_sidebar_collapsed"):
             self.assertIn(needle, js)
         css = read("app.css")
         for needle in (".dashlayout", ".dashside", ".sidelink.active",
                        ".dashpane[hidden]", "@media(max-width:900px)",
-                       ".sidegroup", ".sideicon", ".dashlayout.collapsed",
+                       ".sidehandle", ".sideicon", ".dashlayout.collapsed",
                        ".sidebackdrop", ".dashside.open",
                        "transition:width", ".dashlayout.collapsed .dashside{width:74px}",
                        "overflow-x:clip", ".dashcontent{flex:1;min-width:0"):
