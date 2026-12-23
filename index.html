@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js"></script>
+<script src="theme.js"></script><script src="ui.js?v=16"></script>
 <title>Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي</title>
 <meta property="og:title" content="Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي">
 <meta property="og:description" content="اطلب من موردينك، تابع حالة الطلب، واعرف استهلاكك ومخزونك هيكفي كام يوم — مع تنبؤ وطلب مقترح من بياناتك الفعلية.">
@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="shared.css?v=16">
 <style>
 /* Aurora background comes from shared.css; landing glows a touch stronger. */
 :root[data-theme="light"]{--muted:#425C73}
@@ -115,7 +115,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <h1><span data-i="h1a">توريد الكافيهات،</span> <span data-i="h1b" style="-webkit-text-fill-color:var(--txt);color:var(--txt)">محسوب على استهلاكك الفعلي</span></h1>
   <p class="sub" data-i="sub">اعرف مخزونك هيكفي كام يوم، وخد طلب مقترح من استهلاكك الفعلي. انت تراجع وتعتمد قبل ما يتبعت للمورد.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="login.html?mode=signup"><span data-i="start">ابدأ التجربة المجانية</span> <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+    <a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe"><span data-i="start">ابدأ التجربة المجانية</span> <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
     <a class="btn" href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
   </div>
   <p class="trial-note" data-i="trial_micro">من غير بطاقة: تأكيد بالإيميل وتبدأ على بياناتك.</p>
@@ -155,8 +155,8 @@ footer .flinks a:hover{color:var(--accent-strong)}
 
 <section>
   <div class="two">
-    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html?mode=signup&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn" href="login.html?mode=signup&plan=trial&role=merchant" data-i="m_b">سجّل كمورد</a></div>
   </div>
 </section>
 
@@ -173,7 +173,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
         <li data-i="trial_f2">أول طلب مقترح من استهلاكك ومخزونك</li>
         <li data-i="trial_f3">تقارير وتنبيهات على بياناتك الفعلية</li>
       </ul>
-      <a class="btn btn-primary" href="login.html?mode=signup" data-i="trial_b">ابدأ التجربة</a><p class="next" data-i="trial_next">اللي بعده: تأكيد بالإيميل، إنشاء منشأتك، وتبدأ على بياناتك من غير بطاقة.</p>
+      <a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe" data-i="trial_b">ابدأ التجربة</a><p class="next" data-i="trial_next">اللي بعده: تأكيد بالإيميل، إنشاء منشأتك، وتبدأ على بياناتك من غير بطاقة.</p>
     </div>
     <div class="card plan plan-pro">
       <span class="ptag" data-i="pro_tag">بعد انتهاء التجربة</span>
@@ -181,7 +181,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
       <div class="price plan-pending" id="proPrice"><span id="planPrice">اشتراك شهري بسيط</span> <small id="proUnit" data-i="pro_unit_fb">السعر بيظهر قبل أي التزام</small></div>
       <p class="pnote" data-i="pro_note">كل أدوات التوريد والتنبؤ والتقارير في اشتراك واحد بسيط.</p>
       <ul class="checklist plan-pending" id="planFeat"></ul>
-      <a class="btn" href="login.html?mode=signup" data-i="pro_b">سجّل وابدأ التجربة</a><p class="next" data-i="pro_next">اللي بعده: نفس بداية التجربة، والاشتراك بيبدأ بعد انتهاء التجربة بس.</p>
+      <a class="btn" href="login.html?mode=signup&plan=trial&role=cafe" data-i="pro_b">سجّل وابدأ التجربة</a><p class="next" data-i="pro_next">اللي بعده: نفس بداية التجربة، والاشتراك بيبدأ بعد انتهاء التجربة بس.</p>
     </div>
   </div>
 </section>
@@ -204,7 +204,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
 <div class="final">
   <h2 data-i="fin">ابدأ بفرع واحد</h2>
   <p class="lead" data-i="fin_s" style="margin-bottom:20px">جرّب مجانًا، وشوف أول طلب مقترح من بياناتك.</p>
-  <a class="btn btn-primary" href="login.html?mode=signup" data-i="start">ابدأ التجربة المجانية</a><p class="login-next"><span data-i="login_next">عندك حساب؟</span> <a href="login.html" data-i="login_next_b">سجّل دخولك وهتكمل على لوحة منشأتك</a></p>
+  <a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe" data-i="start">ابدأ التجربة المجانية</a><p class="login-next"><span data-i="login_next">عندك حساب؟</span> <a href="login.html" data-i="login_next_b">سجّل دخولك وهتكمل على لوحة منشأتك</a></p>
 </div>
 </main>
 <footer>
@@ -248,9 +248,7 @@ function renderPlan(){
  if(p.trialDays!=null){
   $('trialDays').textContent=p.trialDays;
   $('trialUnit').textContent=L==='ar'?'يوم مجانًا':'days free';$('trialPrice').classList.remove('plan-pending');
-  document.querySelectorAll('[data-i="fin_s"]').forEach(e=>e.textContent=
-   L==='ar'?`جرّب ${p.trialDays} يوم مجانًا، وشوف أول طلب مقترح من بياناتك.`
-           :`Try it free for ${p.trialDays} days and see your first suggested order from your own data.`)}
+ }
  if(p.price!=null){
   const price=p.price.toLocaleString('en-EG');
   $('planPrice').textContent=price;
@@ -258,11 +256,7 @@ function renderPlan(){
   if(L==='ar'?p.name_ar:p.name_en)$('planName').textContent=L==='ar'?p.name_ar:p.name_en;
   $('planFeat').replaceChildren(...(L==='ar'?p.features_ar:p.features_en)
    .map(f=>el('li',null,f)));$('proPrice').classList.remove('plan-pending');$('planName').classList.remove('plan-pending');$('planFeat').classList.remove('plan-pending')}
- if(p.trialDays!=null&&p.price!=null){
-  const price=p.price.toLocaleString('en-EG');
-  document.querySelectorAll('[data-i="a1"]').forEach(e=>e.textContent=
-   L==='ar'?`بتسجّل حسابك وبتجرّب السيستم ${p.trialDays} يوم على بيانات منشأتك، من غير دفع ومن غير بطاقة. بعد التجربة، الاشتراك في ${p.name_ar} ${price} جنيه شهريًا.`
-           :`Sign up and try the system for ${p.trialDays} days on your business data, with no payment and no card. After the trial, the ${p.name_en} is ${price} EGP per month.`)}}
+}
 i18n(D,()=>{renderPlan();
  document.title=L==='ar'?'Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي'
   :'Kargo | Cafe supply, calculated from your real usage'});

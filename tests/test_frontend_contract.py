@@ -94,7 +94,7 @@ class NightRound1(unittest.TestCase):
         s = read("admin.html")
         self.assertIn("if(!existing)rec.starts_at", s)
     def test_signup_links_open_signup_mode(self):
-        self.assertIn("login.html?mode=signup&role=merchant", read("index.html"))
+        self.assertIn("login.html?mode=signup&plan=trial&role=merchant", read("index.html"))
         self.assertIn("mode')==='signup'", read("login.html"))
     def test_password_length_not_on_login(self):
         self.assertIn("if(signup&&password.length<8)", read("login.html"))
@@ -230,7 +230,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v15", read("sw.js"))
+        self.assertIn("kargo-shell-v16", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -435,7 +435,7 @@ class LivePlansContract(unittest.TestCase):
         # no hardcoded trial/price anywhere guest-facing.
         for page in ("index.html", "login.html", "terms.html"):
             s = read(page)
-            self.assertIn('<script src="theme.js"></script><script src="ui.js"></script>', s, page)
+            self.assertIn('<script src="theme.js"></script><script src="ui.js?v=16"></script>', s, page)
             for stale in ("14 يوم", "1,000 جنيه", "14 days, then", "per establishment"):
                 self.assertNotIn(stale, s, page)
         idx = read("index.html")
@@ -454,6 +454,17 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("location.pathname+location.search", login)
         self.assertIn("kargo-plan-failed", read("ui.js"))
         self.assertIn(".plan-pending{visibility:hidden}", read("shared.css"))
+        # Round 3 re-review: no fin/FAQ numeric swap, trial links
+        # carry plan+role, /trial redirects to signup, assets busted.
+        self.assertNotIn('[data-i="fin_s"]', idx)
+        self.assertNotIn('[data-i="a1"]', idx)
+        self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
+        self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
+        self.assertNotIn('href="login.html?mode=signup"', idx)
+        self.assertIn("shared.css?v=16", idx)
+        trial = read("trial.html")
+        self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
+        self.assertIn("plan','trial'", login)
 
     def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")
