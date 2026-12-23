@@ -1,3 +1,15 @@
+## Miles PR75 fixes (cold load, leaks, preview inputs)
+
+- Plans fetch before first paint on landing/login (blocking head
+  script, dynamic admin values, no hardcoded numbers); pending
+  numeric slots stay hidden in reserved space, so generic copy
+  never swaps to numbers. Fetch failure reveals no-number copy.
+- Removed visible `mock_inputs` i18n-key leak and `basic =` copy;
+  i18n now keeps fallback text when a key is missing.
+- Preview: bar value labels (kg/day), dated axis labels in both
+  languages, and structured sample inputs (current stock, last
+  14 days usage, supplier lead time).
+
 # Kargo — latest changes
 
 ## 2026-12-23 — Miles PR73 claims fixed
