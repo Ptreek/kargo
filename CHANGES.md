@@ -1,5 +1,14 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Taste Skill landing hero
+
+- Recomposed the landing opening: offer text and the labelled sample
+  suggested-order card sit side by side on desktop and stack on
+  mobile, one primary trial action plus how-it-works, plain pilot
+  line instead of a pill badge, shorter Arabic/English subcopy.
+  Nile Signal identity, dynamic plan values and dashboards unchanged.
+- Shell cache bumped to v8.
+
 ## 2026-12-20 — Live plans truly variable outside admin
 
 - Root cause of stale 1000 EGP / 14-day trial outside: static
