@@ -258,6 +258,13 @@ sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=tru
 if(/[#&]error(_code|_description)?=/.test(location.hash)){
   history.replaceState(null,'',location.pathname+location.search);
   apply();say('link_bad');
+}else if(new URLSearchParams(location.search).has('logged_out')){
+  // Explicit logout: never auto-redirect back into the dashboard, and
+  // clear any session the sign-out left behind.
+  history.replaceState(null,'',location.pathname);
+  sb.auth.signOut({scope:'local'}).catch(()=>{});
+  try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')&&k.includes('-auth-token')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  apply();
 }else if(!recovery){
   sb.auth.getSession().then(({data})=>{if(data.session)redirectByRole()})
    .catch(()=>{});
