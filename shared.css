@@ -311,8 +311,10 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
   .plan-pro{transform:none}.mock{padding:20px}}
 @media(prefers-reduced-motion:reduce){.card:hover,.btn-primary:hover{transform:none}}
 
-/* Cold load: honest fallback copy is visible immediately; live values replace it in reserved space, never an empty gap. */
-.plan-pending{visibility:visible}
+/* Cold load: numeric slots stay reserved and hidden until live values
+   render once — generic copy never swaps to numbers in view. If the
+   live fetch fails, pages reveal honest no-number copy instead. */
+.plan-pending{visibility:hidden}
 .plan .price{min-height:1.15em}
 #planFeat{min-height:72px}
 .plan-note{min-height:24px}

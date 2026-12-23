@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js?v=18"></script>
+<script src="theme.js"></script><script src="ui.js?v=19"></script>
 <title>Kargo | تسجيل الدخول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css?v=18">
+<link rel="stylesheet" href="shared.css?v=19">
 <style>
 body{display:grid;grid-template-columns:1fr}/* aurora bg from shared.css */
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
@@ -76,14 +76,14 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
   </div>
   <h1 id="ttl" data-i="t_in">أهلاً بعودتك</h1>
   <p class="hint" id="hnt" data-i="h_in">سجّل الدخول للمتابعة إلى لوحتك.</p>
-  <div class="plan-note" id="planNote" aria-live="polite">تجربة مجانية من غير دفع ومن غير بطاقة.</div>
+  <div class="plan-note plan-pending" id="planNote" aria-live="polite">تجربة مجانية من غير دفع ومن غير بطاقة.</div>
   <form class="f" id="authForm" novalidate>
     <label><span data-i="email">البريد الإلكتروني</span><input id="email" name="email" type="email" autocomplete="email" inputmode="email" dir="ltr" required></label>
     <label><span data-i="pass">كلمة المرور</span><span class="pw-wrap"><input id="password" name="password" type="password" autocomplete="current-password" dir="ltr" required><button class="pw-toggle" id="pwToggle" type="button" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
     <div id="signupOnly">
       <label><span data-i="role">نوع الحساب</span><select id="role" name="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد / موزع</option></select></label>
       <label><span data-i="org">اسم المنشأة</span><input id="org" name="org" type="text" maxlength="100" autocomplete="organization" required></label>
-      <button type="button" class="plan-choice selected" id="planChoice" data-plan="trial" aria-pressed="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><span data-i="plan_sel">الخطة التجريبية — مختارة</span><small data-i="plan_sel_s">basic = تبدأ بالتجربة المجانية، والاشتراك بعد انتهائها بس.</small></span></button>
+      <button type="button" class="plan-choice selected" id="planChoice" data-plan="trial" aria-pressed="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><span data-i="plan_sel">الخطة التجريبية — مختارة</span><small data-i="plan_sel_s">تبدأ بالتجربة المجانية، والاشتراك بعد انتهائها بس.</small></span></button>
       <label class="consent"><input id="consent" type="checkbox"> <span id="consentTxt"></span></label>
     </div>
     <button class="btn btn-primary" id="go" type="submit" data-i="b_in">تسجيل الدخول</button>
@@ -100,11 +100,11 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent-strong);
 const D={ar:{sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك",p2:"تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة",p3:"تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد / موزع",org:"اسم المنشأة",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"تسجيل الدخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
  t_up:"أنشئ حسابك",h_up:"ابدأ تجربتك المجانية، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
- bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور",bad_consent:"وافق على الشروط والخصوصية عشان تكمل",plan_sel:"الخطة التجريبية — مختارة",plan_sel_s:"basic = تبدأ بالتجربة المجانية، والاشتراك بعد انتهائها بس."},
+ bad_email:"بريد إلكتروني غير صالح",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور",bad_consent:"وافق على الشروط والخصوصية عشان تكمل",plan_sel:"الخطة التجريبية — مختارة",plan_sel_s:"تبدأ بالتجربة المجانية، والاشتراك بعد انتهائها بس."},
 en:{sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Forecast and suggested orders from your real usage and stock",p2:"Low-stock alerts and every order status, step by step",p3:"Consumption and purchasing reports; each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier / distributor",org:"Business name",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
  t_up:"Create your account",h_up:"Start your free trial and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
- bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password",bad_consent:"Please accept the Terms and Privacy to continue",plan_sel:"Trial plan — selected",plan_sel_s:"basic = you start with the free trial; the subscription only starts after it ends."}};
+ bad_email:"Invalid email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password",bad_consent:"Please accept the Terms and Privacy to continue",plan_sel:"Trial plan — selected",plan_sel_s:"You start with the free trial; the subscription only starts after it ends."}};
 // L and $ come from ui.js (shared language + helpers + KARGO_PLAN).
 const _q=new URLSearchParams(location.search);
 const _roleMap={cafe:'cafe',merchant:'merchant',supplier:'merchant',distributor:'merchant',vendor:'merchant'};
@@ -130,7 +130,7 @@ function planNote(){
   ?`، وبعدها ${p.name_ar} ${price} جنيه/شهر. التسجيل من غير دفع ومن غير بطاقة.`
   :`, then the ${p.name_en} at ${price} EGP/month. Sign-up needs no payment and no card.`))}
 function apply(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll('[data-i]').forEach(e=>{const v=D[L][e.dataset.i];if(v!=null)e.textContent=v});
  $('langTxt').textContent=t('langTxt');
  const s=recovery?'rec':(signup?'up':'in');
  $('ttl').textContent=t('t_'+s);$('hnt').textContent=t('h_'+s);

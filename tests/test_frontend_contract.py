@@ -453,8 +453,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("syncUrl", login)  # trial link survives refresh
         self.assertIn("location.pathname+location.search", login)
         self.assertIn("kargo-plan-failed", read("ui.js"))
-        self.assertIn(".plan-pending{visibility:visible}", read("shared.css"))
-        self.assertNotIn("visibility:hidden", read("shared.css").split(".plan-pending")[1][:80])
+        self.assertIn(".plan-pending{visibility:hidden}", read("shared.css"))
         self.assertIn("supplier:'merchant'", login)
         self.assertIn("basic:'trial'", login)
         self.assertIn("heroTrialNote", idx)
@@ -465,7 +464,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=18", idx)
+        self.assertIn("shared.css?v=19", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
@@ -473,8 +472,17 @@ class LivePlansContract(unittest.TestCase):
         # role=supplier is asserted early + in apply() until manual
         # change, plan=basic shows a visibly selected trial plan
         # (not only the reaffirm note), /trial forwards role/plan.
-        self.assertNotIn("$('heroTrialNote').textContent", idx)
-        self.assertNotIn("hn.textContent", idx)
+        # PR75/PR76: hero is specific from live values fetched
+        # before first paint; pending slots stay hidden, so generic
+        # copy never swaps to numbers in view.
+        self.assertIn("heroStart", idx)
+        self.assertIn("XMLHttpRequest", read("ui.js"))
+        self.assertNotIn("mock_inputs", idx)
+        self.assertNotIn("basic =", login)
+        self.assertIn("in_stock", idx)
+        self.assertIn("in_lead", idx)
+        self.assertIn("السبت 7", idx)
+        self.assertIn("Current stock: 6 kg", idx)
         self.assertIn("if(_normRole)$('role').value=_normRole;\nlet signup", login)
         self.assertIn("_roleManual", login)
         self.assertIn('id="planChoice"', login)

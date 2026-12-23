@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 let L='ar';try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
 function i18n(D,after){const t=k=>(D[L]&&D[L][k])||k;
  const apply=()=>{document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
-  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=D[L]&&D[L][e.dataset.i];if(v!=null)e.textContent=v});
   $('langTxt').textContent=L==='ar'?'English':'العربية';after&&after()};
  $('lang').onclick=()=>{L=L==='ar'?'en':'ar';try{localStorage.setItem('kargo_lang',L)}catch(e){}apply()};
  apply();return t}
@@ -171,7 +171,21 @@ async function kargoLoadPlans(){
   if(attempt===0)await new Promise(r=>setTimeout(r,800))}
  try{document.dispatchEvent(new CustomEvent('kargo-plan-failed'))}catch(e){}return false}
 window.kargoLoadPlans=kargoLoadPlans;
-kargoLoadPlans();
+// Cold load on landing/login: fetch plans before first paint (ui.js is
+// a blocking head script) so specific dynamic values render once,
+// with no generic-to-numbers swap. Fallback stays async + no-number.
+(function(){try{
+ const path=location.pathname;
+ if(!/(^\/|index\.html|login\.html)$/.test(path))return;
+ const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
+ const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
+ const xhr=new XMLHttpRequest();
+ xhr.open('GET',url+'/rest/v1/subscription_plans?select=slug,name_ar,name_en,price_egp,trial_days,features,is_active&is_active=eq.true',false);
+ xhr.setRequestHeader('apikey',key);xhr.setRequestHeader('Authorization','Bearer '+key);
+ xhr.send();
+ if(xhr.status>=200&&xhr.status<300)kargoApplyPlans(JSON.parse(xhr.responseText));
+}catch(e){}})();
+if(!window.KARGO_PLANS_LIVE)kargoLoadPlans();
 document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)kargoLoadPlans()});
 
 // Legal/pricing placeholders: ONE place to edit before launch.
