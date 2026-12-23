@@ -1,7 +1,11 @@
 /* Dashboard components — Nile Signal tokens from shared.css.
    Loaded after shared.css on caffe/merchant/admin pages. */
-.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
-  gap:12px;flex-wrap:wrap;padding:12px 24px;background:var(--glass-strong);
+/* #shell only wraps the header markup; display:contents removes its
+   box so the sticky header can travel the full page height instead
+   of being trapped inside the short wrapper and scrolling away. */
+#shell{display:contents}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;min-height:64px;padding:9px 24px;background:var(--glass-strong);
   -webkit-backdrop-filter:blur(14px) saturate(1.35);
   backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid var(--glass-border)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
