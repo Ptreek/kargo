@@ -216,6 +216,17 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn("document.body.prepend(bar)", ui)
         self.assertIn("body:has(.offline-bar) .top{top:var(--offline-h", css)
 
+    def test_header_stays_sticky_full_page(self):
+        # Header markup sits in #shell; without display:contents the
+        # sticky header is trapped in that short wrapper and scrolls
+        # away. Landing nav is sticky too.
+        css, idx = read("app.css"), read("index.html")
+        self.assertIn("#shell{display:contents}", css)
+        self.assertIn(".top{position:sticky;top:0;z-index:20", css)
+        self.assertIn("min-height:64px", css)
+        self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
+        self.assertIn("kargo-shell-v12", read("sw.js"))
+
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
         print_block = css[css.index("@media print{"):]
