@@ -39,6 +39,10 @@
     toggle.setAttribute('aria-haspopup','true');
     var backdrop=document.createElement('div');backdrop.className='sidebackdrop';
     backdrop.hidden=true;
+    var burger=document.createElement('button');
+    burger.type='button';burger.className='sideburger';
+    burger.innerHTML='<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+    burger.setAttribute('aria-label','طي / توسيع القائمة');
     var group=document.createElement('div');group.className='sidegroup';
     group.innerHTML='<span data-i="sidemenu">القائمة الرئيسية</span>';
     var nav=document.createElement('nav');nav.className='sidenav';
@@ -67,15 +71,9 @@
       a.title=label.textContent.trim();
       nav.appendChild(a);links[pane.id]=a;
     });
-    // Footer: desktop collapse / expand rail.
-    var foot=document.createElement('div');foot.className='sidefoot';
-    var collapse=document.createElement('button');
-    collapse.type='button';collapse.className='sidecollapse';
-    collapse.innerHTML='<i class="fa-solid fa-angles-right flip" aria-hidden="true"></i>'+
-      '<span data-i="sidecollapse">طي القائمة</span>';
-    foot.appendChild(collapse);
+    aside.appendChild(burger);
     aside.appendChild(toggle);
-    aside.appendChild(group);aside.appendChild(nav);aside.appendChild(foot);
+    aside.appendChild(group);aside.appendChild(nav);
     layout.appendChild(aside);layout.appendChild(content);
     main.appendChild(layout);document.body.appendChild(backdrop);
     try{
@@ -84,15 +82,11 @@
     }catch(e){}
     function syncCollapse(){
       var c=layout.classList.contains('collapsed');
-      collapse.setAttribute('aria-expanded',String(!c));
-      var t=collapse.querySelector('[data-i]');
-      if(t)t.dataset.i=c?'sideexpand':'sidecollapse';
-      var icon=collapse.querySelector('i');
-      if(icon)icon.className='fa-solid '+(c?'fa-angles-left':'fa-angles-right')+' flip';
-      // Re-apply page dictionary to the swapped label if available.
+      burger.setAttribute('aria-expanded',String(!c));
       var lang=document.documentElement.lang;
-      if(t)t.textContent=c?(lang==='en'?'Expand menu':'توسيع القائمة')
-                           :(lang==='en'?'Collapse menu':'طي القائمة');
+      burger.title=c?(lang==='en'?'Expand menu':'توسيع القائمة')
+                    :(lang==='en'?'Collapse menu':'طي القائمة');
+      burger.setAttribute('aria-label',burger.title);
     }
     function doCollapse(){
       var c=layout.classList.toggle('collapsed');
@@ -100,7 +94,7 @@
       syncCollapse();
       window.dispatchEvent(new Event('resize'));
     }
-    collapse.addEventListener('click',doCollapse);
+    burger.addEventListener('click',doCollapse);
     syncCollapse();
     function closeDrawer(){
       aside.classList.remove('open');backdrop.hidden=true;

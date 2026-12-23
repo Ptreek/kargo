@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => hit);
-      return hit || network; // stale-while-revalidate for shell assets
+      return network; // network-first: fresh shell wins, cache is offline fallback
     })
   );
 });

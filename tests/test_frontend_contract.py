@@ -393,16 +393,17 @@ class LivePlansContract(unittest.TestCase):
         js = read("sidebar.js")
         for needle in ("dashlayout", "dashside", "sidelink", "hashchange",
                        "kargoShowSection", "overview",
-                       "sideicon", "sidecollapse", "sidebackdrop",
+                       "sideicon", "sideburger", "fa-bars", "sidebackdrop",
                        "kargo_sidebar_collapsed"):
             self.assertIn(needle, js)
         css = read("app.css")
         for needle in (".dashlayout", ".dashside", ".sidelink.active",
                        ".dashpane[hidden]", "@media(max-width:900px)",
-                       ".sideicon", ".dashlayout.collapsed", "height:100dvh",
+                       ".sideicon", ".dashlayout.collapsed", "100dvh",
                        "border-radius:999px", "background:var(--surface-2)",
                        ".sidebackdrop", ".dashside.open",
-                       "transition:width", ".dashlayout.collapsed .dashside{width:74px}",
+                       "transition:width", ".dashlayout.collapsed .dashside{width:72px}",
+                       ".sideburger", "calc(100dvh - 64px)",
                        "overflow-x:clip", ".dashcontent{flex:1;min-width:0"):
             self.assertIn(needle, css)
         for page in ("caffe.html", "merchant.html", "admin.html"):
