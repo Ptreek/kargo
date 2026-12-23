@@ -29,10 +29,6 @@
     var layout=document.createElement('div');layout.className='dashlayout';
     var aside=document.createElement('aside');aside.className='dashside';
     aside.setAttribute('aria-label','Dashboard sections');
-    // Brand header: logo tile + name + workspace caption.
-    var head=document.createElement('div');head.className='sidehead';
-    head.innerHTML='<span class="sidelogo"><img src="logo.svg" alt=""></span>'+
-      '<span class="sidetitle"><b>Kargo</b><small data-i="sideworkspace">مساحة العمل</small></span>';
     // Mobile bar: current section + open button (drawer below 900px).
     var toggle=document.createElement('button');
     toggle.type='button';toggle.className='sidetoggle';
@@ -78,7 +74,11 @@
     collapse.innerHTML='<i class="fa-solid fa-angles-right flip" aria-hidden="true"></i>'+
       '<span data-i="sidecollapse">طي القائمة</span>';
     foot.appendChild(collapse);
-    aside.appendChild(head);aside.appendChild(toggle);
+    var handle=document.createElement('button');
+    handle.type='button';handle.className='sidehandle';
+    handle.innerHTML='<i class="fa-solid fa-chevron-right flip" aria-hidden="true"></i>';
+    aside.appendChild(handle);
+    aside.appendChild(toggle);
     aside.appendChild(group);aside.appendChild(nav);aside.appendChild(foot);
     layout.appendChild(aside);layout.appendChild(content);
     main.appendChild(layout);document.body.appendChild(backdrop);
@@ -93,17 +93,23 @@
       if(t)t.dataset.i=c?'sideexpand':'sidecollapse';
       var icon=collapse.querySelector('i');
       if(icon)icon.className='fa-solid '+(c?'fa-angles-left':'fa-angles-right')+' flip';
+      handle.setAttribute('aria-expanded',String(!c));
+      handle.setAttribute('aria-label',c?'Expand menu':'Collapse menu');
+      var hi=handle.querySelector('i');
+      if(hi)hi.className='fa-solid '+(c?'fa-chevron-left':'fa-chevron-right')+' flip';
       // Re-apply page dictionary to the swapped label if available.
       var lang=document.documentElement.lang;
       if(t)t.textContent=c?(lang==='en'?'Expand menu':'توسيع القائمة')
                            :(lang==='en'?'Collapse menu':'طي القائمة');
     }
-    collapse.addEventListener('click',function(){
+    function doCollapse(){
       var c=layout.classList.toggle('collapsed');
       try{localStorage.setItem('kargo_sidebar_collapsed',c?'1':'0');}catch(e){}
       syncCollapse();
       window.dispatchEvent(new Event('resize'));
-    });
+    }
+    collapse.addEventListener('click',doCollapse);
+    handle.addEventListener('click',doCollapse);
     syncCollapse();
     function closeDrawer(){
       aside.classList.remove('open');backdrop.hidden=true;

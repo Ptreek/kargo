@@ -384,22 +384,24 @@ class LivePlansContract(unittest.TestCase):
     def test_sidebar_navigation(self):
         js = read("sidebar.js")
         for needle in ("dashlayout", "dashside", "sidelink", "hashchange",
-                       "kargoShowSection", "overview", "sidehead",
+                       "kargoShowSection", "overview", "sidehandle",
                        "sideicon", "sidecollapse", "sidebackdrop",
                        "kargo_sidebar_collapsed"):
             self.assertIn(needle, js)
         css = read("app.css")
         for needle in (".dashlayout", ".dashside", ".sidelink.active",
                        ".dashpane[hidden]", "@media(max-width:900px)",
-                       ".sidehead", ".sideicon", ".dashlayout.collapsed",
+                       ".sidehandle", ".sideicon", ".dashlayout.collapsed",
                        ".sidebackdrop", ".dashside.open",
-                       "grid-template-columns:248px minmax(0,1fr)",
-                       "overflow-x:clip", ".dashcontent,.dashpane{min-width:0"):
+                       "transition:width", ".dashlayout.collapsed .dashside{width:74px}",
+                       "overflow-x:clip", ".dashcontent{flex:1;min-width:0"):
             self.assertIn(needle, css)
         for page in ("caffe.html", "merchant.html", "admin.html"):
             self.assertIn("sidebar.js", read(page), page)
             self.assertIn("overview:", read(page), page)
         self.assertIn("sidebar.js", read("sw.js"))
+        self.assertNotIn("sidehead", js)
+        self.assertNotIn("logo.svg", js)
 
     def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")
