@@ -36,19 +36,38 @@ logs and cafe stock all reference `products`. There is no wallet.
 - Cafe, supplier, and admin dashboards surface these forecasts with the
   model name and backtest error shown, plus a notification bell and
   "needs your decision" alerts (low cover, anomalies, new orders).
-- Pricing: 14-day free trial, then the professional plan at
-  1,000 EGP/month (single source of truth: `KARGO_PLAN` in `ui.js`).
-  Admin can edit plan settings and link subscriptions; there is no
-  payment gateway — billing is arranged outside the app for now.
-- `schema.sql` gained additive-only tables/columns for plans,
-  subscriptions, notifications, and product minimum stock / visibility,
-  applied to the live database on 2026-12-17. A later PR9 section adds
-  the admin control center backend (audit log, admin-only write RPCs for
-  accounts/products/cafe stock/notifications, audit triggers, and a
-  central cancellation-restock trigger). That section is **not applied
-  live yet** and needs the owner's separate approval; until then the
-  admin UI shows the new write controls disabled with an explanatory
-  note while metrics, orders, plans, and subscriptions keep working.
+- Pricing is **dynamic**: trial length and plan prices live in the
+  admin-editable `subscription_plans` table and are read at render time
+  (signed-out visitors can read active plans). Never hardcode a price or
+  trial length in a page; if the value cannot be read, show honest
+  no-number wording instead of a placeholder. There is no payment
+  gateway — InstaPay/wallet settlements are records and references.
+- The root `schema.sql` is the single canonical schema (plans,
+  subscriptions, notifications, admin control center, cashier-sync
+  tokens, vision/shift-count tables), applied to the live database in
+  stages at the owner's approval. `supabase/` keeps the applied
+  migration records; see `supabase/README.md`. Live schema changes
+  always need the owner's explicit approval first.
+
+## Repository map
+
+The site is served straight from this repo (Cloudflare Pages /
+GitHub Pages, no build step), so **root HTML/CSS/JS files are the live
+pages** — do not move or rename them without updating every relative
+link, the service worker (`sw.js`) cache list, and the contract tests.
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `login.html`, `trial.html`, `privacy.html`, `terms.html`, `offline.html` | Public pages (landing, auth, legal, offline) |
+| `caffe.html`, `merchant.html`, `admin.html` | Cafe, supplier, and admin dashboards |
+| `app.css`, `shared.css`, `sidebar.js`, `theme.js`, `ui.js`, `kargo.js` | Shared styles, sidebar, theme, UI helpers, Supabase client |
+| `forecast.js`, `demo.js`, `ops.js`, `ops-ui.js` | Forecasting engine, labelled sample data, operations center |
+| `cashier_sync.py`, `main.py`, `ops.py`, `sample_sales.csv`, `requirements.txt` | Cashier connector (main.py is a thin wrapper) and ops helpers |
+| `schema.sql` | Canonical database schema |
+| `supabase/` | Applied migration records (see its README) |
+| `docs/` | Applied schema plans and the open-decisions roadmap (see its README) |
+| `tests/` | Python contract/unit tests and Node JS tests |
+| `CHANGES.md` | Change log, newest first |
 
 ## Run locally
 
@@ -117,7 +136,10 @@ sync. Then:
 ### 3) Tests
 ```sh
 python -m unittest discover -s tests -v
-node tests/forecast.test.js   # forecasting engine (needs Node.js)
+node tests/forecast.test.js       # forecasting engine (needs Node.js)
+node tests/notifications.test.js
+node tests/ops.test.js
+node tests/reliability.test.js
 ```
 
 Re-running a sync for the same day is safe: only the change since the last
