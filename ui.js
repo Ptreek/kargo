@@ -1,6 +1,6 @@
 // Shared helpers for the dashboards. Load after kargo.js.
 const $=id=>document.getElementById(id);
-let L='ar';try{L=localStorage.getItem('kargo_lang')||'ar'}catch(e){}
+let L='ar';try{const q=new URLSearchParams(location.search).get('lang');L=(q==='ar'||q==='en')?q:(localStorage.getItem('kargo_lang')||'ar');if(L!=='ar'&&L!=='en')L='ar'}catch(e){L='ar'}
 function i18n(D,after){const t=k=>(D[L]&&D[L][k])||k;
  const apply=()=>{document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(e=>{const v=D[L]&&D[L][e.dataset.i];if(v!=null)e.textContent=v});

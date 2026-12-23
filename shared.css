@@ -327,3 +327,5 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .plan .price{min-height:1.15em}
 #planFeat{min-height:72px}
 .plan-note{min-height:24px}
+
+.cols{display:grid;gap:14px}.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.cols.two{grid-template-columns:1fr}}
