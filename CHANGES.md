@@ -1,5 +1,22 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles round 3: one dynamic source, no text swap
+
+- Landing, terms and signup read trial length/price from the same
+  live plan source (ui.js loads in the head, so the fetch starts
+  before first paint). Pricing values stay pending/invisible in
+  reserved space until the live values are set, so the first
+  impression never swaps text; if live values are unreachable,
+  honest no-number copy is revealed instead, never a dash.
+- Terms no longer hardcode 14 days / 1,000 EGP (they contradicted
+  the live plans); the trial/price sentence renders from the same
+  source. Removed the invented per-establishment pricing unit.
+- Signup reaffirms trial duration, post-trial price and no card,
+  and requires accepting the Terms and Privacy (linked) before
+  creating an account. The trial direct link survives refresh:
+  mode/role sync to the URL and hash cleanup preserves the query.
+  Cache v15.
+
 ## 2026-12-23 — Miles round 2 landing fixes
 
 - Guest pricing fixed at the root: the landing CSP now allows the

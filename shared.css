@@ -310,3 +310,5 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 @media(max-width:640px){.hero{padding:52px 0 40px}section{padding:44px 0}
   .plan-pro{transform:none}.mock{padding:20px}}
 @media(prefers-reduced-motion:reduce){.card:hover,.btn-primary:hover{transform:none}}
+
+.plan-pending{visibility:hidden}

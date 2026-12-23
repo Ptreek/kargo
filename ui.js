@@ -169,7 +169,7 @@ async function kargoLoadPlans(){
     if(!r.error&&r.data&&r.data.length)return kargoApplyPlans(r.data)}
   }catch(e){}
   if(attempt===0)await new Promise(r=>setTimeout(r,800))}
- return false}
+ try{document.dispatchEvent(new CustomEvent('kargo-plan-failed'))}catch(e){}return false}
 window.kargoLoadPlans=kargoLoadPlans;
 kargoLoadPlans();
 document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)kargoLoadPlans()});
@@ -180,8 +180,8 @@ window.KARGO_LEGAL={
  entity_ar:'[يُحرَّر قبل الإطلاق: اسم الجهة القانونية]',
  entity_en:'[EDIT BEFORE LAUNCH: legal entity name]',
  email:'[بريد التواصل / contact email]',
- pricing_ar:'السعر لكل منشأة — وسياسة الفروع والمورد تُحسم قبل الإطلاق التجريبي.',
- pricing_en:'Price is per establishment — branch and supplier pricing to be finalised before pilot launch.'};
+ pricing_ar:'مدة التجربة والسعر الحاليان معروضان في صفحة الأسعار ويتحدثان من إعدادات الخطط.',
+ pricing_en:'The current trial length and price are shown on the pricing page and update from plan settings.'};
 document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('[data-legal]').forEach(function(el){
   var k=el.getAttribute('data-legal');

@@ -230,7 +230,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v14", read("sw.js"))
+        self.assertIn("kargo-shell-v15", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -428,6 +428,32 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("sidebar.js", read("sw.js"))
         self.assertNotIn("sidehead", js)
         self.assertNotIn("logo.svg", js)
+
+    def test_round3_single_dynamic_source_no_swap(self):
+        # One live source on landing/terms/signup; values pending
+        # (invisible, reserved) until ready: no visible text swap,
+        # no hardcoded trial/price anywhere guest-facing.
+        for page in ("index.html", "login.html", "terms.html"):
+            s = read(page)
+            self.assertIn('<script src="theme.js"></script><script src="ui.js"></script>', s, page)
+            for stale in ("14 يوم", "1,000 جنيه", "14 days, then", "per establishment"):
+                self.assertNotIn(stale, s, page)
+        idx = read("index.html")
+        self.assertIn('class="price plan-pending" id="trialPrice"', idx)
+        self.assertIn('class="price plan-pending" id="proPrice"', idx)
+        self.assertNotIn('[data-i="start"]', idx)  # hero CTA never swaps
+        terms = read("terms.html")
+        self.assertIn("data-plan-sentence", terms)
+        self.assertIn("kargo-plan-updated", terms)
+        login = read("login.html")
+        self.assertIn('id="consent"', login)
+        self.assertIn("bad_consent", login)
+        self.assertIn("terms.html", login)
+        self.assertIn("privacy.html", login)
+        self.assertIn("syncUrl", login)  # trial link survives refresh
+        self.assertIn("location.pathname+location.search", login)
+        self.assertIn("kargo-plan-failed", read("ui.js"))
+        self.assertIn(".plan-pending{visibility:hidden}", read("shared.css"))
 
     def test_public_plans_applied_live(self):
         s = read("supabase/proposed_public_plans.sql")
