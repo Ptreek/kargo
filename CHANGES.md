@@ -1,5 +1,18 @@
 # Kargo — latest changes
 
+## 2026-12-23 — Miles round 1 landing fixes
+
+- One decisive conversion path: cafe trial is the strongest action,
+  login/supplier/pro actions quieter, RTL arrow fixed, every pricing
+  button says what happens next. Price/trial stay dynamic from live
+  plans; no invented price, trial, testimonials or contact.
+- Compressed feature cards 9 to 6, wider content, sticky nav with
+  clear background, balanced hero title, less section spacing.
+- Sample consumption bars now have weekday axis labels and a
+  supply-flow motif (usage, stock, approved order, supplier).
+- FAQ adds setup/data, outside-Maadi and plain Asset-Light answers;
+  footer/privacy state role/permission visibility. Cache v10.
+
 ## 2026-12-23 — Taste Skill sidebar
 
 - Simplified dashboard sidebar: flat Nile surface, one-color icons

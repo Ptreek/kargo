@@ -30,10 +30,10 @@
 <style>
 /* Aurora background comes from shared.css; landing glows a touch stronger. */
 body{background:radial-gradient(1000px 560px at 82% -12%,var(--aurora-1),transparent 65%),radial-gradient(900px 540px at 8% -6%,var(--aurora-2),transparent 65%),radial-gradient(760px 500px at 50% 112%,var(--aurora-3),transparent 65%),var(--bg);background-attachment:fixed}
-.wrap{max-width:1100px;margin:auto;padding:0 20px}
-nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;background:var(--glass-strong);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border-bottom:1px solid var(--glass-border)}
+.wrap{max-width:1240px;margin:auto;padding:0 20px}
+nav{position:sticky;top:10px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-top:10px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
 nav .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;text-align:start;padding:72px 0 64px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;text-align:start;padding:52px 0 44px}
 .pilot{color:var(--accent-strong);font-size:14px;font-weight:700;margin:0}
 .mock{margin:0;text-align:start;background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;padding:22px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mock{background:var(--surface)}}
@@ -45,12 +45,12 @@ nav .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mock .mrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:14.5px}
 .mock .mrow b{color:var(--accent-strong)}
 .badge{display:inline-block;padding:6px 16px;border:1px solid var(--glass-border);border-radius:99px;color:var(--accent-strong);font-size:13px;font-weight:700;background:var(--glass);-webkit-backdrop-filter:blur(10px) saturate(1.35);backdrop-filter:blur(10px) saturate(1.35)}
-.hero h1{font-size:clamp(34px,4.6vw,54px);line-height:1.18;font-weight:800;margin:14px 0 16px;max-width:620px}
+.hero h1{text-wrap:balance;font-size:clamp(34px,4.6vw,54px);line-height:1.18;font-weight:800;margin:14px 0 16px;max-width:620px}
 h1 span{color:var(--accent-strong)}
 .sub{color:var(--muted);font-size:18px;line-height:1.75;max-width:560px;margin:0 0 28px}
 .cta{display:flex;gap:12px;justify-content:flex-start;flex-wrap:wrap}
 .trial-note{color:var(--muted);font-size:14px;margin:14px 0 0}
-section{padding:56px 0}section+section{border-top:1px solid var(--border)}
+section{padding:42px 0}section+section{border-top:1px solid var(--border)}
 h2{font-size:28px;text-align:center;margin-bottom:8px;font-weight:800}
 .lead{color:var(--muted);text-align:center;margin-bottom:30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;align-items:stretch}.card{display:flex;flex-direction:column}
@@ -59,7 +59,7 @@ h2{font-size:28px;text-align:center;margin-bottom:8px;font-weight:800}
 .card:hover{border-color:var(--accent);transform:translateY(-3px)}
 .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);font-size:19px;margin-bottom:14px}
 .card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--muted);font-size:14.5px}
-.step{counter-increment:s}.step .n{font-weight:800;font-size:30px;color:var(--accent-strong)}
+.step{counter-increment:s}.step .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent-strong);color:var(--on-accent);font-weight:800;font-size:20px;margin-bottom:12px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
 .two .card{padding:30px}.two .btn{margin-top:18px}
 .final{text-align:center;background:linear-gradient(135deg,var(--accent-soft),var(--blue-soft));border:1px solid var(--border);border-radius:24px;padding:46px 20px;margin:20px 0 50px}
@@ -78,7 +78,7 @@ h2{font-size:28px;text-align:center;margin-bottom:8px;font-weight:800}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.faq details{background:var(--surface)}}
 .faq summary{cursor:pointer;font-weight:700;font-size:15.5px}
 .faq details p{color:var(--muted);font-size:14.5px;margin-top:10px}
-footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font-size:13px;text-align:center}
+footer{border-top:1px solid var(--border);padding:28px 0;color:var(--muted);font-size:14.5px;text-align:center}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);font-size:13px;font-weight:700;color:var(--accent-strong)}.flow i{color:var(--muted)}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin:-8px 0 12px}.next{color:var(--muted);font-size:13.5px;text-align:center;margin-top:10px}
 footer .flinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
 footer .flinks a:hover{color:var(--accent-strong)}
 @media(max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding:48px 0 44px}.mock{max-width:640px}}
@@ -94,7 +94,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <a class="btn" href="#faq" data-i="nav_faq">الأسئلة الشائعة</a>
     <span data-theme-toggle></span>
     <button class="btn" id="lang" aria-label="Language"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span id="langTxt">English</span></button>
-    <a class="btn btn-primary" href="login.html"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span data-i="login">تسجيل الدخول</span></a>
+    <a class="btn" href="login.html"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> <span data-i="login">تسجيل الدخول</span></a>
   </div>
 </nav>
 
@@ -104,8 +104,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <h1><span data-i="h1a">توريد الكافيهات،</span> <span data-i="h1b" style="-webkit-text-fill-color:var(--txt);color:var(--txt)">محسوب على استهلاكك الفعلي</span></h1>
   <p class="sub" data-i="sub">اعرف مخزونك هيكفي كام يوم، وخد طلب مقترح من استهلاكك الفعلي. انت تراجع وتعتمد قبل ما يتبعت للمورد.</p>
   <div class="cta">
-    <a class="btn btn-primary" href="login.html?mode=signup&role=cafe"><span data-i="start">ابدأ ككافيه</span> <i class="fa-solid fa-arrow-left flip" aria-hidden="true"></i></a>
-    <a class="btn" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a>
+    <a class="btn btn-primary" href="login.html?mode=signup"><span data-i="start">ابدأ التجربة المجانية</span> <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
     <a class="btn" href="#how" data-i="how_btn">شوف بيشتغل إزاي</a>
   </div>
   <p class="trial-note" data-i="trial_micro">من غير بطاقة — تأكيد بالإيميل وتبدأ على بياناتك.</p>
@@ -113,9 +112,9 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <div class="mock" role="img" aria-label="Kargo suggested order preview">
     <div class="mhead"><b data-i="mock_t">طلب مقترح لليوم</b><span class="mtag" data-i="mock_sample">بيانات تجريبية</span></div>
     <div class="bars" aria-hidden="true"><i style="height:38%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i class="hot" style="height:96%"></i><i style="height:63%"></i><i style="height:80%"></i></div>
-    <div class="mrow"><span data-i="mock_r1">بن — يكفي 3 أيام</span><b data-i="mock_r1v">اطلب 10 كجم</b></div>
+    <div class="axis" aria-hidden="true"><span data-i="ax1">السبت</span><span data-i="ax2">الأحد</span><span data-i="ax3">الاثنين</span><span data-i="ax4">الثلاثاء</span><span data-i="ax5">الأربعاء</span><span data-i="ax6">الخميس</span><span data-i="ax7">الجمعة</span></div><div class="mrow"><span data-i="mock_r1">بن — يكفي 3 أيام</span><b data-i="mock_r1v">اطلب 10 كجم</b></div>
     <div class="mrow"><span data-i="mock_r2">لبن — يكفي 6 أيام</span><b data-i="mock_r2v">تمام دلوقتي</b></div>
-    <div class="mrow"><span data-i="mock_r3">سبب الاقتراح مكتوب جنب كل صنف</span><b data-i="mock_r3v">انت اللي يعتمد</b></div>
+    <div class="mrow"><span data-i="mock_r3">سبب الاقتراح مكتوب جنب كل صنف</span><b data-i="mock_r3v">انت اللي يعتمد</b></div><div class="flow" aria-hidden="true"><span data-i="fl1">استهلاك فعلي</span><i class="fa-solid fa-arrow-left"></i><span data-i="fl2">مخزون الكافيه</span><i class="fa-solid fa-arrow-left"></i><span data-i="fl3">طلب معتمد منك</span><i class="fa-solid fa-arrow-left"></i><span data-i="fl4">المورد</span></div>
   </div>
 </header>
 <main>
@@ -133,22 +132,13 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <h2 data-i="feat">كل اللي محتاجه في مكان واحد</h2>
   <p class="lead" data-i="feat_s">أدوات بسيطة تقلّل الوقت والهدر</p>
   <div class="grid">
-    <div class="card"><div class="ic"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div><h3 data-i="f1t">تنبؤ وطلب مقترح</h3><p data-i="f1d">التنبؤ محتاج تاريخ استهلاك فعلي يتبني عليه، وبعدها كمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-cash-register" aria-hidden="true"></i></div><h3 data-i="f3t">ربط الكاشير</h3><p data-i="f3d">ربط الكاشير خطوة إعداد اختيارية: بعدها استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-bell" aria-hidden="true"></i></div><h3 data-i="f4t">تنبيهات قبل النفاد</h3><p data-i="f4d">تنبيهات داخل النظام لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم — مش تنبيهات WhatsApp تلقائية.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></div><h3 data-i="f2t">متابعة الطلبات</h3><p data-i="f2d">المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div><h3 data-i="f5t">تقارير جاهزة</h3><p data-i="f5d">تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3 data-i="f6t">بياناتك خاصة بيك</h3><p data-i="f6d">كل منشأة تشوف البيانات اللي تخصها حسب صلاحياتها ودورها في النظام.</p></div>
-      <div class="card"><div class="ic"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></div><h3 data-i="f7t">جرد شيفت وهدر محسوب</h3><p data-i="f7d">جرد أول وآخر الشيفت، وفرق الهدر بالكمية والتكلفة بالجنيه، وفحص استلام وتأكيد تسليم بكود OTP.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div><h3 data-i="f8t">تسويات InstaPay والمحافظ</h3><p data-i="f8d">سجل حركات ومراجع دفع InstaPay ومحافظ ومديونيات مفتوحة وتسوية مورد — سجل ومراجع، مش بوابة دفع.</p></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i></div><h3 data-i="f9t">إطلاق تجريبي من المعادي</h3><p data-i="f9d">بنبدأ Asset-Light من المعادي: من غير مخازن ولا عربيات، وربط مباشر بين الكافيهات والموردين.</p></div>
   </div>
 </section>
 
 <section>
   <div class="two">
     <div class="card"><div class="ic"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></div><h3 data-i="c_t">للكافيهات</h3><p data-i="c_d">اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.</p><a class="btn btn-primary" href="login.html?mode=signup&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
-    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn btn-primary" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></div><h3 data-i="m_t">للموردين</h3><p data-i="m_d">أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها.</p><a class="btn" href="login.html?mode=signup&role=merchant" data-i="m_b">سجّل كمورد</a></div>
   </div>
 </section>
 
@@ -158,22 +148,22 @@ footer .flinks a:hover{color:var(--accent-strong)}
   <div class="plans">
     <div class="card plan">
       <div class="pname" data-i="trial_t">الخطة التجريبية</div>
-      <div class="price"><span data-i="trial_unit">تجربة مجانية</span></div>
+      <div class="price"><span id="trialDays">—</span> <small data-i="trial_unit">يوم مجانًا</small></div>
       <p class="pnote" data-i="trial_note">من غير دفع ومن غير بطاقة. سجّل وجرّب السيستم على بيانات منشأتك.</p>
       <ul class="checklist">
         <li data-i="trial_f1">إنشاء حساب كافيه أو مورد وتجربة اللوحة كاملة</li>
         <li data-i="trial_f2">أول طلب مقترح من استهلاكك ومخزونك</li>
         <li data-i="trial_f3">تقارير وتنبيهات على بياناتك الفعلية</li>
       </ul>
-      <a class="btn" href="login.html?mode=signup" data-i="trial_b">ابدأ التجربة</a>
+      <a class="btn btn-primary" href="login.html?mode=signup" data-i="trial_b">ابدأ التجربة</a><p class="next" data-i="trial_next">اللي بعده: تأكيد بالإيميل، إنشاء منشأتك، وتبدأ على بياناتك من غير بطاقة.</p>
     </div>
     <div class="card plan plan-pro">
       <span class="ptag" data-i="pro_tag">بعد انتهاء التجربة</span>
-      <div class="pname" data-i="pro_name">الاشتراك</div>
-      <div class="price"><span data-i="pro_unit">اشتراك شهري بسيط</span></div>
+      <div class="pname" id="planName">—</div>
+      <div class="price"><span id="planPrice">—</span> <small data-i="pro_unit">جنيه / شهر</small></div>
       <p class="pnote" data-i="pro_note">كل أدوات التوريد والتنبؤ والتقارير في اشتراك واحد بسيط.</p>
-      <ul class="checklist"><li data-i="pro_f1">كل أدوات التوريد والتنبؤ والتقارير</li><li data-i="pro_f2">تسعير واضح قبل ما تلتزم بأي حاجة</li></ul>
-      <a class="btn btn-primary" href="login.html?mode=signup" data-i="pro_b">سجّل وابدأ التجربة</a>
+      <ul class="checklist" id="planFeat"></ul>
+      <a class="btn" href="login.html?mode=signup" data-i="pro_b">سجّل وابدأ التجربة</a><p class="next" data-i="pro_next">اللي بعده: نفس بداية التجربة، والسعر اللي فوق هو سعر الاشتراك بعد انتهائها.</p>
     </div>
   </div>
 </section>
@@ -185,7 +175,10 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <details><summary data-i="q1">التجربة المجانية بتشتغل إزاي؟</summary><p data-i="a1">بتسجّل حسابك وبتجرّب السيستم على بيانات منشأتك، من غير دفع ومن غير بطاقة.</p></details>
     <details><summary data-i="q2">التنبؤ والطلب المقترح بيتحسبوا إزاي؟</summary><p data-i="a2">من تاريخ استهلاكك الفعلي ومخزونك الحالي ومهلة توريد المورد. كل اقتراح مكتوب سببه جنبه، وانت اللي يراجع ويعتمد الطلب قبل ما يتبعت.</p></details>
     <details><summary data-i="q3">لازم أربط الكاشير عشان أبدأ؟</summary><p data-i="a3">لا. تقدر تبدأ بالطلبات والمخزون يدويًا، وربط الكاشير خطوة اختيارية بعدين بتخلي حساب الاستهلاك تلقائي من المبيعات ووصفات المنيو.</p></details>
-    <details><summary data-i="q4">بياناتي بتظهر لموردين أو كافيهات تانية؟</summary><p data-i="a4">لا. كل منشأة تشوف البيانات اللي تخصها حسب صلاحياتها ودورها في النظام، والمورد يشوف الطلبات اللي وصلته هو.</p></details>
+    <details><summary data-i="q4">بياناتي بتظهر لموردين أو كافيهات تانية؟</summary><p data-i="a4">لا. كل منشأة تشوف بياناتها بس، والمورد يشوف الطلبات اللي وصلته هو، من غير أرقام أو بيانات منشآت تانية.</p></details>
+    <details><summary data-i="q6">أبدأ إزاي وإيه البيانات المطلوبة؟</summary><p data-i="a6">سجّل بالإيميل، أكّد حسابك، أنشئ منشأتك، وابدأ بالمخزون والطلبات يدويًا. ربط الكاشير والوصفات خطوة اختيارية بعدين لما تحب الاستهلاك يتحسب تلقائيًا.</p></details>
+    <details><summary data-i="q7">أنا بره المعادي، أقدر أبدأ؟</summary><p data-i="a7">الإطلاق التجريبي بيبدأ من المعادي، لكن تقدر تسجّل وتجرّب السيستم على بياناتك من أي مكان. توفر الموردين والتوريد الفعلي بيتبني منطقة منطقة.</p></details>
+    <details><summary data-i="q8">يعني إيه Asset-Light؟</summary><p data-i="a8">يعني Kargo مش بيخزن خامات ولا بيشغّل عربيات. هو بيربط الكافيه بالمورد مباشرة وبيحسب الطلب والمتابعة والتسوية، والتوريد بييجي من المورد نفسه.</p></details>
     <details><summary data-i="q5">أنا مورد أو موزع، السيستم ينفعني؟</summary><p data-i="a5">أيوه. ليك لوحة خاصة تدير منها منتجاتك ومخزونك، تستقبل الطلبات وتحدّث حالتها، وتشوف مؤشرات طلب على منتجاتك.</p></details>
   </div>
 </section>
@@ -205,33 +198,54 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <a href="privacy.html" data-i="privacy">الخصوصية</a>
     <a href="terms.html" data-i="terms">الشروط</a>
   </div>
-  &copy; 2026 Kargo
+  <p data-i="foot_priv">كل منشأة تشوف بياناتها وطلباتها بس حسب دورها وصلاحياتها.</p>&copy; 2026 Kargo
 </footer>
 </div>
 
 <script src="ui.js"></script>
 <script>
-const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:"الأسئلة الشائعة",badge:"إطلاق تجريبي — المعادي",h1a:"توريد الكافيهات،",h1b:"محسوب على استهلاكك الفعلي",sub:"اعرف مخزونك هيكفي كام يوم، وخد طلب مقترح من استهلاكك الفعلي. انت تراجع وتعتمد قبل ما يتبعت للمورد.",start:"ابدأ ككافيه",trial_micro:"من غير بطاقة — تأكيد بالإيميل وتبدأ على بياناتك.",mock_t:"طلب مقترح لليوم",mock_sample:"بيانات تجريبية",mock_r1:"بن — يكفي 3 أيام",mock_r1v:"اطلب 10 كجم",mock_r2:"لبن — يكفي 6 أيام",mock_r2v:"تمام دلوقتي",mock_r3:"سبب الاقتراح مكتوب جنب كل صنف",mock_r3v:"انت اللي يعتمد",see_price:"شوف الأسعار",how_btn:"شوف بيشتغل إزاي",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب للاستلام",s1t:"اطلب من موردينك",s1d:"اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.",s2t:"تابع حالة الطلب",s2d:"المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.",s3t:"استلم وراجع",s3d:"راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.",feat:"كل اللي محتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلّل الوقت والهدر",f1t:"تنبؤ وطلب مقترح",f1d:"التنبؤ محتاج تاريخ استهلاك فعلي يتبني عليه، وبعدها كمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.",f2t:"متابعة الطلبات",f2d:"المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.",f3t:"ربط الكاشير",f3d:"ربط الكاشير خطوة إعداد اختيارية: بعدها استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.",f4t:"تنبيهات قبل النفاد",f4d:"تنبيهات داخل النظام لما مخزون خامة يقرب يخلص، وحالات طلبات واضحة من الجديد لحد التسليم — مش تنبيهات WhatsApp تلقائية.",f5t:"تقارير جاهزة",f5d:"تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.",f6t:"بياناتك خاصة بيك",f6d:"كل منشأة تشوف البيانات اللي تخصها حسب صلاحياتها ودورها في النظام.",f7t:"جرد شيفت وهدر محسوب",f7d:"جرد أول وآخر الشيفت، وفرق الهدر بالكمية والتكلفة بالجنيه، وفحص استلام وتأكيد تسليم بكود OTP.",f8t:"تسويات InstaPay والمحافظ",f8d:"سجل حركات ومراجع دفع InstaPay ومحافظ ومديونيات مفتوحة وتسوية مورد — سجل ومراجع، مش بوابة دفع.",f9t:"إطلاق تجريبي من المعادي",f9d:"بنبدأ Asset-Light من المعادي: من غير مخازن ولا عربيات، وربط مباشر بين الكافيهات والموردين.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.",c_b:"سجّل ككافيه",m_t:"للموردين والموزعين",m_d:"أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها من لوحتك الخاصة.",m_b:"سجّل كمورد",
- price_t:"الأسعار",price_s:"جرّب الأول على بياناتك، وبعدين قرّر.",trial_t:"الخطة التجريبية",trial_unit:"تجربة مجانية",trial_note:"من غير دفع ومن غير بطاقة. سجّل وجرّب السيستم على بيانات منشأتك.",trial_f1:"إنشاء حساب كافيه أو مورد وتجربة اللوحة كاملة",trial_f2:"أول طلب مقترح من استهلاكك ومخزونك",trial_f3:"تقارير وتنبيهات على بياناتك الفعلية",trial_b:"ابدأ التجربة",pro_tag:"بعد انتهاء التجربة",pro_unit:"اشتراك شهري بسيط",pro_name:"الاشتراك",pro_f1:"كل أدوات التوريد والتنبؤ والتقارير",pro_f2:"تسعير واضح قبل ما تلتزم بأي حاجة",pro_note:"كل أدوات التوريد والتنبؤ والتقارير في اشتراك واحد بسيط.",pro_b:"سجّل وابدأ التجربة",
+const D={ar:{login:"تسجيل الدخول",nav_price:"الأسعار",nav_faq:"الأسئلة الشائعة",badge:"إطلاق تجريبي — المعادي",h1a:"توريد الكافيهات،",h1b:"محسوب على استهلاكك الفعلي",sub:"اعرف مخزونك هيكفي كام يوم، وخد طلب مقترح من استهلاكك الفعلي. انت تراجع وتعتمد قبل ما يتبعت للمورد.",start:"ابدأ التجربة المجانية",trial_micro:"من غير بطاقة — تأكيد بالإيميل وتبدأ على بياناتك.",mock_t:"طلب مقترح لليوم",mock_sample:"بيانات تجريبية",mock_r1:"بن — يكفي 3 أيام",mock_r1v:"اطلب 10 كجم",mock_r2:"لبن — يكفي 6 أيام",mock_r2v:"تمام دلوقتي",mock_r3:"سبب الاقتراح مكتوب جنب كل صنف",mock_r3v:"انت اللي يعتمد",see_price:"شوف الأسعار",how_btn:"شوف بيشتغل إزاي",how:"كيف يعمل Kargo",how_s:"ثلاث خطوات من الطلب للاستلام",s1t:"اطلب من موردينك",s1d:"اختر الخامات من كتالوج الموردين، وراجع الكميات قبل الإرسال.",s2t:"تابع حالة الطلب",s2d:"المورد يجهّز ويشحن، وانت شايف حالة الطلب خطوة بخطوة.",s3t:"استلم وراجع",s3d:"راجع الشحنة عند الاستلام، وخلي مخزونك دايمًا محسوب.",feat:"كل اللي محتاجه في مكان واحد",feat_s:"أدوات بسيطة تقلّل الوقت والهدر",f1t:"تنبؤ وطلب مقترح",f1d:"تنبؤ باستهلاكك من تاريخك الفعلي، وكمية مقترحة حسب مخزونك الحالي — وسبب كل اقتراح مكتوب جنبه، وانت اللي يعتمد الطلب.",f2t:"متابعة الطلبات",f2d:"المورد يجهّز ويشحن، وانت شايف حالة كل طلب خطوة بخطوة.",f3t:"ربط الكاشير",f3d:"استهلاك الخامات يتحسب من مبيعات الكاشير ووصفات المنيو، بدل العد اليدوي كل يوم.",f4t:"تنبيهات ومتابعة طلبات",f4d:"تنبيه لما مخزون خامة يقرب يخلص، وحالة كل طلب واضحة من الجديد لحد التسليم.",f5t:"تقارير جاهزة",f5d:"تقارير استهلاك ومشتريات بفترات مختلفة، تتصدّر CSV أو تتطبع.",f6t:"بياناتك خاصة بيك",f6d:"كل منشأة تشوف بياناتها وطلباتها بس حسب دورها وصلاحياتها، والمورد يشوف الطلبات اللي وصلته هو.",f7t:"جرد شيفت وهدر محسوب",f7d:"جرد أول وآخر الشيفت، وفرق الهدر بالكمية والتكلفة بالجنيه، وفحص استلام وتأكيد تسليم بكود OTP.",f8t:"تسويات InstaPay والمحافظ",f8d:"سجل حركات ومراجع دفع ومديونيات مفتوحة وعمولة وتسوية مورد، من غير عمولات بوابات بطاقات.",f9t:"إطلاق تجريبي من المعادي",f9d:"بنبدأ Asset-Light من المعادي: من غير مخازن ولا عربيات، وربط مباشر بين الكافيهات والموردين.",c_t:"للكافيهات",c_d:"اطلب الخامات، تابع حالة الطلب، واعرف مخزونك يكفي كام يوم.",c_b:"سجّل ككافيه",m_t:"للموردين والموزعين",m_d:"أدر منتجاتك ومخزونك، واستقبل الطلبات وحدّث حالتها من لوحتك الخاصة.",m_b:"سجّل كمورد",
+ price_t:"الأسعار",price_s:"جرّب الأول على بياناتك، وبعدين قرّر.",trial_t:"الخطة التجريبية",trial_unit:"يوم مجانًا",trial_note:"من غير دفع ومن غير بطاقة. سجّل وجرّب السيستم على بيانات منشأتك.",trial_f1:"إنشاء حساب كافيه أو مورد وتجربة اللوحة كاملة",trial_f2:"أول طلب مقترح من استهلاكك ومخزونك",trial_f3:"تقارير وتنبيهات على بياناتك الفعلية",trial_b:"ابدأ التجربة",pro_tag:"بعد انتهاء التجربة",pro_unit:"جنيه / شهر",pro_note:"كل أدوات التوريد والتنبؤ والتقارير في اشتراك واحد بسيط.",pro_b:"سجّل وابدأ التجربة",
  faq_t:"أسئلة شائعة",faq_s:"إجابات قصيرة قبل ما تبدأ",
  q1:"التجربة المجانية بتشتغل إزاي؟",a1:"بتسجّل حسابك وبتجرّب السيستم على بيانات منشأتك، من غير دفع ومن غير بطاقة.",
  q2:"التنبؤ والطلب المقترح بيتحسبوا إزاي؟",a2:"من تاريخ استهلاكك الفعلي ومخزونك الحالي ومهلة توريد المورد. كل اقتراح مكتوب سببه جنبه، وانت اللي يراجع ويعتمد الطلب قبل ما يتبعت.",
  q3:"لازم أربط الكاشير عشان أبدأ؟",a3:"لا. تقدر تبدأ بالطلبات والمخزون يدويًا، وربط الكاشير خطوة اختيارية بعدين بتخلي حساب الاستهلاك تلقائي من المبيعات ووصفات المنيو.",
- q4:"بياناتي بتظهر لموردين أو كافيهات تانية؟",a4:"لا. كل منشأة تشوف البيانات اللي تخصها حسب صلاحياتها ودورها في النظام، والمورد يشوف الطلبات اللي وصلته هو.",
+ q4:"بياناتي بتظهر لموردين أو كافيهات تانية؟",a4:"لا. كل منشأة تشوف بياناتها بس، والمورد يشوف الطلبات اللي وصلته هو، من غير أرقام أو بيانات منشآت تانية.",
  q5:"أنا مورد أو موزع، السيستم ينفعني؟",a5:"أيوه. ليك لوحة خاصة تدير منها منتجاتك ومخزونك، تستقبل الطلبات وتحدّث حالتها، وتشوف مؤشرات طلب على منتجاتك.",
- privacy:"الخصوصية",terms:"الشروط",fin:"ابدأ بفرع واحد",fin_s:"جرّب مجانًا، وشوف أول طلب مقترح من بياناتك."},
-en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Know how many days your stock covers and get a suggested order from your real usage. You review and approve it before it goes to the supplier.",start:"Start as a cafe",trial_micro:"No card — confirm by email and start on your own data.",mock_t:"Suggested order for today",mock_sample:"Sample data",mock_r1:"Coffee — 3 days cover",mock_r1v:"Order 10 kg",mock_r2:"Milk — 6 days cover",mock_r2v:"Fine for now",mock_r3:"Every suggestion shows its reason",mock_r3v:"You approve it",see_price:"See pricing",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Forecast & suggested orders",f1d:"Forecasting needs a real usage history to build on; then quantities are suggested from current stock — each with its reason shown, and you approve the order.",f2t:"Order follow-up",f2d:"The supplier prepares and ships; you see every order status step by step.",f3t:"Cashier sync",f3d:"Cashier sync is an optional setup step: once connected, material usage is calculated from cashier sales and menu recipes instead of daily manual counts.",f4t:"Low-stock alerts",f4d:"In-system alerts when a material runs low, with clear order statuses from New to Delivered — not automatic WhatsApp alerts.",f5t:"Ready reports",f5d:"Consumption and purchasing reports over different periods, exportable to CSV or printable.",f6t:"Your data stays yours",f6d:"Each business sees the data relevant to it, according to its permissions and role in the system.",f7t:"Shift counts & costed waste",f7d:"Opening and closing shift counts, waste variance in quantity and EGP, incoming QA and OTP delivery confirmation.",f8t:"InstaPay & wallet settlements",f8d:"A ledger of InstaPay and wallet payment references, open debt and supplier settlement — records and references, not a payment gateway.",f9t:"Pilot launch from Maadi",f9d:"Asset-light from Maadi: no warehouses or trucks, direct cafe-to-supplier ordering.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers & distributors",m_d:"Manage your products and stock, receive orders and update their status from your own dashboard.",m_b:"Sign up as a supplier",
- price_t:"Pricing",price_s:"Try it on your own data first, then decide.",trial_t:"Trial plan",trial_unit:"Free trial",trial_note:"No payment and no card. Sign up and try the system on your business data.",trial_f1:"Create a cafe or supplier account and try the full dashboard",trial_f2:"Your first suggested order from your usage and stock",trial_f3:"Reports and alerts on your real data",trial_b:"Start the trial",pro_tag:"After the trial ends",pro_unit:"Simple monthly subscription",pro_name:"Subscription",pro_f1:"All supply, forecast and reporting tools",pro_f2:"Clear pricing before you commit to anything",pro_note:"All the supply, forecast, and reporting tools in one simple subscription.",pro_b:"Sign up and start the trial",
+ ax1:"السبت",ax2:"الأحد",ax3:"الاثنين",ax4:"الثلاثاء",ax5:"الأربعاء",ax6:"الخميس",ax7:"الجمعة",fl1:"استهلاك فعلي",fl2:"مخزون الكافيه",fl3:"طلب معتمد منك",fl4:"المورد",trial_next:"اللي بعده: تأكيد بالإيميل، إنشاء منشأتك، وتبدأ على بياناتك من غير بطاقة.",pro_next:"اللي بعده: نفس بداية التجربة، والسعر اللي فوق هو سعر الاشتراك بعد انتهائها.",q6:"أبدأ إزاي وإيه البيانات المطلوبة؟",a6:"سجّل بالإيميل، أكّد حسابك، أنشئ منشأتك، وابدأ بالمخزون والطلبات يدويًا. ربط الكاشير والوصفات خطوة اختيارية بعدين لما تحب الاستهلاك يتحسب تلقائيًا.",q7:"أنا بره المعادي، أقدر أبدأ؟",a7:"الإطلاق التجريبي بيبدأ من المعادي، لكن تقدر تسجّل وتجرّب السيستم على بياناتك من أي مكان. توفر الموردين والتوريد الفعلي بيتبني منطقة منطقة.",q8:"يعني إيه Asset-Light؟",a8:"يعني Kargo مش بيخزن خامات ولا بيشغّل عربيات. هو بيربط الكافيه بالمورد مباشرة وبيحسب الطلب والمتابعة والتسوية، والتوريد بييجي من المورد نفسه.",foot_priv:"كل منشأة تشوف بياناتها وطلباتها بس حسب دورها وصلاحياتها.",privacy:"الخصوصية",terms:"الشروط",fin:"ابدأ بفرع واحد",fin_s:"جرّب مجانًا، وشوف أول طلب مقترح من بياناتك."},
+en:{login:"Log in",nav_price:"Pricing",nav_faq:"FAQ",badge:"Pilot launch — Maadi",h1a:"Cafe supply,",h1b:"calculated from your real usage",sub:"Know how many days your stock covers and get a suggested order from your real usage. You review and approve it before it goes to the supplier.",start:"Start the free trial",trial_micro:"No card — confirm by email and start on your own data.",mock_t:"Suggested order for today",mock_sample:"Sample data",mock_r1:"Coffee — 3 days cover",mock_r1v:"Order 10 kg",mock_r2:"Milk — 6 days cover",mock_r2v:"Fine for now",mock_r3:"Every suggestion shows its reason",mock_r3v:"You approve it",see_price:"See pricing",how_btn:"See how it works",how:"How Kargo works",how_s:"Three steps from order to delivery",s1t:"Order from your suppliers",s1d:"Pick materials from supplier catalogs and review quantities before sending.",s2t:"Follow the order",s2d:"The supplier prepares and ships; you see each status step by step.",s3t:"Receive & review",s3d:"Check the delivery on arrival and keep stock accounted for.",feat:"Everything you need in one place",feat_s:"Simple tools that save time and waste",f1t:"Forecast & suggested orders",f1d:"A usage forecast from your real history and quantities suggested from current stock — each with its reason shown, and you approve the order.",f2t:"Order follow-up",f2d:"The supplier prepares and ships; you see every order status step by step.",f3t:"Cashier sync",f3d:"Material usage calculated from cashier sales and menu recipes, instead of daily manual counts.",f4t:"Alerts & order follow-up",f4d:"An alert when a material runs low, with every order status clear from New to Delivered.",f5t:"Ready reports",f5d:"Consumption and purchasing reports over different periods, exportable to CSV or printable.",f6t:"Your data stays yours",f6d:"Each business sees only its own data and orders by role and permission; a supplier sees only orders sent to them.",f7t:"Shift counts & costed waste",f7d:"Opening and closing shift counts, waste variance in quantity and EGP, incoming QA and OTP delivery confirmation.",f8t:"InstaPay & wallet settlements",f8d:"Payment references, open debt, commission and supplier settlement — without card-gateway fees.",f9t:"Pilot launch from Maadi",f9d:"Asset-light from Maadi: no warehouses or trucks, direct cafe-to-supplier ordering.",c_t:"For cafes",c_d:"Order materials, follow order status, and know how many days your stock covers.",c_b:"Sign up as a cafe",m_t:"For suppliers & distributors",m_d:"Manage your products and stock, receive orders and update their status from your own dashboard.",m_b:"Sign up as a supplier",
+ price_t:"Pricing",price_s:"Try it on your own data first, then decide.",trial_t:"Trial plan",trial_unit:"days free",trial_note:"No payment and no card. Sign up and try the system on your business data.",trial_f1:"Create a cafe or supplier account and try the full dashboard",trial_f2:"Your first suggested order from your usage and stock",trial_f3:"Reports and alerts on your real data",trial_b:"Start the trial",pro_tag:"After the trial ends",pro_unit:"EGP / month",pro_note:"All the supply, forecast, and reporting tools in one simple subscription.",pro_b:"Sign up and start the trial",
  faq_t:"Frequently asked questions",faq_s:"Short answers before you start",
  q1:"How does the free trial work?",a1:"Sign up and try the system on your business data, with no payment and no card.",
  q2:"How are the forecast and suggested order calculated?",a2:"From your real usage history, current stock, and supplier lead time. Each suggestion shows its reason, and you review and approve the order before it is sent.",
  q3:"Do I have to connect my cashier to start?",a3:"No. You can start with orders and stock manually; cashier sync is an optional later step that calculates usage automatically from sales and menu recipes.",
- q4:"Can other suppliers or cafes see my data?",a4:"No. Each business sees the data relevant to it, according to its permissions and role in the system, and a supplier sees the orders sent to them.",
+ q4:"Can other suppliers or cafes see my data?",a4:"No. Each business sees only its own data, and a supplier sees only the orders sent to them — no other business numbers.",
  q5:"I am a supplier or distributor — does it work for me?",a5:"Yes. You get your own dashboard to manage products and stock, receive orders, update their status, and see demand signals for your products.",
- privacy:"Privacy",terms:"Terms",fin:"Start with one branch",fin_s:"Try it free and see your first suggested order from your own data."}};
-i18n(D,()=>{
+ ax1:"Sat",ax2:"Sun",ax3:"Mon",ax4:"Tue",ax5:"Wed",ax6:"Thu",ax7:"Fri",fl1:"Real usage",fl2:"Cafe stock",fl3:"Order you approve",fl4:"Supplier",trial_next:"Next: confirm by email, create your business, and start on your data with no card.",pro_next:"Next: the same trial start; the price above is the subscription after it ends.",q6:"How do I start and what data is needed?",a6:"Sign up by email, confirm your account, create your business, and start with stock and orders manually. Cashier sync and recipes are an optional later step for automatic usage.",q7:"I am outside Maadi — can I start?",a7:"The pilot starts in Maadi, but you can sign up and try the system on your data from anywhere. Supplier availability and actual supply build area by area.",q8:"What does asset-light mean?",a8:"Kargo holds no stock and runs no trucks. It connects the cafe directly to the supplier and handles the order, follow-up, and settlement; supply comes from the supplier.",foot_priv:"Each business sees only its own data and orders, by role and permission.",privacy:"Privacy",terms:"Terms",fin:"Start with one branch",fin_s:"Try it free and see your first suggested order from your own data."}};
+// Price, trial length, and plan features come from KARGO_PLAN (ui.js),
+// the single source of truth shared with login and the dashboards.
+function renderPlan(){
+ const p=window.KARGO_PLAN;if(!p||p.price==null||p.trialDays==null)return;
+ $('trialDays').textContent=p.trialDays;
+ $('planPrice').textContent=p.price.toLocaleString('en-EG');
+ $('planName').textContent=L==='ar'?p.name_ar:p.name_en;
+ $('planFeat').replaceChildren(...(L==='ar'?p.features_ar:p.features_en)
+  .map(f=>el('li',null,f)));
+ // Trial/price mentions in CTAs and FAQ also come from KARGO_PLAN,
+ // so a price change can never leave stale numbers on the page.
+ const price=p.price.toLocaleString('en-EG');
+ document.querySelectorAll('[data-i="start"]').forEach(e=>e.textContent=
+  L==='ar'?`ابدأ تجربة ${p.trialDays} يوم مجانًا`:`Start a free ${p.trialDays}-day trial`);
+ document.querySelectorAll('[data-i="a1"]').forEach(e=>e.textContent=
+  L==='ar'?`بتسجّل حسابك وبتجرّب السيستم ${p.trialDays} يوم على بيانات منشأتك، من غير دفع ومن غير بطاقة. بعد التجربة، الاشتراك في ${p.name_ar} ${price} جنيه شهريًا.`
+          :`Sign up and try the system for ${p.trialDays} days on your business data, with no payment and no card. After the trial, the ${p.name_en} is ${price} EGP per month.`);
+ document.querySelectorAll('[data-i="fin_s"]').forEach(e=>e.textContent=
+  L==='ar'?`جرّب ${p.trialDays} يوم مجانًا، وشوف أول طلب مقترح من بياناتك.`
+          :`Try it free for ${p.trialDays} days and see your first suggested order from your own data.`)}
+i18n(D,()=>{renderPlan();
  document.title=L==='ar'?'Kargo | توريد الكافيهات، محسوب على استهلاكك الفعلي'
   :'Kargo | Cafe supply, calculated from your real usage'});
+document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});
 </script>
 </body>
 </html>

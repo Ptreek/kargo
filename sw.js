@@ -5,7 +5,7 @@
 //   data, auth and orders always come from the network.
 // - Navigations are network-first (fresh pages win); the cached shell
 //   or offline.html is only a fallback when the network is gone.
-const CACHE = 'kargo-shell-v12';
+const CACHE = 'kargo-shell-v10';
 const SHELL = [
   './', './index.html', './login.html', './caffe.html', './merchant.html',
   './admin.html', './offline.html', './shared.css', './app.css',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => hit);
-      return network; // network-first: fresh shell wins, cache is offline fallback
+      return hit || network; // stale-while-revalidate for shell assets
     })
   );
 });
