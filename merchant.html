@@ -406,7 +406,9 @@ function render(){
   $('k8').textContent=orders.length?Math.round(orders.filter(o=>o.status==='Cancelled').length/orders.length*100)+'%':'0%';
   $('samplenote').textContent=fmt('sample',{o:orders.length,i:lines.length})}
 
+let loadSeq=0,pendingLoad=false;
 async function load(){
+  const seq=++loadSeq;pendingLoad=false;
   if(!ME){try{const{data}=await sb.auth.getSession();ME=data.session&&data.session.user.id}catch(e){}}
   // Orders are scoped twice: RLS (orders_select: merchant_id = auth.uid())
   // and this explicit merchant_id filter, so a merchant only sees own orders.
@@ -419,6 +421,7 @@ async function load(){
   const[o,p,dm,nt]=await Promise.allSettled([oq,pq,
     sb.rpc('merchant_demand',{p_days:+$('win').value||14}),
     sb.from('notifications').select('id,kind,meta,read_at,created_at').order('created_at',{ascending:false}).limit(20)]);
+  if(seq!==loadSeq)return; // a newer load started; never let stale data overwrite it
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   if(ok(o))orders=o.value.data;
   if(ok(p)){prods=p.value.data;cols={min_stock:true,is_active:true}}
@@ -426,14 +429,16 @@ async function load(){
     cols={min_stock:false,is_active:false};
     let q2=sb.from('products').select('id,sku,name_ar,name_en,stock,cost,price,unit').order('created_at',{ascending:false});
     if(ME)q2=q2.eq('merchant_id',ME);
-    const r2=await q2;if(!r2.error)prods=r2.data;else toast(kargoErr(r2.error),true)}
+    const r2=await q2;if(seq!==loadSeq)return;if(!r2.error)prods=r2.data;else toast(kargoErr(r2.error),true)}
   if(ok(dm))dem=dm.value.data;
   notifs=ok(nt)?nt.value.data:null; // null = notifications table not applied yet
   if(orders.length){
     const r=await sb.from('order_items')
       .select('order_id,product_id,qty,unit_price,created_at,products(name_ar,name_en,unit)')
       .in('order_id',orders.map(x=>x.id)).order('created_at',{ascending:false}).limit(2000);
+    if(seq!==loadSeq)return;
     if(!r.error)lines=r.data;else toast(kargoErr(r.error),true)}
+  if(seq!==loadSeq)return;
   if(window.kargoMySub)kargoMySub(sb).then(s=>{mySub=s;renderPlan()});
   render();notifyOut(buildAlerts());
   const bad=[o,dm].find(r=>!ok(r));
@@ -482,7 +487,11 @@ async function refreshNotifs(){
   if(error||!data)return;
   const before=JSON.stringify(notifs);
   notifs=data;
-  if(JSON.stringify(notifs)!==before){renderAlerts();notifyOut(buildAlerts());load()}}
+  if(JSON.stringify(notifs)!==before){renderAlerts();notifyOut(buildAlerts());
+    // Bell updates now; the full reload waits until typing stops so
+    // unsaved product/restock edits are never wiped mid-entry.
+    if(window.kargoTyping&&kargoTyping())pendingLoad=true;else load()}
+  else if(pendingLoad&&!(window.kargoTyping&&kargoTyping()))load()}
 requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name||'';
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
   $('win').onchange=()=>load();load();
