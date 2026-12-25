@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v24'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v25'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
 
 // Logout must clear the local session even if server sign-out fails,
@@ -80,3 +80,13 @@ console.log('logout + admin delete guards ok');
 assert(admin.includes('del_acc_orders'),'delete orders reason');
 assert(admin.includes('del_acc_records'),'delete records reason');
 console.log('delete reason ok');
+
+// Background notification refresh must not wipe unsaved typing, and a
+// stale load must never overwrite a newer one (cafe + merchant).
+assert(ui.includes('function kargoTyping'),'typing helper');
+for(const [name,src] of [['cafe',caffe],['merchant',merch]]){
+  assert(src.includes('pendingLoad=true'),name+' defers load while typing');
+  assert(src.includes('if(seq!==loadSeq)return'),name+' stale load guard');
+  assert(src.includes('kargoTyping()'),name+' typing check wired');
+}
+console.log('background refresh guards ok');

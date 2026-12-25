@@ -834,7 +834,9 @@ function forecastRows(){
   return rows}
 
 /* ---------- load + wiring ---------- */
+let loadSeq=0,pendingLoad=false;
 async function load(){
+  const seq=++loadSeq;pendingLoad=false;
   $('refresh').disabled=true;
   if(window.kargoMySub&&window.__mySub===undefined)kargoMySub(sb).then(s=>{window.__mySub=s;renderPlan()});
   // Degrade per section: one failing query must not blank the whole dashboard.
@@ -850,6 +852,7 @@ async function load(){
     sb.from('cafe_stock').select('product_id,on_hand'),
     sb.from('notifications').select('id,kind,meta,read_at,created_at')
       .order('created_at',{ascending:false}).limit(20)]);
+  if(seq!==loadSeq)return; // a newer load started; never let stale data overwrite it
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   const mark=(k,r)=>{secErr[k]=!ok(r)};
   mark('cat',c);mark('ord',o);mark('ins',i);mark('menu',m);
@@ -1023,7 +1026,11 @@ async function refreshNotifs(){
   if(error||!data)return;
   const before=JSON.stringify(notifs);
   notifs=data;
-  if(JSON.stringify(notifs)!==before){renderAlerts();load()}}
+  if(JSON.stringify(notifs)!==before){renderAlerts();
+    // Bell updates now; the full reload waits until typing stops so
+    // unsaved stock/menu/recipe edits are never wiped mid-entry.
+    if(window.kargoTyping&&kargoTyping())pendingLoad=true;else load()}
+  else if(pendingLoad&&!(window.kargoTyping&&kargoTyping()))load()}
 requireAuth('cafe').then(async p=>{
   uid=(await sb.auth.getSession()).data.session.user.id;
   applySettings();wire();i18n(D,render);

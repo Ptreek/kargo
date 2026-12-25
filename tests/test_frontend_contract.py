@@ -23,6 +23,7 @@ class ContractTest(unittest.TestCase):
             encoding="utf-8")
         for rpc in rpcs:
             self.assertTrue(f"function {rpc}(" in self.schema
+                            or f"function public.{rpc}(" in self.schema
                             or f"function public.{rpc}(" in extra, rpc)
 
     def test_analysis_features_present(self):
@@ -243,7 +244,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v22", read("sw.js"))
+        self.assertIn("kargo-shell-v25", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -521,4 +522,4 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v22", read("sw.js"))
+        self.assertIn("kargo-shell-v25", read("sw.js"))

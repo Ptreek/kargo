@@ -1,6 +1,6 @@
 // Shared helpers for the dashboards. Load after kargo.js.
 const $=id=>document.getElementById(id);
-let L='ar';try{const q=new URLSearchParams(location.search).get('lang');L=(q==='ar'||q==='en')?q:(localStorage.getItem('kargo_lang')||'ar');if(L!=='ar'&&L!=='en')L='ar'}catch(e){L='ar'}
+let L='ar';try{const q=typeof location!=='undefined'?new URLSearchParams(location.search).get('lang'):null;L=(q==='ar'||q==='en')?q:(localStorage.getItem('kargo_lang')||'ar');if(L!=='ar'&&L!=='en')L='ar'}catch(e){L='ar'}
 function i18n(D,after){const t=k=>(D[L]&&D[L][k])||k;
  const apply=()=>{document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(e=>{const v=D[L]&&D[L][e.dataset.i];if(v!=null)e.textContent=v});
@@ -442,6 +442,14 @@ async function kargoBusy(btn,fn){
  const was=btn.disabled;btn.disabled=true;btn.setAttribute('aria-busy','true');
  try{return await fn()}finally{btn.disabled=was;btn.removeAttribute('aria-busy')}}
 window.kargoBusy=kargoBusy;
+
+// kargoTyping(): true while the user is editing a field. Background
+// refreshes must not re-render then — rebuilding the tables would wipe
+// the unsaved value and steal focus (admin already guarded this way).
+function kargoTyping(){
+ const a=typeof document!=='undefined'&&document.activeElement;
+ return !!(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
+window.kargoTyping=kargoTyping;
 
 // Offline banner: clear, bilingual, auto-hides when back online.
 (function(){

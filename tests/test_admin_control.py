@@ -310,7 +310,10 @@ class NoWideningTest(unittest.TestCase):
                 table)
 
     def test_no_hard_deletes_in_pr9(self):
-        self.assertNotRegex(PR9.lower(), r"delete from \w+")
+        # Sole approved exception (2026-12-24): admin_delete_account
+        # deletes the auth user after its self/last-admin/records guards.
+        body = PR9.lower().replace("delete from auth.users", "")
+        self.assertNotRegex(body, r"delete from \w+")
         self.assertNotRegex(PR9.lower(), r"drop table")
 
 
