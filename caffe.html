@@ -1031,10 +1031,17 @@ async function refreshNotifs(){
     // unsaved stock/menu/recipe edits are never wiped mid-entry.
     if(window.kargoTyping&&kargoTyping())pendingLoad=true;else load()}
   else if(pendingLoad&&!(window.kargoTyping&&kargoTyping()))load()}
+function refreshOnReturn(){
+  // Back on the dashboard: reload now instead of waiting for the 60s
+  // poll — unless typing, when the bell still updates and the full
+  // reload stays deferred so unsaved edits are never wiped.
+  if(window.kargoTyping&&kargoTyping()){pendingLoad=true;refreshNotifs().catch(()=>{})}
+  else load()}
 requireAuth('cafe').then(async p=>{
   uid=(await sb.auth.getSession()).data.session.user.id;
   applySettings();wire();i18n(D,render);
   $('who').textContent=p.org_name||'';load();
+  if(window.kargoOnReturn)kargoOnReturn(refreshOnReturn);
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
 document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});
