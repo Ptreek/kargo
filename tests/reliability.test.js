@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v25'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v26'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
 
 // Logout must clear the local session even if server sign-out fails,
@@ -90,3 +90,27 @@ for(const [name,src] of [['cafe',caffe],['merchant',merch]]){
   assert(src.includes('kargoTyping()'),name+' typing check wired');
 }
 console.log('background refresh guards ok');
+
+// Returning to the dashboard (tab visible / back online / bfcache
+// restore) refreshes immediately instead of waiting for the 60s poll,
+// coalescing duplicate events and never firing while hidden.
+assert(ui.includes('function kargoOnReturn'),'return-refresh helper');
+for(const [name,src] of [['cafe',caffe],['merchant',merch]]){
+  assert(src.includes('kargoOnReturn(refreshOnReturn)'),name+' return refresh wired');
+  assert(src.includes('function refreshOnReturn'),name+' return handler');
+}
+{
+  const listeners={};
+  global.window={addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)}};
+  global.document={hidden:false,addEventListener:(t,f)=>{(listeners[t]=listeners[t]||[]).push(f)}};
+  const fnSrc=ui.slice(ui.indexOf('function kargoOnReturn'),ui.indexOf('window.kargoOnReturn'));
+  eval(fnSrc);
+  let calls=0;kargoOnReturn(()=>calls++);
+  const emit=(t,e)=> (listeners[t]||[]).forEach(f=>f(e||{}));
+  emit('visibilitychange');assert.strictEqual(calls,1,'visible refreshes');
+  emit('online');assert.strictEqual(calls,1,'duplicate events coalesce');
+  emit('pageshow',{persisted:true});assert.strictEqual(calls,1,'bfcache within window coalesces');
+  global.document.hidden=true;emit('online');assert.strictEqual(calls,1,'hidden never refreshes');
+  delete global.window;delete global.document;
+}
+console.log('return refresh ok');

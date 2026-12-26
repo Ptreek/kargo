@@ -451,6 +451,22 @@ function kargoTyping(){
  return !!(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))}
 window.kargoTyping=kargoTyping;
 
+// kargoOnReturn(fn): run fn when the user comes back to this dashboard —
+// tab visible again, connection back, or page restored from the
+// back/forward cache (common on phones). The 60s poll alone leaves a
+// returning merchant staring at stale orders/stock; browsers throttle
+// or pause timers in hidden tabs, so the wait can be much longer.
+// Duplicate events (visible + online together) coalesce within 5s.
+function kargoOnReturn(fn){
+ if(typeof window==='undefined'||!window.addEventListener||typeof document==='undefined')return;
+ let last=0;
+ const fire=()=>{if(document.hidden)return;const now=Date.now();
+  if(now-last<5000)return;last=now;try{fn()}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fire()});
+ window.addEventListener('online',fire);
+ window.addEventListener('pageshow',e=>{if(e.persisted)fire()})}
+window.kargoOnReturn=kargoOnReturn;
+
 // Offline banner: clear, bilingual, auto-hides when back online.
 (function(){
  if(typeof window==='undefined'||!window.addEventListener||typeof document==='undefined')return;
