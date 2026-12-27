@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v28", read("sw.js"))
+        self.assertIn("kargo-shell-v29", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -480,7 +480,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=20", idx)
+        self.assertIn("shared.css?v=21", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
@@ -524,4 +524,42 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v28", read("sw.js"))
+        self.assertIn("kargo-shell-v29", read("sw.js"))
+
+
+class BrandDNA(unittest.TestCase):
+    """Brand DNA motifs are visible system-wide, not only in posts."""
+    def test_octopus_mascot_asset(self):
+        svg = read("octopus.svg")
+        self.assertIn("#163A8A", svg)  # navy, matches logo gradient
+        self.assertIn("#00AEEF", svg)  # cyan, matches logo gradient
+        self.assertIn("four arms", svg)
+        self.assertIn("./octopus.svg", read("sw.js"))
+
+    def test_motifs_in_shared_and_app_css(self):
+        css, app = read("shared.css"), read("app.css")
+        for frag in (".brand-calm", ".nile-wave", ".dotted-route",
+                     ".route-dots", ".number-card", ".octopus",
+                     ".brand-strip", ".onboard-brand"):
+            self.assertIn(frag, css)
+        # KPI = one-number card; empty states carry the mascot.
+        self.assertIn(".kpi::before", app)
+        self.assertIn('url("octopus.svg")', app)
+        self.assertIn(".notify-empty", app)
+
+    def test_personality_copy_ar_en_on_surfaces(self):
+        for page in ("index.html", "login.html", "caffe.html", "merchant.html"):
+            s = read(page)
+            self.assertIn("حاسبها بهدوء", s, page)
+            self.assertIn("Calmly calculated", s, page)
+            self.assertIn('src="octopus.svg"', s, page)
+            self.assertIn("dotted-route", s, page)
+        idx = read("index.html")
+        self.assertIn("اطلب على قد استهلاكك، مش على قد خوفك", idx)
+        self.assertIn("Order to your usage, not your fear", idx)
+        self.assertIn("number-card", idx)
+        self.assertIn("طلبات الكافيهات، مرتبة وواضحة", read("merchant.html"))
+        # No fleet implication, no guaranteed prediction, no free claim
+        # introduced by the brand copy.
+        for bad in ("كان عارف قبلها", "حاسب وراك"):
+            self.assertNotIn(bad, idx)

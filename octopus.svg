@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 224" role="img" aria-labelledby="t d">
+<title id="t">kargo octopus mascot</title>
+<desc id="d">Simple modern navy and cyan octopus with four arms: stock, early alert, supplier order and settlement.</desc>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#163A8A"/><stop offset=".58" stop-color="#0B6FA8"/><stop offset="1" stop-color="#00AEEF"/>
+</linearGradient>
+</defs>
+<!-- Four arms, drawn first so the head sits cleanly over them. -->
+<g fill="none" stroke-linecap="round" stroke-width="23">
+<path stroke="#163A8A" d="M82 136C48 146 30 170 46 191c13 17 39 11 38-8"/>
+<path stroke="#0B6FA8" d="M108 148c-16 20-14 46 7 50 17 3 25-15 13-25"/>
+<path stroke="#0891B2" d="M152 148c16 20 14 46-7 50-17 3-25-15-13-25"/>
+<path stroke="#00AEEF" d="M178 136c34 10 52 34 36 55-13 17-39 11-38-8"/>
+</g>
+<g fill="#DFF5FD" opacity=".9">
+<circle cx="55" cy="181" r="4"/><circle cx="105" cy="188" r="4"/>
+<circle cx="155" cy="188" r="4"/><circle cx="205" cy="181" r="4"/>
+</g>
+<!-- Head: one calm rounded dome, flat and modern. -->
+<path fill="url(#body)" d="M52 142c0-58 30-104 78-104s78 46 78 104c0 14-13 20-25 12-10-7-19-7-28 1-8 7-17 7-25 0-8 7-17 7-25 0-9-8-18-8-28-1-12 8-25 2-25-12Z"/>
+<ellipse cx="130" cy="132" rx="43" ry="24" fill="#FFFFFF" opacity=".14"/>
+<!-- Nile wave on the forehead: the route motif, worn lightly. -->
+<path d="M91 72q13-11 26 0t26 0 26 0" fill="none" stroke="#BDEBFB" stroke-width="6" stroke-linecap="round"/>
+<circle cx="82" cy="57" r="5" fill="#22B8D8"/><circle cx="181" cy="62" r="4" fill="#7DDDF7"/>
+<!-- Face -->
+<circle cx="103" cy="105" r="16" fill="#FFFFFF"/><circle cx="157" cy="105" r="16" fill="#FFFFFF"/>
+<circle cx="106" cy="107" r="7.5" fill="#0B1F3A"/><circle cx="154" cy="107" r="7.5" fill="#0B1F3A"/>
+<circle cx="109" cy="103" r="2.6" fill="#FFFFFF"/><circle cx="157" cy="103" r="2.6" fill="#FFFFFF"/>
+<path d="M116 128q14 11 28 0" fill="none" stroke="#0B1F3A" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="79" cy="126" rx="10" ry="6" fill="#7DDDF7" opacity=".75"/>
+<ellipse cx="181" cy="126" rx="10" ry="6" fill="#7DDDF7" opacity=".75"/>
+</svg>

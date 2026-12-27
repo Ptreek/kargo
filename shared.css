@@ -329,3 +329,70 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .plan-note{min-height:24px}
 
 .cols{display:grid;gap:14px}.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.cols.two{grid-template-columns:1fr}}
+
+/* ---- Brand DNA (2026-12-28): «حاسبها بهدوء» ----
+   Three motifs only, repeated everywhere: Nile wave, dotted route
+   (supplier -> kargo on your phone -> cafe), one-number card.
+   Signal cyan means "notice / act"; navy carries trust. The octopus
+   (octopus.svg, navy->cyan like the logo) appears in the landing
+   hero, onboarding and empty states — never as a fleet/truck mark. */
+.brand-calm{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;
+  border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);
+  font-family:var(--font-display);font-weight:800;font-size:14px}
+.brand-calm::before{content:"";width:26px;height:8px;flex:none;
+  background:radial-gradient(circle at 4px 4px,var(--accent) 3px,transparent 3.5px) 0 0/9px 8px repeat-x}
+.nile-wave{display:block;width:100%;height:18px;color:var(--accent)}
+.nile-wave path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.octopus{display:block;height:auto;flex:none;
+  filter:drop-shadow(0 10px 18px rgba(11,31,58,.20));
+  animation:kargo-bob 5s ease-in-out infinite alternate}
+@keyframes kargo-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.octopus{animation:none}}
+/* Dotted route: three stops, dots are the road. RTL reads supplier
+   (right) -> phone -> cafe (left); LTR mirrors automatically. */
+.dotted-route{display:flex;align-items:center;gap:10px;margin-top:14px}
+.route-stop{display:grid;justify-items:center;gap:5px;text-align:center;
+  font-size:12.5px;font-weight:700;color:var(--muted);min-width:64px}
+.route-stop i{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--border);color:var(--accent-strong);
+  font-size:17px;box-shadow:var(--shadow)}
+.route-stop.is-phone{color:var(--accent-strong)}
+.route-stop.is-phone i{background:linear-gradient(145deg,#163A8A,#00AEEF);
+  border-color:transparent;color:#fff;width:48px;height:48px;border-radius:16px}
+.route-dots{flex:1;height:10px;min-width:26px;margin-bottom:24px;
+  background:radial-gradient(circle,var(--accent) 3px,transparent 3.6px) 0 50%/15px 10px repeat-x}
+/* One-number card: one understandable number is the hero. */
+.number-card{position:relative;overflow:hidden;background:var(--surface);
+  border:1px solid var(--border);border-radius:20px;padding:18px 20px 16px;
+  box-shadow:var(--shadow);text-align:start}
+.number-card::before{content:"";position:absolute;inset:0 0 auto;height:7px;
+  background:radial-gradient(circle at 8px 0,var(--accent) 7px,transparent 7.6px) 0 0/22px 7px repeat-x}
+.number-card small{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.number-card .num{display:block;font-family:var(--font-display);font-weight:900;
+  font-size:clamp(34px,5vw,46px);line-height:1.15;color:var(--accent-strong);
+  font-variant-numeric:tabular-nums}
+.number-card p{color:var(--muted);font-size:14px;line-height:1.7}
+/* Hero / onboarding brand strip: mascot + personality + route. */
+.brand-strip{display:flex;gap:16px;align-items:center;margin-top:24px;padding:16px 18px;
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .brand-strip{background:var(--surface)}}
+.brand-strip .octopus{width:86px}
+.brand-strip .brand-copy{min-width:0;flex:1}
+.brand-strip .brand-line{font-family:var(--font-display);font-weight:800;
+  font-size:17px;line-height:1.55;margin-top:8px}
+.brand-strip .dotted-route{margin-top:10px}
+.onboard-brand{display:flex;gap:14px;align-items:center;margin:12px 0 4px;
+  padding:12px 14px;border:1px dashed var(--border);border-radius:18px;
+  background:var(--accent-soft)}
+.onboard-brand .octopus{width:64px}
+.onboard-brand p{font-weight:700;line-height:1.7;font-size:14.5px}
+.onboard-brand .dotted-route{margin-top:6px}
+@media(max-width:640px){
+  .brand-strip{gap:12px;padding:14px}.brand-strip .octopus{width:64px}
+  .route-stop{min-width:52px;font-size:11.5px}
+  .onboard-brand .octopus{width:52px}
+}
+@media print{.octopus,.brand-strip,.onboard-brand{display:none!important}}

@@ -398,3 +398,26 @@ main{width:100%;max-width:none;margin:0;padding:0}
   .dashside,.sidelink,.sideicon,.sideburger{transition:none}
 }
 @media print{.dashside{display:none}}
+
+/* ---- Brand DNA in dashboards: one-number KPI cards + mascot empties ---- */
+/* Every KPI is a one-number card: wave scallop on top, one big tabular
+   number, small label. Same signature as the landing number card. */
+.kpi{position:relative;overflow:hidden;padding-top:22px}
+.kpi::before{content:"";position:absolute;inset:0 0 auto;height:7px;
+  background:radial-gradient(circle at 8px 0,var(--accent) 7px,transparent 7.6px) 0 0/22px 7px repeat-x}
+.kpi small{display:block;font-weight:700}
+.kpi b{font-family:var(--font-display);font-weight:900;font-size:32px;line-height:1.2;
+  color:var(--accent-strong);font-variant-numeric:tabular-nums}
+/* Empty states carry the octopus, so "nothing here yet" still looks
+   like kargo. Text stays the message; the mascot sits above it. */
+.empty{background-image:url("octopus.svg");background-repeat:no-repeat;
+  background-position:center 16px;background-size:58px auto;
+  padding:92px 26px 26px;font-weight:600}
+td.empty{padding:92px 18px 24px}
+.notify-empty{background:url("octopus.svg") center 10px/46px auto no-repeat;
+  padding:70px 8px 14px;font-weight:600}
+@media(max-width:640px){
+  .kpi b{font-size:27px}
+  .empty{background-size:48px auto;padding-top:80px}
+}
+@media print{.empty,.notify-empty{background-image:none;padding:18px}}
