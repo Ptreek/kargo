@@ -332,7 +332,7 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 
 /* ---- Brand DNA (2026-12-28): «حاسبها بهدوء» ----
    Three motifs only, repeated everywhere: Nile wave, dotted route
-   (supplier -> kargo on your phone -> cafe), one-number card.
+   (supplier -> kargo system -> cafe), one-number card.
    Signal cyan means "notice / act"; navy carries trust. The octopus
    (octopus.svg, navy->cyan like the logo) appears in the landing
    hero, onboarding and empty states — never as a fleet/truck mark. */
@@ -348,16 +348,19 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
   animation:kargo-bob 5s ease-in-out infinite alternate}
 @keyframes kargo-bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.octopus{animation:none}}
+/* Dark mode: same approved octopus, colours inverted (cyan body,
+   navy accents) so it stays readable on navy. */
+:root[data-theme="dark"] .octopus{content:url("octopus-dark.svg")}
 /* Dotted route: three stops, dots are the road. RTL reads supplier
-   (right) -> phone -> cafe (left); LTR mirrors automatically. */
+   (right) -> system -> cafe (left); LTR mirrors automatically. */
 .dotted-route{display:flex;align-items:center;gap:10px;margin-top:14px}
 .route-stop{display:grid;justify-items:center;gap:5px;text-align:center;
   font-size:12.5px;font-weight:700;color:var(--muted);min-width:64px}
 .route-stop i{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;
   background:var(--surface);border:1px solid var(--border);color:var(--accent-strong);
   font-size:17px;box-shadow:var(--shadow)}
-.route-stop.is-phone{color:var(--accent-strong)}
-.route-stop.is-phone i{background:linear-gradient(145deg,#163A8A,#00AEEF);
+.route-stop.is-system{color:var(--accent-strong)}
+.route-stop.is-system i{background:linear-gradient(145deg,#163A8A,#00AEEF);
   border-color:transparent;color:#fff;width:48px;height:48px;border-radius:16px}
 .route-dots{flex:1;height:10px;min-width:26px;margin-bottom:24px;
   background:radial-gradient(circle,var(--accent) 3px,transparent 3.6px) 0 50%/15px 10px repeat-x}
