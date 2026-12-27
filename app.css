@@ -421,3 +421,6 @@ td.empty{padding:92px 18px 24px}
   .empty{background-size:48px auto;padding-top:80px}
 }
 @media print{.empty,.notify-empty{background-image:none;padding:18px}}
+
+:root[data-theme="dark"] .empty{background-image:url("octopus-dark.svg")}
+:root[data-theme="dark"] .notify-empty{background-image:url("octopus-dark.svg")}
