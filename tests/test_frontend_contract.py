@@ -132,6 +132,8 @@ class NightRound3(unittest.TestCase):
         s = read("admin.html")
         self.assertIn("setInterval", s)
         self.assertIn("INPUT|TEXTAREA|SELECT", s)
+        self.assertIn("kargoOnReturn(refreshAdmin)", s)
+        self.assertIn("kargoTyping()", s)
 
 class NightRound4(unittest.TestCase):
     def test_partial_load_failures_surface(self):
@@ -244,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v26", read("sw.js"))
+        self.assertIn("kargo-shell-v27", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -522,4 +524,4 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v26", read("sw.js"))
+        self.assertIn("kargo-shell-v27", read("sw.js"))

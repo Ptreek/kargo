@@ -893,10 +893,13 @@ requireAuth('admin').then(async p=>{i18n(D,render);
   load().then(fillPlanForm);
   // Live refresh like the other dashboards, but never while the
   // admin is typing in a field (would wipe unsaved edits).
-  setInterval(()=>{if(document.hidden)return;
+  const refreshAdmin=()=>{if(document.hidden)return;
+   if(window.kargoTyping&&kargoTyping())return;
    const a=document.activeElement;
    if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
-   load()},60000)});
+   load()};
+  if(window.kargoOnReturn)kargoOnReturn(refreshAdmin);
+  setInterval(refreshAdmin,60000)});
 </script><script>
 (function(){var i=document.getElementById('comm_pct');if(!i)return;
  try{i.value=localStorage.getItem('kargo_commission_pct')||'5'}catch(e){i.value='5'}
