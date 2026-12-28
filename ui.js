@@ -113,7 +113,7 @@ window.KARGO_PLAN={
 
 // Live plans: admin edits in subscription_plans must reflect outside
 // admin (landing, login, cafe, merchant) for logged-out visitors too.
-// Values are variable: whatever Youssef saves in admin is what shows.
+// Values are variable: whatever the admin saves in admin is what shows.
 // No hardcoded price/trial and no localStorage copy — a stale static
 // or cached number must never mask a live edit. Every load reads the
 // active plans fresh (anon REST, no-store (no cache-bust param: PostgREST rejects unknown query params); signed-in
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)ka
 setTimeout(()=>{if(!window.KARGO_PLANS_LIVE)try{document.dispatchEvent(new CustomEvent('kargo-plan-failed'))}catch(e){}},1500);
 
 // Legal/pricing placeholders: ONE place to edit before launch.
-// Entity stays marked until Youssef approves it; contact email approved 2026-12-28.
+// Entity stays marked until it is approved; contact email approved 2026-12-28.
 window.KARGO_LEGAL={
  entity_ar:'[يُحرَّر قبل الإطلاق: اسم الجهة القانونية]',
  entity_en:'[EDIT BEFORE LAUNCH: legal entity name]',
