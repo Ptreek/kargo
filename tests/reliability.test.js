@@ -146,8 +146,8 @@ assert(ui.includes("addEventListener('kargo-realtime'"),'help chat realtime list
 console.log('admin chat history ok');
 assert(!/\.kpi::before\{[^}]*radial-gradient\(circle/.test(fs.readFileSync('app.css','utf8')),'no decorative circles on KPI cards');
 console.log('kpi circles removed ok');
-assert(fs.readFileSync('shared.css','utf8').includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:12px;bottom:12px'),'chat panel fills height, no empty gaps');
-console.log('chat panel fill ok');
+assert(fs.readFileSync('shared.css','utf8').includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:auto;bottom:12px'),'chat panel compacts to content, no empty gaps');
+console.log('chat panel compact ok');
 
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');
@@ -157,10 +157,13 @@ assert(fs.readFileSync('index.html','utf8').includes('margin:34px 0 16px'),'prev
 assert(fs.readFileSync('ui.js','utf8').indexOf("const panel=document.createElement('section')") < fs.readFileSync('ui.js','utf8').indexOf('paintBtn();'),'help panel exists before paintBtn');
 assert(ui.includes('data-greeting')&&ui.includes("Hi, I\\'m spidy from Kargo"),'english chat greeting retranslates');
 assert(ui.includes('Kargo help')&&!ui.includes('kargo help — spidy'),'help branding');
-assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=26'),'terms help button script');
+assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=27'),'terms help button script');
 assert(loginHtml.includes("invalid('email','req_email')"),'required email message');
 console.log('miles defects ok');
 
 assert(sharedCss.includes('.kargo-help-quick{display:flex;flex-wrap:wrap'),'help chips wrap, no overflow clip');
 assert(sharedCss.includes('min-width:36px;min-height:36px'),'help close target 36px');
 assert(ui.includes('kargo-help-empty'),'help empty-state prompts');
+assert(sharedCss.includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:auto;bottom:12px'),'help panel compacts to content, no void above chips');
+assert(ui.includes("(^|\\/)(index\\.html|login\\.html)?$"),'cold plan fetch also on subpath roots (staging)');
+assert(fs.readFileSync('login.html','utf8').includes('height:38px;filter:brightness(.36)'),'login logo bigger/darker');
