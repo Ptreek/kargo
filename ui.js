@@ -556,7 +556,7 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label',ar()?'مساعدة Kargo':'Kargo help');
   const paintBtn=()=>{btn.textContent=ar()?'؟ مساعدة':'? Help';panel.setAttribute('aria-label',ar()?'مساعدة Kargo':'Kargo help')};paintBtn();
   new MutationObserver(()=>{paintBtn();if(!panel.hidden)paint()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  panel.innerHTML='<div class="kargo-help-head"><span class="hd"><img class="octopus" src="octopus.svg" alt="" width="32" height="32"><span><strong></strong><span class="kargo-help-status"></span></span></span><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><div class="kargo-help-quick"></div><form class="kargo-help-form"><textarea rows="1" autocomplete="off"></textarea><button type="submit"></button></form><p class="kargo-help-note"></p>';
+  panel.innerHTML='<div class="kargo-help-head"><span class="hd"><img class="octopus" src="octopus.svg" alt="" width="32" height="32"><span><strong></strong><span class="kargo-help-status"></span></span></span><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><form class="kargo-help-form"><textarea rows="1" autocomplete="off"></textarea><button type="submit"></button></form><p class="kargo-help-note"></p>';
   const scrim=document.createElement('div');scrim.className='kargo-help-scrim';scrim.hidden=true;scrim.setAttribute('aria-hidden','true');
   document.body.append(btn,scrim,panel);
   const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('textarea'),sendBtn=panel.querySelector('[type=submit]');
@@ -577,10 +577,7 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').innerHTML=ar()?'لازم تكون مسجل دخول عشان تبعت. <a href="login.html">سجل دخولك</a>':'Sign in to send a message. <a href="login.html">Log in</a>';
-   const quick=panel.querySelector('.kargo-help-quick');quick.innerHTML='';
-   (ar()?['الأسعار','الهدر','احسبلي تكلفة كوباية قهوة','اقترح عرض للكافيه']:['Pricing','Waste','Cost a cup of coffee','Suggest a cafe offer'])
-    .forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;
-     b.onclick=()=>ask(t);quick.appendChild(b)})};
+   };
   let greeted=false,threadId=null;
   try{threadId=localStorage.getItem('kargo_support_thread')}catch(e){}
   let busy=false;

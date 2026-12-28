@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v53'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v54'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -152,18 +152,18 @@ console.log('chat panel compact ok');
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');
 assert(fs.readFileSync('index.html','utf8').includes('[dir="ltr"] .fa-arrow-left'),'LTR arrows flipped');
-assert(fs.readFileSync('index.html','utf8').includes('margin:34px 0 16px'),'preview bar labels clear card');
+assert(fs.readFileSync('index.html','utf8').includes('margin:40px 0 16px'),'preview bar labels clear card');
 
 assert(fs.readFileSync('ui.js','utf8').indexOf("const panel=document.createElement('section')") < fs.readFileSync('ui.js','utf8').indexOf('paintBtn();'),'help panel exists before paintBtn');
 assert(ui.includes('data-greeting')&&ui.includes("Hi, I\\'m spidy from Kargo"),'english chat greeting retranslates');
 assert(ui.includes('Kargo help')&&!ui.includes('kargo help — spidy'),'help branding');
-assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=27'),'terms help button script');
+assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=28'),'terms help button script');
 assert(loginHtml.includes("invalid('email','req_email')"),'required email message');
 console.log('miles defects ok');
 
-assert(sharedCss.includes('.kargo-help-quick{display:flex;flex-wrap:wrap'),'help chips wrap, no overflow clip');
+assert(!ui.includes('kargo-help-quick')&&ui.includes('kargo-help-prompts'),'one prompt set only, no duplicate chips');
 assert(sharedCss.includes('min-width:36px;min-height:36px'),'help close target 36px');
 assert(ui.includes('kargo-help-empty'),'help empty-state prompts');
 assert(sharedCss.includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:auto;bottom:12px'),'help panel compacts to content, no void above chips');
 assert(ui.includes("(^|\\/)(index\\.html|login\\.html)?$"),'cold plan fetch also on subpath roots (staging)');
-assert(fs.readFileSync('login.html','utf8').includes('height:38px;filter:brightness(.36)'),'login logo bigger/darker');
+assert(fs.readFileSync('login.html','utf8').includes('height:38px;transform:scale(1.14);filter:brightness(.2)'),'login logo bigger/darker');
