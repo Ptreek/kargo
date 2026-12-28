@@ -105,11 +105,11 @@ footer .flinks a:hover{color:var(--accent-strong)}
 .alt h3{font-size:24px;font-weight:800;margin-bottom:10px}
 .alt p{color:var(--muted);line-height:1.8;font-size:16px;margin-bottom:18px}
 .alt .panel{background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;padding:22px;box-shadow:var(--glass-shadow)}
-.alt.flip .panel{order:-1}
+.alt-reverse .panel{order:-1}
 .panel .prow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--border);font-size:14.5px}
 .panel .prow:first-child{border-top:0}
 .panel .prow b{color:var(--accent-strong)}
-@media(max-width:860px){.alt{grid-template-columns:1fr;gap:20px}.alt.flip .panel{order:0}}
+@media(max-width:860px){.alt{grid-template-columns:1fr;gap:20px}.alt-reverse .panel{order:0}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding:48px 0 44px}.mock{max-width:640px}}
 @media(max-width:640px){.hero{padding:40px 0 36px}.sub{font-size:16px}section{padding:36px 0}nav .btn{padding:8px 12px}}
 </style>
@@ -178,7 +178,7 @@ footer .flinks a:hover{color:var(--accent-strong)}
     <div><h3 data-i="alt_c_t">للكافيهات: مخزون وشيفت وهالك محسوبين</h3><p data-i="alt_c_d">تابع مخزونك هيكفي كام يوم، اعمل جرد أول وآخر الشيفت، وشوف فرق الهدر بالكمية والتكلفة. واطلب من موردينك وراجع الكميات قبل ما تبعت.</p><a class="btn btn-primary" href="login.html?mode=signup&plan=trial&role=cafe" data-i="c_b">سجّل ككافيه</a></div>
     <div class="panel" aria-hidden="true"><div class="prow"><span data-i="alt_c_r1">بن: يكفي 3 أيام</span><b data-i="alt_c_r1v">تنبيه داخل النظام</b></div><div class="prow"><span data-i="alt_c_r2">جرد آخر الشيفت</span><b data-i="alt_c_r2v">فرق الهدر محسوب</b></div><div class="prow"><span data-i="alt_c_r3">طلب للمورد</span><b data-i="alt_c_r3v">انت اللي يعتمد</b></div></div>
   </div>
-  <div class="alt flip">
+  <div class="alt alt-reverse">
     <div><h3 data-i="alt_m_t">للموردين: طلبات وهامش وراكد تحت عينك</h3><p data-i="alt_m_d">أدر منتجاتك ومخزونك من لوحتك الخاصة، استقبل الطلبات وحدّث حالتها، وتابع هامش كل صنف والراكد عشان تحركه قبل ما يركن.</p><a class="btn" href="login.html?mode=signup&plan=trial&role=merchant" data-i="m_b">سجّل كمورد</a></div>
     <div class="panel" aria-hidden="true"><div class="prow"><span data-i="alt_m_r1">طلبات جديدة</span><b data-i="alt_m_r1v">حالة واضحة خطوة بخطوة</b></div><div class="prow"><span data-i="alt_m_r2">هامش الصنف</span><b data-i="alt_m_r2v">محسوب من تكلفتك</b></div><div class="prow"><span data-i="alt_m_r3">أصناف راكدة</span><b data-i="alt_m_r3v">باينة عشان تتحرك</b></div></div>
   </div>
