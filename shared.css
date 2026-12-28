@@ -421,14 +421,11 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-msg.is-me{background:var(--accent-soft);align-self:flex-end}
 .kargo-help-msg button{border:1px solid var(--border);background:var(--surface);
   color:var(--text);border-radius:999px;padding:7px 12px;font:700 13px var(--font);cursor:pointer}
-.kargo-help-quick{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 10px;height:auto;min-height:0;overflow:visible}.kargo-help-quick button{flex:0 1 auto;min-height:36px;white-space:normal;text-align:center}
 .kargo-help-empty{flex:1;display:flex;flex-direction:column;margin:2px 0 0;text-align:start;color:var(--muted);font-size:13.5px;line-height:1.7;padding:14px;border:1px dashed var(--border);border-radius:16px}
 .kargo-help-empty p{margin:0 0 10px}
 .kargo-help-empty .kargo-help-prompts{display:grid;gap:8px;flex:1;grid-auto-rows:1fr}
 .kargo-help-empty .kargo-help-prompts button{text-align:start;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px;font:700 13.5px var(--font);cursor:pointer;min-height:44px}
 .kargo-help-empty .kargo-help-prompts button:hover{border-color:var(--accent-strong);color:var(--accent-strong)}
-.kargo-help-quick button{border:1px solid var(--border);background:var(--surface);
-  color:var(--accent-strong);border-radius:999px;padding:6px 11px;font:700 13px var(--font);cursor:pointer}
 .kargo-help-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
 .kargo-help-form textarea{flex:1;min-width:0;resize:none;max-height:120px;border:1px solid var(--border);border-radius:12px;
   padding:10px 12px;background:var(--surface);color:var(--text);font:14px var(--font)}
