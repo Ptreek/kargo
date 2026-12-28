@@ -65,10 +65,10 @@ const ADMIN_ROW = {
   meta: { title: 'test', body: 'hi <b>there</b>', audience: 'cafes' },
 };
 
-check('admin message renders verbatim (ar), tagged as from kargo admin', () => {
+check('admin message renders verbatim (ar), tagged as from Kargo admin', () => {
   const { sandbox } = loadUi('ar');
   const it = sandbox.kargoNotifItem(ADMIN_ROW, s => s);
-  assert.strictEqual(it.title, 'من إدارة kargo: test');
+  assert.strictEqual(it.title, 'من إدارة Kargo: test');
   assert.strictEqual(it.body, 'hi <b>there</b>');
   assert.strictEqual(it.level, 'info');
 });
@@ -76,7 +76,7 @@ check('admin message renders verbatim (ar), tagged as from kargo admin', () => {
 check('admin message renders verbatim (en)', () => {
   const { sandbox } = loadUi('en');
   const it = sandbox.kargoNotifItem(ADMIN_ROW, s => s);
-  assert.strictEqual(it.title, 'From kargo admin: test');
+  assert.strictEqual(it.title, 'From Kargo admin: test');
   assert.strictEqual(it.body, 'hi <b>there</b>');
 });
 
@@ -99,7 +99,7 @@ check('bell shows title and body as text (no HTML injection)', () => {
   assert.strictEqual(count.textContent, '1');
   assert.strictEqual(count.hidden, false);
   const panel = bar.querySelector('.notify-panel');
-  assert.ok(panel.textContent.includes('من إدارة kargo: test'));
+  assert.ok(panel.textContent.includes('من إدارة Kargo: test'));
   assert.ok(panel.textContent.includes('hi <b>there</b>'));
   // body went through textContent: no <b> element was created from it
   const tags = [];
