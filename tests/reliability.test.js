@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v59'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v60'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -169,3 +169,10 @@ assert(ui.includes("(^|\\/)(index\\.html|login\\.html)?$"),'cold plan fetch also
 assert(!loginHtml.includes('.brand .logo{') && !loginHtml.includes('brightness(0) invert(1)'),'login logo has no frame/tile or recolor filter');
 assert(sharedCss.includes('.brand .logo{display:inline-flex;align-items:center;flex:none;background:transparent;border:0;outline:0;box-shadow:none}'),'logo alone transparent, no frame');
 assert(ui.includes('Kargo support. Ask me about using Kargo')&&!ui.includes('Ask me anything'),'chat greeting scoped to Kargo support');
+
+const preview=fs.readFileSync('preview.html','utf8');
+assert(preview.includes('data-role="cafe"')&&preview.includes('data-role="supplier"')&&preview.includes('data-role="admin"'),'demo roles');
+assert(preview.includes('id="nav"')&&preview.includes('data-section')&&preview.includes('@media(max-width:820px)'),'demo sidebar journeys mobile');
+assert(preview.includes('Sample data')&&preview.includes('بيانات تجريبية')&&preview.includes('data-theme-toggle'),'demo bilingual sample theme');
+console.log('demo dashboard ok');
+assert(preview.includes('approve'),'demo approve journey');
