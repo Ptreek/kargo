@@ -101,7 +101,7 @@ details.panel summary::-webkit-details-marker{display:none}
  <p class="hint" id="fcnote" style="margin-top:10px"></p></div>
  <div class="panel"><b data-i="fc_chart">الاستهلاك الفعلي والتنبؤ</b><div class="chartbox"><canvas id="chf"></canvas></div><p class="mini" id="fcmeta" style="margin-top:8px"></p></div></div>
 
- <h2 class="head"><span><i class="fa-solid fa-file-lines"></i> <span data-i="rep">تقارير الاستهلاك</span></span><span class="rowbtns"><button class="btn sm" id="dlrep" type="button" data-i="dlrep">تصدير الاستهلاك CSV</button><button class="btn sm" id="dlall" type="button" data-i="dlall">تصدير شامل CSV</button></span></h2>
+ <h2 class="head"><span><i class="fa-solid fa-file-lines"></i> <span data-i="rep">تقارير الاستهلاك</span></span><span class="rowbtns"><button class="btn sm" id="dlrep" type="button" data-i="dlrep">تصدير الاستهلاك CSV</button><button class="btn sm" id="warep" type="button">مشاركة التقرير واتساب</button><button class="btn sm" id="dlall" type="button" data-i="dlall">تصدير شامل CSV</button></span></h2>
  <div class="kpis" id="repkpis" style="margin-bottom:14px"></div>
  <div class="cols two"><div class="panel tw"><b data-i="rep_top">الأكثر استهلاكًا وتنبيهات المخزون</b><table><thead><tr><th data-i="mat">الخامة</th><th data-i="tot">إجمالي الفترة</th><th data-i="avg">متوسط/يوم</th><th data-i="dc">أيام التغطية</th><th data-i="st2">الحالة</th></tr></thead><tbody id="rep"></tbody></table></div>
  <div class="panel"><b data-i="rep_daily">الاستهلاك اليومي (كل الخامات)</b><div class="chartbox"><canvas id="ch2"></canvas></div></div></div>
@@ -939,6 +939,11 @@ function wire(){
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
   $('buy').onclick=placeOrder;
+  $('warep').onclick=()=>{const rows=shownIns(),low=rows.filter(r=>r.low_stock);
+    const lines=[(document.documentElement.lang==='en'?'kargo daily report':'تقرير kargo اليومي')+' — '+new Date().toISOString().slice(0,10),
+    ...rows.slice(0,10).map(r=>`• ${nm(r)}: ${r.on_hand} ${r.unit||''} · ${r.days_cover==null?'—':r.days_cover+'d'}`),
+    low.length?('⚠ '+low.map(r=>nm(r)).join('، ')):'','https://kargo.software/caffe.html'];
+    window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener')};
   $('dlrep').onclick=()=>csvDownload('kargo-consumption-report.csv',consumptionRows());
   $('dlord').onclick=()=>csvDownload('kargo-orders.csv',orderRows());
   $('dlfc').onclick=()=>csvDownload('kargo-forecast.csv',forecastRows());
