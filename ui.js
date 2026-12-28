@@ -555,33 +555,37 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   const panel=document.createElement('section');panel.id='kargoHelpPanel';
   panel.className='kargo-help-panel';panel.hidden=true;
   panel.setAttribute('role','dialog');panel.setAttribute('aria-label',ar()?'مساعدة kargo':'kargo help');
-  panel.innerHTML='<div class="kargo-help-head"><strong></strong><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><div class="kargo-help-quick"></div><form class="kargo-help-form"><input type="text" autocomplete="off"><button type="submit"></button></form><p class="kargo-help-note"></p>';
+  panel.innerHTML='<div class="kargo-help-head"><strong></strong><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><div class="kargo-help-quick"></div><form class="kargo-help-form"><textarea rows="1" autocomplete="off"></textarea><button type="submit"></button></form><p class="kargo-help-note"></p>';
   document.body.append(btn,panel);
-  const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('input');
+  const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('textarea'),sendBtn=panel.querySelector('[type=submit]');
   const say=(who,text)=>{const d=document.createElement('div');
    d.className='kargo-help-msg is-'+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight};
   const paint=()=>{panel.querySelector('strong').textContent=ar()?'مساعدة kargo — spidy':'kargo help — spidy';
-   input.placeholder=ar()?'اسأل عن الطلبات، المخزون، الهدر…':'Ask about orders, stock, waste…';
+   input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').textContent=ar()?'ابعت رسالتك وspidy هترد عليك هنا. لازم تكون مسجل دخول.':'Send a message and spidy will reply here. You must be signed in.';
    const quick=panel.querySelector('.kargo-help-quick');quick.innerHTML='';
-   (ar()?['الأسعار','الهدر','الطلبات','المخزون','الكاشير']:['Pricing','Waste','Orders','Stock','Cashier'])
+   (ar()?['الأسعار','الهدر','احسبلي تكلفة كوباية قهوة','اقترح عرض للكافيه']:['Pricing','Waste','Cost a cup of coffee','Suggest a cafe offer'])
     .forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;
      b.onclick=()=>ask(t);quick.appendChild(b)})};
   let greeted=false,threadId=null;
   try{threadId=localStorage.getItem('kargo_support_thread')}catch(e){}
-  const ask=async q=>{q=String(q||'').trim();if(!q)return;say('me',q);
+  let busy=false;
+  const ask=async q=>{q=String(q||'').trim();if(!q||busy)return;say('me',q);
    if(typeof sb==='undefined'||!sb.functions){const a=kargoHelpAnswer(q);say('bot',a||(ar()?'سجل دخولك عشان تبعت لspidy.':'Sign in to message spidy.'));return}
-   say('bot',ar()?'…':'…');const wait=log.lastChild;
+   busy=true;sendBtn.disabled=true;
+   say('bot','');const wait=log.lastChild;wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
    try{const {data,error}=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});
     if(error)throw error;threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
     wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
-   catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لspidy، أو حصلت مشكلة مؤقتة.':'Sign in to message spidy, or try again shortly.')}};
+   catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لspidy، أو حصلت مشكلة مؤقتة.':'Sign in to message spidy, or try again shortly.');
+    if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
+   finally{busy=false;sendBtn.disabled=false;log.scrollTop=log.scrollHeight}};
   btn.onclick=()=>{panel.hidden=!panel.hidden;paint();
    if(!panel.hidden&&!greeted){greeted=true;
-    say('bot',ar()?'أهلًا، أنا مساعد kargo. اسألني عن الطلبات أو المخزون أو الهدر أو الكاشير.':'Hi, I am the kargo assistant. Ask me about orders, stock, waste or the cashier.')}
+    say('bot',ar()?'أهلًا، أنا spidy. اسألني عن kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I am spidy. Ask about kargo or anything else: math, writing, ideas, or a work problem.')}
    if(!panel.hidden)input.focus()};
   panel.querySelector('.kargo-help-close').onclick=()=>{panel.hidden=true;btn.focus()};
-  panel.querySelector('form').onsubmit=e=>{e.preventDefault();ask(input.value);input.value=''};
+  const grow=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'};input.addEventListener('input',grow);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();panel.querySelector('form').requestSubmit()}});panel.querySelector('form').onsubmit=e=>{e.preventDefault();const v=input.value;input.value='';grow();ask(v)};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
