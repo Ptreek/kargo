@@ -480,7 +480,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=28", idx)
+        self.assertIn("shared.css?v=29", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
