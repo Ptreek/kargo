@@ -195,17 +195,17 @@ document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)ka
 setTimeout(()=>{if(!window.KARGO_PLANS_LIVE)try{document.dispatchEvent(new CustomEvent('kargo-plan-failed'))}catch(e){}},1500);
 
 // Legal/pricing placeholders: ONE place to edit before launch.
-// entity/email stay clearly marked until Youssef supplies real values.
+// Entity stays marked until Youssef approves it; contact email approved 2026-12-28.
 window.KARGO_LEGAL={
  entity_ar:'[يُحرَّر قبل الإطلاق: اسم الجهة القانونية]',
  entity_en:'[EDIT BEFORE LAUNCH: legal entity name]',
- email:'[بريد التواصل / contact email]',
+ email:'support@kargo.software',
  pricing_ar:'مدة خطة البداية وسعرها الحاليان معروضان في صفحة الأسعار ويتحدثان من إعدادات الخطط.',
  pricing_en:'The current starter-plan length and price are shown on the pricing page and update from plan settings.'};
 document.addEventListener('DOMContentLoaded',function(){
  document.querySelectorAll('[data-legal]').forEach(function(el){
   var k=el.getAttribute('data-legal');
-  if(window.KARGO_LEGAL[k])el.textContent=window.KARGO_LEGAL[k];});});
+  if(window.KARGO_LEGAL[k]){if(k==='email'){var a=document.createElement('a');a.href='mailto:'+window.KARGO_LEGAL[k];a.textContent=window.KARGO_LEGAL[k];a.dir='ltr';el.replaceChildren(a);}else el.textContent=window.KARGO_LEGAL[k];}});});
 
 // Escape text for safe interpolation into HTML strings.
 function kargoEsc(s){return String(s==null?'':s)
