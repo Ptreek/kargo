@@ -399,3 +399,32 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
   .onboard-brand .octopus{width:52px}
 }
 @media print{.octopus,.brand-strip,.onboard-brand{display:none!important}}
+
+/* Help chat widget */
+.kargo-help-btn{position:fixed;inset-inline-end:18px;bottom:18px;z-index:80;
+  border:0;border-radius:999px;padding:12px 18px;font:800 14px var(--font);
+  background:var(--accent-strong);color:var(--on-accent);box-shadow:var(--shadow);cursor:pointer}
+.kargo-help-panel{position:fixed;inset-inline-end:18px;bottom:76px;z-index:80;
+  width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 100px));
+  display:flex;flex-direction:column;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.kargo-help-panel[hidden]{display:none}
+.kargo-help-head{display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;border-bottom:1px solid var(--border)}
+.kargo-help-close{border:0;background:none;color:var(--text);font-size:22px;cursor:pointer}
+.kargo-help-log{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.kargo-help-msg{max-width:88%;padding:10px 12px;border-radius:14px;line-height:1.6;font-size:14px}
+.kargo-help-msg.is-bot{background:var(--surface-2);align-self:flex-start}
+.kargo-help-msg.is-me{background:var(--accent-soft);align-self:flex-end}
+.kargo-help-msg button{border:1px solid var(--border);background:var(--surface);
+  color:var(--text);border-radius:999px;padding:7px 12px;font:700 13px var(--font);cursor:pointer}
+.kargo-help-quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px}
+.kargo-help-quick button{border:1px solid var(--border);background:var(--surface);
+  color:var(--accent-strong);border-radius:999px;padding:6px 11px;font:700 13px var(--font);cursor:pointer}
+.kargo-help-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.kargo-help-form input{flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;background:var(--surface);color:var(--text);font:14px var(--font)}
+.kargo-help-form button{border:0;border-radius:12px;padding:10px 14px;
+  background:var(--accent-strong);color:var(--on-accent);font:800 14px var(--font);cursor:pointer}
+.kargo-help-note{margin:0;padding:0 14px 12px;color:var(--muted);font-size:12.5px;line-height:1.6}
+@media print{.kargo-help-btn,.kargo-help-panel{display:none!important}}

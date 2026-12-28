@@ -500,3 +500,68 @@ document.addEventListener('keydown',e=>{
 
 // Privacy-safe funnel: local counters only, never sent anywhere.
 window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.parse(localStorage.getItem(k)||'{}');o[step]=(o[step]||0)+1;localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
+
+// ---- Help chat (local assistant; no live Muse link) ----
+// Honest scope: instant answers from kargo help topics on-device.
+// Sending to support/spidy needs the proposed support schema +
+// a server-side reply service (see supabase/proposed_support_chat.sql).
+function kargoHelpAnswer(q){
+ const ar=L==='ar',s=String(q||'').toLowerCase();
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has('سعر','اشتراك','باقة','price','plan','subscription'))
+  return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.';
+ if(has('هدر','waste'))
+  return ar?'من داشبورد الكافيه، سجل الهدر: اختار المادة والكمية والسبب ووقت الحدوث. وللهدر العادي، حط نسبة لكل مادة خام في المخزون وهتتخصم تلقائيًا مع كل أوردر.':'In the cafe dashboard waste log, pick material, quantity, reason and time. For normal waste, set a % per raw material in stock and it deducts automatically with each order.';
+ if(has('طلب','أوردر','اوردر','order'))
+  return ar?'راجع الطلب المقترح من الاستهلاك، عدّل الكميات، وبعدين ابعته للمورّد. حالة الطلب بتتحدث عندك مع كل تغيير من المورّد.':'Review the suggested order from consumption, adjust quantities, then send it to the supplier. Order status updates here as the supplier changes it.';
+ if(has('مخزون','stock','inventory'))
+  return ar?'المخزون بيقل مع استهلاك الكاشير والوصفات، والتنبيه بيظهر لما المادة تقرب تخلص. راجع أيام التغطية في لوحة الكافيه.':'Stock drops with cashier consumption and recipes, and alerts appear before a material runs out. Check days of cover in the cafe dashboard.';
+ if(has('كاشير','cashier','csv','excel'))
+  return ar?'اربط الكاشير من إعدادات الكافيه، أو جرّب تصدير تقرير Excel/CSV من الكاشير واستيراده. التوكن بيظهر مرة واحدة، احفظه في مكان آمن.':'Connect the cashier from cafe settings, or export an Excel/CSV report from the cashier and import it. The token is shown once; keep it safe.';
+ if(has('دخول','login','كلمة','password'))
+  return ar?'لو نسيت كلمة المرور، استخدم «نسيت كلمة المرور» في صفحة الدخول. لو الحساب لسه مش متفعل، كلّم إدارة kargo.':'Use “Forgot password” on the login page. If your account is not activated yet, contact kargo admin.';
+ return null}
+window.kargoHelpAnswer=kargoHelpAnswer;
+(function(){
+ if(typeof document==='undefined'||typeof window==='undefined')return;
+ const start=()=>{
+  if(!document.body||document.getElementById('kargoHelpBtn'))return;
+  const ar=()=>L==='ar';
+  const btn=document.createElement('button');btn.id='kargoHelpBtn';btn.type='button';
+  btn.className='kargo-help-btn';btn.setAttribute('aria-haspopup','dialog');
+  btn.textContent=ar()?'؟ مساعدة':'? Help';
+  const panel=document.createElement('section');panel.id='kargoHelpPanel';
+  panel.className='kargo-help-panel';panel.hidden=true;
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-label',ar()?'مساعدة kargo':'kargo help');
+  panel.innerHTML='<div class="kargo-help-head"><strong></strong><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><div class="kargo-help-quick"></div><form class="kargo-help-form"><input type="text" autocomplete="off"><button type="submit"></button></form><p class="kargo-help-note"></p>';
+  document.body.append(btn,panel);
+  const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('input');
+  const say=(who,text)=>{const d=document.createElement('div');
+   d.className='kargo-help-msg is-'+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight};
+  const paint=()=>{panel.querySelector('strong').textContent=ar()?'مساعدة kargo — spidy':'kargo help — spidy';
+   input.placeholder=ar()?'اسأل عن الطلبات، المخزون، الهدر…':'Ask about orders, stock, waste…';
+   panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
+   panel.querySelector('.kargo-help-note').textContent=ar()?'إجابات فورية داخل السيستم. الرد الحي من spidy هيتفعل بعد اعتماد شات الدعم.':'Instant in-system answers. Live replies from spidy activate after support chat approval.';
+   const quick=panel.querySelector('.kargo-help-quick');quick.innerHTML='';
+   (ar()?['الأسعار','الهدر','الطلبات','المخزون','الكاشير']:['Pricing','Waste','Orders','Stock','Cashier'])
+    .forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;
+     b.onclick=()=>ask(t);quick.appendChild(b)})};
+  let greeted=false;
+  const ask=q=>{q=String(q||'').trim();if(!q)return;say('me',q);
+   const a=kargoHelpAnswer(q);
+   if(a)say('bot',a);
+   else{say('bot',ar()?'مش لاقي إجابة فورية للسؤال ده. انسخ رسالة الدعم دي وابعتها لإدارة kargo:':'No instant answer for that yet. Copy this support message to kargo admin:');
+    const d=document.createElement('div');d.className='kargo-help-msg is-bot';
+    const c=document.createElement('button');c.type='button';
+    c.textContent=ar()?'انسخ رسالة الدعم':'Copy support message';
+    c.onclick=async()=>{try{await navigator.clipboard.writeText(q);
+      c.textContent=ar()?'اتنسخت':'Copied'}catch(e){c.textContent=q}};
+    d.appendChild(c);log.appendChild(d);log.scrollTop=log.scrollHeight}};
+  btn.onclick=()=>{panel.hidden=!panel.hidden;paint();
+   if(!panel.hidden&&!greeted){greeted=true;
+    say('bot',ar()?'أهلًا، أنا مساعد kargo. اسألني عن الطلبات أو المخزون أو الهدر أو الكاشير.':'Hi, I am the kargo assistant. Ask me about orders, stock, waste or the cashier.')}
+   if(!panel.hidden)input.focus()};
+  panel.querySelector('.kargo-help-close').onclick=()=>{panel.hidden=true;btn.focus()};
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();ask(input.value);input.value=''};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)panel.hidden=true})};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start()})();
