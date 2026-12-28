@@ -1,50 +1,73 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kargo | معاينة تجريبية</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<script src="theme.js"></script>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kargo | Demo dashboard</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><script src="theme.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cairo:wght@700;800&display=swap">
-<link rel="stylesheet" href="shared.css?v=28">
-<style>
-.wrap{max-width:960px;margin:0 auto;padding:24px 18px 48px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.tabs button{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:700 14px var(--font);cursor:pointer;min-height:44px}
-.tabs button[aria-selected="true"]{background:var(--accent-strong);color:var(--on-accent);border-color:transparent}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px}
-.card b{font-size:26px;display:block;margin:6px 0}
-.note{background:var(--accent-soft);border-radius:14px;padding:14px 16px;line-height:1.8;margin-top:18px}
-[hidden]{display:none!important}
-</style></head><body><main class="wrap">
-<a href="index.html" class="brand"><span class="logo"><img src="logo.svg" alt=""></span>Kargo</a>
-<h1 style="margin-top:22px">معاينة تجريبية للأدوار</h1>
-<p>بيانات تجريبية للعرض فقط — من غير حساب ومن غير أي بيانات حقيقية.</p>
-<div class="tabs" role="tablist">
-<button role="tab" aria-selected="true" data-role="cafe">الكافيه</button>
-<button role="tab" aria-selected="false" data-role="supplier">المورّد</button>
-<button role="tab" aria-selected="false" data-role="admin">الأدمن</button>
-</div>
-<section data-panel="cafe"><div class="grid">
-<div class="card">بن إسبريسو (تجريبي)<b>يكفي 3 أيام</b>طلب مقترح: 10 كجم — انت اللي يعتمد</div>
-<div class="card">لبن كامل الدسم (تجريبي)<b>يكفي 6 أيام</b>تمام دلوقتي</div>
-<div class="card">حالة الطلب<b>قيد التجهيز</b>متابعة خطوة بخطوة</div>
-</div></section>
-<section data-panel="supplier" hidden><div class="grid">
-<div class="card">طلبات جديدة (تجريبي)<b>4 طلبات</b>حالة واضحة لكل طلب</div>
-<div class="card">صنف راكد (تجريبي)<b>سيرب فانيليا</b>باين عشان يتحرك</div>
-<div class="card">هامش الصنف<b>محسوب</b>من تكلفتك وسعر بيعك</div>
-</div></section>
-<section data-panel="admin" hidden><div class="grid">
-<div class="card">حسابات (تجريبي)<b>كافيهات وموردين</b>أدوار وصلاحيات منفصلة</div>
-<div class="card">هيستوري الشات<b>كل المحادثات</b>بحث وفتح أي محادثة</div>
-<div class="card">خطط الاشتراك<b>ديناميكية</b>تتعدل من الأدمن وتظهر للزوار</div>
-</div></section>
-<p class="note">دي معاينة آمنة للمراجعة على الموبايل والكمبيوتر، فاتح وداكن. الحسابات الحقيقية وبياناتها مش بتظهر هنا.</p>
-<p><a href="login.html">تسجيل الدخول</a></p>
-</main><script>
-document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){
-document.querySelectorAll('[data-role]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
-document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.role});
-})});
+<link rel="stylesheet" href="shared.css?v=60"><style>
+body{background:var(--bg);color:var(--text);margin:0;font-family:var(--font)}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--sidebar);color:#EAF2FA;padding:20px 14px;position:sticky;top:0;height:100vh;box-sizing:border-box;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:800 22px Cairo}
+.brand img{width:42px;height:42px;object-fit:contain;background:transparent;border:0;box-shadow:none}
+.rolebox{display:grid;gap:8px;margin:22px 0}.rolebox button,.nav button{width:100%;text-align:start;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;border-radius:12px;padding:11px 12px;font:700 14px var(--font);cursor:pointer;min-height:44px}
+.rolebox button[aria-selected="true"],.nav button[aria-current="page"]{background:var(--accent);color:#06222B;border-color:transparent}
+.nav{display:grid;gap:6px}.side small{opacity:.75;line-height:1.7;display:block;margin-top:18px}
+main{padding:24px;min-width:0}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.badge{display:inline-block;background:var(--accent-soft);color:var(--accent-strong);border-radius:999px;padding:5px 11px;font-weight:800;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+.card,.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-sizing:border-box}
+.card b{font-size:27px;display:block;margin:7px 0}.muted{color:var(--muted);line-height:1.75}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 8px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top}
+.pill{display:inline-block;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong);padding:3px 10px;font-size:12px;font-weight:800}
+.act{background:var(--accent-strong);color:var(--on-accent);border:0;border-radius:11px;padding:10px 15px;font:800 14px var(--font);cursor:pointer;min-height:44px}
+.act:disabled{opacity:.55}.toast{position:fixed;inset-inline:16px;bottom:16px;background:var(--sidebar);color:#fff;border-radius:14px;padding:14px 16px;z-index:5}
+[hidden]{display:none!important}.scroll{overflow-x:auto}
+@media(max-width:820px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.rolebox{grid-template-columns:repeat(3,1fr)}.nav{display:flex;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap;width:auto}main{padding:18px 14px 36px}}
+</style></head><body><div class="shell"><aside class="side">
+<a class="brand" href="index.html"><img src="logo.svg" alt="">Kargo</a>
+<div class="rolebox" role="tablist" aria-label="Demo role">
+<button data-role="cafe" aria-selected="true">☕ <span data-i="cafe">الكافيه</span></button>
+<button data-role="supplier" aria-selected="false">▦ <span data-i="supplier">المورّد</span></button>
+<button data-role="admin" aria-selected="false">⚙ <span data-i="admin">الأدمن</span></button></div>
+<nav class="nav" id="nav" aria-label="Demo sections"></nav>
+<small data-i="safe">معاينة آمنة ببيانات تجريبية فقط. لا حساب، لا بيانات حقيقية، ولا أي إجراء بيتنفذ على السيستم.</small></aside>
+<main><div class="top"><div><span class="badge" data-i="sample">بيانات تجريبية</span><h1 id="title"></h1><p class="muted" id="subtitle"></p></div>
+<div class="tools"><button class="btn" id="lang">EN</button><span data-theme-toggle></span><a class="btn" href="login.html" data-i="login">تسجيل الدخول</a></div></div>
+<div id="content"></div></main></div><div class="toast" id="toast" hidden></div>
+<script>
+var lang=localStorage.getItem('kargo_lang')==='en'?'en':'ar',role='cafe',section='overview',approved=false,advanced=false,ticketOpen=true;
+var T={ar:{cafe:'الكافيه',supplier:'المورّد',admin:'الأدمن',safe:'معاينة آمنة ببيانات تجريبية فقط. لا حساب، لا بيانات حقيقية، ولا أي إجراء بيتنفذ على السيستم.',sample:'بيانات تجريبية',login:'تسجيل الدخول',nav:{cafe:[['overview','نظرة عامة'],['inventory','المخزون والتنبيهات'],['suggested','طلب مقترح'],['orders','الطلبات والاستلام'],['waste','الهدر'],['settlements','التسويات']],supplier:[['overview','نظرة عامة'],['orders','طلبات الكافيهات'],['catalog','الكتالوج والمخزون'],['slow','الراكد والهامش'],['settlements','التسويات']],admin:[['overview','نظرة عامة'],['accounts','الحسابات والصلاحيات'],['tickets','تيكتات الشات'],['plans','خطط الاشتراك'],['audit','سجل التدقيق']]},approve:'اعتماد الطلب التجريبي',approved:'تم الاعتماد في المعاينة — الطلب بقى قيد التجهيز',advance:'تقديم حالة الطلب',advanced:'الحالة اتقدمت في المعاينة',close:'قفل التيكت',closed:'التيكت اتقفل في المعاينة',open:'مفتوح',closedS:'مقفول',preparing:'قيد التجهيز',waiting:'بانتظار اعتمادك'},
+en:{cafe:'Cafe',supplier:'Supplier',admin:'Admin',safe:'Safe preview with sample data only. No account, no real data, and no action runs on the live system.',sample:'Sample data',login:'Log in',nav:{cafe:[['overview','Overview'],['inventory','Stock & alerts'],['suggested','Suggested order'],['orders','Orders & receiving'],['waste','Waste'],['settlements','Settlements']],supplier:[['overview','Overview'],['orders','Cafe orders'],['catalog','Catalog & stock'],['slow','Slow stock & margin'],['settlements','Settlements']],admin:[['overview','Overview'],['accounts','Accounts & roles'],['tickets','Chat tickets'],['plans','Subscription plans'],['audit','Audit log']]},approve:'Approve sample order',approved:'Approved in preview — order is preparing',advance:'Advance order status',advanced:'Status advanced in preview',close:'Close ticket',closed:'Ticket closed in preview',open:'Open',closedS:'Closed',preparing:'Preparing',waiting:'Waiting for your approval'}};
+function L(a,e){return lang==='ar'?a:e}
+function cards(r){return '<div class="grid">'+r.map(function(x){return '<section class="card"><span class="muted">'+x[0]+'</span><b>'+x[1]+'</b><span class="muted">'+x[2]+'</span></section>'}).join('')+'</div>'}
+function table(h,r){return '<section class="panel scroll"><table><thead><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+r.map(function(x){return '<tr>'+x.map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></section>'}
+function pill(x){return '<span class="pill">'+x+'</span>'}
+function view(){var t=T[lang],k=role+'/'+section,title='',html='';
+if(k==='cafe/overview'){title=L('كافيه تجريبي — حاسبها بهدوء','Sample cafe — calculated calmly');html=cards([[L('بن إسبريسو','Espresso beans'),L('يكفي 3 أيام','3 days left'),L('تنبيه بدري مبني على استهلاكك','Early alert from your usage')],[L('طلب مقترح','Suggested order'),'10 kg',L('انت اللي يعتمد قبل الإرسال','You approve before sending')],[L('هدر الأسبوع','Weekly waste'),'420 EGP',L('باين بالسبب والتكلفة','Shown by cause and cost')]])}
+else if(k==='cafe/inventory'){title=L('المخزون والتنبيهات','Stock & alerts');html=table([L('الصنف','Item'),L('المتبقي','Remaining'),L('يكفي','Cover'),L('الحالة','Status')],[[L('بن إسبريسو','Espresso beans'),'8 kg',L('3 أيام','3 days'),pill(L('اطلب قريب','Order soon'))],[L('لبن كامل الدسم','Whole milk'),'36 L',L('6 أيام','6 days'),pill(L('تمام','OK'))],[L('أكواب ورقية','Paper cups'),'900',L('12 يوم','12 days'),pill(L('تمام','OK'))]])}
+else if(k==='cafe/suggested'){title=L('طلب مقترح على قد استهلاكك','Suggested order matched to usage');html=cards([[L('بن إسبريسو','Espresso beans'),'10 kg',L('أساس التوقع: مبيعاتك + الوقت والمناسبات','Basis: your sales + time & occasions')],[L('الحالة','Status'),approved?t.preparing:t.waiting,L('مفيش إرسال من غير اعتمادك','Nothing sends without your approval')]])+'<button class="act" id="approve" '+(approved?'disabled':'')+'>'+t.approve+'</button>'}
+else if(k==='cafe/orders'){title=L('الطلبات والاستلام','Orders & receiving');html=table([L('الطلب','Order'),L('المورّد','Supplier'),L('الحالة','Status'),L('الاستلام','Receiving')],[['#1042',L('مورّد تجريبي','Sample supplier'),pill(approved?t.preparing:L('في الطريق','On the way')),L('فحص جودة + كود تأكيد عند التسليم','Quality check + delivery confirmation code')],['#1038',L('مورّد تجريبي','Sample supplier'),pill(L('تم الاستلام','Received')),L('مطابق للطلب','Matched the order')]])}
+else if(k==='cafe/waste'){title=L('الهدر باين بتكلفته','Waste with its cost');html=table([L('السبب','Cause'),L('الكمية','Quantity'),L('التكلفة','Cost')],[[L('وصفة / تحضير','Recipe / preparation'),'1.2 kg','310 EGP'],[L('تلف','Spoilage'),'0.4 kg','110 EGP']])}
+else if(k.endsWith('/settlements')){title=L('التسويات بمرجعها','Settlements with references');html=table([L('المرجع','Reference'),L('القيمة','Amount'),L('الحالة','Status')],[['SET-1042','4,850 EGP',pill(L('مستحقة','Due'))],['SET-1038','3,920 EGP',pill(L('تمت','Settled'))]])}
+else if(k==='supplier/overview'){title=L('مورّد تجريبي — طلبات أوضح، لخبطة أقل','Sample supplier — clearer orders, less confusion');html=cards([[L('طلبات جديدة','New orders'),'4',L('كل طلب بحالته','Each order with its status')],[L('صنف راكد','Slow item'),L('سيرب فانيليا','Vanilla syrup'),L('باين عشان يتحرك','Visible so it can move')],[L('هامش الصنف','Item margin'),L('محسوب','Calculated'),L('من تكلفتك وسعر بيعك','From your cost and sale price')]])}
+else if(k==='supplier/orders'){title=L('طلبات الكافيهات','Cafe orders');html=table([L('الطلب','Order'),L('الكافيه','Cafe'),L('الحالة','Status')],[['#1042',L('كافيه تجريبي','Sample cafe'),pill(advanced?L('في الطريق','On the way'):L('جديد','New'))],['#1041',L('كافيه تجريبي 2','Sample cafe 2'),pill(t.preparing)]])+'<p><button class="act" id="advance" '+(advanced?'disabled':'')+'>'+t.advance+'</button></p>'}
+else if(k==='supplier/catalog'){title=L('الكتالوج والمخزون','Catalog & stock');html=table(['SKU',L('الصنف','Item'),L('المخزون','Stock'),L('السعر','Price')],[['BN-ESP-1K',L('بن إسبريسو 1كجم','Espresso beans 1kg'),'240 kg','485 EGP'],['MLK-W-1L',L('لبن كامل الدسم 1لتر','Whole milk 1L'),'610 L','42 EGP']])}
+else if(k==='supplier/slow'){title=L('الراكد والهامش','Slow stock & margin');html=table([L('الصنف','Item'),L('أيام بدون حركة','Idle days'),L('الهامش','Margin'),L('اقتراح','Suggestion')],[['Vanilla syrup','41','28%',L('عرض تصفية بدون بيع تحت التكلفة','Clearance without selling below cost')]])}
+else if(k==='admin/overview'){title=L('أدمن تجريبي — السيستم كله باين','Sample admin — the whole system visible');html=cards([[L('حسابات','Accounts'),L('كافيهات وموردين','Cafes & suppliers'),L('أدوار وصلاحيات منفصلة وعزل بيانات','Separate roles and data isolation')],[L('تيكتات الشات','Chat tickets'),L('برقم وحالة','Numbered with status'),L('مفتوح / مقفول وقفل تلقائي','Open / closed with auto-close')],[L('خطط الاشتراك','Plans'),L('ديناميكية','Dynamic'),L('تتعدل من الأدمن وتظهر للزوار','Edited in admin, shown to visitors')]])}
+else if(k==='admin/accounts'){title=L('الحسابات والصلاحيات','Accounts & roles');html=table([L('الحساب','Account'),L('الدور','Role'),L('العزل','Isolation')],[['cafe@example.com',pill(L('كافيه','Cafe')),L('بيشوف بياناته بس','Sees only its data')],['supplier@example.com',pill(L('مورّد','Supplier')),L('بيشوف طلباته بس','Sees only its orders')],['admin@example.com',pill(L('أدمن','Admin')),L('إدارة كاملة بسجل تدقيق','Full management with audit')]])}
+else if(k==='admin/tickets'){title=L('تيكتات الشات','Chat tickets');html=table([L('التيكت','Ticket'),L('من','From'),L('الحالة','Status')],[['#12','cafe@example.com',pill(ticketOpen?t.open:t.closedS)],['#11','supplier@example.com',pill(t.closedS)]])+'<p><button class="act" id="closeTicket" '+(!ticketOpen?'disabled':'')+'>'+t.close+'</button></p>'}
+else if(k==='admin/plans'){title=L('خطط الاشتراك الديناميكية','Dynamic subscription plans');html='<section class="panel"><p class="muted">'+L('القيم الحقيقية بتتقرأ من خطط الأدمن وقت العرض، ومش مكتوبة ثابتة في المعاينة.','Real values are read from admin plans at render time and are not hardcoded in this preview.')+'</p></section>'}
+else if(k==='admin/audit'){title=L('سجل التدقيق','Audit log');html=table([L('الإجراء','Action'),L('بواسطة','By'),L('الوقت','Time')],[['plan.update','admin@example.com','10:42'],['account.role','admin@example.com','09:15']])}
+document.getElementById('title').textContent=title;document.getElementById('subtitle').textContent=L('رحلة تجريبية قابلة للنقر من السايدبار.','A clickable sample journey from the sidebar.');document.getElementById('content').innerHTML=html;
+var a=document.getElementById('approve');if(a)a.onclick=function(){approved=true;toast(t.approved);view()};
+var b=document.getElementById('advance');if(b)b.onclick=function(){advanced=true;toast(t.advanced);view()};
+var c=document.getElementById('closeTicket');if(c)c.onclick=function(){ticketOpen=false;toast(t.closed);view()}}
+function toast(m){var e=document.getElementById('toast');e.textContent=m;e.hidden=false;setTimeout(function(){e.hidden=true},3500)}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=T[lang][e.dataset.i]});
+document.querySelectorAll('[data-role]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.role===role?'true':'false')});
+document.getElementById('lang').textContent=lang==='ar'?'EN':'عربي';
+document.getElementById('nav').innerHTML=T[lang].nav[role].map(function(n){return '<button data-section="'+n[0]+'" aria-current="'+(n[0]===section?'page':'false')+'">'+n[1]+'</button>'}).join('');
+document.querySelectorAll('[data-section]').forEach(function(b){b.onclick=function(){section=b.dataset.section;render()}});view()}
+document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){role=b.dataset.role;section='overview';render()}});
+document.getElementById('lang').onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('kargo_lang',lang);render()};render();
 </script></body></html>
