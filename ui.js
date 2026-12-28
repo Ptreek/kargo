@@ -181,7 +181,7 @@ window.kargoLoadPlans=kargoLoadPlans;
 // with no generic-to-numbers swap. Fallback stays async + no-number.
 (function(){try{
  const path=location.pathname;
- if(!/(^\/|index\.html|login\.html)$/.test(path))return;
+ if(!/(^|\/)(index\.html|login\.html)?$/.test(path))return;
  const url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://nsvrjmnhbwrnblzwfdlk.supabase.co');
  const key=(typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM');
  const xhr=new XMLHttpRequest();
@@ -192,6 +192,7 @@ window.kargoLoadPlans=kargoLoadPlans;
 }catch(e){}})();
 if(!window.KARGO_PLANS_LIVE)kargoLoadPlans();
 document.addEventListener('DOMContentLoaded',()=>{if(!window.KARGO_PLANS_LIVE)kargoLoadPlans()});
+setTimeout(()=>{if(!window.KARGO_PLANS_LIVE)try{document.dispatchEvent(new CustomEvent('kargo-plan-failed'))}catch(e){}},1500);
 
 // Legal/pricing placeholders: ONE place to edit before launch.
 // entity/email stay clearly marked until Youssef supplies real values.
