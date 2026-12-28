@@ -470,6 +470,27 @@ function kargoOnReturn(fn){
  window.addEventListener('pageshow',e=>{if(e.persisted)fire()})}
 window.kargoOnReturn=kargoOnReturn;
 
+// kargoRealtime(sb, tables, onChange): live postgres_changes for the
+// signed-in dashboard. RLS decides which rows each account receives
+// (own cafe/merchant rows, admin read-all where policies allow); no
+// client filter widens that. Events coalesce, and callers pass their
+// typing-guarded refresh so unsaved edits are never wiped. A
+// 'kargo-realtime' window event lets the help chat react to support
+// messages without a second channel.
+function kargoRealtime(sb,tables,onChange){
+ if(!sb||typeof sb.channel!=='function'||!Array.isArray(tables)||!tables.length)return null;
+ let timer=null;
+ const fire=payload=>{
+  try{window.dispatchEvent(new CustomEvent('kargo-realtime',{detail:payload}))}catch(e){}
+  if(timer)return;
+  timer=setTimeout(()=>{timer=null;try{onChange&&onChange(payload)}catch(e){}},400)};
+ let ch=sb.channel('kargo-live-'+Math.random().toString(36).slice(2,10));
+ tables.forEach(table=>{
+  ch=ch.on('postgres_changes',{event:'*',schema:'public',table},fire)});
+ ch.subscribe();
+ return ch}
+window.kargoRealtime=kargoRealtime;
+
 // Offline banner: clear, bilingual, auto-hides when back online.
 (function(){
  if(typeof window==='undefined'||!window.addEventListener||typeof document==='undefined')return;

@@ -502,6 +502,7 @@ requireAuth('merchant').then(p=>{i18n(D,render);$('who').textContent=p.org_name|
   $('demooff').onclick=()=>{KARGO_DEMO.setDemo(false);render()};
   $('win').onchange=()=>load();load();
   if(window.kargoOnReturn)kargoOnReturn(refreshOnReturn);
+  if(window.kargoRealtime)kargoRealtime(sb,['notifications','orders','order_items','products','support_threads','support_messages'],refreshOnReturn);
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
 document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});
