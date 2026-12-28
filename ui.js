@@ -125,6 +125,7 @@ window.KARGO_PLAN={
 // must never override the trial length.
 window.KARGO_PLANS_LIVE=false;
 try{localStorage.removeItem('kargo_plan_live')}catch(e){}
+function kargoFeatureEn(x){const m={'كل مزايا خطة البداية':'All starter-plan features','كل مزايا الأساسية':'All core features','المزايا الأساسية':'Core features','أساسية':'Core','توقع طلب ومخزون':'Order and stock forecasting','تقارير وتصدير CSV':'Reports and CSV export','تنبيهات تشغيل':'Operations alerts','لوحة كافيه/موزع كاملة':'Full cafe/supplier dashboard','طلبات ومتابعة مخزون':'Orders and stock tracking','تنبيهات نفاد':'Stockout alerts','لوحة كاملة':'Full dashboard','تقارير وتنبيهات':'Reports and alerts'};return m[x]||(/[\u0600-\u06FF]/.test(x)?'Included in the plan':x)}
 function kargoApplyPlans(rows){
  if(!Array.isArray(rows)||!rows.length)return false;
  const pro=rows.find(r=>r.slug==='pro'),trial=rows.find(r=>r.slug==='trial');
@@ -137,7 +138,7 @@ function kargoApplyPlans(rows){
   if(trial.name_en)P.trial_name_en=trial.name_en;
   let tf=trial.features||[];
   if(typeof tf==='string'){try{tf=JSON.parse(tf)}catch(e){tf=tf.split('\n').filter(Boolean)}}
-  if(Array.isArray(tf)&&tf.length)P.trial_features=tf}
+  if(Array.isArray(tf)&&tf.length){const fix=x=>String(x).replace(/كل مزايا التجريبية/g,'كل مزايا خطة البداية').replace(/التجريبية/g,'خطة البداية');P.trial_features=tf.map(fix);P.trial_features_ar=P.trial_features;P.trial_features_en=P.trial_features.map(x=>kargoFeatureEn(x))}}
  if(pro){
   if(pro.name_ar)P.name_ar=pro.name_ar;
   if(pro.name_en)P.name_en=pro.name_en;
@@ -151,7 +152,7 @@ function kargoApplyPlans(rows){
    const shown=f.filter(x=>!/^commission_pct\s*[:=]/i.test(String(x)));
    if(shown.length){const fixAr=x=>String(x).replace(/كل مزايا التجريبية/g,'كل مزايا خطة البداية').replace(/التجريبية/g,'خطة البداية');
     const enMap={'كل مزايا خطة البداية':'All starter-plan features','توقع طلب ومخزون':'Order and stock forecasting','تقارير وتصدير CSV':'Reports and CSV export','تنبيهات تشغيل':'Operations alerts','لوحة كافيه/موزع كاملة':'Full cafe/supplier dashboard','طلبات ومتابعة مخزون':'Orders and stock tracking','تنبيهات نفاد':'Stockout alerts'};
-    P.features_ar=shown.map(fixAr);P.features_en=P.features_ar.map(x=>enMap[x]||x);P.features=P.features_ar}}}
+    P.features_ar=shown.map(fixAr);P.features_en=P.features_ar.map(x=>enMap[x]||kargoFeatureEn(x));P.features=P.features_ar}}}
  window.KARGO_PLANS_LIVE=true;
  document.dispatchEvent(new CustomEvent('kargo-plan-updated',{detail:P}));
  return true}
