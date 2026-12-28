@@ -574,8 +574,9 @@ async function placeOrder(){
   checkoutKey=checkoutKey||(crypto.randomUUID?crypto.randomUUID():'k-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   saveCart(); // persist key+fingerprint before the RPC, not after
   const payload=Object.keys(by).map(m=>({merchant_id:m,items:by[m]}));
-  try{const{error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
+  try{const{data:orderIds,error}=await sb.rpc('place_orders',{p_cart:payload,p_idempotency_key:checkoutKey});
     if(error)throw error;
+    try{await sb.functions.invoke('admin-notify',{body:{type:'order',order_ids:orderIds}})}catch(e){}
     cart={};checkoutKey=null;saveCart();$('reviewwrap').classList.remove('open');toast(t('sent'))}
   catch(e){toast(kargoErr(e),true)}
   finally{orderInFlight=false;$('buy').disabled=false;$('buy').removeAttribute('aria-busy');document.querySelectorAll('#clearcart,#reviewclose').forEach(e=>e.disabled=false);load()}}

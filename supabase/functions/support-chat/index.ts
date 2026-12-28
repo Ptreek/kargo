@@ -17,24 +17,29 @@ async function aiReply(q,ar,history=[]){const key=Deno.env.get("GEMINI_API_KEY")
 
 // Email admins once per new ticket (deep link to admin chat history).
 // Needs secrets RESEND_API_KEY + KARGO_EMAIL_FROM; without them this is a
-// no-op so chat never breaks. Recipients: ADMIN_EMAILS env (comma list)
-// or every profile with role=admin (emails via Auth admin API).
+// no-op so chat never breaks. Recipients are ALWAYS dynamic: every profile
+// with role=admin right now (emails via Auth admin API). No hardcoded list,
+// so adding/removing an admin in the system changes recipients automatically.
 async function notifyAdmins(sb,ticketSeq,userEmail,firstMsg){
  const key=Deno.env.get("RESEND_API_KEY"),from=Deno.env.get("KARGO_EMAIL_FROM");
  if(!key||!from)return false;
  try{
-  let to=(Deno.env.get("ADMIN_EMAILS")||"").split(",").map(x=>x.trim()).filter(Boolean);
-  if(!to.length){
-   const {data:admins}=await sb.from("profiles").select("id").eq("role","admin");
-   const {data:list}=await sb.auth.admin.listUsers({perPage:200});
-   const byId=new Map((list?.users||[]).map(u=>[u.id,u.email]));
-   to=(admins||[]).map(a=>byId.get(a.id)).filter(Boolean);}
+  const {data:admins,error:ae}=await sb.from("profiles").select("id").eq("role","admin");
+  if(ae||!admins?.length)return false;
+  const adminIds=new Set(admins.map(a=>a.id));
+  const to=[];let page=1;
+  while(true){
+   const {data:list,error:le}=await sb.auth.admin.listUsers({page,perPage:200});
+   if(le)break;
+   for(const u of (list?.users||[]))if(adminIds.has(u.id)&&u.email&&!to.includes(u.email))to.push(u.email);
+   if(!list?.users||list.users.length<200)break;
+   page++;}
   if(!to.length)return false;
   const link=`https://kargo.software/admin.html?ticket=${ticketSeq||""}#chats`;
   const r=await fetch("https://api.resend.com/emails",{method:"POST",
    headers:{"Content-Type":"application/json","Authorization":`Bearer ${key}`},
-   body:JSON.stringify({from,to,subject:`kargo: شات جديد — تيكت #${ticketSeq||"?"}`,
-    text:`وصل شات دعم جديد على kargo.\nرقم التيكت: #${ticketSeq||"?"}\nمن: ${userEmail||"مستخدم مسجل"}\nأول رسالة: ${String(firstMsg||"").slice(0,300)}\n\nشوف الشات من هنا: ${link}`})});
+   body:JSON.stringify({from,to,subject:`kargo: New support chat - ticket #${ticketSeq||"?"}`,
+    text:`A new support chat arrived on kargo.\n\nTicket: #${ticketSeq||"?"}\nFrom: ${userEmail||"registered user"}\nFirst message: ${String(firstMsg||"").slice(0,300)}\n\nView the chat: ${link}`})});
   return r.ok;
  }catch{return false;}}
 Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return json({error:"method"},405);
@@ -55,7 +60,7 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
  await sb.from("support_messages").insert({thread_id:threadId,sender:"user",body:q});
  const ai=await aiReply(q,ar,(hist||[]).reverse());const reply=ai||fallback(q,ar);
  await sb.from("support_messages").insert({thread_id:threadId,sender:"support",body:reply});
- await sb.from("support_threads").update({updated_at:new Date().toISOString()}).eq("id",threadId);
+ await sb.from("support_threads").update({updated_at:new Date().toISOString(),last_user_at:new Date().toISOString(),status:"open",closed_at:null}).eq("id",threadId);
  if(isNew){const sent=await notifyAdmins(sb,ticketSeq,user.email,q);
   if(sent)await sb.from("support_threads").update({admin_notified_at:new Date().toISOString()}).eq("id",threadId);}
- return json({thread_id:threadId,ticket_seq:ticketSeq,reply,ai:!!ai});});
+ return json({thread_id:threadId,ticket_seq:ticketSeq,status:"open",reply,ai:!!ai});});
