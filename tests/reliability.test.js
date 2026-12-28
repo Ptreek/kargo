@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v54'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v56'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -157,7 +157,7 @@ assert(fs.readFileSync('index.html','utf8').includes('margin:40px 0 16px'),'prev
 assert(fs.readFileSync('ui.js','utf8').indexOf("const panel=document.createElement('section')") < fs.readFileSync('ui.js','utf8').indexOf('paintBtn();'),'help panel exists before paintBtn');
 assert(ui.includes('data-greeting')&&ui.includes("Hi, I\\'m spidy from Kargo"),'english chat greeting retranslates');
 assert(ui.includes('Kargo help')&&!ui.includes('kargo help — spidy'),'help branding');
-assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=28'),'terms help button script');
+assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=29'),'terms help button script');
 assert(loginHtml.includes("invalid('email','req_email')"),'required email message');
 console.log('miles defects ok');
 
@@ -166,4 +166,6 @@ assert(sharedCss.includes('min-width:36px;min-height:36px'),'help close target 3
 assert(ui.includes('kargo-help-empty'),'help empty-state prompts');
 assert(sharedCss.includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:auto;bottom:12px'),'help panel compacts to content, no void above chips');
 assert(ui.includes("(^|\\/)(index\\.html|login\\.html)?$"),'cold plan fetch also on subpath roots (staging)');
-assert(fs.readFileSync('login.html','utf8').includes('height:38px;transform:scale(1.14);filter:brightness(.2)'),'login logo bigger/darker');
+assert(loginHtml.includes('background:linear-gradient(160deg,#0b1f4d,#163a8a);border:2px solid #00aeef'),'login logo tile navy high contrast');
+assert(loginHtml.includes('filter:brightness(0) invert(1)'),'login logo white on navy tile');
+assert(ui.includes('Kargo support. Ask me about using Kargo')&&!ui.includes('Ask me anything'),'chat greeting scoped to Kargo support');
