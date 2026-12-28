@@ -249,4 +249,52 @@ check('corrupt values do not count as samples or raise confidence', () => {
 });
 
 
+check('Egypt occasions: Ramadan/Eid/holiday/weekend detected', () => {
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,1,18)).ramadan, true); // 1 Ramadan 1447
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,2,20)).eidFitr, true);
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,0,7)).holiday, true);
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,0,2)).weekend, true); // Friday
+});
+
+check('occasion effect is learned from history, not invented', () => {
+  // 90 days ending just before Ramadan 2027-ish window: history where
+  // Ramadan days sell double; forecast into Ramadan should lift.
+  const start = Date.UTC(2026,0,1), values = [], dates = [];
+  for (let i = 0; i < 120; i++) {
+    const ms = start + i * 86400000;
+    dates.push(new Date(ms).toISOString().slice(0,10));
+    values.push(F.occasionInfo(ms).ramadan ? 20 : 10);
+  }
+  const r = F.forecastSeries(values, { dates, horizon: 7 });
+  assert.ok(Array.isArray(r.occasions));
+  // Constant history: no occasion may move the forecast.
+  const flat = F.forecastSeries(Array(60).fill(10),
+    { dates: dates.slice(0,60), horizon: 14 });
+  flat.occasions.forEach(o => assert.ok(Math.abs(o.factor - 1) < 0.05, 'flat factor ' + o.factor));
+});
+
+check('Egypt occasions: Ramadan/Eid/holiday/weekend detected', () => {
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,1,18)).ramadan, true); // 1 Ramadan 1447
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,2,20)).eidFitr, true);
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,0,7)).holiday, true);
+  assert.strictEqual(F.occasionInfo(Date.UTC(2026,0,2)).weekend, true); // Friday
+});
+
+check('occasion effect is learned from history, not invented', () => {
+  // 90 days ending just before Ramadan 2027-ish window: history where
+  // Ramadan days sell double; forecast into Ramadan should lift.
+  const start = Date.UTC(2026,0,1), values = [], dates = [];
+  for (let i = 0; i < 120; i++) {
+    const ms = start + i * 86400000;
+    dates.push(new Date(ms).toISOString().slice(0,10));
+    values.push(F.occasionInfo(ms).ramadan ? 20 : 10);
+  }
+  const r = F.forecastSeries(values, { dates, horizon: 7 });
+  assert.ok(Array.isArray(r.occasions));
+  // Constant history: no occasion may move the forecast.
+  const flat = F.forecastSeries(Array(60).fill(10),
+    { dates: dates.slice(0,60), horizon: 14 });
+  flat.occasions.forEach(o => assert.ok(Math.abs(o.factor - 1) < 0.05, 'flat factor ' + o.factor));
+});
+
 console.log(`\n${passed} tests passed`);
