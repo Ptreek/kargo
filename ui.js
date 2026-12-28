@@ -149,7 +149,9 @@ function kargoApplyPlans(rows){
    const comm=f.find(x=>/^commission_pct\s*[:=]/i.test(String(x)));
    if(comm){const m=String(comm).match(/([0-9.]+)/);if(m)P.commission_pct=Number(m[1])}
    const shown=f.filter(x=>!/^commission_pct\s*[:=]/i.test(String(x)));
-   if(shown.length){P.features_ar=shown;P.features_en=shown;P.features=shown}}}
+   if(shown.length){const fixAr=x=>String(x).replace(/كل مزايا التجريبية/g,'كل مزايا خطة البداية').replace(/التجريبية/g,'خطة البداية');
+    const enMap={'كل مزايا خطة البداية':'All starter-plan features','توقع طلب ومخزون':'Order and stock forecasting','تقارير وتصدير CSV':'Reports and CSV export','تنبيهات تشغيل':'Operations alerts','لوحة كافيه/موزع كاملة':'Full cafe/supplier dashboard','طلبات ومتابعة مخزون':'Orders and stock tracking','تنبيهات نفاد':'Stockout alerts'};
+    P.features_ar=shown.map(fixAr);P.features_en=P.features_ar.map(x=>enMap[x]||x);P.features=P.features_ar}}}
  window.KARGO_PLANS_LIVE=true;
  document.dispatchEvent(new CustomEvent('kargo-plan-updated',{detail:P}));
  return true}
