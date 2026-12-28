@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v48'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v50'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -144,6 +144,10 @@ assert(admin.includes("from('support_threads')")&&admin.includes("from('support_
 assert(admin.includes('showChat'),'admin chat detail');
 assert(ui.includes("addEventListener('kargo-realtime'"),'help chat realtime listener');
 console.log('admin chat history ok');
+assert(!/\.kpi::before\{[^}]*radial-gradient\(circle/.test(fs.readFileSync('app.css','utf8')),'no decorative circles on KPI cards');
+console.log('kpi circles removed ok');
+assert(fs.readFileSync('shared.css','utf8').includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:12px;bottom:12px'),'chat panel fills height, no empty gaps');
+console.log('chat panel fill ok');
 
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');

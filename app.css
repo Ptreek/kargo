@@ -400,11 +400,9 @@ main{width:100%;max-width:none;margin:0;padding:0}
 @media print{.dashside{display:none}}
 
 /* ---- Brand DNA in dashboards: one-number KPI cards + mascot empties ---- */
-/* Every KPI is a one-number card: wave scallop on top, one big tabular
-   number, small label. Same signature as the landing number card. */
+/* Every KPI is a one-number card: one big tabular number, small label.
+   No decorative circles/scallop on the card (Youssef, 2026-12-28). */
 .kpi{position:relative;overflow:hidden;padding-top:22px}
-.kpi::before{content:"";position:absolute;inset:0 0 auto;height:7px;
-  background:radial-gradient(circle at 8px 0,var(--accent) 7px,transparent 7.6px) 0 0/22px 7px repeat-x}
 .kpi small{display:block;font-weight:700}
 .kpi b{font-family:var(--font-display);font-weight:900;font-size:32px;line-height:1.2;
   color:var(--accent-strong);font-variant-numeric:tabular-nums}
