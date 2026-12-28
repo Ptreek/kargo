@@ -36,6 +36,11 @@ const waste = Ops.analyze_waste_cost(
   [{ material: 'milk', expected_quantity: 2, unit_cost: 35 }]);
 assert.strictEqual(waste.total_waste_cost, 140);
 assert.strictEqual(waste.lines[0].variance_qty, 1);
+assert.strictEqual(Ops.waste_qty_from_pct(200, 2.5), 5);
+const waste2 = Ops.analyze_waste_cost(
+  [{ material: 'milk', quantity: Ops.waste_qty_from_pct(200, 2.5), type: 'normal', unit_cost: 35, waste_pct: 2.5, base_quantity: 200 }], []);
+assert.strictEqual(waste2.normal_waste_cost, 175);
+assert.strictEqual(waste2.total_waste_cost, 175);
 
 const settle = Ops.calculate_commission_and_settlement(1000, 5);
 assert.strictEqual(settle.kargo_commission, 50);

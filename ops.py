@@ -157,27 +157,38 @@ def analyze_waste_cost(waste_logs_df, recipe_df=None):
             expected[k] += _num(r.get("expected_quantity", r.get("expected")))
             if r.get("unit_cost") is not None:
                 costs[k] = _num(r["unit_cost"])
-    by, recipe_cost, accidental_cost = {}, 0.0, 0.0
+    by, recipe_cost, accidental_cost, normal_cost = {}, 0.0, 0.0, 0.0
     for r in _rows(waste_logs_df):
         k = r.get("material") or r.get("name")
         if not k:
             continue
         q = max(0.0, _num(r.get("quantity", r.get("qty"))))
         unit = _num(r.get("unit_cost", costs.get(k)))
-        v = by.setdefault(k, {"material": k, "recipe_qty": 0.0, "accidental_qty": 0.0, "unit_cost": unit})
+        v = by.setdefault(k, {"material": k, "recipe_qty": 0.0, "accidental_qty": 0.0, "normal_qty": 0.0, "unit_cost": unit})
         if r.get("type") == "accidental":
             v["accidental_qty"] += q
             accidental_cost += q * unit
+        elif r.get("type") == "normal":
+            v["normal_qty"] += q
+            normal_cost += q * unit
         else:
             v["recipe_qty"] += q
             recipe_cost += q * unit
     lines = [{**v, "expected_qty": _r2(expected[v["material"]]),
               "variance_qty": _r2(v["recipe_qty"] - expected[v["material"]]),
-              "waste_cost": _r2((v["recipe_qty"] + v["accidental_qty"]) * v["unit_cost"])}
+              "waste_cost": _r2((v["recipe_qty"] + v["accidental_qty"] + v["normal_qty"]) * v["unit_cost"])}
              for v in by.values()]
     return {"lines": lines, "recipe_waste_cost": _r2(recipe_cost),
             "accidental_waste_cost": _r2(accidental_cost),
-            "total_waste_cost": _r2(recipe_cost + accidental_cost)}
+            "normal_waste_cost": _r2(normal_cost),
+            "total_waste_cost": _r2(recipe_cost + accidental_cost + normal_cost)}
+
+
+def waste_qty_from_pct(base_quantity, waste_pct):
+    """Normal in-use waste: quantity wasted = quantity used x waste_pct%."""
+    base = max(0.0, _num(base_quantity))
+    pct = min(100.0, max(0.0, _num(waste_pct)))
+    return round(base * pct / 100, 3)
 
 
 def calculate_commission_and_settlement(po_total, rate=0):

@@ -1433,7 +1433,12 @@ create table public.waste_logs (
  material text not null check (length(trim(material))>0),
  quantity numeric not null check (quantity>0),
  unit_cost numeric not null default 0 check (unit_cost>=0),
- waste_type text not null check (waste_type in ('recipe','accidental')),
+ waste_type text not null check (waste_type in ('recipe','accidental','normal')),
+ reason text check (reason in ('dropped','broken','spilled','expired','damaged','other')),
+ note text,
+ occurred_at timestamptz,
+ waste_pct numeric check (waste_pct>=0 and waste_pct<=100),
+ base_quantity numeric check (base_quantity>0),
  created_at timestamptz not null default now());
 alter table public.waste_logs enable row level security;
 create policy waste_own on public.waste_logs for all to authenticated
