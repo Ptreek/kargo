@@ -41,7 +41,7 @@ for(const k of ['bad_waste','bad_amt','bad_shift','bad_sku','bad_otp']){
   assert(opsUi.split(k+':').length>=3,k+' defined ar+en');
   assert(opsUi.includes("say(t('"+k+"'), true)"),k+' shown to user');
 }
-assert(opsUi.includes("clearFields(['op_w_qty'])"),'waste qty cleared');
+assert(opsUi.includes('op_w_reason') && opsUi.includes('op_w_pct') && opsUi.includes('occurred_at'),'waste reason/pct/time fields');
 assert(opsUi.includes("clearFields(['op_tx_amt', 'op_tx_ref'])"),'wallet fields cleared');
 console.log('ops double-submit guards ok');
 
@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v33'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v34'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
 // Cashier CSV preview must accept the Arabic-export shapes cashier_sync.py
 // accepts (aliases, cp1256, totals rows), or the pilot check lies.

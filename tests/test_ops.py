@@ -36,6 +36,12 @@ class OpsTest(unittest.TestCase):
              {"material": "milk", "quantity": 1, "type": "accidental", "unit_cost": 35}],
             [{"material": "milk", "expected_quantity": 2, "unit_cost": 35}])
         self.assertEqual(waste["total_waste_cost"], 140)
+        self.assertEqual(ops.waste_qty_from_pct(200, 2.5), 5)
+        normal = ops.analyze_waste_cost(
+            [{"material": "milk", "quantity": ops.waste_qty_from_pct(200, 2.5),
+              "type": "normal", "unit_cost": 35, "waste_pct": 2.5, "base_quantity": 200}])
+        self.assertEqual(normal["normal_waste_cost"], 175)
+        self.assertEqual(normal["total_waste_cost"], 175)
         settle = ops.calculate_commission_and_settlement(1000, 5)
         self.assertEqual((settle["kargo_commission"], settle["supplier_settlement"]), (50, 950))
         rec = ops.reconcile_wallet_transactions(

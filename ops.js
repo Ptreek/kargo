@@ -119,29 +119,38 @@
       reason: pct === 0 ? 'not_idle_enough_or_at_cost' : 'idle_stock_clearance' };
   }
 
-  /* waste_logs: [{material, quantity, type:'recipe'|'accidental', unit_cost?}]
+  /* waste_logs: [{material, quantity, type:'recipe'|'accidental'|'normal', unit_cost?, reason?, waste_pct?, base_quantity?}]
      recipe: [{material, expected_quantity|expected, unit_cost?}] */
   function analyze_waste_cost(waste_logs_df, recipe_df) {
     const expected = {}, costs = {};
     rows(recipe_df).forEach(r => { const k = r.material || r.name; if (!k) return;
       expected[k] = (expected[k] || 0) + num(r.expected_quantity ?? r.expected);
       if (r.unit_cost != null) costs[k] = num(r.unit_cost); });
-    const by = {}; let recipeCost = 0, accidentalCost = 0;
+    const by = {}; let recipeCost = 0, accidentalCost = 0, normalCost = 0;
     rows(waste_logs_df).forEach(r => {
       const k = r.material || r.name; if (!k) return;
       const q = Math.max(0, num(r.quantity ?? r.qty));
       const unit = num(r.unit_cost ?? costs[k]);
-      by[k] = by[k] || { material: k, recipe_qty: 0, accidental_qty: 0, unit_cost: unit };
+      by[k] = by[k] || { material: k, recipe_qty: 0, accidental_qty: 0, normal_qty: 0, unit_cost: unit };
       if (r.type === 'accidental') { by[k].accidental_qty += q; accidentalCost += q * unit; }
+      else if (r.type === 'normal') { by[k].normal_qty += q; normalCost += q * unit; }
       else { by[k].recipe_qty += q; recipeCost += q * unit; }
     });
     const lines = Object.values(by).map(v => ({ ...v,
       expected_qty: round2(expected[v.material] || 0),
       variance_qty: round2(v.recipe_qty - (expected[v.material] || 0)),
-      waste_cost: round2((v.recipe_qty + v.accidental_qty) * v.unit_cost) }));
+      waste_cost: round2((v.recipe_qty + v.accidental_qty + v.normal_qty) * v.unit_cost) }));
     return { lines, recipe_waste_cost: round2(recipeCost),
       accidental_waste_cost: round2(accidentalCost),
-      total_waste_cost: round2(recipeCost + accidentalCost) };
+      normal_waste_cost: round2(normalCost),
+      total_waste_cost: round2(recipeCost + accidentalCost + normalCost) };
+  }
+
+  /* Normal in-use waste: quantity wasted = quantity used x waste_pct%. */
+  function waste_qty_from_pct(base_quantity, waste_pct) {
+    const base = Math.max(0, num(base_quantity));
+    const pct = Math.min(100, Math.max(0, num(waste_pct)));
+    return Math.round(base * pct / 100 * 1000) / 1000;
   }
 
   function calculate_commission_and_settlement(po_total, rate) {
@@ -289,7 +298,7 @@
   const api = { predict_stockout_days, calculate_reorder_point, generate_purchase_order,
     shift_variance, reorder_alert, generate_invoice_pdf,
     detect_slow_moving_skus, compute_sku_velocity, suggest_clearance_discount,
-    analyze_waste_cost, calculate_commission_and_settlement, reconcile_wallet_transactions,
+    analyze_waste_cost, waste_qty_from_pct, calculate_commission_and_settlement, reconcile_wallet_transactions,
     whatsappReorderLink, whatsappAlert, resolveCommissionRate,
     commissionFromPlanFeatures, validateCoordinates, shiftCountPayload,
     DEFAULT_COMMISSION_PCT, makeOtp, hashOtp, invoiceText, dailyUsage };
