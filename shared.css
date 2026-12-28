@@ -414,7 +414,7 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-close{border:0;background:none;color:var(--text);font-size:22px;cursor:pointer}
 .kargo-help-log{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .kargo-help-msg{max-width:88%;white-space:pre-wrap;word-break:break-word;padding:10px 12px;border-radius:14px;line-height:1.6;font-size:14px}
-.kargo-help-msg.is-bot{background:var(--surface-2);align-self:flex-start}
+.kargo-help-msg.is-bot{background:transparent;align-self:flex-start;display:flex;gap:8px;align-items:flex-start;padding:0;max-width:94%}.kargo-help-avatar{width:32px;height:32px;flex:none;object-fit:contain;margin-top:2px}.kargo-help-bubble{background:var(--surface-2);padding:10px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
 .kargo-help-msg.is-me{background:var(--accent-soft);align-self:flex-end}
 .kargo-help-msg button{border:1px solid var(--border);background:var(--surface);
   color:var(--text);border-radius:999px;padding:7px 12px;font:700 13px var(--font);cursor:pointer}

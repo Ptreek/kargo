@@ -559,9 +559,13 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   document.body.append(btn,panel);
   const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('textarea'),sendBtn=panel.querySelector('[type=submit]');
   const say=(who,text)=>{const d=document.createElement('div');
-   d.className='kargo-help-msg is-'+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight};
+   d.className='kargo-help-msg is-'+who;
+   if(who==='bot'){const av=document.createElement('img');av.className='kargo-help-avatar octopus';av.src='octopus.svg';av.alt='';av.width=32;av.height=32;
+    const b=document.createElement('span');b.className='kargo-help-bubble';b.textContent=text;d.append(av,b)}
+   else d.textContent=text;
+   log.appendChild(d);log.scrollTop=log.scrollHeight};
   const greetText=()=>ar()?'أهلًا، أنا spidy من Kargo. اسألني عن Kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I am spidy from Kargo. Ask about Kargo or anything else: math, writing, ideas, or a work problem.';
-  const paint=()=>{const g=log.querySelector('[data-greeting]');if(g)g.textContent=greetText();panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';
+  const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';
    input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').textContent=ar()?'ابعت رسالتك ودعم Kargo هيرد عليك هنا. لازم تكون مسجل دخول.':'Send a message and Kargo support will reply here. You must be signed in.';
@@ -575,7 +579,7 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   const ask=async q=>{q=String(q||'').trim();if(!q||busy)return;say('me',q);
    if(typeof sb==='undefined'||!sb.functions){const a=kargoHelpAnswer(q);say('bot',a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.'));return}
    busy=true;sendBtn.disabled=true;
-   say('bot','');const wait=log.lastChild;wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
+   say('bot','');const wait=log.lastChild.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
    try{const {data,error}=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});
     if(error)throw error;threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
     wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
