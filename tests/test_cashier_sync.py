@@ -31,7 +31,7 @@ class ReadSalesTest(unittest.TestCase):
                          {"2026-12-12": {"latte": 15.0}})
 
     def test_missing_column_fails_loudly(self):
-        path = write_csv("item_name,qty\nLatte,10\n")
+        path = write_csv("item_name,price\nLatte,10\n")
         with self.assertRaises(ValueError):
             cashier_sync.read_sales(path, "2026-12-12")
 
@@ -58,6 +58,33 @@ class ReadSalesTest(unittest.TestCase):
     def test_no_usable_rows_raises(self):
         path = write_csv("item_name,quantity_sold\nLatte,NaN\n")
         with self.assertRaises(ValueError):
+            cashier_sync.read_sales(path, "2026-12-12")
+
+    def test_arabic_semicolon_cp1256_export(self):
+        # Shape of a real Arabic Windows cashier/Excel export: Arabic
+        # headers, semicolon delimiter, cp1256 bytes, dd/mm/yyyy dates,
+        # Arabic-Indic digits and a totals row that must not double-count.
+        text = ("التاريخ;الصنف;الكمية;السعر\n"
+                "12/12/2026;لاتيه;48;60\n"
+                "12/12/2026;كابتشينو;31;55\n"
+                ";الإجمالي;79;\n")
+        f = tempfile.NamedTemporaryFile("wb", suffix=".csv", delete=False)
+        f.write(text.encode("cp1256")); f.close()
+        self.assertEqual(cashier_sync.read_sales(f.name, None),
+                         {"2026-12-12": {"لاتيه": 48.0, "كابتشينو": 31.0}})
+        # UTF-8 variant with Arabic-Indic digits parses the same way.
+        path = write_csv("التاريخ;الصنف;الكمية\n12/12/2026;لاتيه;٤٨\n")
+        self.assertEqual(cashier_sync.read_sales(path, None),
+                         {"2026-12-12": {"لاتيه": 48.0}})
+
+    def test_english_aliases_and_number_formats(self):
+        path = write_csv('item,qty\nLatte,"1,250"\nMocha,"2,5"\nTea,3\n')
+        self.assertEqual(cashier_sync.read_sales(path, "2026-12-12"),
+                         {"2026-12-12": {"latte": 1250.0, "mocha": 2.5, "tea": 3.0}})
+
+    def test_missing_column_error_lists_found_headers(self):
+        path = write_csv("الصنف,السعر\nلاتيه,60\n")
+        with self.assertRaisesRegex(ValueError, "الصنف"):
             cashier_sync.read_sales(path, "2026-12-12")
 
 

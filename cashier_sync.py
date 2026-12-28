@@ -32,7 +32,9 @@ to one cafe server-side, so a leaked cashier .env cannot touch other cafes.
 """
 import argparse
 import csv
+import io
 import logging
+import re
 import math
 import os
 import sys
@@ -104,50 +106,129 @@ def with_retries(fn, what, attempts=RETRIES, base_delay=0.5, sleep=time.sleep):
             sleep(delay)
 
 
+# Real cashier exports (e.g. an Arabic Windows POS / Excel) rarely use the
+# canonical English headers: they arrive with Arabic column names, a
+# semicolon or tab delimiter, cp1256 encoding, Arabic-Indic digits,
+# dd/mm/yyyy dates and a totals row. Accept those shapes instead of
+# rejecting the whole file at the first pilot step.
+HEADER_ALIASES = {
+    "item_name": {"item name", "item", "product name", "product", "name",
+                  "menu item", "الصنف", "اسم الصنف", "المنتج", "اسم المنتج",
+                  "البيان", "اسم البيان"},
+    "quantity_sold": {"quantity sold", "quantity", "qty", "sold", "count",
+                      "الكمية", "كمية", "الكمية المباعة", "عدد", "العدد",
+                      "المباع"},
+    "date": {"date", "day", "التاريخ", "تاريخ", "اليوم"},
+}
+TOTAL_ROW_NAMES = {"total", "grand total", "الإجمالي", "اجمالي", "إجمالي",
+                   "المجموع", "مجموع"}
+_DIGIT_MAP = {ord(a): str(i) for i, a in enumerate("٠١٢٣٤٥٦٧٨٩")}
+_DIGIT_MAP.update({ord(a): str(i) for i, a in enumerate("۰۱۲۳۴۵۶۷۸۹")})
+
+
+def _norm_header(h):
+    return re.sub(r"\s+", " ", (h or "").replace("_", " ").strip().lower())
+
+
+def _parse_quantity(raw):
+    t = str(raw if raw is not None else "").strip().translate(_DIGIT_MAP)
+    t = t.replace("٫", ".").replace("٬", "").replace(" ", "")
+    if "," in t and "." in t:
+        t = t.replace(",", "")            # 1,250.5 thousands separator
+    elif re.fullmatch(r"\d{1,3}(,\d{3})+", t):
+        t = t.replace(",", "")            # 1,250 thousands separator
+    elif "," in t:
+        t = t.replace(",", ".")           # 2,5 decimal comma
+    return float(t)
+
+
+def _parse_date(raw):
+    t = str(raw or "").strip().translate(_DIGIT_MAP)
+    t = re.split(r"[ T]", t)[0]           # drop any time part
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y",
+                "%Y/%m/%d", "%m/%d/%Y"):
+        try:
+            from datetime import datetime
+            return datetime.strptime(t, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date {raw!r} (use YYYY-MM-DD or DD/MM/YYYY)")
+
+
+def _decode_csv(raw):
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1256")       # Arabic Windows cashier export
+
+
+def _sniff_delimiter(text):
+    first = next((ln for ln in text.splitlines() if ln.strip()), "")
+    counts = {d: first.count(d) for d in (";", "\t", "|", ",")}
+    best = max(counts, key=counts.get)
+    return best if counts[best] else ","
+
+
 def read_sales(path, default_date, today=None):
     """Parse a sales CSV -> {date_iso: {item_name_lower: quantity}}.
 
-    Fails loudly when required columns are missing or no row is usable,
-    instead of silently syncing nothing. Header names are normalised
-    (surrounding spaces / case), future dates and absurd quantities are
+    Canonical columns are item_name, quantity_sold[, date]; common Arabic
+    and English aliases (الصنف/الكمية/التاريخ, item/qty/date), semicolon
+    or tab delimiters, cp1256 encoding, Arabic-Indic digits and
+    DD/MM/YYYY dates are accepted too. Totals rows are skipped. Fails
+    loudly when required columns are missing or no row is usable, instead
+    of silently syncing nothing; future dates and absurd quantities are
     rejected row by row.
     """
     today = today or date.today()
     p = Path(path)
     if p.suffix.lower() != ".csv" or not p.is_file() or p.stat().st_size > MAX_CSV_BYTES:
         raise ValueError("Sales file must be an existing .csv under 10 MB")
+    text = _decode_csv(p.read_bytes())
+    reader = csv.DictReader(io.StringIO(text), delimiter=_sniff_delimiter(text))
+    raw_headers = reader.fieldnames or []
+    canon = {}
+    for h in raw_headers:
+        n = _norm_header(h)
+        for field, aliases in HEADER_ALIASES.items():
+            if n == _norm_header(field) or n in aliases:
+                canon.setdefault(field, h)
+    missing = {"item_name", "quantity_sold"} - set(canon)
+    if missing:
+        found = ", ".join(h.strip() for h in raw_headers if h and h.strip()) or "(none)"
+        raise ValueError(
+            f"CSV is missing columns: {', '.join(sorted(missing))}. "
+            f"Found headers: {found}. Expected e.g. item_name,quantity_sold "
+            "or الصنف,الكمية (with optional date/التاريخ)")
     out = defaultdict(lambda: defaultdict(float))
-    skipped = 0
-    with p.open(newline="", encoding="utf-8-sig") as f:
-        reader = csv.DictReader(f)
-        # Normalise header keys so " item_name " rows are readable, not just
-        # pass the column check and then fail on every row.
-        reader.fieldnames = [(c or "").strip().lower() for c in (reader.fieldnames or [])]
-        missing = {"item_name", "quantity_sold"} - set(reader.fieldnames)
-        if missing:
-            raise ValueError(f"CSV is missing columns: {', '.join(sorted(missing))}")
-        for n, r in enumerate(reader, start=2):
-            try:
-                name = (r.get("item_name") or "").strip().lower()
-                if not name:
-                    raise ValueError("empty item_name")
-                q = float(r["quantity_sold"])
-                if not math.isfinite(q) or q < 0 or q > MAX_QUANTITY:
-                    raise ValueError(
-                        f"quantity_sold must be a finite number between 0 and {MAX_QUANTITY}")
-                d = date.fromisoformat(((r.get("date") or default_date or "")).strip())
-                if d > today:
-                    raise ValueError(f"date {d} is in the future")
-                out[d.isoformat()][name] += q
-            except Exception as exc:
-                skipped += 1
-                log.warning("Skipping invalid row %d: %s", n, exc)
+    skipped = totals = 0
+    for n, r in enumerate(reader, start=2):
+        name = (r.get(canon["item_name"]) or "").strip()
+        if not name:
+            continue                      # blank separator row
+        if _norm_header(name).strip(":") in TOTAL_ROW_NAMES:
+            totals += 1
+            continue
+        try:
+            q = _parse_quantity(r.get(canon["quantity_sold"]))
+            if not math.isfinite(q) or q < 0 or q > MAX_QUANTITY:
+                raise ValueError(
+                    f"quantity_sold must be a finite number between 0 and {MAX_QUANTITY}")
+            raw_date = (r.get(canon["date"]) if "date" in canon else None) or default_date
+            d = _parse_date(raw_date)
+            if d > today:
+                raise ValueError(f"date {d} is in the future")
+            out[d.isoformat()][name.lower()] += q
+        except Exception as exc:
+            skipped += 1
+            log.warning("Skipping invalid row %d: %s", n, exc)
+    if totals:
+        log.info("Skipped %d totals row(s) in %s", totals, p.name)
     if skipped:
         log.warning("Skipped %d invalid row(s) in %s", skipped, p.name)
     if not out:
         raise ValueError(f"No usable sales rows in {p.name}")
     return out
-
 
 def fetch_all(make_query, what="query"):
     """Page through a PostgREST query so the 1000-row default cap cannot
