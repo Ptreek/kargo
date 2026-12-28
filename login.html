@@ -7,14 +7,14 @@
 <meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="theme.js"></script><script src="ui.js?v=21"></script>
+<script src="theme.js"></script><script src="ui.js?v=22"></script>
 <title>Kargo | تسجيل الدخول</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css?v=21">
+<link rel="stylesheet" href="shared.css?v=22">
 <style>
 body{display:grid;grid-template-columns:1fr}/* aurora bg from shared.css */
 @media(min-width:900px){body{grid-template-columns:1.05fr 1fr}}
@@ -173,7 +173,7 @@ function invalid(id,key){const f=$(id);f.setAttribute('aria-invalid','true');
  f.addEventListener('input',()=>{f.removeAttribute('aria-invalid');
   if(i==='password'&&(signup||recovery)&&f.value.length>=8&&_msgKey==='short')say('');
   if(i==='email'&&/^\S+@\S+\.\S+$/.test(f.value.trim())&&_msgKey==='bad_email')say('')});
- f.addEventListener('blur',()=>{if(!f.value)return;
+ f.addEventListener('blur',()=>{if(i==='email'&&!f.value.trim()){invalid('email','req_email');return}if(!f.value)return;
   if(i==='email'&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))invalid('email','bad_email');
   if(i==='password'&&(signup||recovery)&&f.value.length<8)invalid('password','short');
   if(i==='org'&&signup&&f.value.trim().length<2)invalid('org','bad_org')})});
