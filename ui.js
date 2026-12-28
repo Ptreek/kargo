@@ -502,10 +502,9 @@ document.addEventListener('keydown',e=>{
 // Privacy-safe funnel: local counters only, never sent anywhere.
 window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.parse(localStorage.getItem(k)||'{}');o[step]=(o[step]||0)+1;localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 
-// ---- Help chat (local assistant; no live Muse link) ----
-// Honest scope: instant answers from kargo help topics on-device.
-// Sending to support/spidy needs the proposed support schema +
-// a server-side reply service (see supabase/proposed_support_chat.sql).
+// ---- Help chat: live support via Supabase Edge Function ----
+// Signed-in users send to support_threads/support_messages and get
+// a server-side reply. No AI/service key ever reaches the browser.
 function kargoHelpAnswer(q){
  const ar=L==='ar',s=String(q||'').toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
@@ -542,22 +541,20 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   const paint=()=>{panel.querySelector('strong').textContent=ar()?'مساعدة kargo — spidy':'kargo help — spidy';
    input.placeholder=ar()?'اسأل عن الطلبات، المخزون، الهدر…':'Ask about orders, stock, waste…';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
-   panel.querySelector('.kargo-help-note').textContent=ar()?'إجابات فورية داخل السيستم. الرد الحي من spidy هيتفعل بعد اعتماد شات الدعم.':'Instant in-system answers. Live replies from spidy activate after support chat approval.';
+   panel.querySelector('.kargo-help-note').textContent=ar()?'ابعت رسالتك وspidy هترد عليك هنا. لازم تكون مسجل دخول.':'Send a message and spidy will reply here. You must be signed in.';
    const quick=panel.querySelector('.kargo-help-quick');quick.innerHTML='';
    (ar()?['الأسعار','الهدر','الطلبات','المخزون','الكاشير']:['Pricing','Waste','Orders','Stock','Cashier'])
     .forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;
      b.onclick=()=>ask(t);quick.appendChild(b)})};
-  let greeted=false;
-  const ask=q=>{q=String(q||'').trim();if(!q)return;say('me',q);
-   const a=kargoHelpAnswer(q);
-   if(a)say('bot',a);
-   else{say('bot',ar()?'مش لاقي إجابة فورية للسؤال ده. انسخ رسالة الدعم دي وابعتها لإدارة kargo:':'No instant answer for that yet. Copy this support message to kargo admin:');
-    const d=document.createElement('div');d.className='kargo-help-msg is-bot';
-    const c=document.createElement('button');c.type='button';
-    c.textContent=ar()?'انسخ رسالة الدعم':'Copy support message';
-    c.onclick=async()=>{try{await navigator.clipboard.writeText(q);
-      c.textContent=ar()?'اتنسخت':'Copied'}catch(e){c.textContent=q}};
-    d.appendChild(c);log.appendChild(d);log.scrollTop=log.scrollHeight}};
+  let greeted=false,threadId=null;
+  try{threadId=localStorage.getItem('kargo_support_thread')}catch(e){}
+  const ask=async q=>{q=String(q||'').trim();if(!q)return;say('me',q);
+   if(typeof sb==='undefined'||!sb.functions){const a=kargoHelpAnswer(q);say('bot',a||(ar()?'سجل دخولك عشان تبعت لspidy.':'Sign in to message spidy.'));return}
+   say('bot',ar()?'…':'…');const wait=log.lastChild;
+   try{const {data,error}=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});
+    if(error)throw error;threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
+    wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
+   catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لspidy، أو حصلت مشكلة مؤقتة.':'Sign in to message spidy, or try again shortly.')}};
   btn.onclick=()=>{panel.hidden=!panel.hidden;paint();
    if(!panel.hidden&&!greeted){greeted=true;
     say('bot',ar()?'أهلًا، أنا مساعد kargo. اسألني عن الطلبات أو المخزون أو الهدر أو الكاشير.':'Hi, I am the kargo assistant. Ask me about orders, stock, waste or the cashier.')}
