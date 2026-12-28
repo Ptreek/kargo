@@ -287,13 +287,13 @@ function kargoPrint(title,lines){
 // kargoNotifItem(n, statusLabel): one notifications-table row ->
 // {level,title,body} for the bell and alerts panels. admin_message
 // rows carry the admin's exact title/body in meta and must render
-// verbatim (tagged as from kargo admin), never as an order template.
+// verbatim (tagged as from Kargo admin), never as an order template.
 // statusLabel maps an order status code to the page's wording.
 function kargoNotifItem(n,statusLabel){
  const m=(n&&n.meta)||{},ar=L==='ar';
  if(n&&n.kind==='admin_message')
   return{level:'info',
-   title:(ar?'من إدارة kargo':'From kargo admin')+(m.title?': '+m.title:''),
+   title:(ar?'من إدارة Kargo':'From Kargo admin')+(m.title?': '+m.title:''),
    body:String(m.body==null?'':m.body)};
  if(n&&n.kind==='new_order')
   return{level:'warn',title:ar?'طلب جديد':'New order',
@@ -392,11 +392,11 @@ window.kargoMySub=kargoMySub;
 // kargoSubLabel(sub): bilingual one-line status for plan boxes.
 function kargoSubLabel(sub){
  const ar=L==='ar';
- if(!sub)return ar?'لسه مفيش اشتراك مربوط بحسابك — كلّم إدارة kargo للتفعيل.'
-                  :'No subscription linked to your account yet — contact kargo admin to activate.';
+ if(!sub)return ar?'لسه مفيش اشتراك مربوط بحسابك — كلّم إدارة Kargo للتفعيل.'
+                  :'No subscription linked to your account yet — contact Kargo admin to activate.';
  const name=sub.plan?(ar?sub.plan.name_ar:sub.plan.name_en):'';
  const ended=sub.ends_at&&new Date(sub.ends_at)<new Date()&&['trial','active'].includes(sub.status);
- const st=ended?(ar?'انتهى — كلّم إدارة kargo للتجديد':'Ended — contact kargo admin to renew'):({trial:ar?'فترة بداية':'Starter period',active:ar?'ساري':'Active',
+ const st=ended?(ar?'انتهى — كلّم إدارة Kargo للتجديد':'Ended — contact Kargo admin to renew'):({trial:ar?'فترة بداية':'Starter period',active:ar?'ساري':'Active',
   past_due:ar?'مستحق الدفع':'Past due',expired:ar?'منتهي':'Expired',
   cancelled:ar?'ملغي':'Cancelled'}[sub.status]||sub.status);
  let s=(ar?'اشتراكك: ':'Your subscription: ')+(name?name+' · ':'')+st;
@@ -435,8 +435,8 @@ function kargoErr(error){
   return ar?'مش مسموح لحسابك يعمل الإجراء ده.':'Your account is not allowed to do this.';
  if(/invalid login|invalid credentials/i.test(msg))
   return ar?'الإيميل أو كلمة المرور غلط.':'Email or password is incorrect.';
- return ar?'حصلت مشكلة غير متوقعة. حاول تاني، ولو استمرت كلّم إدارة kargo.'
-          :'Something went wrong. Try again; if it persists, contact kargo admin.'}
+ return ar?'حصلت مشكلة غير متوقعة. حاول تاني، ولو استمرت كلّم إدارة Kargo.'
+          :'Something went wrong. Try again; if it persists, contact Kargo admin.'}
 window.kargoErr=kargoErr;
 
 // kargoBusy(btn, fn): double-submit guard with busy state.
@@ -527,7 +527,7 @@ window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.
 // Signed-in users send to support_threads/support_messages and get
 // a server-side reply. No AI/service key ever reaches the browser.
 function kargoHelpAnswer(q){
- const ar=L==='ar',s=String(q||'').toLowerCase();
+ const ar=(typeof document!=='undefined'?(document.documentElement.lang||L):L)==='ar',s=String(q||'').toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has('سعر','اشتراك','باقة','price','plan','subscription'))
   return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.';
@@ -540,14 +540,14 @@ function kargoHelpAnswer(q){
  if(has('كاشير','cashier','csv','excel'))
   return ar?'اربط الكاشير من إعدادات الكافيه، أو جرّب تصدير تقرير Excel/CSV من الكاشير واستيراده. التوكن بيظهر مرة واحدة، احفظه في مكان آمن.':'Connect the cashier from cafe settings, or export an Excel/CSV report from the cashier and import it. The token is shown once; keep it safe.';
  if(has('دخول','login','كلمة','password'))
-  return ar?'لو نسيت كلمة المرور، استخدم «نسيت كلمة المرور» في صفحة الدخول. لو الحساب لسه مش متفعل، كلّم إدارة kargo.':'Use “Forgot password” on the login page. If your account is not activated yet, contact kargo admin.';
+  return ar?'لو نسيت كلمة المرور، استخدم «نسيت كلمة المرور» في صفحة الدخول. لو الحساب لسه مش متفعل، كلّم إدارة Kargo.':'Use “Forgot password” on the login page. If your account is not activated yet, contact Kargo admin.';
  return null}
 window.kargoHelpAnswer=kargoHelpAnswer;
 (function(){
  if(typeof document==='undefined'||typeof window==='undefined')return;
  const start=()=>{
   if(!document.body||document.getElementById('kargoHelpBtn'))return;
-  const ar=()=>L==='ar';
+  const ar=()=>(document.documentElement.lang||L)==='ar';
   const btn=document.createElement('button');btn.id='kargoHelpBtn';btn.type='button';
   btn.className='kargo-help-btn';btn.setAttribute('aria-haspopup','dialog');
   const panel=document.createElement('section');panel.id='kargoHelpPanel';

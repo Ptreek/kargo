@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v45'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v46'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -146,6 +146,6 @@ assert(fs.readFileSync('index.html','utf8').includes('margin:44px 0 16px'),'prev
 assert(fs.readFileSync('ui.js','utf8').indexOf("const panel=document.createElement('section')") < fs.readFileSync('ui.js','utf8').indexOf('paintBtn();'),'help panel exists before paintBtn');
 assert(ui.includes('data-greeting')&&ui.includes('Hi, I am spidy from Kargo'),'english chat greeting retranslates');
 assert(ui.includes('Kargo help')&&!ui.includes('kargo help — spidy'),'help branding');
-assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=22'),'terms help button script');
+assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=23'),'terms help button script');
 assert(loginHtml.includes("invalid('email','req_email')"),'required email message');
 console.log('miles defects ok');
