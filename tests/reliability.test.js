@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v41'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v42'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -124,6 +124,19 @@ assert(admin.includes('kargoTyping()'),'admin typing guard wired');
   delete global.window;delete global.document;
 }
 console.log('return refresh ok');
+
+// Supabase Realtime: dashboards subscribe to live tables; RLS scopes
+// delivery, refresh stays typing-guarded, poll remains as fallback.
+assert(ui.includes('function kargoRealtime'),'realtime helper');
+assert(ui.includes("'postgres_changes'"),'postgres_changes subscription');
+for(const [name,src,tables] of [
+ ['cafe',caffe,['notifications','orders','cafe_stock','support_messages']],
+ ['merchant',merch,['notifications','orders','products','support_messages']],
+ ['admin',admin,['notifications','orders','cafe_stock','products','support_messages']]]){
+  assert(src.includes('kargoRealtime(sb,'),name+' realtime wired');
+  tables.forEach(t=>assert(src.includes("'"+t+"'"),name+' realtime '+t));
+}
+console.log('realtime ok');
 
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');

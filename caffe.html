@@ -1067,6 +1067,7 @@ requireAuth('cafe').then(async p=>{
   applySettings();wire();i18n(D,render);
   $('who').textContent=p.org_name||'';load();
   if(window.kargoOnReturn)kargoOnReturn(refreshOnReturn);
+  if(window.kargoRealtime)kargoRealtime(sb,['notifications','orders','order_items','cafe_stock','support_threads','support_messages'],refreshOnReturn);
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
 </script></body></html>
 document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});

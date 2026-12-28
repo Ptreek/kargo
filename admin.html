@@ -899,6 +899,7 @@ requireAuth('admin').then(async p=>{i18n(D,render);
    if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
    load()};
   if(window.kargoOnReturn)kargoOnReturn(refreshAdmin);
+  if(window.kargoRealtime)kargoRealtime(sb,['notifications','orders','order_items','cafe_stock','products','support_threads','support_messages'],refreshAdmin);
   setInterval(refreshAdmin,60000)});
 </script><script>
 (function(){var i=document.getElementById('comm_pct');if(!i)return;
