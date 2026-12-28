@@ -566,15 +566,15 @@ window.kargoHelpAnswer=kargoHelpAnswer;
     const b=document.createElement('span');b.className='kargo-help-bubble';b.textContent=text;d.append(av,b)}
    else d.textContent=text;
    log.appendChild(d);log.scrollTop=log.scrollHeight};
-  const greetText=()=>ar()?'أهلًا، أنا spidy من Kargo. اسألني عن Kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I\'m spidy from Kargo. Ask me anything.';
+  const greetText=()=>ar()?'أهلًا، أنا spidy من دعم Kargo. اسألني عن استخدام Kargo: الأسعار، الطلبات، المخزون، الهدر، أو تسجيل الدخول.':'Hi, I\'m spidy from Kargo support. Ask me about using Kargo: pricing, orders, stock, waste, or signing in.';
   const fillEmpty=emp=>{emp.innerHTML='';const t=document.createElement('p');
    t.textContent=ar()?'جرّب واحد من دول، أو اكتب سؤالك تحت:':'Try one of these, or type your question below:';
    const grid=document.createElement('div');grid.className='kargo-help-prompts';
-   (ar()?['إيه أسعار الاشتراك؟','إزاي أسجل الهدر؟','احسبلي تكلفة كوباية قهوة','اقترح عرض للكافيه']:['What are the subscription prices?','How do I log waste?','Cost a cup of coffee','Suggest a cafe offer'])
+   (ar()?['إيه أسعار الاشتراك؟','إزاي أسجل الهدر؟','إزاي أعمل طلب من مورد؟','إزاي أتابع المخزون؟']:['What are the subscription prices?','How do I log waste?','How do I order from a supplier?','How do I track stock?'])
     .forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);grid.appendChild(b)});
    emp.append(t,grid)};
   const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();const emp=log.querySelector('.kargo-help-empty');if(emp)fillEmpty(emp);panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ar()?'متاح دلوقتي':'Available now';
-   input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
+   input.placeholder=ar()?'اسأل عن Kargo… أسعار، طلبات، مخزون، هدر':'Ask about Kargo… pricing, orders, stock, waste';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').innerHTML=ar()?'لازم تكون مسجل دخول عشان تبعت. <a href="login.html">سجل دخولك</a>':'Sign in to send a message. <a href="login.html">Log in</a>';
    };
