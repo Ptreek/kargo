@@ -208,7 +208,7 @@ main:has(.cart){padding-bottom:130px}
   .pgrid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
   .kpi{-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
 }
-@media(max-width:380px){.top .brand{font-size:0!important}.top .brand .logo{width:40px;height:40px}}
+@media(max-width:380px){.top .brand{font-size:0!important}.top .brand .logo{width:auto;height:auto}}
 
 .secnav{position:sticky;top:64px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin-bottom:6px;scrollbar-width:none}
 .secnav::-webkit-scrollbar{display:none}

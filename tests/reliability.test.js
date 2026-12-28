@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v58'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v59'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -166,6 +166,6 @@ assert(sharedCss.includes('min-width:36px;min-height:36px'),'help close target 3
 assert(ui.includes('kargo-help-empty'),'help empty-state prompts');
 assert(sharedCss.includes('.kargo-help-panel{position:fixed;inset-inline-end:12px;top:auto;bottom:12px'),'help panel compacts to content, no void above chips');
 assert(ui.includes("(^|\\/)(index\\.html|login\\.html)?$"),'cold plan fetch also on subpath roots (staging)');
-assert(loginHtml.includes('background:linear-gradient(160deg,#0b1f4d,#163a8a);border:2px solid #00aeef'),'login logo tile navy high contrast');
-assert(loginHtml.includes('filter:brightness(0) invert(1)'),'login logo white on navy tile');
+assert(!loginHtml.includes('.brand .logo{') && !loginHtml.includes('brightness(0) invert(1)'),'login logo has no frame/tile or recolor filter');
+assert(sharedCss.includes('.brand .logo{display:inline-flex;align-items:center;flex:none;background:transparent;border:0;outline:0;box-shadow:none}'),'logo alone transparent, no frame');
 assert(ui.includes('Kargo support. Ask me about using Kargo')&&!ui.includes('Ask me anything'),'chat greeting scoped to Kargo support');

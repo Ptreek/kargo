@@ -102,13 +102,9 @@ a{color:inherit;text-decoration:none}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
 
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--text)}
-/* Kargo K mark (logo.svg, navy-to-cyan gradient, approved 2026-12-27) on a sky glass tile so it
-   stays visible in light, dark, and on the navy sidebar alike. */
-.brand .logo{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;flex:none;
-  background:#fff;
-  border:2px solid #163a8a;outline:1px solid rgba(22,58,138,.35);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.brand .logo img{height:33px;filter:saturate(1.35) contrast(1.15);width:auto;display:block}
+/* Kargo K mark (logo.svg, exact approved shape/colors) shown alone, transparent, no frame/tile. */
+.brand .logo{display:inline-flex;align-items:center;flex:none;background:transparent;border:0;outline:0;box-shadow:none}
+.brand .logo img{height:38px;width:auto;display:block}
 
 .theme-toggle{padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .theme-toggle i{color:var(--accent-strong)}
