@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kargo | معاينة تجريبية</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cairo:wght@700;800&display=swap">
+<link rel="stylesheet" href="shared.css?v=28">
+<style>
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:700 14px var(--font);cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--accent-strong);color:var(--on-accent);border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px}
+.card b{font-size:26px;display:block;margin:6px 0}
+.note{background:var(--accent-soft);border-radius:14px;padding:14px 16px;line-height:1.8;margin-top:18px}
+[hidden]{display:none!important}
+</style></head><body><main class="wrap">
+<a href="index.html" class="brand"><span class="logo"><img src="logo.svg" alt=""></span>Kargo</a>
+<h1 style="margin-top:22px">معاينة تجريبية للأدوار</h1>
+<p>بيانات تجريبية للعرض فقط — من غير حساب ومن غير أي بيانات حقيقية.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-role="cafe">الكافيه</button>
+<button role="tab" aria-selected="false" data-role="supplier">المورّد</button>
+<button role="tab" aria-selected="false" data-role="admin">الأدمن</button>
+</div>
+<section data-panel="cafe"><div class="grid">
+<div class="card">بن إسبريسو (تجريبي)<b>يكفي 3 أيام</b>طلب مقترح: 10 كجم — انت اللي يعتمد</div>
+<div class="card">لبن كامل الدسم (تجريبي)<b>يكفي 6 أيام</b>تمام دلوقتي</div>
+<div class="card">حالة الطلب<b>قيد التجهيز</b>متابعة خطوة بخطوة</div>
+</div></section>
+<section data-panel="supplier" hidden><div class="grid">
+<div class="card">طلبات جديدة (تجريبي)<b>4 طلبات</b>حالة واضحة لكل طلب</div>
+<div class="card">صنف راكد (تجريبي)<b>سيرب فانيليا</b>باين عشان يتحرك</div>
+<div class="card">هامش الصنف<b>محسوب</b>من تكلفتك وسعر بيعك</div>
+</div></section>
+<section data-panel="admin" hidden><div class="grid">
+<div class="card">حسابات (تجريبي)<b>كافيهات وموردين</b>أدوار وصلاحيات منفصلة</div>
+<div class="card">هيستوري الشات<b>كل المحادثات</b>بحث وفتح أي محادثة</div>
+<div class="card">خطط الاشتراك<b>ديناميكية</b>تتعدل من الأدمن وتظهر للزوار</div>
+</div></section>
+<p class="note">دي معاينة آمنة للمراجعة على الموبايل والكمبيوتر، فاتح وداكن. الحسابات الحقيقية وبياناتها مش بتظهر هنا.</p>
+<p><a href="login.html">تسجيل الدخول</a></p>
+</main><script>
+document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('[data-role]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.role});
+})});
+</script></body></html>
