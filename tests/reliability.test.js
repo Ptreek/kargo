@@ -60,7 +60,11 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v34'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v35'),'shell cache bumped');
+const caffeHtml=fs.readFileSync('caffe.html','utf8');
+assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
+const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
+assert(wasteSql.includes('cafe_stock')&&wasteSql.includes('auto_key')&&wasteSql.includes("'normal'"),'auto waste deduction proposal');
 console.log('dashboard mutation guards ok');
 // Cashier CSV preview must accept the Arabic-export shapes cashier_sync.py
 // accepts (aliases, cp1256, totals rows), or the pilot check lies.

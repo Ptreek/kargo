@@ -125,7 +125,7 @@ details.panel summary::-webkit-details-marker{display:none}
 
  <h2 id="inventory"><i class="fa-solid fa-boxes-stacked"></i><span data-i="inv_t">المخزون وحدود التنبيه</span></h2>
  <p class="hint" data-i="inv_h">عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.</p>
- <div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="oh">المتوفر لديك</th><th data-i="dc">أيام التغطية</th><th data-i="minlvl">الحد الأدنى (محلي)</th><th data-i="expiry">تاريخ الانتهاء (محلي)</th><th data-i="st2">الحالة</th></tr></thead><tbody id="inv"><tr><td class="empty" colspan="6" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
+ <div class="panel tw"><table><thead><tr><th data-i="mat">الخامة</th><th data-i="oh">المتوفر لديك</th><th data-i="dc">أيام التغطية</th><th data-i="minlvl">الحد الأدنى (محلي)</th><th data-i="expiry">تاريخ الانتهاء (محلي)</th><th data-i="wastepct">هدر عادي ٪ لكل أوردر</th><th data-i="st2">الحالة</th></tr></thead><tbody id="inv"><tr><td class="empty" colspan="7" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
 
  <h2 id="recipesec"><i class="fa-solid fa-mug-hot"></i><span data-i="rec">المنيو والوصفات</span></h2>
  <p class="hint" data-i="rec_h">عرّف كل مشروب بيستهلك إيه، وهنحسب الاستهلاك من مبيعات الكاشير تلقائيًا.</p>
@@ -172,7 +172,7 @@ details.panel summary::-webkit-details-marker{display:none}
    <option value="Delivered" data-i="Delivered">تم التسليم</option><option value="Cancelled" data-i="Cancelled">ملغي</option>
   </select></label>
  </div>
- <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th><th></th></tr></thead><tbody id="ord"><tr><td class="empty" colspan="6" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
+ <div class="panel tw"><table><thead><tr><th>#</th><th data-i="items">الأصناف</th><th data-i="val">القيمة</th><th data-i="st">الحالة</th><th data-i="dt">التاريخ</th><th></th></tr></thead><tbody id="ord"><tr><td class="empty" colspan="7" data-i="loading">جارٍ التحميل…</td></tr></tbody></table></div>
 
  <h2><i class="fa-solid fa-gear"></i><span data-i="set_t">إعدادات الكافيه (محلية)</span></h2>
  <p class="hint" data-i="set_h">أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.</p>
@@ -207,7 +207,7 @@ ob_t:'ابدأ صح: خطوات تجهيز الكافيه',ob_rec:'عرّف أص
 alerts_t:'محتاج قرارك',al_none:'مفيش حاجة مستعجلة — كله تحت السيطرة',al_low_t:'خامة قربت تخلص',al_low_b:'التغطية أقل من حد التنبيه، فكّر تطلب دلوقتي قبل ما تقف.',al_min_t:'تحت الحد الأدنى',al_min_b:'المتوفر أقل من الحد الأدنى اللي حطيته.',al_exp_t:'قرب ينتهي / انتهى',al_exp_b:'راجع تاريخ الانتهاء المحلي المسجل للخامة دي.',al_anom_t:'استهلاك غير معتاد',al_anom_b:'لاحظنا يوم استهلاكه مختلف بشكل واضح عن النمط — راجع لو كان فيه هدر أو خطأ تسجيل.',al_order_t:'حالة طلب اتغيرت',al_order_b:'طلبك وصل لحالة جديدة.',al_sync_t:'الكاشير مش متصل',al_sync_b:'لسه ما وصلناش استهلاك حقيقي، فالاقتراحات والتنبؤ مش هيبقوا دقيقين. اربط الكاشير من قسم الربط.',al_stale_t:'المزامنة قديمة',al_stale_b:'آخر استهلاك وصل من أكتر من يومين — اتأكد إن cashier_sync.py شغال.',al_view:'شوف',markread:'تعليم الكل كمقروء',
 fc_t:'التنبؤ الذكي بالاستهلاك',fc_csv:'تصدير التنبؤ CSV',fc_h:'بنقارن كذا نموذج تنبؤ على استهلاكك اليومي ونختار الأدق في اختبار رجعي (backtest)، وبنعرض اسمه وخطأه بصراحة. التنبؤ تقدير يساعدك تقرر، مش وعد.',fc_pick:'اعرض شارت خامة',fc_model:'النموذج المختار',fc_7:'تنبؤ 7 أيام',fc_band:'فترة الثقة',fc_err:'خطأ الاختبار',fc_risk:'مخاطرة النفاد',fc_chart:'الاستهلاك الفعلي والتنبؤ',fc_collect:'لسه بنجمع بيانات',fc_collect_b:'محتاجين أيام استهلاك أكتر عشان تنبؤ يعتمد عليه — دلوقتي بنعرض المتوسط البسيط بس.',fc_demo:'دي سلسلة تجريبية 42 يوم عشان تشوف شكل التنبؤ؛ الأرقام الحقيقية هتيجي من الكاشير.',fc_real:'مبني على استهلاكك اليومي الحقيقي من الكاشير.',fc_none:'لا توجد بيانات كافية للتنبؤ بعد — اربط الكاشير وعرّف الوصفات.',fc_avg_model:'متوسط بسيط (بديل محلي)',fc_days:'يوم بيانات',fc_conf:'ثقة',fc_why:'عشان التنبؤ بيقول هتستهلك حوالي',fc_why2:'في فترة التغطية والمهلة، وعندك',fc_hist:'فعلي',fc_pred:'تنبؤ',fc_upper:'حد أعلى',fc_lower:'حد أدنى',risk_hi:'عالية',risk_mid:'متوسطة',risk_lo:'منخفضة',anom:'شذوذ',conf_low:'منخفضة',conf_medium:'متوسطة',conf_high:'عالية',
 dlall:'تصدير شامل CSV',purch_t:'ملخص المشتريات في الفترة',purch_n:'طلبات الفترة',purch_tot:'قيمة مشتريات الفترة (ج.م)',purch_del:'مستلمة في الفترة',purch_avg:'متوسط قيمة الطلب (ج.م)',
-inv_t:'المخزون وحدود التنبيه',inv_h:'عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.',minlvl:'الحد الأدنى (محلي)',expiry:'تاريخ الانتهاء (محلي)',inv_none:'لا توجد خامات في المخزون بعد — هتظهر هنا بعد أول استهلاك أو طلب',exp_soon:'قرب ينتهي',expired:'منتهي',belowmin:'تحت الحد الأدنى',
+inv_t:'المخزون وحدود التنبيه',inv_h:'عدّل المتوفر لديك، وحط حدًا أدنى وتاريخ انتهاء لكل خامة. الحد الأدنى وتاريخ الانتهاء إعدادات محلية على جهازك (لسه مفيش عمود ليهم في قاعدة البيانات) وبيغذّوا التنبيهات فوق.',minlvl:'الحد الأدنى (محلي)',expiry:'تاريخ الانتهاء (محلي)',wastepct:'هدر عادي ٪ لكل أوردر',bad_wastepct:'اكتب نسبة هدر من 0 لـ100',wastepct_pending:'نسبة الهدر محتاجة تفعيل schema بموافقة يوسف قبل ما تتحفظ وتتخصم تلقائيًا',inv_none:'لا توجد خامات في المخزون بعد — هتظهر هنا بعد أول استهلاك أو طلب',exp_soon:'قرب ينتهي',expired:'منتهي',belowmin:'تحت الحد الأدنى',
 dlord:'تصدير الطلبات CSV',details:'التفاصيل',print:'طباعة',reorder:'إعادة طلب',re_added:'اتضاف للسلة من الطلب القديم',re_skip:'صنف مش متاح دلوقتي في الكتالوج',re_none:'تفاصيل أصناف الطلب ده مش متاحة لإعادة الطلب',ord_title:'طلب شراء',
 set_t:'إعدادات الكافيه (محلية)',set_h:'أيام التغطية ومهلة التوريد والأمان اللي فوق بيتحفظوا على جهازك وبيتطبقوا كل مرة تفتح اللوحة. حد التنبيه بيحدد إمتى ننبهك إن خامة قربت تخلص.',set_alert:'نبّهني لما التغطية تقل عن (يوم)',set_reset:'رجّع الافتراضي',set_saved:'الإعدادات محفوظة على جهازك',bad_stock:'اكتب مخزون صحيح صفر أو أكبر',
 rev_t:'مراجعة الطلب قبل الإرسال',rev_h:'راجع الأصناف والكميات والإجمالي لكل مورد. الكمية صفر بتشيل الصنف. هيتعمل طلب منفصل لكل مورد في عملية واحدة.',rev_total:'الإجمالي الكلي',rev_send:'ابعت الطلب',rev_back:'رجوع للتعديل',rev_empty:'السلة فاضية',subtotal:'إجمالي المورد',needname:'اكتب اسم الصنف الأول',needcat:'لا توجد خامات في الكتالوج لربطها بالوصفة',needmenu:'ضيف صنف منيو الأول'},
@@ -217,7 +217,7 @@ ob_t:'Start right: cafe setup steps',ob_rec:'Define menu items and their recipes
 alerts_t:'Needs your decision',al_none:'Nothing urgent — everything is under control',al_low_t:'Material running low',al_low_b:'Cover is below your alert limit; consider ordering now before you run out.',al_min_t:'Below minimum level',al_min_b:'On hand is below the minimum you set.',al_exp_t:'Expiring soon / expired',al_exp_b:'Check the locally recorded expiry date for this material.',al_anom_t:'Unusual consumption',al_anom_b:'One day differed clearly from the pattern — check for waste or a recording error.',al_order_t:'Order status changed',al_order_b:'Your order moved to a new status.',al_sync_t:'Cashier not connected',al_sync_b:'No real usage has arrived yet, so suggestions and forecasts will not be accurate. Connect the cashier below.',al_stale_t:'Sync is stale',al_stale_b:'The last usage arrived over two days ago — make sure cashier_sync.py is running.',al_view:'View',markread:'Mark all read',
 fc_t:'Smart consumption forecast',fc_csv:'Export forecast CSV',fc_h:'We compare several forecast models on your daily usage and pick the most accurate in a backtest, showing its name and error honestly. A forecast is an estimate to help you decide, not a promise.',fc_pick:'Show chart for material',fc_model:'Chosen model',fc_7:'7-day forecast',fc_band:'Confidence band',fc_err:'Backtest error',fc_risk:'Stockout risk',fc_chart:'Actual usage and forecast',fc_collect:'Still collecting data',fc_collect_b:'We need more usage days for a reliable forecast — showing a simple average for now.',fc_demo:'This is a 42-day sample series so you can see the forecast shape; real numbers will come from the cashier.',fc_real:'Based on your real daily cashier usage.',fc_none:'Not enough data to forecast yet — connect the cashier and define recipes.',fc_avg_model:'Simple average (local fallback)',fc_days:'days of data',fc_conf:'confidence',fc_why:'because the forecast expects about',fc_why2:'over the cover + lead period, and you have',fc_hist:'Actual',fc_pred:'Forecast',fc_upper:'Upper bound',fc_lower:'Lower bound',risk_hi:'High',risk_mid:'Medium',risk_lo:'Low',anom:'anomaly',conf_low:'low',conf_medium:'medium',conf_high:'high',
 dlall:'Export all CSV',purch_t:'Purchases summary for the period',purch_n:'Orders in period',purch_tot:'Purchase value in period (EGP)',purch_del:'Delivered in period',purch_avg:'Average order value (EGP)',
-inv_t:'Inventory & alert limits',inv_h:'Edit what you have on hand, and set a minimum level and expiry date per material. Minimum and expiry are local settings on this device (no database column yet) and they feed the alerts above.',minlvl:'Minimum level (local)',expiry:'Expiry date (local)',inv_none:'No materials in inventory yet — they appear after first usage or order',exp_soon:'Expiring soon',expired:'Expired',belowmin:'Below minimum',
+inv_t:'Inventory & alert limits',inv_h:'Edit what you have on hand, and set a minimum level and expiry date per material. Minimum and expiry are local settings on this device (no database column yet) and they feed the alerts above.',minlvl:'Minimum level (local)',expiry:'Expiry date (local)',wastepct:'Normal waste % per order',bad_wastepct:'Enter a waste percentage from 0 to 100',wastepct_pending:'Waste % needs schema approval before it can save and auto-deduct',inv_none:'No materials in inventory yet — they appear after first usage or order',exp_soon:'Expiring soon',expired:'Expired',belowmin:'Below minimum',
 dlord:'Export orders CSV',details:'Details',print:'Print',reorder:'Reorder',re_added:'added to cart from the old order',re_skip:'items no longer available in the catalog',re_none:'This order has no item details available to reorder',ord_title:'Purchase order',
 set_t:'Cafe settings (local)',set_h:'Cover days, lead time and safety above are saved on this device and applied every time you open the dashboard. The alert limit decides when we warn you a material is running low.',set_alert:'Warn me when cover drops below (days)',set_reset:'Reset defaults',set_saved:'Settings saved on this device',bad_stock:'Enter a valid stock of zero or more',
 rev_t:'Review order before sending',rev_h:'Check items, quantities and the total per supplier. Quantity zero removes the item. A separate order per supplier is created in one operation.',rev_total:'Grand total',rev_send:'Send order',rev_back:'Back to editing',rev_empty:'Cart is empty',subtotal:'Supplier total',needname:'Type the item name first',needcat:'No catalog materials to link to the recipe',needmenu:'Add a menu item first'}};
@@ -649,7 +649,7 @@ function renderInventory(){
     rows.push({product_id:p.id,name_ar:p.name_ar,name_en:p.name_en,unit:p.unit,
       on_hand:s.on_hand,days_cover:null,supplier:p.supplier,supplier_stock:p.stock})});
   const b=$('inv');b.replaceChildren();
-  if(!rows.length)emptyRow(b,6,!loaded?t('loading'):secErr.ins?t('loaderr'):t('inv_none'));
+  if(!rows.length)emptyRow(b,7,!loaded?t('loading'):secErr.ins?t('loaderr'):t('inv_none'));
   const mn=mins(),ex=expiries(),today=new Date();today.setHours(0,0,0,0);
   rows.forEach(r=>{
     const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
@@ -671,6 +671,17 @@ function renderInventory(){
     expI.onchange=()=>{const e=expiries();
       if(expI.value)e[r.product_id]=expI.value;else delete e[r.product_id];
       setj(EXP_KEY(),e);render()};
+    const stockRow=stockRows.find(s=>s.product_id===r.product_id);
+    const wp=el('input');wp.type='number';wp.min=0;wp.max=100;wp.step='0.1';
+    wp.value=stockRow&&stockRow.waste_pct!=null?stockRow.waste_pct:'';wp.style.width='92px';
+    wp.disabled=demo;wp.setAttribute('aria-label',t('wastepct')+' '+nm(r));
+    wp.onchange=async()=>{const v=wp.value===''?0:parseFloat(wp.value);
+      if(!isFinite(v)||v<0||v>100){wp.value=stockRow?.waste_pct??'';return toast(t('bad_wastepct'),true)}
+      wp.disabled=true;
+      const{error}=await sb.from('cafe_stock')
+        .upsert({cafe_id:uid,product_id:r.product_id,on_hand:r.on_hand,waste_pct:v});
+      wp.disabled=false;
+      if(error){wp.value=stockRow?.waste_pct??'';return toast(t('wastepct_pending'),true)}load()};
     let status=el('span','pill ok',t('okst'));
     const min=Number(mn[r.product_id]);
     if(ex[r.product_id]){const diff=Math.round((new Date(ex[r.product_id]+'T00:00:00')-today)/86400000);
@@ -682,7 +693,7 @@ function renderInventory(){
       status=el('span','pill bad',t('low'));
     row(b,[nm(r)+(r.unit?' ('+r.unit+')':''),oh,
       el('span','pill '+cover(r.days_cover),r.days_cover==null?'—':r.days_cover+'d'),
-      minI,expI,status])})}
+      minI,expI,wp,status])})}
 
 /* ---------- suggestions + reports + recipes ---------- */
 function renderIns(){
@@ -850,7 +861,7 @@ async function load(){
     sb.rpc('consumption_daily',{p_days:params().p_days}),
     sb.rpc('consumption_daily',{p_days:60}),
     sb.from('order_items').select('order_id,product_id,qty,unit_price'),
-    sb.from('cafe_stock').select('product_id,on_hand'),
+    sb.from('cafe_stock').select('*'),
     sb.from('notifications').select('id,kind,meta,read_at,created_at')
       .order('created_at',{ascending:false}).limit(20)]);
   if(seq!==loadSeq)return; // a newer load started; never let stale data overwrite it
