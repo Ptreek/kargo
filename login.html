@@ -254,6 +254,7 @@ $('authForm').addEventListener('submit',async e=>{
        emailRedirectTo:new URL('login.html',location.href).href,
        data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
       if(error){say(error.status===429?'wait':'bad_signup');return}
+      try{await sb.functions.invoke('admin-notify',{body:{type:'signup',email}})}catch(e){}
       if(!data.session){say('check',true);
        $('resendWrap').style.display='block';return}
     }else{
