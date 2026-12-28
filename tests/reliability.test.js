@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v47'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v48'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -137,6 +137,13 @@ for(const [name,src,tables] of [
   tables.forEach(t=>assert(src.includes("'"+t+"'"),name+' realtime '+t));
 }
 console.log('realtime ok');
+// Admin chat history: all users' threads/messages, admin RLS already
+// grants read; help chat appends live support replies via realtime.
+assert(admin.includes('id="chatlist"')&&admin.includes('renderChats'),'admin chat history section');
+assert(admin.includes("from('support_threads')")&&admin.includes("from('support_messages')"),'admin chat queries');
+assert(admin.includes('showChat'),'admin chat detail');
+assert(ui.includes("addEventListener('kargo-realtime'"),'help chat realtime listener');
+console.log('admin chat history ok');
 
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');

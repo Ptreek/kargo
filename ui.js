@@ -592,5 +592,15 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    if(!panel.hidden)input.focus()};
   panel.querySelector('.kargo-help-close').onclick=()=>{panel.hidden=true;btn.hidden=false;btn.focus()};
   sendBtn.disabled=true;const grow=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';sendBtn.disabled=!input.value.trim()||busy};input.addEventListener('input',grow);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();panel.querySelector('form').requestSubmit()}});panel.querySelector('form').onsubmit=e=>{e.preventDefault();const v=input.value;input.value='';grow();ask(v)};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.hidden=false}})};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.hidden=false}});
+  // Realtime: support replies inserted server-side appear live in the
+  // open chat (RLS already limits rows to this user's own thread).
+  const seenRt=new Set();
+  window.addEventListener('kargo-realtime',e=>{const pl=e.detail||{};
+   if(pl.table!=='support_messages'||pl.eventType!=='INSERT')return;
+   const m=pl.new||{};if(m.sender!=='support'||!m.body)return;
+   if(threadId&&m.thread_id&&m.thread_id!==threadId)return;
+   if(m.id&&seenRt.has(m.id))return;if(m.id)seenRt.add(m.id);
+   if(busy)return; // function reply already rendering this answer
+   say('bot',m.body)})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();if(window.addEventListener)window.addEventListener('load',start)})();
