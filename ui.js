@@ -556,7 +556,8 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   const paintBtn=()=>{btn.textContent=ar()?'؟ مساعدة':'? Help';panel.setAttribute('aria-label',ar()?'مساعدة Kargo':'Kargo help')};paintBtn();
   new MutationObserver(()=>{paintBtn();if(!panel.hidden)paint()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   panel.innerHTML='<div class="kargo-help-head"><span class="hd"><img class="octopus" src="octopus.svg" alt="" width="32" height="32"><span><strong></strong><span class="kargo-help-status"></span></span></span><button type="button" class="kargo-help-close" aria-label="Close">×</button></div><div class="kargo-help-log" aria-live="polite"></div><div class="kargo-help-quick"></div><form class="kargo-help-form"><textarea rows="1" autocomplete="off"></textarea><button type="submit"></button></form><p class="kargo-help-note"></p>';
-  document.body.append(btn,panel);
+  const scrim=document.createElement('div');scrim.className='kargo-help-scrim';scrim.hidden=true;scrim.setAttribute('aria-hidden','true');
+  document.body.append(btn,scrim,panel);
   const log=panel.querySelector('.kargo-help-log'),input=panel.querySelector('textarea'),sendBtn=panel.querySelector('[type=submit]');
   const say=(who,text)=>{if(who==='me'){const e=log.querySelector('.kargo-help-empty');if(e)e.remove()}const d=document.createElement('div');
    d.className='kargo-help-msg is-'+who;
@@ -565,7 +566,13 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    else d.textContent=text;
    log.appendChild(d);log.scrollTop=log.scrollHeight};
   const greetText=()=>ar()?'أهلًا، أنا spidy من Kargo. اسألني عن Kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I\'m spidy from Kargo. Ask me anything.';
-  const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();const emp=log.querySelector('.kargo-help-empty');if(emp)emp.textContent=ar()?'جرّب تسأل عن الأسعار أو الهدر، أو اطلب حساب تكلفة أو اقتراح عرض للكافيه.':'Try asking about pricing or waste, or ask for a cost calculation or a cafe offer idea.';panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ar()?'متاح دلوقتي':'Available now';
+  const fillEmpty=emp=>{emp.innerHTML='';const t=document.createElement('p');
+   t.textContent=ar()?'جرّب واحد من دول، أو اكتب سؤالك تحت:':'Try one of these, or type your question below:';
+   const grid=document.createElement('div');grid.className='kargo-help-prompts';
+   (ar()?['إيه أسعار الاشتراك؟','إزاي أسجل الهدر؟','احسبلي تكلفة كوباية قهوة','اقترح عرض للكافيه']:['What are the subscription prices?','How do I log waste?','Cost a cup of coffee','Suggest a cafe offer'])
+    .forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);grid.appendChild(b)});
+   emp.append(t,grid)};
+  const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();const emp=log.querySelector('.kargo-help-empty');if(emp)fillEmpty(emp);panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ar()?'متاح دلوقتي':'Available now';
    input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').innerHTML=ar()?'لازم تكون مسجل دخول عشان تبعت. <a href="login.html">سجل دخولك</a>':'Sign in to send a message. <a href="login.html">Log in</a>';
@@ -586,13 +593,15 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
     if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
    finally{busy=false;sendBtn.disabled=!input.value.trim();log.scrollTop=log.scrollHeight}};
-  btn.onclick=()=>{panel.hidden=!panel.hidden;btn.hidden=!panel.hidden;paint();
+  btn.onclick=()=>{panel.hidden=!panel.hidden;btn.hidden=!panel.hidden;scrim.hidden=panel.hidden;paint();
    if(!panel.hidden&&!greeted){greeted=true;
-    say('bot',greetText());log.lastChild.dataset.greeting='1';const emp=document.createElement('div');emp.className='kargo-help-empty';emp.textContent=ar()?'جرّب تسأل عن الأسعار أو الهدر، أو اطلب حساب تكلفة أو اقتراح عرض للكافيه.':'Try asking about pricing or waste, or ask for a cost calculation or a cafe offer idea.';log.appendChild(emp)}
+    say('bot',greetText());log.lastChild.dataset.greeting='1';const emp=document.createElement('div');emp.className='kargo-help-empty';fillEmpty(emp);log.appendChild(emp)}
    if(!panel.hidden)input.focus()};
-  panel.querySelector('.kargo-help-close').onclick=()=>{panel.hidden=true;btn.hidden=false;btn.focus()};
+  const closePanel=()=>{panel.hidden=true;scrim.hidden=true;btn.hidden=false};
+  panel.querySelector('.kargo-help-close').onclick=()=>{closePanel();btn.focus()};
+  scrim.onclick=()=>{closePanel();btn.focus()};
   sendBtn.disabled=true;const grow=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';sendBtn.disabled=!input.value.trim()||busy};input.addEventListener('input',grow);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();panel.querySelector('form').requestSubmit()}});panel.querySelector('form').onsubmit=e=>{e.preventDefault();const v=input.value;input.value='';grow();ask(v)};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.hidden=false}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closePanel()}});
   // Realtime: support replies inserted server-side appear live in the
   // open chat (RLS already limits rows to this user's own thread).
   const seenRt=new Set();

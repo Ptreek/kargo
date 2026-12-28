@@ -411,7 +411,10 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-panel[hidden]{display:none}
 .kargo-help-head{display:flex;justify-content:space-between;align-items:center;height:56px;flex:none;
   padding:0 12px;border-bottom:1px solid var(--border)}.kargo-help-head .hd{display:flex;align-items:center;gap:10px}.kargo-help-head img{width:32px;height:32px;object-fit:contain}.kargo-help-status{display:block;font-size:12px;color:var(--muted);font-weight:600}
-.kargo-help-close{border:0;background:none;color:var(--text);font-size:22px;cursor:pointer;width:36px;height:36px;min-width:36px;min-height:36px;flex:none;display:grid;place-items:center;border-radius:10px}
+.kargo-help-close{border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:20px;font-weight:700;line-height:1;cursor:pointer;width:36px;height:36px;min-width:36px;min-height:36px;flex:none;display:grid;place-items:center;border-radius:10px;padding:0}
+.kargo-help-close:hover{border-color:var(--accent-strong);color:var(--accent-strong)}
+.kargo-help-scrim{position:fixed;inset:0;z-index:79;background:rgba(8,25,50,.48);backdrop-filter:blur(2px)}
+.kargo-help-scrim[hidden]{display:none}
 .kargo-help-log{flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-width:thin}.kargo-help-log::-webkit-scrollbar{width:5px}.kargo-help-log::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
 .kargo-help-msg{max-width:88%;white-space:pre-wrap;word-break:break-word;padding:10px 12px;border-radius:14px;line-height:1.6;font-size:14px}
 .kargo-help-msg.is-bot{background:transparent;align-self:flex-start;display:flex;gap:8px;align-items:flex-start;padding:0;max-width:94%}.kargo-help-avatar{width:28px;height:28px;flex:none;object-fit:contain;margin-top:2px}.kargo-help-bubble{max-width:85%;background:var(--surface-2);padding:10px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
@@ -419,7 +422,11 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-msg button{border:1px solid var(--border);background:var(--surface);
   color:var(--text);border-radius:999px;padding:7px 12px;font:700 13px var(--font);cursor:pointer}
 .kargo-help-quick{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 10px;height:auto;min-height:0;overflow:visible}.kargo-help-quick button{flex:0 1 auto;min-height:36px;white-space:normal;text-align:center}
-.kargo-help-empty{margin:auto 4px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8;padding:18px 14px;border:1px dashed var(--border);border-radius:16px}
+.kargo-help-empty{margin:2px 0 0;text-align:start;color:var(--muted);font-size:13.5px;line-height:1.7;padding:14px;border:1px dashed var(--border);border-radius:16px}
+.kargo-help-empty p{margin:0 0 10px}
+.kargo-help-empty .kargo-help-prompts{display:grid;gap:8px}
+.kargo-help-empty .kargo-help-prompts button{text-align:start;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px;font:700 13.5px var(--font);cursor:pointer;min-height:44px}
+.kargo-help-empty .kargo-help-prompts button:hover{border-color:var(--accent-strong);color:var(--accent-strong)}
 .kargo-help-quick button{border:1px solid var(--border);background:var(--surface);
   color:var(--accent-strong);border-radius:999px;padding:6px 11px;font:700 13px var(--font);cursor:pointer}
 .kargo-help-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border)}
@@ -431,4 +438,4 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-typing{display:inline-flex;gap:4px}.kargo-help-typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:kargoBlink 1s infinite}.kargo-help-typing i:nth-child(2){animation-delay:.15s}.kargo-help-typing i:nth-child(3){animation-delay:.3s}@keyframes kargoBlink{0%,100%{opacity:.25}50%{opacity:1}}
 .kargo-help-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.kargo-help-btn{inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.kargo-help-panel{inset:0;width:auto;height:auto;max-height:none;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}.kargo-help-msg{max-width:92%}}
-@media print{.kargo-help-btn,.kargo-help-panel{display:none!important}}
+@media print{.kargo-help-btn,.kargo-help-panel,.kargo-help-scrim{display:none!important}}
