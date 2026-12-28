@@ -417,6 +417,116 @@
     return null;
   }
 
+
+  // ------------------------------------------------ Egypt occasions/time
+  // Calendar features are computed, never invented: fixed Egypt holidays,
+  // Ramadan/Eids/Mawlid via the Islamic calendar (may differ by a day from
+  // the official moon sighting), Egypt weekend (Fri/Sat), month start/end
+  // (payday pattern) and month-of-year seasonality. A feature only moves
+  // the forecast when the cafe's own sales/consumption history contains at
+  // least 3 such days; its factor is learned from that history, shrunk
+  // toward 1, so no occasion effect is claimed without evidence.
+  var FIXED_HOLIDAYS = { '01-07':1,'01-25':1,'04-25':1,'05-01':1,'06-30':1,'07-23':1,'10-06':1 };
+  var islamicFmt = null;
+  try { islamicFmt = new Intl.DateTimeFormat('en-u-ca-islamic', { day:'numeric', month:'numeric', timeZone:'UTC' }); } catch (e) { islamicFmt = null; }
+  function islamicDayMonth(ms) {
+    if (!islamicFmt) return null;
+    try {
+      var parts = islamicFmt.formatToParts(new Date(ms)), d = null, m = null;
+      parts.forEach(function (x) { if (x.type === 'day') d = +x.value; if (x.type === 'month') m = +x.value; });
+      return (d && m) ? { day:d, month:m } : null;
+    } catch (e) { return null; }
+  }
+  function occasionInfo(ms) {
+    var dt = new Date(ms), wd = dt.getUTCDay();
+    var mmdd = String(dt.getUTCMonth()+1).padStart(2,'0') + '-' + String(dt.getUTCDate()).padStart(2,'0');
+    var isl = islamicDayMonth(ms);
+    var info = {
+      weekend: wd === 5 || wd === 6,
+      holiday: !!FIXED_HOLIDAYS[mmdd],
+      ramadan: !!(isl && isl.month === 9),
+      eidFitr: !!(isl && isl.month === 10 && isl.day <= 3),
+      eidAdha: !!(isl && isl.month === 12 && isl.day >= 10 && isl.day <= 13),
+      mawlid: !!(isl && isl.month === 3 && isl.day === 12),
+      islamicNewYear: !!(isl && isl.month === 1 && isl.day === 1),
+      monthStart: dt.getUTCDate() <= 3,
+      monthEnd: dt.getUTCDate() >= 28,
+      month: dt.getUTCMonth()
+    };
+    info.eid = info.eidFitr || info.eidAdha;
+    info.holiday = info.holiday || info.mawlid || info.islamicNewYear;
+    var next = occasionInfoRaw(ms + DAY_MS);
+    info.preHoliday = !info.eid && !info.holiday && (next.eid || next.holiday);
+    info.labels = [];
+    if (info.ramadan) info.labels.push({ ar:'رمضان', en:'Ramadan' });
+    if (info.eidFitr) info.labels.push({ ar:'عيد الفطر', en:'Eid al-Fitr' });
+    if (info.eidAdha) info.labels.push({ ar:'عيد الأضحى', en:'Eid al-Adha' });
+    if (info.holiday && !info.eid) info.labels.push({ ar:'إجازة رسمية', en:'Public holiday' });
+    if (info.preHoliday) info.labels.push({ ar:'قبل إجازة/عيد', en:'Before a holiday/Eid' });
+    if (info.weekend) info.labels.push({ ar:'ويك إند', en:'Weekend' });
+    return info;
+  }
+  function occasionInfoRaw(ms) { // next-day probe without recursion
+    var dt = new Date(ms);
+    var mmdd = String(dt.getUTCMonth()+1).padStart(2,'0') + '-' + String(dt.getUTCDate()).padStart(2,'0');
+    var isl = islamicDayMonth(ms);
+    return {
+      eid: !!(isl && ((isl.month === 10 && isl.day <= 3) || (isl.month === 12 && isl.day >= 10 && isl.day <= 13))),
+      holiday: !!FIXED_HOLIDAYS[mmdd] || !!(isl && ((isl.month === 3 && isl.day === 12) || (isl.month === 1 && isl.day === 1)))
+    };
+  }
+  var OCCASION_KEYS = ['ramadan','eid','holiday','preHoliday','monthStart','monthEnd'];
+  // Learn one shrunk factor per occasion type from history. Weekend is
+  // excluded here (weekday pattern is already in the base forecast) and
+  // month seasonality needs 10+ days in that month.
+  function learnOccasionFactors(values, datesMs) {
+    // Learn on trend-detrended ratios so a growing cafe does not make
+    // every recent occasion/month look like a sales booster.
+    var fit = ols(values);
+    var ratios = values.map(function (v, i) {
+      var expected = Math.max(fit.intercept + fit.slope * i, 0.01);
+      return v / expected;
+    });
+    var overall = mean(ratios) || 1, factors = {}, counts = {};
+    OCCASION_KEYS.forEach(function (key) {
+      var sum = 0, c = 0;
+      ratios.forEach(function (v, i) { if (occasionInfo(datesMs[i])[key]) { sum += v; c++; } });
+      counts[key] = c;
+      if (c >= 3 && values.length - c >= 7) {
+        var shrink = 5;
+        factors[key] = clamp(((sum + shrink * overall) / (c + shrink)) / overall, 0.5, 2);
+      } else factors[key] = 1;
+    });
+    // Month-of-year seasonality is only identifiable with most of a year
+    // of history; below that it would just re-label the trend.
+    var monthFactors = [];
+    for (var m = 0; m < 12; m++) {
+      var msum = 0, mc = 0;
+      ratios.forEach(function (v, i) { if (new Date(datesMs[i]).getUTCMonth() === m) { msum += v; mc++; } });
+      monthFactors[m] = (values.length >= 300 && mc >= 10)
+        ? clamp(((msum + 10 * overall) / (mc + 10)) / overall, 0.6, 1.7) : 1;
+    }
+    return { factors: factors, counts: counts, monthFactors: monthFactors };
+  }
+  function occasionFactorFor(ms, learned) {
+    var info = occasionInfo(ms), f = learned.monthFactors[info.month] || 1;
+    OCCASION_KEYS.forEach(function (key) { if (info[key]) f *= learned.factors[key]; });
+    return { factor: clamp(f, 0.5, 2.2), info: info };
+  }
+  function applyOccasions(preds, futureMs, trainValues, trainDatesMs) {
+    var learned = learnOccasionFactors(trainValues, trainDatesMs);
+    var occasions = [];
+    var adjusted = preds.map(function (p, i) {
+      var r = occasionFactorFor(futureMs[i], learned);
+      if (r.info.labels.length) occasions.push({
+        date: isoOf(futureMs[i]), labels: r.info.labels,
+        factor: round(r.factor, 3), learned: Math.abs(r.factor - 1) > 0.01
+      });
+      return p * r.factor;
+    });
+    return { preds: adjusted, occasions: occasions, learned: learned };
+  }
+
   // --------------------------------------------------------------- backtest
   function scorePredictions(actual, preds, seriesMean) {
     var mae = 0, mape = 0;
@@ -448,7 +558,7 @@
     var scores = [];
     MODELS.forEach(function (m) {
       if (train.length < m.minTrain) return;
-      var preds = sanitize(m.fit(train, trainDates)(holdout, futureMs), cap);
+      var preds = sanitize(applyOccasions(m.fit(train, trainDates)(holdout, futureMs), futureMs, train, trainDates).preds, cap);
       var s = scorePredictions(actual, preds, seriesMean);
       scores.push({ model: m.id, modelLabel: m.label, mae: round(s.mae), mape: round(s.mape, 2) });
     });
@@ -481,7 +591,8 @@
         daily: dailyFb, dates: futureIso, total: round(mu * horizon),
         lower: lowerFb, upper: upperFb,
         mae: null, mape: null, samples: valid, invalidSamples: n - valid,
-        confidence: 'low', fallback: true, scores: [], backtestDays: 0
+        confidence: 'low', fallback: true, scores: [], backtestDays: 0,
+        occasions: applyOccasions(dailyFb, futureMs, vals, datesMs).occasions
       };
     }
 
@@ -493,7 +604,8 @@
     var chosenScore = null;
     bt.scores.forEach(function (s) { if (s.model === chosenId) chosenScore = s; });
 
-    var daily = sanitize(chosen.fit(vals, datesMs)(horizon, futureMs), forecastCap(vals));
+    var occ = applyOccasions(chosen.fit(vals, datesMs)(horizon, futureMs), futureMs, vals, datesMs);
+    var daily = sanitize(occ.preds, forecastCap(vals));
     // ~80% interval: sigma ~= 1.25 * MAE, widening with sqrt(step).
     var sigma = chosenScore ? 1.25 * chosenScore.mae : 0.3 * mean(vals);
     var lower = [], upper = [];
@@ -517,7 +629,7 @@
       mae: chosenScore ? chosenScore.mae : null,
       mape: mape, samples: valid, invalidSamples: n - valid,
       confidence: confidence, fallback: false,
-      scores: bt.scores, backtestDays: bt.holdout
+      scores: bt.scores, backtestDays: bt.holdout, occasions: occ.occasions
     };
   }
 
@@ -635,8 +747,9 @@
     forecastSeries: forecastSeries,
     analyzeSeries: analyzeSeries,
     detectAnomalies: detectAnomalies,
+    occasionInfo: occasionInfo,
     MODELS: MODELS.map(function (m) { return { id: m.id, label: m.label }; }),
-    version: '1.0.0'
+    version: '1.1.0'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.KargoForecast = api;
