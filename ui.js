@@ -564,7 +564,7 @@ window.kargoHelpAnswer=kargoHelpAnswer;
     const b=document.createElement('span');b.className='kargo-help-bubble';b.textContent=text;d.append(av,b)}
    else d.textContent=text;
    log.appendChild(d);log.scrollTop=log.scrollHeight};
-  const greetText=()=>ar()?'أهلًا، أنا spidy من Kargo. اسألني عن Kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I am spidy from Kargo. Ask me anything.';
+  const greetText=()=>ar()?'أهلًا، أنا spidy من Kargo. اسألني عن Kargo أو أي سؤال تاني: حسابات، صياغة، أفكار، أو مشكلة في الشغل.':'Hi, I\'m spidy from Kargo. Ask me anything.';
   const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ar()?'متاح دلوقتي':'Available now';
    input.placeholder=ar()?'اسأل أي حاجة… طلبات، مخزون، حسابات، أفكار':'Ask anything… orders, stock, math, ideas';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';

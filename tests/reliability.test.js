@@ -1,6 +1,6 @@
 // Reliability helpers: friendly errors, offline, busy guard presence.
 const fs=require('fs'),assert=require('assert');
-const ui=fs.readFileSync('ui.js','utf8'),kargo=fs.readFileSync('kargo.js','utf8');
+const sharedCss=fs.readFileSync('shared.css','utf8'),ui=fs.readFileSync('ui.js','utf8'),kargo=fs.readFileSync('kargo.js','utf8');
 assert(ui.includes('function kargoErr'),'kargoErr exists');
 assert(ui.includes('offline-bar'),'offline banner');
 assert(ui.includes('kargoBusy'),'busy guard');
@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v48'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v49'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -151,8 +151,11 @@ assert(fs.readFileSync('index.html','utf8').includes('[dir="ltr"] .fa-arrow-left
 assert(fs.readFileSync('index.html','utf8').includes('margin:34px 0 16px'),'preview bar labels clear card');
 
 assert(fs.readFileSync('ui.js','utf8').indexOf("const panel=document.createElement('section')") < fs.readFileSync('ui.js','utf8').indexOf('paintBtn();'),'help panel exists before paintBtn');
-assert(ui.includes('data-greeting')&&ui.includes('Hi, I am spidy from Kargo'),'english chat greeting retranslates');
+assert(ui.includes('data-greeting')&&ui.includes("Hi, I\\'m spidy from Kargo"),'english chat greeting retranslates');
 assert(ui.includes('Kargo help')&&!ui.includes('kargo help — spidy'),'help branding');
-assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=24'),'terms help button script');
+assert(fs.readFileSync('terms.html','utf8').includes('ui.js?v=25'),'terms help button script');
 assert(loginHtml.includes("invalid('email','req_email')"),'required email message');
 console.log('miles defects ok');
+
+assert(sharedCss.includes('flex-wrap:wrap')&&sharedCss.includes('max-height:min(320px,48dvh)'),'help chips wrap and chat height compacts');
+assert(sharedCss.includes('min-width:36px;min-height:36px'),'help close target 36px');
