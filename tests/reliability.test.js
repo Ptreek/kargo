@@ -128,7 +128,7 @@ console.log('return refresh ok');
 assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البداية'),'starter feature wording fixed');
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');
 assert(fs.readFileSync('index.html','utf8').includes('[dir="ltr"] .fa-arrow-left'),'LTR arrows flipped');
-assert(fs.readFileSync('index.html','utf8').includes('margin:30px 0 16px'),'preview bar labels clear card');
+assert(fs.readFileSync('index.html','utf8').includes('margin:38px 0 16px'),'preview bar labels clear card');
 assert(ui.includes('kargoHelpBtn')&&ui.includes('kargoHelpAnswer'),'help chat widget');
 assert(ui.includes('no live Muse link'),'help scope honest');
 assert(fs.readFileSync('supabase/proposed_support_chat.sql','utf8').includes('PROPOSED ONLY'),'support schema proposed only');
