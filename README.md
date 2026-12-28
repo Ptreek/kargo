@@ -126,8 +126,11 @@ sync. Then:
   (cafe id comes from `KARGO_CAFE_ID` in `.env`; passing `<cafe_uuid>`
   explicitly still works and overrides it. Add `--dry-run` to preview
   without writing. Exit code is non-zero if nothing matched a recipe.)
-  (CSV columns: `item_name,quantity_sold[,date]`; item names must match the
-  menu items/recipes defined in the dashboard)
+  (CSV columns: `item_name,quantity_sold[,date]` — Arabic cashier exports
+  work too: `الصنف,الكمية[,التاريخ]` headers, `;`/tab delimiters, cp1256
+  encoding, Arabic-Indic digits and `DD/MM/YYYY` dates are accepted, and
+  totals rows are skipped; item names must match the menu items/recipes
+  defined in the dashboard)
 - Continuous sync: `python cashier_sync.py --watch ./exports --every 300`
   (or just `--watch` to use `KARGO_EXPORT_FOLDER` from `.env`)
 - `python main.py <cafe_uuid> sales.csv 2026-06-06` still works; it is a

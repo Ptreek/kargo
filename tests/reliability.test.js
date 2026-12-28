@@ -60,8 +60,12 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v29'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v32'),'shell cache bumped');
 console.log('dashboard mutation guards ok');
+// Cashier CSV preview must accept the Arabic-export shapes cashier_sync.py
+// accepts (aliases, cp1256, totals rows), or the pilot check lies.
+for(const frag of ["'الصنف'","'الكمية'","windows-1256","'الإجمالي'"])
+  assert(caffe.includes(frag),'csv preview alias: '+frag);
 
 // Logout must clear the local session even if server sign-out fails,
 // and login must not auto-redirect after explicit logout.
