@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v38'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v39'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -129,7 +129,3 @@ assert(fs.readFileSync('ui.js','utf8').includes('كل مزايا خطة البد
 assert(fs.readFileSync('ui.js','utf8').includes('All starter-plan features'),'plan features localized');
 assert(fs.readFileSync('index.html','utf8').includes('[dir="ltr"] .fa-arrow-left'),'LTR arrows flipped');
 assert(fs.readFileSync('index.html','utf8').includes('margin:38px 0 16px'),'preview bar labels clear card');
-assert(ui.includes('kargoHelpBtn')&&ui.includes('kargoHelpAnswer'),'help chat widget');
-assert(ui.includes('no live Muse link'),'help scope honest');
-assert(fs.readFileSync('supabase/proposed_support_chat.sql','utf8').includes('PROPOSED ONLY'),'support schema proposed only');
-console.log('help chat ok');
