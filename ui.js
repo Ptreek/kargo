@@ -587,7 +587,7 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    say('bot','');const wait=log.lastChild.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
    try{const {data,error}=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});
     if(error)throw error;threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
-    wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
+    if(data.ticket_seq)panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+data.ticket_seq;wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
    catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
     if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
    finally{busy=false;sendBtn.disabled=!input.value.trim();log.scrollTop=log.scrollHeight}};
