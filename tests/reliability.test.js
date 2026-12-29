@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v69'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v70'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -171,7 +171,8 @@ assert(sharedCss.includes('.brand .logo{display:inline-flex;align-items:center;f
 assert(ui.includes('Kargo support. Ask me about using Kargo')&&!ui.includes('Ask me anything'),'chat greeting scoped to Kargo support');
 
 const preview=fs.readFileSync('preview.html','utf8');
-assert(preview.includes('data-role="cafe"')&&preview.includes('data-role="supplier"')&&preview.includes('data-role="admin"'),'demo roles');
+assert(preview.includes('data-role="cafe"')&&preview.includes('data-role="supplier"')&&!preview.includes('data-role="admin"')&&!preview.includes('admin/'),'demo roles cafe+supplier only, no admin');
+assert(preview.includes('font-awesome')&&preview.includes('shared.css?v=31')&&preview.includes('var(--sidebar-text)')&&preview.includes('var(--on-accent)'),'demo theme toggle icon + aligned tokens');
 assert(preview.includes('id="nav"')&&preview.includes('data-section')&&preview.includes('@media(max-width:820px)'),'demo sidebar journeys mobile');
 assert(preview.includes('Sample data')&&preview.includes('بيانات تجريبية')&&preview.includes('data-theme-toggle'),'demo bilingual sample theme');
 console.log('demo dashboard ok');
