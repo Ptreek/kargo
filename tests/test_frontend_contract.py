@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v70", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -480,7 +480,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=30", idx)
+        self.assertIn("shared.css?v=31", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
@@ -524,7 +524,7 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v70", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
 
 class BrandDNA(unittest.TestCase):

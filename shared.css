@@ -439,6 +439,9 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-history{display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto;max-height:min(54dvh,540px);scrollbar-width:thin}
 .kargo-help-history[hidden],.kargo-help-log[hidden],.kargo-help-form[hidden]{display:none}
 .kargo-help-history-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.kargo-help-history-search{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 12px;font:14px var(--font);min-height:44px;position:sticky;top:0;z-index:1}
+.kargo-help-history-search:focus{outline:2px solid var(--accent-strong);outline-offset:1px}
+.kargo-help-history-list{display:flex;flex-direction:column;gap:8px}
 .kargo-help-history-item{text-align:start;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:4px;font:14px var(--font)}
 .kargo-help-history-item:hover{border-color:var(--accent-strong)}
 .kargo-help-history-item.is-current{border-color:var(--accent-strong);background:var(--accent-soft)}

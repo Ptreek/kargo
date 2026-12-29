@@ -566,8 +566,17 @@ function kargoChatListItem(t,preview,lang){const ar=lang==='ar';
   title:(ar?'تيكت #':'Ticket #')+(t.ticket_seq||'—'),
   state:t.status==='closed'?(ar?'مقفول':'Closed'):(ar?'مفتوح':'Open'),
   preview:String(preview||'').slice(0,90)}}
-if(typeof module!=='undefined'&&module.exports)module.exports={kargoChatDate,kargoChatListItem};
+// Search (no status filter): match ticket, date, state, preview and
+// message text. Arabic-friendly: diacritics/tatweel stripped, hamza
+// and ة/ى variants folded, so «إيه» finds «ايه».
+function kargoChatNorm(s){return String(s||'').toLowerCase()
+ .replace(/[ً-ٰٟـ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
+function kargoChatMatches(item,query,extra){const q=kargoChatNorm(query);if(!q)return true;
+ const hay=kargoChatNorm([item.title,item.ticket,item.date,item.state,item.preview,extra].join(' '));
+ return q.split(' ').every(w=>hay.includes(w))}
+if(typeof module!=='undefined'&&module.exports)module.exports={kargoChatDate,kargoChatListItem,kargoChatNorm,kargoChatMatches};
 window.kargoChatDate=kargoChatDate;window.kargoChatListItem=kargoChatListItem;
+window.kargoChatNorm=kargoChatNorm;window.kargoChatMatches=kargoChatMatches;
 (function(){
  if(typeof document==='undefined'||typeof window==='undefined')return;
  const start=()=>{
@@ -655,17 +664,30 @@ window.kargoChatDate=kargoChatDate;window.kargoChatListItem=kargoChatListItem;
     const threads=await rest('support_threads?select=id,ticket_seq,status,created_at,updated_at&order=updated_at.desc&limit=50');
     if(!threads||!threads.length){note.textContent=ar()?'لسه معندكش شاتات قديمة.':'No old chats yet.';return}
     const ids=threads.map(t=>t.id).join(',');
-    const firsts=await rest('support_messages?select=thread_id,body,created_at&sender=eq.user&thread_id=in.('+ids+')&order=created_at.asc&limit=500').catch(()=>[]);
-    const preview={};(firsts||[]).forEach(m=>{if(!preview[m.thread_id])preview[m.thread_id]=m.body});
+    const msgs=await rest('support_messages?select=thread_id,sender,body,created_at&thread_id=in.('+ids+')&order=created_at.asc&limit=1000').catch(()=>[]);
+    const preview={},searchText={};
+    (msgs||[]).forEach(m=>{if(m.sender==='user'&&!preview[m.thread_id])preview[m.thread_id]=m.body;
+     searchText[m.thread_id]=(searchText[m.thread_id]||'')+' '+m.body});
     histBox.innerHTML='';
-    threads.forEach(t=>{const item=kargoChatListItem(t,preview[t.id],ar()?'ar':'en');
-     const b=document.createElement('button');b.type='button';b.className='kargo-help-history-item'+(t.id===threadId?' is-current':'');
-     const top=document.createElement('span');top.className='kargo-help-history-top';
-     const ttl=document.createElement('strong');ttl.textContent=item.title;
-     const meta=document.createElement('span');meta.textContent=item.date+' · '+item.state;
-     top.append(ttl,meta);b.appendChild(top);
-     if(item.preview){const pv=document.createElement('span');pv.className='kargo-help-history-preview';pv.textContent=item.preview;b.appendChild(pv)}
-     b.onclick=()=>openThread(t);histBox.appendChild(b)});
+    const search=document.createElement('input');search.type='search';
+    search.className='kargo-help-history-search';
+    search.placeholder=ar()?'ابحث في شاتاتك القديمة…':'Search your old chats…';
+    search.setAttribute('aria-label',search.placeholder);
+    const list=document.createElement('div');list.className='kargo-help-history-list';
+    histBox.append(search,list);
+    const render=()=>{list.innerHTML='';let shown=0;
+     threads.forEach(t=>{const item=kargoChatListItem(t,preview[t.id],ar()?'ar':'en');
+      if(!kargoChatMatches(item,search.value,searchText[t.id]))return;shown++;
+      const b=document.createElement('button');b.type='button';b.className='kargo-help-history-item'+(t.id===threadId?' is-current':'');
+      const top=document.createElement('span');top.className='kargo-help-history-top';
+      const ttl=document.createElement('strong');ttl.textContent=item.title;
+      const meta=document.createElement('span');meta.textContent=item.date+' · '+item.state;
+      top.append(ttl,meta);b.appendChild(top);
+      if(item.preview){const pv=document.createElement('span');pv.className='kargo-help-history-preview';pv.textContent=item.preview;b.appendChild(pv)}
+      b.onclick=()=>openThread(t);list.appendChild(b)});
+     if(!shown){const p=document.createElement('p');p.className='kargo-help-history-note';
+      p.textContent=ar()?'مفيش شات مطابق لبحثك.':'No chat matches your search.';list.appendChild(p)}};
+    search.addEventListener('input',render);render();search.focus();
    }catch(e){note.textContent=ar()?'حصلت مشكلة مؤقتة، حاول تاني.':'Temporary problem, try again.'}};
   panel.querySelector('.kargo-help-history-btn').onclick=()=>{histBox.hidden?showHistory():showChat()};
   panel.querySelector('.kargo-help-new-btn').onclick=()=>{threadId=null;ticketSeq=null;greeted=true;
