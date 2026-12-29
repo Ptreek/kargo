@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v66", read("sw.js"))
+        self.assertIn("kargo-shell-v67", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -524,7 +524,7 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v66", read("sw.js"))
+        self.assertIn("kargo-shell-v67", read("sw.js"))
 
 
 class BrandDNA(unittest.TestCase):
@@ -576,3 +576,12 @@ class RtlMirroring(unittest.TestCase):
         fn = pathlib.Path("supabase/functions/support-chat/index.ts").read_text(encoding="utf-8")
         assert "sendDirect" in ui and "functions/v1/support-chat" in ui
         assert "needsNotify" in fn and 't.status==="closed"' in fn
+
+class ChatLangSwitch(unittest.TestCase):
+    def test_preset_history_rerenders_on_language_switch(self):
+        ui = pathlib.Path("ui.js").read_text(encoding="utf-8")
+        # preset exchanges are tagged and paint() re-renders them in the
+        # new language; free-text user messages are never tagged/touched
+        assert "dataset.presetMe" in ui and "dataset.presetBot" in ui
+        assert "[data-preset-me]" in ui and "[data-preset-bot]" in ui
+        assert "PRESETS[ar()?'ar':'en']" in ui

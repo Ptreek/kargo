@@ -576,20 +576,24 @@ window.kargoHelpAnswerAsync=kargoHelpAnswerAsync;
    if(who==='bot'){const av=document.createElement('img');av.className='kargo-help-avatar octopus';av.src='octopus.svg';av.alt='';av.width=28;av.height=28;
     const b=document.createElement('span');b.className='kargo-help-bubble';b.textContent=text;d.append(av,b)}
    else d.textContent=text;
-   log.appendChild(d);log.scrollTop=log.scrollHeight};
+   log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const greetText=()=>ar()?'أهلًا، أنا spidy من دعم Kargo. اسألني عن استخدام Kargo: الأسعار، الطلبات، المخزون، الهدر، أو تسجيل الدخول.':'Hi, I\'m spidy from Kargo support. Ask me about using Kargo: pricing, orders, stock, waste, or signing in.';
+  const PRESETS={ar:['إيه أسعار الاشتراك؟','إزاي أسجل الهدر؟','إزاي أعمل طلب من مورد؟','إزاي أتابع المخزون؟'],en:['What are the subscription prices?','How do I log waste?','How do I order from a supplier?','How do I track stock?']};
+  const presetIdx=q=>{let i=PRESETS.ar.indexOf(q);return i>=0?i:PRESETS.en.indexOf(q)};
   const fillEmpty=emp=>{emp.innerHTML='';const t=document.createElement('p');
    t.textContent=ar()?'جرّب واحد من دول، أو اكتب سؤالك تحت:':'Try one of these, or type your question below:';
    const grid=document.createElement('div');grid.className='kargo-help-prompts';
-   (ar()?['إيه أسعار الاشتراك؟','إزاي أسجل الهدر؟','إزاي أعمل طلب من مورد؟','إزاي أتابع المخزون؟']:['What are the subscription prices?','How do I log waste?','How do I order from a supplier?','How do I track stock?'])
+   (ar()?PRESETS.ar:PRESETS.en)
     .forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);grid.appendChild(b)});
    emp.append(t,grid)};
-  const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();const emp=log.querySelector('.kargo-help-empty');if(emp)fillEmpty(emp);panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ar()?'متاح دلوقتي':'Available now';
+  const paint=()=>{const g=log.querySelector('[data-greeting] .kargo-help-bubble');if(g)g.textContent=greetText();const emp=log.querySelector('.kargo-help-empty');if(emp)fillEmpty(emp);panel.querySelector('strong').textContent=ar()?'مساعدة Kargo':'Kargo help';panel.querySelector('.kargo-help-status').textContent=ticketSeq?(ar()?'تيكت #':'Ticket #')+ticketSeq:(ar()?'متاح دلوقتي':'Available now');
+   log.querySelectorAll('[data-preset-me]').forEach(e=>{e.textContent=PRESETS[ar()?'ar':'en'][+e.dataset.presetMe]});
+   log.querySelectorAll('[data-preset-bot] .kargo-help-bubble').forEach(b=>{const q=PRESETS[ar()?'ar':'en'][+b.parentElement.dataset.presetBot],lang=ar()?'ar':'en';kargoHelpAnswerAsync(q).then(a=>{if(a&&(ar()?'ar':'en')===lang)b.textContent=a})});
    input.placeholder=ar()?'اسأل عن Kargo… أسعار، طلبات، مخزون، هدر':'Ask about Kargo… pricing, orders, stock, waste';
    panel.querySelector('[type=submit]').textContent=ar()?'ابعت':'Send';
    panel.querySelector('.kargo-help-note').innerHTML=ar()?'لازم تكون مسجل دخول عشان تبعت. <a href="login.html">سجل دخولك</a>':'Sign in to send a message. <a href="login.html">Log in</a>';
    };
-  let greeted=false,threadId=null;
+  let greeted=false,threadId=null,ticketSeq=null;
   try{threadId=localStorage.getItem('kargo_support_thread')}catch(e){}
   let busy=false;
   // Public pages load no supabase-js (CSP), so preset prompts used to be
@@ -599,14 +603,14 @@ window.kargoHelpAnswerAsync=kargoHelpAnswerAsync;
    if(!tok)return null;
    const r=await fetch('https://nsvrjmnhbwrnblzwfdlk.supabase.co/functions/v1/support-chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM'},body:JSON.stringify({message:q,lang:L,thread_id:threadId})});
    if(!r.ok)throw new Error('support-chat '+r.status);return r.json()};
-  const ask=async q=>{q=String(q||'').trim();if(!q||busy)return;say('me',q);
+  const ask=async q=>{q=String(q||'').trim();if(!q||busy)return;const pi=presetIdx(q),meEl=say('me',q);if(pi>=0)meEl.dataset.presetMe=pi;
    busy=true;sendBtn.disabled=true;
-   say('bot','');const wait=log.lastChild.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
+   const botEl=say('bot','');if(pi>=0)botEl.dataset.presetBot=pi;const wait=botEl.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
    try{let data;
     if(typeof sb!=='undefined'&&sb.functions){const r=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});if(r.error)throw r.error;data=r.data}
     else{data=await sendDirect(q);if(!data){const a=await kargoHelpAnswerAsync(q);wait.textContent=a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.');return}}
     threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
-    if(data.ticket_seq)panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+data.ticket_seq;wait.textContent=data.reply||await kargoHelpAnswerAsync(q)||(ar()?'وصلت رسالتك.':'Message received.')}
+    if(data.ticket_seq){ticketSeq=data.ticket_seq;panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+ticketSeq}wait.textContent=data.reply||await kargoHelpAnswerAsync(q)||(ar()?'وصلت رسالتك.':'Message received.')}
    catch(e){const a=await kargoHelpAnswerAsync(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
     if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
    finally{busy=false;sendBtn.disabled=!input.value.trim();log.scrollTop=log.scrollHeight}};
