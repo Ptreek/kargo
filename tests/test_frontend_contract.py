@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v63", read("sw.js"))
+        self.assertIn("kargo-shell-v64", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -524,7 +524,7 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v63", read("sw.js"))
+        self.assertIn("kargo-shell-v64", read("sw.js"))
 
 
 class BrandDNA(unittest.TestCase):
@@ -571,3 +571,8 @@ class RtlMirroring(unittest.TestCase):
         s = read("index.html")
         self.assertIn('class="alt alt-reverse"', s)
         self.assertNotIn('class="alt flip"', s)
+    def test_preset_chat_reaches_server_and_reopen_notifies(self):
+        ui = pathlib.Path("ui.js").read_text(encoding="utf-8")
+        fn = pathlib.Path("supabase/functions/support-chat/index.ts").read_text(encoding="utf-8")
+        assert "sendDirect" in ui and "functions/v1/support-chat" in ui
+        assert "needsNotify" in fn and 't.status==="closed"' in fn

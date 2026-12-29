@@ -581,12 +581,20 @@ window.kargoHelpAnswer=kargoHelpAnswer;
   let greeted=false,threadId=null;
   try{threadId=localStorage.getItem('kargo_support_thread')}catch(e){}
   let busy=false;
+  // Public pages load no supabase-js (CSP), so preset prompts used to be
+  // answered locally and never created a ticket/admin email. Send directly
+  // to the Edge Function with the stored session token when present.
+  const sendDirect=async q=>{let tok=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sb-')&&k.endsWith('-auth-token')){const v=JSON.parse(localStorage.getItem(k));tok=v&&(v.access_token||(v.currentSession&&v.currentSession.access_token));if(tok)break}}}catch(e){}
+   if(!tok)return null;
+   const r=await fetch('https://nsvrjmnhbwrnblzwfdlk.supabase.co/functions/v1/support-chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:'sb_publishable_MUzynqnW0_u7sRisuRpolA_XisB0xJM'},body:JSON.stringify({message:q,lang:L,thread_id:threadId})});
+   if(!r.ok)throw new Error('support-chat '+r.status);return r.json()};
   const ask=async q=>{q=String(q||'').trim();if(!q||busy)return;say('me',q);
-   if(typeof sb==='undefined'||!sb.functions){const a=kargoHelpAnswer(q);say('bot',a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.'));return}
    busy=true;sendBtn.disabled=true;
    say('bot','');const wait=log.lastChild.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
-   try{const {data,error}=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});
-    if(error)throw error;threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
+   try{let data;
+    if(typeof sb!=='undefined'&&sb.functions){const r=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});if(r.error)throw r.error;data=r.data}
+    else{data=await sendDirect(q);if(!data){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.');return}}
+    threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
     if(data.ticket_seq)panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+data.ticket_seq;wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
    catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
     if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
