@@ -2,7 +2,7 @@
 // Approved design 2026-12-29: numbers first, language model last. The client
 // sends ONLY aggregated candidates (buckets/bands/reason codes, supplier
 // pseudonyms); this function allowlists fields, asks Gemini to rank/explain,
-// falls back to Mistral when MISTRAL_API_KEY is configured, then to the
+// falls back to Groq then Mistral when their keys are configured, then to the
 // deterministic score order. Output is validated: IDs subset of shortlist,
 // no invented numbers. Provider/model names are never returned to users.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -80,6 +80,23 @@ async function askGemini(payload) {
     return parseJson(d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join(""));
   }).catch(() => null);
 }
+
+async function askGroq(payload) {
+  const key = Deno.env.get("GROQ_API_KEY");
+  if (!key) return null; // backup not configured yet: next tier
+  const model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b";
+  return await withTimeout(async (signal) => {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST", signal,
+      headers: {"Content-Type": "application/json", "Authorization": `Bearer ${key}`},
+      body: JSON.stringify({model, temperature: 0.2, max_tokens: 900,
+        response_format: {type: "json_object"},
+        messages: [{role: "user", content: prompt(payload)}]})});
+    if (!r.ok) return null;
+    const d = await r.json();
+    return parseJson(d?.choices?.[0]?.message?.content);
+  }).catch(() => null);
+}
 async function askMistral(payload) {
   const key = Deno.env.get("MISTRAL_API_KEY");
   if (!key) return null; // backup not configured yet: deterministic tier
@@ -109,8 +126,8 @@ Deno.serve(async (req) => {
   let body; try { body = await req.json(); } catch { return json({error: "bad_json"}, 400); }
   const payload = sanitize(body.candidates);
   if (!payload.length) return json({ranked: [], mode: "standard"});
-  // Fallback chain: primary -> different-company backup -> deterministic.
-  for (const ask of [askGemini, askMistral]) {
+  // Fallback chain (Youssef decision): Gemini -> Groq -> Mistral -> deterministic.
+  for (const ask of [askGemini, askGroq, askMistral]) {
     const ranked = validate(payload, await ask(payload));
     if (ranked) return json({ranked, mode: "smart"});
   }
