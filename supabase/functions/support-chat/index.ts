@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"https://kargo.software","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(b,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 function fallback(q,ar){const s=q.toLowerCase();const has=(...w)=>w.some(x=>s.includes(x));
- if(has("سعر","اشتراك","باقة","price","plan"))return ar?"الأسعار الحالية في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر.":"Current prices are on the pricing page from admin plans; collection is off-system by direct agreement.";
+ if(has("سعر","اشتراك","باقة","price","plan"))return ar?"باقة البداية 600 جنيه لـ90 يوم، وبعدها 600 جنيه شهريًا. التحصيل خارجي باتفاق مباشر، والتفاصيل في صفحة الأسعار.":"The starter plan is 600 EGP for 90 days, then 600 EGP/month. Collection is off-system by direct agreement; details are on the pricing page.";
  if(has("هدر","waste"))return ar?"من داشبورد الكافيه سجل الهدر بالسبب والوقت، وحط نسبة هدر عادي لكل مادة خام في المخزون وهتتخصم تلقائيًا مع كل أوردر.":"Log waste with reason/time in the cafe dashboard, and set a normal-waste % per raw material in stock for automatic deduction per order.";
  if(has("طلب","أوردر","اوردر","order"))return ar?"راجع الطلب المقترح، عدّل الكميات، وبعدين ابعته للمورّد.":"Review the suggested order, adjust quantities, then send it to the supplier.";
  if(has("مخزون","stock"))return ar?"راجع أيام التغطية في لوحة الكافيه؛ التنبيه بيظهر قبل ما المادة تخلص.":"Check days of cover in the cafe dashboard; alerts appear before stock runs out.";
