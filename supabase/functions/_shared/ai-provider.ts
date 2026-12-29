@@ -2,13 +2,14 @@
 //
 // Design (approved): deterministic system calculations come first. The
 // caller sends aggregated metrics + deterministic suggestions; Gemini
-// (primary) only ranks and explains them, Groq is the automatic fallback
-// on error/timeout/quota, and a deterministic ranking is the last resort
-// if both providers fail. The AI never invents items or numbers: its
+// (primary) only ranks and explains them, Groq then Mistral are the
+// automatic fallbacks on error/timeout/quota, and a deterministic ranking
+// is the last resort if all providers fail. The AI never invents items or numbers: its
 // output is validated against the suggestion ids it was given.
 //
-// Secrets are server-side env vars only: GEMINI_API_KEY, GROQ_API_KEY.
-// Optional overrides: GEMINI_MODEL, GROQ_MODEL, AI_TIMEOUT_MS.
+// Secrets are server-side env vars only: GEMINI_API_KEY, GROQ_API_KEY,
+// MISTRAL_API_KEY. Optional overrides: GEMINI_MODEL, GROQ_MODEL,
+// MISTRAL_MODEL, AI_TIMEOUT_MS.
 // Only aggregated numbers are sent to providers, never raw records.
 
 export interface Suggestion {
@@ -27,7 +28,7 @@ export interface Recommendation {
 }
 
 export interface RankResult {
-  provider: "gemini" | "groq" | "deterministic";
+  provider: "gemini" | "groq" | "mistral" | "deterministic";
   recommendations: Recommendation[];
 }
 
@@ -211,7 +212,30 @@ async function callGroq(prompt: string, env: (n: string) => string | undefined, 
   return JSON.parse(text);
 }
 
-// Gemini primary -> Groq fallback -> deterministic. Any provider error,
+async function callMistral(prompt: string, env: (n: string) => string | undefined, fetchFn: typeof fetch, timeoutMs: number): Promise<unknown> {
+  const key = env("MISTRAL_API_KEY");
+  if (!key) throw new Error("mistral_not_configured");
+  const model = env("MISTRAL_MODEL") || "mistral-small-latest";
+  const r = await fetchWithTimeout(fetchFn,
+    "https://api.mistral.ai/v1/chat/completions",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        max_tokens: 800,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: prompt }],
+      }),
+    }, timeoutMs);
+  if (!r.ok) throw new Error(`mistral_http_${r.status}`);
+  const d = await r.json();
+  const text = d?.choices?.[0]?.message?.content || "";
+  return JSON.parse(text);
+}
+
+// Gemini primary -> Groq -> Mistral -> deterministic. Any provider error,
 // timeout, quota response or invalid JSON moves to the next layer; this
 // function itself does not throw for provider problems.
 export async function rankRecommendations(input: RankInput, deps: Deps = {}): Promise<RankResult> {
@@ -221,9 +245,10 @@ export async function rankRecommendations(input: RankInput, deps: Deps = {}): Pr
   const timeoutMs = deps.timeoutMs ?? (Number(env("AI_TIMEOUT_MS")) || 8000);
   if (suggestions.length === 0) return { provider: "deterministic", recommendations: [] };
   const prompt = buildPrompt(input, suggestions);
-  const attempts: Array<["gemini" | "groq", () => Promise<unknown>]> = [
+  const attempts: Array<["gemini" | "groq" | "mistral", () => Promise<unknown>]> = [
     ["gemini", () => callGemini(prompt, env, fetchFn, timeoutMs)],
     ["groq", () => callGroq(prompt, env, fetchFn, timeoutMs)],
+    ["mistral", () => callMistral(prompt, env, fetchFn, timeoutMs)],
   ];
   for (const [provider, call] of attempts) {
     try {
