@@ -20,7 +20,7 @@ const geminiOk = (payload) => async () => ({
   ok: true,
   json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }] }),
 });
-const groqOk = (payload) => async () => ({
+const chatOk = (payload) => async () => ({
   ok: true,
   json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }),
 });
@@ -66,7 +66,7 @@ const groqOk = (payload) => async () => ({
     const fetchFn = async (...args) => {
       call++;
       if (call === 1) return { ok: false, status: 429, json: async () => ({}) };
-      return groqOk({ recommendations: [{ id: 'milk', reason: 'rising use' }] })(...args);
+      return chatOk({ recommendations: [{ id: 'milk', reason: 'rising use' }] })(...args);
     };
     const r = await AI.rankRecommendations(
       { suggestions: SUGGESTIONS, lang: 'en' },
@@ -75,10 +75,43 @@ const groqOk = (payload) => async () => ({
     assert.strictEqual(r.recommendations[0].id, 'milk');
   });
 
-  await check('deterministic fallback when both providers fail', async () => {
+  await check('deterministic fallback when all providers fail', async () => {
     const r = await AI.rankRecommendations(
       { suggestions: SUGGESTIONS, lang: 'en' },
       { env: env({}), fetchFn: async () => { throw new Error('down'); } });
+    assert.strictEqual(r.provider, 'deterministic');
+    assert.deepStrictEqual(r.recommendations.map((x) => x.id), ['beans', 'milk', 'cups']);
+  });
+
+  await check('mistral fallback runs when gemini and groq error', async () => {
+    const urls = [];
+    let call = 0;
+    const fetchFn = async (url, init) => {
+      urls.push(url);
+      call++;
+      if (call < 3) return { ok: false, status: 429, json: async () => ({}) };
+      const body = JSON.parse(init.body);
+      assert.strictEqual(url, 'https://api.mistral.ai/v1/chat/completions');
+      assert.strictEqual(body.model, 'mistral-small-latest');
+      assert.deepStrictEqual(body.response_format, { type: 'json_object' });
+      assert.strictEqual(init.headers.Authorization, 'Bearer test');
+      return chatOk({ recommendations: [{ id: 'cups', reason: 'promo window' }] })();
+    };
+    const r = await AI.rankRecommendations(
+      { suggestions: SUGGESTIONS, lang: 'en' },
+      { env: env({ GEMINI_API_KEY: 'test', GROQ_API_KEY: 'test', MISTRAL_API_KEY: 'test' }), fetchFn });
+    assert.strictEqual(r.provider, 'mistral');
+    assert.strictEqual(r.recommendations[0].id, 'cups');
+    assert.strictEqual(urls.length, 3);
+  });
+
+  await check('deterministic fallback when full chain errors', async () => {
+    let call = 0;
+    const r = await AI.rankRecommendations(
+      { suggestions: SUGGESTIONS, lang: 'en' },
+      { env: env({ GEMINI_API_KEY: 'test', GROQ_API_KEY: 'test', MISTRAL_API_KEY: 'test' }),
+        fetchFn: async () => { call++; return { ok: false, status: 500, json: async () => ({}) }; } });
+    assert.strictEqual(call, 3);
     assert.strictEqual(r.provider, 'deterministic');
     assert.deepStrictEqual(r.recommendations.map((x) => x.id), ['beans', 'milk', 'cups']);
   });
