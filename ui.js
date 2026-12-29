@@ -530,8 +530,10 @@ window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.
 function kargoHelpAnswer(q){
  const ar=(typeof document!=='undefined'?(document.documentElement.lang||L):L)==='ar',s=String(q||'').toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
- if(has('سعر','اشتراك','باقة','price','plan','subscription'))
-  return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.';
+ if(has('سعر','اشتراك','باقة','price','plan','subscription')){const P=window.KARGO_PLAN||{};
+  if(window.KARGO_PLANS_LIVE&&P.trialPrice!=null&&P.trialDays!=null&&P.price!=null)
+   return ar?`خطة البداية ${P.trialDays} يوم بـ${P.trialPrice} جنيه، وبعدها ${P.price} جنيه في الشهر. التحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.`:`Starter is ${P.trialDays} days for ${P.trialPrice} EGP, then ${P.price} EGP/month. Collection is off-system by direct agreement; there is no in-system payment gateway.`;
+  return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.'}
  if(has('هدر','waste'))
   return ar?'من داشبورد الكافيه، سجل الهدر: اختار المادة والكمية والسبب ووقت الحدوث. وللهدر العادي، حط نسبة لكل مادة خام في المخزون وهتتخصم تلقائيًا مع كل أوردر.':'In the cafe dashboard waste log, pick material, quantity, reason and time. For normal waste, set a % per raw material in stock and it deducts automatically with each order.';
  if(has('طلب','أوردر','اوردر','order'))
