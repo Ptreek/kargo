@@ -50,8 +50,8 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
  const q=String(body.message||"").trim().slice(0,2000);if(!q)return json({error:"empty"},400);const ar=body.lang!=="en";
  let threadId=body.thread_id||null;
  if(threadId){const {data:t}=await sb.from("support_threads").select("id").eq("id",threadId).eq("user_id",user.id).maybeSingle();if(!t)threadId=null;}
- let ticketSeq=null,isNew=false;
- if(threadId){const {data:t}=await sb.from("support_threads").select("ticket_seq").eq("id",threadId).maybeSingle();ticketSeq=t?.ticket_seq??null;}
+ let ticketSeq=null,isNew=false,needsNotify=false;
+ if(threadId){const {data:t}=await sb.from("support_threads").select("ticket_seq,status,admin_notified_at").eq("id",threadId).maybeSingle();ticketSeq=t?.ticket_seq??null;needsNotify=!!t&&(t.status==="closed"||!t.admin_notified_at);}
  if(!threadId){let ins=await sb.from("support_threads").insert({user_id:user.id}).select("id,ticket_seq").single();
   if(ins.error)ins=await sb.from("support_threads").insert({user_id:user.id}).select("id").single();
   if(ins.error)return json({error:"thread"},500);threadId=ins.data.id;ticketSeq=ins.data.ticket_seq??null;isNew=true;}
@@ -61,6 +61,6 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
  const ai=await aiReply(q,ar,(hist||[]).reverse());const reply=ai||fallback(q,ar);
  await sb.from("support_messages").insert({thread_id:threadId,sender:"support",body:reply});
  await sb.from("support_threads").update({updated_at:new Date().toISOString(),last_user_at:new Date().toISOString(),status:"open",closed_at:null}).eq("id",threadId);
- if(isNew){const sent=await notifyAdmins(sb,ticketSeq,user.email,q);
+ if(isNew||needsNotify){const sent=await notifyAdmins(sb,ticketSeq,user.email,q);
   if(sent)await sb.from("support_threads").update({admin_notified_at:new Date().toISOString()}).eq("id",threadId);}
  return json({thread_id:threadId,ticket_seq:ticketSeq,status:"open",reply,ai:!!ai});});
