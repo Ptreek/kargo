@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v69", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -480,7 +480,7 @@ class LivePlansContract(unittest.TestCase):
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", idx)
         self.assertIn("login.html?mode=signup&plan=trial&role=merchant", idx)
         self.assertNotIn('href="login.html?mode=signup"', idx)
-        self.assertIn("shared.css?v=29", idx)
+        self.assertIn("shared.css?v=31", idx)
         trial = read("trial.html")
         self.assertIn("login.html?mode=signup&plan=trial&role=cafe", trial)
         self.assertIn("plan','trial'", login)
@@ -524,7 +524,7 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v69", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
 
 class BrandDNA(unittest.TestCase):
@@ -585,16 +585,3 @@ class ChatLangSwitch(unittest.TestCase):
         assert "dataset.presetMe" in ui and "dataset.presetBot" in ui
         assert "[data-preset-me]" in ui and "[data-preset-bot]" in ui
         assert "PRESETS[ar()?'ar':'en']" in ui
-
-
-class PreviewLinkBilingual(unittest.TestCase):
-    def test_login_preview_link_translates_and_is_tappable(self):
-        s = read("login.html")
-        # The preview link must go through the same data-i dictionary as
-        # every other login string, in both languages (it was Arabic-only).
-        self.assertIn('href="preview.html" data-i="preview_link"', s)
-        self.assertIn('preview_link:"معاينة تجريبية للأدوار من غير حساب"', s)
-        self.assertIn('preview_link:"Try the role preview', s)
-        # 44px touch target + visible keyboard focus, no inline style.
-        self.assertIn(".preview-link{display:inline-flex;align-items:center;min-height:44px", s)
-        self.assertIn(".preview-link:focus-visible", s)

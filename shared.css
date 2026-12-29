@@ -432,3 +432,20 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.kargo-help-btn{inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.kargo-help-log{flex:1;max-height:none}.kargo-help-panel{inset:0;width:auto;height:auto;max-height:none;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}.kargo-help-msg{max-width:92%}}
 @media print{.kargo-help-btn,.kargo-help-panel,.kargo-help-scrim{display:none!important}}
+/* Help chat history (my old chats) */
+.kargo-help-tools{display:flex;gap:6px;align-items:center;flex:none}
+.kargo-help-history-btn,.kargo-help-new-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:700 12px var(--font);cursor:pointer;min-height:36px;border-radius:10px;padding:0 10px}
+.kargo-help-history-btn:hover,.kargo-help-new-btn:hover{border-color:var(--accent-strong);color:var(--accent-strong)}
+.kargo-help-history{display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto;max-height:min(54dvh,540px);scrollbar-width:thin}
+.kargo-help-history[hidden],.kargo-help-log[hidden],.kargo-help-form[hidden]{display:none}
+.kargo-help-history-note{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.kargo-help-history-search{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 12px;font:14px var(--font);min-height:44px;position:sticky;top:0;z-index:1}
+.kargo-help-history-search:focus{outline:2px solid var(--accent-strong);outline-offset:1px}
+.kargo-help-history-list{display:flex;flex-direction:column;gap:8px}
+.kargo-help-history-item{text-align:start;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 12px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:4px;font:14px var(--font)}
+.kargo-help-history-item:hover{border-color:var(--accent-strong)}
+.kargo-help-history-item.is-current{border-color:var(--accent-strong);background:var(--accent-soft)}
+.kargo-help-history-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kargo-help-history-top span{color:var(--muted);font-size:12px;font-weight:600}
+.kargo-help-history-preview{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.kargo-help-history{flex:1;max-height:none}.kargo-help-history-btn,.kargo-help-new-btn{padding:0 8px}}
