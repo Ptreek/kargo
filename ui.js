@@ -531,7 +531,7 @@ function kargoHelpAnswer(q){
  const ar=(typeof document!=='undefined'?(document.documentElement.lang||L):L)==='ar',s=String(q||'').toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has('سعر','اشتراك','باقة','price','plan','subscription'))
-  return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.';
+  return ar?'باقة البداية 600 جنيه لـ90 يوم، وبعدها 600 جنيه شهريًا. التحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم، والتفاصيل في صفحة الأسعار.':'The starter plan is 600 EGP for 90 days, then 600 EGP/month. Collection is off-system by direct agreement; there is no in-system payment gateway. Details are on the pricing page.';
  if(has('هدر','waste'))
   return ar?'من داشبورد الكافيه، سجل الهدر: اختار المادة والكمية والسبب ووقت الحدوث. وللهدر العادي، حط نسبة لكل مادة خام في المخزون وهتتخصم تلقائيًا مع كل أوردر.':'In the cafe dashboard waste log, pick material, quantity, reason and time. For normal waste, set a % per raw material in stock and it deducts automatically with each order.';
  if(has('طلب','أوردر','اوردر','order'))
