@@ -212,11 +212,11 @@ create index if not exists idx_cafe_stock_cafe   on cafe_stock(cafe_id);
 -- ---------------------------------------------------------------- helpers
 create or replace function my_role() returns text
 language sql stable security definer set search_path = public as $$
-  select role from profiles where id = auth.uid();
+  select role from profiles where profiles.id = auth.uid();
 $$;
 create or replace function is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
+  select exists (select 1 from profiles where profiles.id = auth.uid() and role = 'admin');
 $$;
 revoke all on function my_role(), is_admin() from public, anon;
 grant execute on function my_role(), is_admin() to authenticated;
@@ -362,11 +362,34 @@ insert into profiles(id, role, org_name)
   from auth.users on conflict do nothing;
 
 -- ---------------------------------------------------------------- catalogue
-create or replace view catalog with (security_invoker = false) as
-  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, p.unit,
-         pr.org_name as supplier
-  from products p join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
-  where p.stock > 0;
+-- Cafes must see every supplier's sellable items, but products RLS is
+-- own-merchant-only (and a direct cafe SELECT policy would expose cost).
+-- So the safe columns are served by a checked definer function and the
+-- view itself is security_invoker: anon has no grant on either, and the
+-- function returns rows only to a signed-in cafe/merchant/admin profile.
+create or replace function catalog_rows()
+returns table(id uuid, merchant_id uuid, sku text, name_ar text, name_en text,
+              stock integer, price numeric(12,2), unit text, supplier text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from profiles
+                  where profiles.id = auth.uid()
+                    and role in ('cafe','merchant','admin')) then
+    return;
+  end if;
+  return query
+    select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock,
+           p.price, p.unit, pr.org_name
+      from products p
+      join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
+     where p.stock > 0;
+end $$;
+revoke all on function catalog_rows() from public, anon;
+grant execute on function catalog_rows() to authenticated;
+create or replace view catalog with (security_invoker = true) as
+  select id, merchant_id, sku, name_ar, name_en, stock,
+         price::numeric(12,2) as price, unit, supplier
+    from catalog_rows();
 revoke all on catalog from public, anon;
 grant select on catalog to authenticated;
 
@@ -397,7 +420,7 @@ declare
   cafe text; oid uuid; total numeric := 0; txt text := '';
   line record; prod record;
 begin
-  select org_name into cafe from profiles where id = auth.uid() and role = 'cafe';
+  select org_name into cafe from profiles where profiles.id = auth.uid() and role = 'cafe';
   if not found then raise exception 'only cafes can place orders'; end if;
   if not exists (select 1 from profiles where id = p_merchant and role = 'merchant') then
     raise exception 'merchant not found';
@@ -791,11 +814,31 @@ do $$ begin
 end $$;
 
 -- Hidden products leave the cafe catalog (same columns as before).
-create or replace view catalog with (security_invoker = false) as
-  select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock, p.price, p.unit,
-         pr.org_name as supplier
-  from products p join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
-  where p.stock > 0 and p.is_active;
+-- Redefine the checked function with the visibility filter; the view
+-- stays security_invoker over it (see catalogue section above).
+create or replace function catalog_rows()
+returns table(id uuid, merchant_id uuid, sku text, name_ar text, name_en text,
+              stock integer, price numeric(12,2), unit text, supplier text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from profiles
+                  where profiles.id = auth.uid()
+                    and role in ('cafe','merchant','admin')) then
+    return;
+  end if;
+  return query
+    select p.id, p.merchant_id, p.sku, p.name_ar, p.name_en, p.stock,
+           p.price, p.unit, pr.org_name
+      from products p
+      join profiles pr on pr.id = p.merchant_id and pr.role = 'merchant'
+     where p.stock > 0 and p.is_active;
+end $$;
+revoke all on function catalog_rows() from public, anon;
+grant execute on function catalog_rows() to authenticated;
+create or replace view catalog with (security_invoker = true) as
+  select id, merchant_id, sku, name_ar, name_en, stock,
+         price::numeric(12,2) as price, unit, supplier
+    from catalog_rows();
 revoke all on catalog from public, anon;
 grant select on catalog to authenticated;
 
@@ -1537,3 +1580,8 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Catalog security-definer view fix (approved by Youssef 2026-12-29,
+-- applied live as migration kargo_catalog_security_invoker): the catalog
+-- view is security_invoker over catalog_rows() above; no policy widened,
+-- cost never leaves products, anon keeps no grant on view or function.
