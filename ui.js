@@ -530,7 +530,7 @@ window.kargoFunnel=function(step){try{const k='kargo_funnel_local';const o=JSON.
 function kargoHelpAnswer(q){
  const ar=(typeof document!=='undefined'?(document.documentElement.lang||L):L)==='ar',s=String(q||'').toLowerCase();
  const has=(...ws)=>ws.some(w=>s.includes(w));
- if(has('سعر','اشتراك','باقة','price','plan','subscription')){const P=window.KARGO_PLAN||{};
+ if(has('سعر','أسعار','اسعار','اشتراك','باقة','price','plan','subscription')){const P=window.KARGO_PLAN||{};
   if(window.KARGO_PLANS_LIVE&&P.trialPrice!=null&&P.trialDays!=null&&P.price!=null)
    return ar?`خطة البداية ${P.trialDays} يوم بـ${P.trialPrice} جنيه، وبعدها ${P.price} جنيه في الشهر. التحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.`:`Starter is ${P.trialDays} days for ${P.trialPrice} EGP, then ${P.price} EGP/month. Collection is off-system by direct agreement; there is no in-system payment gateway.`;
   return ar?'الأسعار الحالية بتظهر في صفحة الأسعار من خطط الأدمن مباشرة، والتحصيل خارجي باتفاق مباشر — مفيش بوابة دفع داخل السيستم.':'Current prices are shown on the pricing page directly from admin plans. Collection is off-system by direct agreement; there is no in-system payment gateway.'}
@@ -546,6 +546,15 @@ function kargoHelpAnswer(q){
   return ar?'لو نسيت كلمة المرور، استخدم «نسيت كلمة المرور» في صفحة الدخول. لو الحساب لسه مش متفعل، كلّم إدارة Kargo.':'Use “Forgot password” on the login page. If your account is not activated yet, contact Kargo admin.';
  return null}
 window.kargoHelpAnswer=kargoHelpAnswer;
+// Price answers must state live admin-plan values even when the initial
+// plan load failed/was slow (guest cold load): retry the load at ask time
+// before falling back to no-number wording. Never hardcode numbers.
+async function kargoHelpAnswerAsync(q){
+ const s=String(q||'').toLowerCase();
+ if(/سعر|أسعار|اسعار|اشتراك|باقة|price|plan|subscription/.test(s)&&!window.KARGO_PLANS_LIVE){
+  try{await window.kargoLoadPlans()}catch(e){}}
+ return kargoHelpAnswer(q)}
+window.kargoHelpAnswerAsync=kargoHelpAnswerAsync;
 (function(){
  if(typeof document==='undefined'||typeof window==='undefined')return;
  const start=()=>{
@@ -595,10 +604,10 @@ window.kargoHelpAnswer=kargoHelpAnswer;
    say('bot','');const wait=log.lastChild.querySelector('.kargo-help-bubble');wait.innerHTML='<span class="kargo-help-typing"><i></i><i></i><i></i></span>';
    try{let data;
     if(typeof sb!=='undefined'&&sb.functions){const r=await sb.functions.invoke('support-chat',{body:{message:q,lang:L,thread_id:threadId}});if(r.error)throw r.error;data=r.data}
-    else{data=await sendDirect(q);if(!data){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.');return}}
+    else{data=await sendDirect(q);if(!data){const a=await kargoHelpAnswerAsync(q);wait.textContent=a||(ar()?'سجل دخولك عشان تبعت لدعم Kargo.':'Sign in to message Kargo support.');return}}
     threadId=data.thread_id;try{localStorage.setItem('kargo_support_thread',threadId)}catch(e){}
-    if(data.ticket_seq)panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+data.ticket_seq;wait.textContent=data.reply||kargoHelpAnswer(q)||(ar()?'وصلت رسالتك.':'Message received.')}
-   catch(e){const a=kargoHelpAnswer(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
+    if(data.ticket_seq)panel.querySelector('.kargo-help-status').textContent=(ar()?'تيكت #':'Ticket #')+data.ticket_seq;wait.textContent=data.reply||await kargoHelpAnswerAsync(q)||(ar()?'وصلت رسالتك.':'Message received.')}
+   catch(e){const a=await kargoHelpAnswerAsync(q);wait.textContent=a||(ar()?'لازم تسجل دخولك عشان تبعت لدعم Kargo، أو حصلت مشكلة مؤقتة.':'Sign in to message Kargo support, or try again shortly.');
     if(!a){const r=document.createElement('button');r.type='button';r.textContent=ar()?'حاول تاني':'Retry';r.onclick=()=>{r.remove();ask(q)};wait.append(' ',r)}}
    finally{busy=false;sendBtn.disabled=!input.value.trim();log.scrollTop=log.scrollHeight}};
   btn.onclick=()=>{panel.hidden=!panel.hidden;btn.hidden=!panel.hidden;scrim.hidden=panel.hidden;paint();
