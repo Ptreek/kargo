@@ -2,8 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { rankRecommendations, sanitizeSuggestions } from "../_shared/ai-provider.ts";
 
-// Ranks deterministic supply suggestions with Gemini, falls back to Groq,
-// then to the deterministic ranking. Auth and CORS follow support-chat.
+// Ranks deterministic supply suggestions with Gemini, falls back to Groq
+// then Mistral, then to the deterministic ranking. Auth and CORS follow support-chat.
 // Body: { lang?: "ar"|"en", metrics?: {name: number}, suggestions: [...] }
 // Only aggregated numbers are accepted; see _shared/ai-provider.ts.
 
