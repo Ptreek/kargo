@@ -138,7 +138,7 @@ class NightRound3(unittest.TestCase):
 class NightRound4(unittest.TestCase):
     def test_partial_load_failures_surface(self):
         s = read("merchant.html")
-        self.assertIn("else toast(kargoErr(r2.error),true)", s)
+        self.assertIn("else{secErr.prod=true;toast(kargoErr(r2.error),true)}", s)
         self.assertIn("else toast(kargoErr(r.error),true)", s)
     def test_edit_does_not_clobber_stock(self):
         self.assertIn("delete patch.stock", read("merchant.html"))
@@ -246,7 +246,7 @@ class CssAuditFixes(unittest.TestCase):
         self.assertIn(".top{position:sticky;top:0;z-index:20", css)
         self.assertIn("min-height:64px", css)
         self.assertIn("nav{position:sticky;top:0;z-index:20", idx)
-        self.assertIn("kargo-shell-v70", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
     def test_print_forces_light_tokens(self):
         css = read("shared.css")
@@ -524,7 +524,7 @@ class BreadfastStyleLanding(unittest.TestCase):
         self.assertIn("مش رسائل WhatsApp تلقائية", s)
         self.assertIn("مش بوابة دفع", s)
         self.assertIn("خطوة إعداد اختيارية", s)
-        self.assertIn("kargo-shell-v70", read("sw.js"))
+        self.assertIn("kargo-shell-v71", read("sw.js"))
 
 
 class BrandDNA(unittest.TestCase):
@@ -598,3 +598,21 @@ class PreviewLinkBilingual(unittest.TestCase):
         # 44px touch target + visible keyboard focus, no inline style.
         self.assertIn(".preview-link{display:inline-flex;align-items:center;min-height:44px", s)
         self.assertIn(".preview-link:focus-visible", s)
+
+
+class MerchantLoadState(unittest.TestCase):
+    def test_failed_load_never_reads_as_empty(self):
+        s = read("merchant.html")
+        # Same loading/error pattern the cafe page already uses: a failed
+        # fetch must not render as "no orders / add your first product".
+        self.assertIn("const secErr={ord:false,prod:false}", s)
+        self.assertIn("!loaded?t('loading'):secErr.ord?t('loaderr'):t('noo')", s)
+        self.assertIn("!loaded?t('loading'):secErr.prod?t('loaderr'):t('nop')", s)
+        self.assertIn("loading:'جارٍ التحميل…'", s)
+        self.assertIn("loading:'Loading…'", s)
+        self.assertIn('id="refresh" type="button" data-i="refresh"', s)
+        self.assertIn("$('refresh').onclick=()=>load()", s)
+        # Buttons must recover after an error/offline throw, not stay dead.
+        self.assertIn("b.onclick=()=>kargoBusy(b,async()=>{let q=sb.from('notifications')", s)
+        self.assertIn("kargoBusy(b,async()=>{const{error}=await sb.rpc('add_stock'", s)
+        self.assertIn("b.setAttribute('aria-label',t('rs')+' — '+pname(p))", s)
