@@ -21,8 +21,22 @@ create table if not exists profiles (
   id uuid primary key references auth.users on delete cascade,
   role text not null check (role in ('cafe','merchant','admin')),
   org_name text not null default '' check (char_length(org_name) <= 100),
+  phone text check (phone is null or phone ~ '^\+201[0125][0-9]{8}$'),
+  phone_updated_at timestamptz,
   created_at timestamptz default now()
 );
+-- Safe additive rollout for existing projects. No unique constraint: a team
+-- may legitimately share one operations number.
+alter table profiles add column if not exists phone text;
+alter table profiles add column if not exists phone_updated_at timestamptz;
+do $$ begin
+  if not exists (select 1 from pg_constraint
+                  where conname = 'profiles_phone_egyptian_mobile'
+                    and conrelid = 'public.profiles'::regclass) then
+    alter table profiles add constraint profiles_phone_egyptian_mobile
+      check (phone is null or phone ~ '^\+201[0125][0-9]{8}$');
+  end if;
+end $$;
 
 create table if not exists products (
   id uuid primary key default gen_random_uuid(),
@@ -340,13 +354,50 @@ do $$ begin
 end $$;
 
 -- ---------------------------------------------------------------- signup
+-- Canonical Egyptian mobile normalization, shared by signup and
+-- set_my_phone(). Returns null for anything that is not a valid Egyptian
+-- mobile (010/011/012/015), so a bad signup value can never break account
+-- creation; the completion gate then asks the user for a valid number.
+create or replace function normalize_egyptian_phone(p_phone text)
+returns text language plpgsql immutable set search_path = public as $$
+declare v text;
+begin
+  v := regexp_replace(coalesce(p_phone, ''), '[\s().-]', '', 'g');
+  v := translate(v, '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789');
+  if v like '0020%' then v := '+20' || substr(v, 5);
+  elsif v ~ '^01[0125][0-9]{8}$' then v := '+20' || substr(v, 2);
+  elsif v ~ '^201[0125][0-9]{8}$' then v := '+' || v;
+  end if;
+  return case when v ~ '^\+201[0125][0-9]{8}$' then v else null end;
+end $$;
+revoke all on function normalize_egyptian_phone(text) from public, anon;
+grant execute on function normalize_egyptian_phone(text) to authenticated;
+
+-- Own-phone update only. The caller can never choose whose row changes,
+-- and this function cannot touch role/org_name or any other profile.
+create or replace function set_my_phone(p_phone text)
+returns text language plpgsql security definer set search_path = public as $$
+declare v text := normalize_egyptian_phone(p_phone);
+begin
+  if auth.uid() is null then raise exception 'login required'; end if;
+  if v is null then raise exception 'invalid Egyptian mobile number'; end if;
+  update profiles set phone = v, phone_updated_at = now()
+   where id = auth.uid();
+  if not found then raise exception 'profile not found'; end if;
+  return v;
+end $$;
+revoke all on function set_my_phone(text) from public, anon;
+grant execute on function set_my_phone(text) to authenticated;
+
 create or replace function handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare r text := coalesce(new.raw_user_meta_data->>'role','cafe');
+        v_phone text := normalize_egyptian_phone(new.raw_user_meta_data->>'phone');
 begin
   if r not in ('cafe','merchant') then r := 'cafe'; end if;
-  insert into profiles(id, role, org_name)
-    values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100))
+  insert into profiles(id, role, org_name, phone, phone_updated_at)
+    values (new.id, r, left(coalesce(new.raw_user_meta_data->>'org_name',''),100),
+            v_phone, case when v_phone is null then null else now() end)
   on conflict do nothing;
   return new;
 end $$;
@@ -354,11 +405,14 @@ revoke all on function handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function handle_new_user();
-insert into profiles(id, role, org_name)
+insert into profiles(id, role, org_name, phone, phone_updated_at)
   select id,
          case when raw_user_meta_data->>'role' in ('cafe','merchant')
               then raw_user_meta_data->>'role' else 'cafe' end,
-         left(coalesce(raw_user_meta_data->>'org_name',''),100)
+         left(coalesce(raw_user_meta_data->>'org_name',''),100),
+         normalize_egyptian_phone(raw_user_meta_data->>'phone'),
+         case when normalize_egyptian_phone(raw_user_meta_data->>'phone') is null
+              then null else now() end
   from auth.users on conflict do nothing;
 
 -- ---------------------------------------------------------------- catalogue
@@ -1138,14 +1192,17 @@ create trigger orders_restock_on_cancel after update of status on orders
 -- join auth.users; inner join means an auth user without a profile row
 -- (should not exist -- handle_new_user creates one) is not listed and
 -- cannot be edited until a profile exists.
-create or replace function admin_list_profiles()
+drop function if exists admin_list_profiles();
+create function admin_list_profiles()
 returns table(id uuid, email text, role text, org_name text,
+              phone text, phone_updated_at timestamptz,
               created_at timestamptz)
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not is_admin() then raise exception 'admins only'; end if;
   return query
-    select p.id, u.email::text, p.role, p.org_name, p.created_at
+    select p.id, u.email::text, p.role, p.org_name, p.phone,
+           p.phone_updated_at, p.created_at
       from profiles p join auth.users u on u.id = p.id
      order by p.created_at nulls last, p.id;
 end $$;

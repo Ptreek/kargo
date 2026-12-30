@@ -92,6 +92,7 @@ input[aria-invalid="true"]{border-color:var(--danger-text)}
     <div id="signupOnly">
       <label><span data-i="role">نوع الحساب</span><select id="role" name="role"><option value="cafe" data-i="o_cafe">كافيه</option><option value="merchant" data-i="o_sup">مورد / موزع</option></select></label>
       <label><span data-i="org">اسم المنشأة</span><input id="org" name="org" type="text" maxlength="100" autocomplete="organization" required aria-describedby="err-org"><span class="field-err" id="err-org" role="alert"></span></label>
+      <label><span data-i="phone">رقم التليفون</span><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" required aria-describedby="phoneHint err-phone"><small id="phoneHint" class="hint" data-i="phone_hint"></small><span class="field-err" id="err-phone" role="alert"></span></label>
       <button type="button" class="plan-choice selected" id="planChoice" data-plan="trial" aria-pressed="true"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><span data-i="plan_sel">خطة البداية — مختارة</span><small data-i="plan_sel_s">تبدأ بخطة البداية، وبعدها تكمل بالاشتراك.</small></span></button>
       <label class="consent"><input id="consent" type="checkbox" aria-describedby="err-consent"> <span id="consentTxt"></span></label><span class="field-err" id="err-consent" role="alert"></span>
     </div>
@@ -106,11 +107,11 @@ input[aria-invalid="true"]{border-color:var(--danger-text)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="kargo.js"></script>
 <script>
-const D={ar:{brand_calm:"حاسبها بهدوء",brand_line:"اطلب على قد استهلاكك، مش على قد خوفك.",route_sup:"المورّد",route_phone:"سيستم Kargo",route_cafe:"الكافيه",sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك",p2:"تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة",p3:"تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد / موزع",org:"اسم المنشأة",
+const D={ar:{brand_calm:"حاسبها بهدوء",brand_line:"اطلب على قد استهلاكك، مش على قد خوفك.",route_sup:"المورّد",route_phone:"سيستم Kargo",route_cafe:"الكافيه",sh:"توريد الكافيهات، محسوب على استهلاكك الفعلي",sp:"اطلب من موردينك وتابع حالة الطلب من مكان واحد.",p1:"تنبؤ وطلب مقترح من استهلاكك الفعلي ومخزونك",p2:"تنبيهات قبل نفاد المخزون وحالة كل طلب خطوة بخطوة",p3:"تقارير استهلاك ومشتريات، وبيانات كل منشأة خاصة بيها",email:"البريد الإلكتروني",pass:"كلمة المرور",role:"نوع الحساب",o_cafe:"كافيه",o_sup:"مورد / موزع",org:"اسم المنشأة",phone:"رقم التليفون",phone_hint:"للتواصل بخصوص الحساب والتشغيل والدعم. بيظهر للإدارة بس، ومش بيظهر للعامة أو الكافيهات أو المورّدين.",bad_phone:"اكتب رقم موبايل مصري صحيح يبدأ بـ010 أو011 أو012 أو015",
  t_in:"أهلاً بعودتك",h_in:"سجّل الدخول للمتابعة إلى لوحتك.",b_in:"تسجيل الدخول",q_in:"ليس لديك حساب؟",sw_in:"إنشاء حساب",
  t_up:"أنشئ حسابك",h_up:"ابدأ خطة البداية، وشوف أول طلب مقترح من بياناتك.",b_up:"إنشاء حساب",q_up:"لديك حساب بالفعل؟",sw_up:"تسجيل الدخول",langTxt:"English",
  pw_hint:"8 أحرف على الأقل، ويفضل حرف ورقم",bad_email:"بريد إلكتروني غير صالح",req_email:"اكتب البريد الإلكتروني",short:"كلمة المرور 8 أحرف على الأقل",bad_org:"اكتب اسم المنشأة",bad_login:"بيانات الدخول غير صحيحة",check:"تحقق من بريدك لتأكيد الحساب، وبعدين سجّل دخولك",resend:"إعادة إرسال بريد التأكيد",resent:"اتبعت بريد التأكيد تاني، راجع صندوق الوارد والسبام",wait:"محاولات كثيرة، حاول لاحقًا",net:"حصلت مشكلة في الاتصال، راجع الإنترنت وحاول تاني",bad_signup:"تعذر إنشاء الحساب، راجع البيانات وحاول تاني",forgot:"نسيت كلمة المرور؟",reset_sent:"لو البريد مسجل، هيوصلك رابط إعادة تعيين كلمة المرور",no_profile:"حسابك لسه مش مكتمل، تواصل مع الدعم",t_rec:"كلمة مرور جديدة",h_rec:"اكتب كلمة مرور جديدة لحسابك.",b_rec:"حفظ كلمة المرور",rec_done:"اتغيرت كلمة المرور، سجّل دخولك بيها",rec_bad:"تعذر تغيير كلمة المرور، اطلب رابط جديد وحاول تاني",link_bad:"الرابط ده منتهي أو اتستخدم قبل كده، اطلب رابط جديد وحاول تاني",loading:"جارٍ التنفيذ…",pw_show:"إظهار كلمة المرور",pw_hide:"إخفاء كلمة المرور",bad_consent:"وافق على الشروط والخصوصية عشان تكمل",plan_sel:"خطة البداية — مختارة",plan_sel_s:"تبدأ بخطة البداية، وبعدها تكمل بالاشتراك.",preview_link:"معاينة تجريبية للأدوار من غير حساب"},
-en:{brand_calm:"Calmly calculated",brand_line:"Order to your usage, not your fear.",route_sup:"Supplier",route_phone:"the Kargo system",route_cafe:"Cafe",sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Forecast and suggested orders from your real usage and stock",p2:"Low-stock alerts and every order status, step by step",p3:"Consumption and purchasing reports; each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier / distributor",org:"Business name",
+en:{brand_calm:"Calmly calculated",brand_line:"Order to your usage, not your fear.",route_sup:"Supplier",route_phone:"the Kargo system",route_cafe:"Cafe",sh:"Cafe supply, calculated from your real usage",sp:"Order from your suppliers and follow order status in one place.",p1:"Forecast and suggested orders from your real usage and stock",p2:"Low-stock alerts and every order status, step by step",p3:"Consumption and purchasing reports; each business sees only its own data",email:"Email",pass:"Password",role:"Account type",o_cafe:"Cafe",o_sup:"Supplier / distributor",org:"Business name",phone:"Phone number",phone_hint:"For account, operations and support contact. Visible to admins only, not to the public, cafes or suppliers.",bad_phone:"Enter a valid Egyptian mobile starting 010, 011, 012 or 015",
  t_in:"Welcome back",h_in:"Log in to continue to your dashboard.",b_in:"Log in",q_in:"No account yet?",sw_in:"Sign up",
  t_up:"Create your account",h_up:"Start the starter plan and see your first suggested order from your data.",b_up:"Sign up",q_up:"Already have an account?",sw_up:"Log in",langTxt:"العربية",
  pw_hint:"At least 8 characters, ideally a letter and a number",bad_email:"Invalid email address",req_email:"Enter your email address",short:"Password must be at least 8 characters",bad_org:"Enter your business name",bad_login:"Invalid email or password",check:"Check your email to confirm your account, then log in",resend:"Resend confirmation email",resent:"Confirmation email sent again — check your inbox and spam",wait:"Too many attempts, try again later",net:"A connection problem occurred; check your internet and try again",bad_signup:"Could not create the account, check your details and try again",forgot:"Forgot your password?",reset_sent:"If that email is registered, a password reset link is on its way",no_profile:"Your account setup is incomplete, please contact support",t_rec:"New password",h_rec:"Choose a new password for your account.",b_rec:"Save password",rec_done:"Password changed, log in with it now",rec_bad:"Could not change the password, request a fresh link and try again",link_bad:"That link has expired or was already used; request a fresh one and try again",loading:"Please wait…",pw_show:"Show password",pw_hide:"Hide password",bad_consent:"Please accept the Terms and Privacy to continue",plan_sel:"Starter plan — selected",plan_sel_s:"You start with the starter plan, then continue on the subscription.",preview_link:"Try the role preview — no account needed"}};
@@ -171,14 +172,15 @@ function invalid(id,key){const f=$(id);f.setAttribute('aria-invalid','true');
  if(e){e.dataset.key=key;e.textContent=t(key);e.classList.add('show');const m=$('msg');m.textContent='';m.className=''}
  else say(key);
  f.focus();return false}
-['email','password','org'].forEach(i=>{const f=$(i);
+['email','password','org','phone'].forEach(i=>{const f=$(i);
  f.addEventListener('input',()=>{f.removeAttribute('aria-invalid');
   if(i==='password'&&(signup||recovery)&&f.value.length>=8&&_msgKey==='short')say('');
   if(i==='email'&&/^\S+@\S+\.\S+$/.test(f.value.trim())&&_msgKey==='bad_email')say('')});
  f.addEventListener('blur',()=>{if(i==='email'&&!f.value.trim()){invalid('email','req_email');return}if(!f.value)return;
   if(i==='email'&&!/^\S+@\S+\.\S+$/.test(f.value.trim()))invalid('email','bad_email');
   if(i==='password'&&(signup||recovery)&&f.value.length<8)invalid('password','short');
-  if(i==='org'&&signup&&f.value.trim().length<2)invalid('org','bad_org')})});
+  if(i==='org'&&signup&&f.value.trim().length<2)invalid('org','bad_org');
+  if(i==='phone'&&signup&&!normalizeEgyptianPhone(f.value))invalid('phone','bad_phone')})});
 $('pwToggle').onclick=()=>{const f=$('password');
  f.type=f.type==='password'?'text':'password';
  $('pwToggle').querySelector('i').className=
@@ -248,13 +250,15 @@ $('authForm').addEventListener('submit',async e=>{
   if(!email)return invalid('email','req_email');if(!/^\S+@\S+\.\S+$/.test(email))return invalid('email','bad_email');
   if(signup&&password.length<8)return invalid('password','short');
   if(signup&&$('org').value.trim().length<2)return invalid('org','bad_org');
+  const phone=signup?normalizeEgyptianPhone($('phone').value):null;
+  if(signup&&!phone)return invalid('phone','bad_phone');
   if(signup&&!$('consent').checked)return invalid('consent','bad_consent');
   setBusy(true);say('');
   try{
     if(signup){
       const{data,error}=await sb.auth.signUp({email,password,options:{
        emailRedirectTo:new URL('login.html',location.href).href,
-       data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100)}}});
+       data:{role:$('role').value,org_name:$('org').value.trim().slice(0,100),phone}}});
       if(error){say(error.status===429?'wait':'bad_signup');return}
       try{await sb.functions.invoke('admin-notify',{body:{type:'signup',email}})}catch(e){}
       if(!data.session){say('check',true);

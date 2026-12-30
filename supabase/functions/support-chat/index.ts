@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { adminChatEmailText } from "../_shared/support-email.ts";
 const cors={"Access-Control-Allow-Origin":"https://kargo.software","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(b,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json"}});
 function fallback(q,ar,plan){const s=q.toLowerCase();const has=(...w)=>w.some(x=>s.includes(x));
@@ -20,7 +21,7 @@ async function aiReply(q,ar,history=[],plan=null){const key=Deno.env.get("GEMINI
 // no-op so chat never breaks. Recipients are ALWAYS dynamic: every profile
 // with role=admin right now (emails via Auth admin API). No hardcoded list,
 // so adding/removing an admin in the system changes recipients automatically.
-async function notifyAdmins(sb,ticketSeq,userEmail,firstMsg){
+async function notifyAdmins(sb,ticketSeq,userEmail,firstMsg,phone=null,isGuest=false){
  const key=Deno.env.get("RESEND_API_KEY"),from=Deno.env.get("KARGO_EMAIL_FROM");
  if(!key||!from)return false;
  try{
@@ -35,11 +36,10 @@ async function notifyAdmins(sb,ticketSeq,userEmail,firstMsg){
    if(!list?.users||list.users.length<200)break;
    page++;}
   if(!to.length)return false;
-  const link=`https://kargo.software/admin.html?ticket=${ticketSeq||""}#chats`;
   const r=await fetch("https://api.resend.com/emails",{method:"POST",
    headers:{"Content-Type":"application/json","Authorization":`Bearer ${key}`},
    body:JSON.stringify({from,to,subject:`kargo: New support chat - ticket #${ticketSeq||"?"}`,
-    text:`A new support chat arrived on kargo.\n\nTicket: #${ticketSeq||"?"}\nFrom: ${userEmail||"registered user"}\nFirst message: ${String(firstMsg||"").slice(0,300)}\n\nView the chat: ${link}`})});
+    text:adminChatEmailText({ticketSeq,userEmail,phone,isGuest,firstMsg})})});
   return r.ok;
  }catch{return false;}}
 Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return json({error:"method"},405);
@@ -63,6 +63,12 @@ Deno.serve(async(req)=>{if(req.method==="OPTIONS")return new Response("ok",{head
  const ai=isPrice&&plan?null:await aiReply(q,ar,(hist||[]).reverse(),plan);const reply=ai||fallback(q,ar,plan);
  await sb.from("support_messages").insert({thread_id:threadId,sender:"support",body:reply});
  await sb.from("support_threads").update({updated_at:new Date().toISOString(),last_user_at:new Date().toISOString(),status:"open",closed_at:null}).eq("id",threadId);
- if(isNew||needsNotify){const sent=await notifyAdmins(sb,ticketSeq,user.email,q);
+ if(isNew||needsNotify){
+  // Server-side only, keyed by the authenticated user's own id. If the
+  // phone migration is not applied yet this fails soft as "not registered"
+  // and chat/email keep working.
+  let phone=null;
+  try{const {data:prof}=await sb.from("profiles").select("phone").eq("id",user.id).maybeSingle();phone=prof?.phone||null;}catch{}
+  const sent=await notifyAdmins(sb,ticketSeq,user.email,q,phone,false);
   if(sent)await sb.from("support_threads").update({admin_notified_at:new Date().toISOString()}).eq("id",threadId);}
  return json({thread_id:threadId,ticket_seq:ticketSeq,status:"open",reply,ai:!!ai});});
