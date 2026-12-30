@@ -198,7 +198,7 @@ async function kargoLogout(btn) {
   try {
     for (const store of [localStorage, sessionStorage]) {
       Object.keys(store)
-        .filter((k) => k.startsWith("sb-") && k.includes("-auth-token"))
+        .filter((k) => (k.startsWith("sb-") && k.includes("-auth-token")) || k === "kargo_support_thread")
         .forEach((k) => store.removeItem(k));
     }
   } catch (e) {}

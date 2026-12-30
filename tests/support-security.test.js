@@ -1,0 +1,14 @@
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');
+const chat=fs.readFileSync(path.join(root,'supabase/functions/support-chat/index.ts'),'utf8');
+const kargo=fs.readFileSync(path.join(root,'kargo.js'),'utf8');
+const login=fs.readFileSync(path.join(root,'login.html'),'utf8');
+assert.ok(chat.includes('to:[email]'),'admin email must be sent separately per admin');
+assert.ok(!chat.includes('body:JSON.stringify({from,to,'),'admin addresses must not share one To header');
+assert.ok(chat.includes('.eq("user_id",user.id)'),'rate limit must scope threads to the user');
+assert.ok(chat.includes('minuteCount')&&chat.includes('dayCount'),'minute and daily per-user limits required');
+assert.ok(chat.includes('event:"ai_usage"')&&chat.includes('usageMetadata'),'AI token usage must be metered');
+for(const line of chat.split('\n').filter(l=>l.includes('console.log')))assert.ok(!/(firstMsg|phone|body|ctx)/.test(line),'logs must not include content or phone: '+line);
+assert.ok(kargo.includes('k === "kargo_support_thread"'),'logout must clear stored support thread');
+assert.ok(login.includes("k==='kargo_support_thread'"),'logged-out landing must clear stored support thread');
+console.log('support security contract ok');
