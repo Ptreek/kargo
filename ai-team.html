@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="visibility:hidden"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#F3F6F9">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><script src="theme.js"></script>
+<title>Kargo | فريق الـAI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared.css?v=29"><link rel="stylesheet" href="app.css?v=29">
+<style>.signal-badge{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);padding:2px 10px;border-radius:99px;font-weight:700}</style></head>
+<body><main>
+<p><span class="signal-badge">أدمن فقط</span></p>
+<h1>فريق الـAI</h1>
+<p class="hint">وكلاء Muse وأدوارهم وسكلزهم والـAPIs والحد اليومي الداخلي. التعريفات محلية على جهاز الأدمن لحد اعتماد schema صراحة؛ حد اشتراك Muse مش معروض لأنه مش متاح من مصدر رسمي.</p>
+<section id="agents" class="cols two"></section>
+<h2>إضافة وكيل</h2>
+<form id="add-agent" class="panel form">
+<label>الاسم<input name="name" required></label><label>الدور<input name="role" required></label>
+<label>السكلز (بفواصل)<input name="skills"></label><label>APIs (بفواصل)<input name="apis"></label>
+<label>الحد اليومي<input name="cap" type="number" min="1" value="10"></label>
+<label>الوظايف<input name="tasks"></label>
+<button class="btn btn-primary" type="submit">ضيف وكيل Muse</button></form>
+<h2>APIs مساعدة</h2>
+<div class="panel"><p><b>Gemini API</b> — بحث وتحليل. الحد يتعرض من عدّادنا بعد تأكيد حد AI Studio.</p>
+<p><b>Claude API</b> — محتاج مفتاح، من غير رقم متخيّل.</p></div>
+<p><a href="admin.html">رجوع للإدارة</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="kargo.js"></script>
+<script>
+// Gate first: roster script loads only after admin role is verified.
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js';document.body.appendChild(s)});
+</script></body></html>
