@@ -14,7 +14,16 @@ assert.match(kargo,/from\("profiles"\)\.select\("role/);
 assert.doesNotMatch(js,/sb\.from|api[_-]?key|secret/i);
 assert.match(page,/محتاج مفتاح/);assert.match(page,/مش معروض/);
 assert.match(page,/var\(--signal/);assert.doesNotMatch(page,/color:var\(--signal\)/);
-// Only admin surface links to it.
-assert.match(read('admin.html'),/href="ai-team\.html"/);
-for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
+// Only the admin sidebar links to it: admin.html declares the link for
+// the shared sidebar builder, which must not hardcode the destination,
+// so cafe/merchant/guest surfaces never render it.
+const admin=read('admin.html'),sidebar=read('sidebar.js');
+assert.match(admin,/<a hidden data-sidebar-link[^>]*href="ai-team\.html"/);
+assert.doesNotMatch(admin,/class="btn sm" href="ai-team\.html"/);
+assert.match(sidebar,/data-sidebar-link/);
+assert.doesNotMatch(sidebar,/ai-team\.html/);
+for(const f of ['caffe.html','merchant.html','index.html','preview.html','login.html']){
+  assert.doesNotMatch(read(f),/ai-team\.html/,f);
+  assert.doesNotMatch(read(f),/data-sidebar-link/,f);
+}
 console.log('ai-team: ok');

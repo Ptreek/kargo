@@ -13,6 +13,11 @@
     var heads=[].slice.call(main.querySelectorAll(':scope > h2, :scope > section > h2'));
     if(heads.length<2)return;
     main.dataset.sidebar='1';
+    // Page-declared external links (e.g. admin-only pages) join the
+    // sidebar nav. Only pages that declare one get the link, so shared
+    // cafe/merchant sidebars never show admin destinations.
+    var external=[].slice.call(main.querySelectorAll('[data-sidebar-link]'));
+    external.forEach(function(a){a.remove();});
     var panes=[],current={id:'overview',head:null,nodes:[]};
     panes.push(current);
     [].slice.call(main.children).forEach(function(node){
@@ -70,6 +75,19 @@
       a.appendChild(chip);a.appendChild(label);
       a.title=label.textContent.trim();
       nav.appendChild(a);links[pane.id]=a;
+    });
+    external.forEach(function(src){
+      var a=document.createElement('a');
+      a.href=src.getAttribute('href');a.className='sidelink';
+      var chip=document.createElement('span');chip.className='sideicon';
+      chip.innerHTML='<i class="'+(src.dataset.sidebarIcon||'fa-solid fa-arrow-up-right-from-square')+'" aria-hidden="true"></i>';
+      var label=document.createElement('span');label.className='sidelabel';
+      if(src.children.length){
+        [].slice.call(src.children).forEach(function(n){label.appendChild(n.cloneNode(true));});
+      }else label.textContent=src.textContent.trim();
+      a.appendChild(chip);a.appendChild(label);
+      a.title=label.textContent.trim();
+      nav.appendChild(a);
     });
     aside.appendChild(burger);
     aside.appendChild(toggle);
