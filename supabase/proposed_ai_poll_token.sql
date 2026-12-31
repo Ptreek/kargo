@@ -25,7 +25,10 @@ as $$
 begin
   if new.sender_type = 'admin' then
     insert into public.ai_poll_tokens(agent_slug, token)
-    select a.slug, gen_random_uuid()
+    -- pgcrypto lives in the extensions schema and this function pins
+    -- search_path = public, so gen_random_bytes must be qualified
+    -- (matches the live-applied version).
+    select a.slug, encode(extensions.gen_random_bytes(16), 'hex')::uuid
     from public.ai_agents a
     where a.enabled
       and (new.kind = 'group' or a.slug = new.agent_slug)
