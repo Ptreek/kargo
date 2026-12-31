@@ -12,7 +12,7 @@ assert.match(js,/avatarHtml\('admin'/);
 assert.match(js,/function safeAvatarUrl/);
 assert.match(js,/onerror="this\.remove\(\)"/);
 assert.match(js,/avatar-fallback/);
-for(const f of ['claude','claude-2','admin','group']){
+for(const f of ['claude','claude-2']){
   const svg=fs.readFileSync(new URL(`../avatars/${f}.svg`,import.meta.url),'utf8');
   assert.match(svg,/^<svg /); assert.doesNotMatch(svg,/<script|href=/i);
 }
@@ -25,3 +25,10 @@ assert.match(js,/postgres_changes/);
 console.log('ai-team avatar draft: ok');
 // Real avatar files present for miles/spidy (cropped from their actual avatars).
 for(const f of ['miles','spidy']){const svg=fs.readFileSync(new URL(`../avatars/${f}.svg`,import.meta.url),'utf8');assert.match(svg,/^<svg /);const m=svg.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/);assert.ok(m);const b=Buffer.from(m[1],'base64');assert.ok(b.length>10000);assert.equal(b.subarray(0,4).toString(),'RIFF');assert.doesNotMatch(svg,/<script/i);}
+
+// Group = original octopus, admin = Kargo logo (existing repo-root assets).
+assert.match(js,/admin:'logo\.svg',group:'octopus\.svg'/);
+assert.match(js,/octopus\\\.svg\|logo\\\.svg/);
+assert.match(js,/avatar-brand/);
+assert.match(page,/\.avatar-brand img\{object-fit:contain/);
+for(const f of ['octopus.svg','logo.svg']){const svg=fs.readFileSync(new URL(`../${f}`,import.meta.url),'utf8');assert.match(svg,/<svg /);assert.doesNotMatch(svg,/<script/i);}
