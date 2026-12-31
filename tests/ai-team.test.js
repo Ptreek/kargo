@@ -26,3 +26,12 @@ assert.match(js,/name:'Muse'/);assert.match(js,/permission/);
 console.log('ai-team: ok');
 
 assert.match(js,/sender:'الأدمن'/);assert.doesNotMatch(js,/📌|Youssef|يوسف/);assert.match(js,/deliveries/);assert.match(js,/audit\('agent-edit'/);assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
+
+// Fix: new network agents merge into a saved older roster; send gives feedback
+// and survives localStorage failure via in-memory fallback.
+assert.match(js,/name:'Muse 2'/);
+assert.match(js,/for\(const d of DEFAULT_AGENTS\)if\(!agents\.some/);
+assert.match(js,/memMsgs/);assert.match(js,/اتسجلت الرسالة queued/);
+assert.match(page,/id="direct-status"/);assert.match(page,/id="group-status"/);
+assert.match(page,/ai-team\.js\?v=2/);
+console.log('ai-team fix: ok');
