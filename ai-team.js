@@ -14,6 +14,14 @@ function setStatus(id,text){const el=document.getElementById(id);if(el)el.textCo
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal'}).filter(x=>x.name)}
 function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
+const AVATARS={miles:'avatars/miles.svg',spidy:'avatars/spidy.svg',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'avatars/admin.svg',group:'avatars/group.svg'};
+function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
+function avatarHtml(slug,name,url){
+ const agent=AGENTS.find(x=>x.slug===slug);
+ const src=safeAvatarUrl(url||(agent&&agent.avatar_url))||AVATARS[slug]||'';
+ const bg=slug==='admin'?'#164E63':slug==='group'?'#0B1F3A':color(slug);
+ return `<span class="avatar" style="background:${bg}" aria-hidden="true"><span class="avatar-fallback">${initial(name)}</span>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+}
 function skillChips(a){return [...normSkills(a.skills)].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function convMsgs(conv){return MSGS.filter(m=>conv==='group'?m.kind==='group':(m.kind==='direct'&&(m.agent_slug===conv||m.sender_agent_slug===conv)))}
 function chatSig(){return MSGS.map(m=>m.id+':'+m.status).join(',')+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
@@ -55,26 +63,25 @@ function renderAgents(){
   <p>${esc(a.tasks)}</p></article>`}).join('')+
   `<article class="panel" style="border-style:dashed"><h3>وكيل Muse جديد</h3><p>اربطه في Muse الأول، وبعدين سجّله هنا بالدور والسكلز والـAPIs والحد.</p></article>`;
 }
-function convItem(conv,name,sub,bg){
+function convItem(conv,name,sub,bg,slug){
  const last=convMsgs(conv).slice(-1)[0];
  const time=last&&last.created_at?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
  const preview=last?((last.sender_type==='agent'?agentName(last.sender_agent_slug):'الأدمن')+': '+last.body):sub;
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
-  <span class="avatar" style="background:${bg}">${initial(name)}</span>
+  ${avatarHtml(slug||conv,name)}
   <span class="conv-meta"><span class="conv-name">${esc(name)}<time>${esc(time)}</time></span>
   <span class="conv-last">${esc(preview)}</span></span>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}<span class="dot" aria-hidden="true"></span></button>`;
 }
 function renderChat(){
  document.getElementById('conv-list').innerHTML=
-  convItem('group',t('group'),t('groupSub'),'#0891B2')+
-  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug))).join('');
+  convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
+  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug),a.slug)).join('');
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isGroup?t('group'):(a?a.display_name:CONV);
  document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
  const av=document.getElementById('chat-avatar');
- av.textContent=isGroup?'ف':(a?a.display_name.trim().charAt(0).toUpperCase():'?');
- av.style.background=isGroup?'#0891B2':color(CONV);
+ av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace('class="avatar"','class="avatar" id="chat-avatar"');
  const box0=document.getElementById('msgs');
  const nearBottom=FIRST_RENDER||box0.scrollHeight-box0.scrollTop-box0.clientHeight<120;
  const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
@@ -87,13 +94,13 @@ function renderChat(){
   const time=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug;
-   return sep+`<div class="row agent" style="--agent:${color(slug)}"><span class="avatar" style="background:${color(slug)}">${initial(agentName(slug))}</span>
+   return sep+`<div class="row agent" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
     <div class="bubble"><div class="who">${esc(agentName(slug))}</div><div class="body">${esc(m.body)}</div>
     <div class="meta"><span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}"><div class="bubble"><div class="body">${esc(m.body)}</div>
+  return sep+`<div class="row me ${m.local_status||''}">${avatarHtml('admin',LANG==='ar'?'الأدمن':'Admin')}<div class="bubble"><div class="body">${esc(m.body)}</div>
    <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span></div></div></div>`;
  }).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
