@@ -15,6 +15,9 @@ assert.match(fn, /Math\.min\(50/);
 assert.match(fn, /searchParams\.get\('since'\)/);
 assert.match(fn, /pollToken\(/);
 assert.doesNotMatch(fn.replace(/^\/\/.*$/gm,''), /body|count|created_at|sender/);
+// No client header/shared secret: hooks cannot inject one safely, and the
+// response is only the random token. A header gate breaks every hook.
+assert.doesNotMatch(fn.replace(/^\/\/.*$/gm,''), /x-ai-token|AI_POLL_TOKEN(?!S)|unauthorized/i);
 console.log('ai poll: ok');
 
 // Timing: the hold must actually hold.
