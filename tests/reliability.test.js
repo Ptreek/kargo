@@ -60,7 +60,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v70'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v73'),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -177,3 +177,6 @@ assert(preview.includes('id="nav"')&&preview.includes('data-section')&&preview.i
 assert(preview.includes('Sample data')&&preview.includes('بيانات تجريبية')&&preview.includes('data-theme-toggle'),'demo bilingual sample theme');
 console.log('demo dashboard ok');
 assert(preview.includes('approve'),'demo approve journey');
+assert(preview.includes('#title{line-height:1.35;overflow-wrap:anywhere;padding-inline:2px'),'demo Arabic supplier title not clipped at edge');
+assert(preview.includes('.rolebox button:focus-visible,.nav button:focus-visible,.act:focus-visible'),'demo controls have visible keyboard focus');
+assert(preview.includes('role="status" aria-live="polite"'),'demo toast announced to assistive tech');
