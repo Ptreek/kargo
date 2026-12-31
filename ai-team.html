@@ -8,33 +8,33 @@
 <link rel="stylesheet" href="shared.css?v=32"><link rel="stylesheet" href="app.css?v=32">
 <style>
 .signal-badge{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);padding:2px 10px;border-radius:99px;font-weight:700}
-.chat-shell{display:grid;grid-template-columns:290px 1fr;border:1px solid var(--border,#d7e0e8);border-radius:20px;overflow:hidden;background:var(--surface,#fff);min-height:560px;box-shadow:0 8px 30px rgba(11,31,58,.08)}
-.conv-list{border-inline-end:1px solid var(--border,#d7e0e8);background:var(--surface-2,#f3f6f9);display:flex;flex-direction:column}
+.chat-shell{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);width:100%;max-width:100%;border:1px solid var(--border,#d7e0e8);border-radius:20px;overflow:hidden;background:var(--surface,#fff);min-height:560px;box-shadow:0 8px 30px rgba(11,31,58,.08)}
+.conv-list{border-inline-end:1px solid var(--border,#d7e0e8);background:var(--surface-2,#f3f6f9);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}#conv-list{min-width:0;overflow-y:auto;overflow-x:hidden}
 .conv-head{padding:14px 16px;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
-.conv{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.conv{display:flex;gap:10px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
 .conv:hover{background:rgba(8,145,178,.07)}.conv.active{background:rgba(8,145,178,.14);box-shadow:inset 3px 0 0 var(--accent,#0891B2)}
 .avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem}
-.conv-meta{min-width:0;flex:1}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400}
-.conv-last{font-size:.82rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv-meta{display:block;min-width:0;flex:1 1 auto;overflow:hidden}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400;flex:0 0 auto}
+.conv-last{display:block;max-width:100%;font-size:.82rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:0 0 9px}
-.chat-pane{display:flex;flex-direction:column;min-width:0}
-.chat-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
-.chat-top b{font-size:1.05rem}.chat-top small{display:block;opacity:.7}
+.chat-pane{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;overflow:hidden;padding:10px 14px;border-bottom:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
+.chat-top>div{min-width:0;flex:1 1 auto;overflow:hidden}.chat-top b{font-size:1.05rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-top small{display:block;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back-btn{display:none;background:none;border:0;font:inherit;font-weight:700;cursor:pointer;color:inherit;padding:4px 8px}
-.msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(8,145,178,.05),transparent 220px);max-height:62vh}
+.msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(8,145,178,.05),transparent 220px);max-height:62vh}
 .day-sep{align-self:center;background:var(--surface-2,#e8eef3);border:1px solid var(--border,#d7e0e8);border-radius:99px;padding:2px 12px;font-size:.75rem;opacity:.85;margin:8px 0}
-.row{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:86%;min-width:0}
 .row.me{align-self:flex-start;flex-direction:row-reverse}
 .row.agent{align-self:flex-end}
 .row .avatar{flex-basis:30px;width:30px;height:30px;font-size:.8rem}
-.bubble{padding:9px 13px 7px;border-radius:16px;line-height:1.65;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.14)}
+.bubble{min-width:0;max-width:100%;overflow-wrap:anywhere;padding:9px 13px 7px;border-radius:16px;line-height:1.65;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.14)}
 .row.me .bubble{background:var(--accent,#0891B2);color:#fff;border-start-end-radius:4px}
 .row.agent .bubble{background:var(--surface,#fff);color:var(--text,#0B1F3A);border:1px solid var(--border,#d7e0e8);border-inline-start:4px solid var(--agent,#0891B2);border-start-start-radius:4px}
 .bubble .who{font-weight:700;font-size:.85rem;color:var(--agent,#0891B2);margin-bottom:2px}
 .bubble .body{white-space:pre-wrap;font-weight:500}
 .bubble .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;font-size:.88rem;font-weight:600;opacity:.95;margin-top:5px;line-height:1.5}
-.composer{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
-.composer textarea{flex:1;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
+.composer{display:flex;gap:8px;min-width:0;max-width:100%;align-items:flex-end;padding:10px;border-top:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
+.composer textarea{flex:1 1 auto;min-width:0;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
 .send-btn{flex:0 0 auto;min-width:64px;height:46px;border-radius:99px;border:0;background:var(--accent,#0891B2);color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
 .send-btn:disabled{opacity:.5}
 .new-reply{position:sticky;bottom:8px;align-self:center;background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00;border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(11,31,58,.2)}
@@ -43,13 +43,13 @@
 .skill-agent-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .skill-agent-chips button{border:1px solid var(--border,#cbd8e2);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600}
 .skill-agent-chips button.active{background:var(--accent,#0891B2);color:#fff;border-color:var(--accent,#0891B2)}
-.install-box{display:flex;gap:8px;flex-wrap:wrap}.install-box input{flex:1;min-width:230px;direction:ltr;text-align:left}
+.install-box{display:flex;gap:8px;flex-wrap:wrap;min-width:0}.install-box input{flex:1 1 230px;min-width:min(230px,100%);max-width:100%;direction:ltr;text-align:left}
 .install-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface,#fff)}
 .install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
 .st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
 .st.wait{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00}
 .st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
-@media(max-width:760px){.chat-shell{grid-template-columns:1fr;min-height:70vh}.conv-list{display:flex}.chat-pane{display:none}
+@media(max-width:760px){.chat-shell{grid-template-columns:minmax(0,1fr);min-height:70vh;border-radius:16px}.conv{padding:12px 10px;gap:8px}.chat-top{padding:10px}.msgs{padding:12px 10px}.composer{padding:8px}.send-btn{min-width:56px;padding:0 12px}.conv-list{display:flex}.chat-pane{display:none}
 .chat-shell.open .conv-list{display:none}.chat-shell.open .chat-pane{display:flex}.back-btn{display:block}.row{max-width:94%}.msgs{max-height:none}}
 </style></head>
 <body><main>
