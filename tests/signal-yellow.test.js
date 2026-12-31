@@ -17,4 +17,8 @@ for (const css of [shared, app]) {
   assert.doesNotMatch(css, /\.(?:kpi|sidenav|secnav|btn-primary)[^{]*\{[^}]*var\(--signal\)/);
   assert.doesNotMatch(css, /(?<![-\w])color:var\(--signal\)/);
 }
+// Yellow must stay well under 10% of any screen: no pale-yellow fills on
+// repeated badges (dot + border only), and the offline bar stays slim.
+assert.doesNotMatch(app, /background:var\(--signal-soft\)/);
+assert.match(shared, /\.offline-bar\{[^}]*padding:6px 12px/);
 console.log('signal-yellow: ok');

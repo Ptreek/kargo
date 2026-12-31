@@ -18,7 +18,7 @@
   --blue:#2563EB;--blue-text:#1D4ED8;--blue-soft:#E3ECFD;
   --ok:#0E9F6E;--ok-text:#0B7A55;--ok-soft:#E2F5EC;
   --warn:#B45309;--warn-text:#9A4308;--warn-soft:#FDF0DC;
-  /* Signal Yellow: genuine attention only (~10%); cyan stays primary CTA. */
+  /* Signal Yellow: genuine attention only, well under 10% of any screen; cyan stays primary CTA. */
   --signal:#FFC400;--signal-ink:#0B1F3A;--signal-soft:#FFF3C4;
   --danger:#C62828;--danger-text:#B71C1C;--danger-soft:#FDE8E8;
   --shadow:0 1px 2px rgba(11,31,58,.05),0 8px 24px rgba(11,31,58,.06);
@@ -262,7 +262,7 @@ a{color:inherit;text-decoration:none}
 body{min-height:100dvh}
 input:-webkit-autofill{-webkit-text-fill-color:var(--text);caret-color:var(--text);box-shadow:0 0 0 1000px var(--surface) inset}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
-.offline-bar{position:sticky;top:0;inset-inline:0;z-index:70;text-align:center;padding:9px 14px;font-size:13.5px;font-weight:800;background:var(--signal);color:var(--signal-ink);border-bottom:1px solid var(--signal-ink)}
+.offline-bar{position:sticky;top:0;inset-inline:0;z-index:70;text-align:center;padding:6px 12px;font-size:13px;font-weight:800;background:var(--signal);color:var(--signal-ink);border-bottom:1px solid var(--signal-ink)}
 @media(max-width:640px){
   .sk-card{height:88px}
   body{background-attachment:scroll!important}
