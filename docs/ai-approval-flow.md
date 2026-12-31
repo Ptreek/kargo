@@ -1,8 +1,11 @@
-# Kargo AI team approvals — draft, not live
+# Kargo AI team approvals — UI published, migration not applied
 
-Status: draft only. Publishing the UI and applying
-`supabase/proposed_ai_approval_requests.sql` each need explicit approval from
-both decision-makers. Nothing here is applied by merging a draft.
+Status: the UI was published 2026-12-31 on Youssef's explicit approval after
+miles delegated approval scope to spidy. The migration
+`supabase/proposed_ai_approval_requests.sql` is still NOT applied: until it is,
+the approvals list stays empty/inert and internal system skills use the
+existing audited update path. Applying the migration needs its own explicit
+approval. Nothing in the database is changed by publishing the UI.
 
 ## Rules
 
