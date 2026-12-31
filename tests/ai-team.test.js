@@ -18,8 +18,8 @@ assert.match(js,/اتسجلت الرسالة queued/);
 assert.match(js,/postgres_changes/);
 assert.match(page,/طابور رسايل آمن/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
-assert.match(page,/30 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=3/);
+assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
+assert.match(page,/ai-team\.js\?v=4/);
 for(const t of ['direct','group','skills'])assert.match(page,new RegExp(`data-tab="${t}"`));
 // Schema: RLS admin-only, no direct-write policies, anti-impersonation, limits, audit.
 for(const t of ['ai_agents','ai_messages','ai_message_deliveries','ai_usage_daily','ai_audit_log'])
@@ -27,7 +27,7 @@ for(const t of ['ai_agents','ai_messages','ai_message_deliveries','ai_usage_dail
 assert.match(sql,/using \(public\.is_admin\(\)\)/);
 assert.doesNotMatch(sql,/for (insert|update|delete) to authenticated/i);
 assert.match(sql,/sender_type='agent'/);
-assert.match(sql,/rate limit: 30 messages per hour/);
+assert.match(sql,/rate limit: 200 messages per hour/);
 assert.match(sql,/daily cap reached/);
 assert.match(sql,/idempotency_key text not null unique/);
 assert.match(sql,/max 3 pinned skills/);
@@ -37,3 +37,4 @@ assert.doesNotMatch(sql,/Youssef|يوسف/);
 assert.match(read('admin.html'),/href="ai-team\.html"/);
 for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
 console.log('ai-team bridge: ok');
+assert.match(page,/chat-box/);assert.match(js,/bubble/);assert.match(js,/setInterval/);
