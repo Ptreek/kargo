@@ -42,3 +42,10 @@ for (const css of [shared, app]) {
   assert.doesNotMatch(css, /\.step \.n\{background:var\(--signal\)/);
 }
 console.log('signal-yellow: ok');
+
+// Homepage first screen + help button: yellow grouped in the pilot
+// pill, the brand-strip yellow band and the help button only.
+assert.match(shared, /\.hero \.pilot\{[^}]*background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(shared, /\.brand-strip\{position:relative;overflow:hidden;background:#0B1F3A/);
+assert.match(shared, /\.brand-strip::before\{[^}]*height:84px;[^}]*background:var\(--signal\)/);
+assert.match(shared, /\.kargo-help-btn\{background:var\(--signal\);color:var\(--signal-ink\)/);
