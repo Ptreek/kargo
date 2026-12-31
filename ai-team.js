@@ -1,6 +1,8 @@
 // Admin-only AI team + chat queue. No schema yet: definitions/messages are
 // local to this admin device until explicit schema approval. Messages are
 // queued honestly; no fake live reply from Muse agents.
+const AI_AUDIT_KEY='kargo_ai_team_audit_v1';
+function audit(action,agent){try{const v=JSON.parse(localStorage.getItem(AI_AUDIT_KEY))||[];v.push({action,agent,at:new Date().toISOString()});localStorage.setItem(AI_AUDIT_KEY,JSON.stringify(v.slice(-200)))}catch(e){}}
 const AI_TEAM_KEY='kargo_ai_team_agents_v1',AI_CHAT_KEY='kargo_ai_team_messages_v1';
 const DEFAULT_AGENTS=[
  {name:'spidy',runtime:'Muse',role:'المنسق العام',skills:[{name:'تنسيق',pinned:true},{name:'تطوير Kargo',pinned:true},{name:'ذاكرة وقرارات',pinned:false}],apis:['GitHub','Supabase','Gmail','Facebook'],permission:'draft',cap:20,used:0,status:'شغال',tasks:'توزيع الشغل وعرض القرارات'},
@@ -13,7 +15,7 @@ function saveAgents(a){try{localStorage.setItem(AI_TEAM_KEY,JSON.stringify(a))}c
 function loadMsgs(){try{const v=JSON.parse(localStorage.getItem(AI_CHAT_KEY));return Array.isArray(v)?v:[]}catch(e){return[]}}
 function saveMsgs(m){try{localStorage.setItem(AI_CHAT_KEY,JSON.stringify(m))}catch(e){}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function skillChips(a){return [...a.skills].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill ${s.pinned?'signal-chip':''}">${s.pinned?'📌 ':''}${esc(s.name)}</span>`).join(' ')}
+function skillChips(a){return [...a.skills].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill ${s.pinned?'signal-chip':''}">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function renderAgents(){
  const agents=loadAgents();
  document.getElementById('agents').innerHTML=agents.map(a=>{
@@ -31,21 +33,21 @@ function renderAgents(){
 }
 function renderMsgs(){
  const msgs=loadMsgs(),direct=document.getElementById('direct-agent').value;
- const show=(kind,agent)=>msgs.filter(m=>m.kind===kind&&(kind==='group'||m.agent===agent)).map(m=>`<p><b>${esc(m.sender)}</b> · ${esc(m.status)}<br>${esc(m.body)}</p>`).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
+ const show=(kind,agent)=>msgs.filter(m=>m.kind===kind&&(kind==='group'||m.agent===agent)).map(m=>`<p><b>${esc(m.sender)}</b> · ${esc(m.status)}<br>${esc(m.body)}${m.deliveries?'<br><span class=hint>التسليم: '+m.deliveries.map(d=>esc(d.agent)+': '+esc(d.status)).join('، ')+'</span>':''}</p>`).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
  document.getElementById('direct-msgs').innerHTML=show('direct',direct);
  document.getElementById('group-msgs').innerHTML=show('group');
 }
 function queue(kind,agent,body){
- const msgs=loadMsgs();msgs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),kind,agent:agent||'',sender:'admin',body,status:'queued',created_at:new Date().toISOString()});
- saveMsgs(msgs);renderMsgs();
+ const msgs=loadMsgs();msgs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),kind,agent:agent||'',sender:'الأدمن',body,status:'queued',deliveries:(kind==='group'?loadAgents().map(a=>({agent:a.name,status:'queued'})):[{agent,status:'queued'}]),created_at:new Date().toISOString()});
+ saveMsgs(msgs.slice(-200));audit('message-queued',agent||'group');renderMsgs();
 }
 function renderSkillsEditor(){
  const agents=loadAgents(),name=document.getElementById('skills-agent').value||agents[0]?.name,a=agents.find(x=>x.name===name);if(!a)return;
- document.getElementById('skills-list').innerHTML=a.skills.map((s,i)=>`<p>${s.pinned?'📌':''} ${esc(s.name)} <button type="button" data-pin="${i}">${s.pinned?'فك التثبيت':'ثبّت'}</button> <button type="button" data-del="${i}">حذف</button></p>`).join('')||'<p class="hint">مفيش سكلز.</p>';
+ document.getElementById('skills-list').innerHTML=a.skills.map((s,i)=>`<p>${s.pinned?'مثبّتة':''} ${esc(s.name)} <button type="button" data-pin="${i}">${s.pinned?'فك التثبيت':'ثبّت'}</button> <button type="button" data-del="${i}">حذف</button></p>`).join('')||'<p class="hint">مفيش سكلز.</p>';
  document.getElementById('edit-role').value=a.role;document.getElementById('edit-apis').value=a.apis.join(', ');
  document.getElementById('edit-permission').value=a.permission;document.getElementById('edit-cap').value=a.cap;
 }
-function updateAgent(fn){const agents=loadAgents(),name=document.getElementById('skills-agent').value,a=agents.find(x=>x.name===name);if(!a)return;fn(a);saveAgents(agents);renderAgents()}
+function updateAgent(fn){audit('agent-edit',document.getElementById('skills-agent').value);const agents=loadAgents(),name=document.getElementById('skills-agent').value,a=agents.find(x=>x.name===name);if(!a)return;fn(a);saveAgents(agents);renderAgents()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('btn-primary',x===b));
  for(const t of ['direct','group','skills'])document.getElementById('tab-'+t).hidden=t!==b.dataset.tab;

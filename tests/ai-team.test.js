@@ -24,3 +24,5 @@ assert.match(js,/status:'queued'/);assert.match(js,/kind==='group'/);
 assert.match(js,/filter\(x=>x\.pinned\)\.length>=3/);assert.match(js,/data-pin/);
 assert.match(js,/name:'Muse'/);assert.match(js,/permission/);
 console.log('ai-team: ok');
+
+assert.match(js,/sender:'الأدمن'/);assert.doesNotMatch(js,/📌|Youssef|يوسف/);assert.match(js,/deliveries/);assert.match(js,/audit\('agent-edit'/);assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
