@@ -452,42 +452,43 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .final{background:var(--signal);color:var(--signal-ink)}
 @media print{.badge,.final{background:#fff!important;color:#12212F}.plan-pro::before{display:none}}
 
-/* ---- Homepage Signal Yellow + help button ----
-   Taste direction: the opening reads in one glance — navy/paper
-   carry it, cyan stays the primary CTA, and strong yellow is one
-   grouped idea, not sprinkles: the pilot pill, one yellow band
-   carrying the route on a navy brand strip, and the help button. Together
-   about 10% of the first mobile screen. No pale wash, no small
-   yellow text, never yellow on cyan; logo/octopus unchanged. */
+/* ---- Homepage navy card + Signal Yellow elements ----
+   User choice: the brand card background is one colour only — navy
+   throughout, no yellow background band inside it. Strong yellow
+   stays the third colour in a few clear elements instead: the pilot
+   pill, the price note band, the system route icon and route dots
+   inside the navy card, and the help button. Together they keep
+   yellow near 10% of the first mobile screen. Cyan stays the
+   primary CTA; no pale wash, no small yellow text, never yellow
+   on cyan; logo/octopus unchanged. */
 .hero .pilot{display:inline-flex;align-items:center;padding:7px 16px;
   border-radius:999px;background:var(--signal);color:var(--signal-ink);
   border:1px solid var(--signal-ink);font-weight:800}
+.hero .trial-note{display:block;margin-top:16px;padding:14px 16px;
+  border-radius:16px;background:var(--signal);color:var(--signal-ink);
+  border:1px solid var(--signal-ink);font-weight:800;line-height:1.7}
 .brand-strip{position:relative;overflow:hidden;background:#0B1F3A;
   border:1px solid #0B1F3A;color:#EAF2FA;
   box-shadow:0 24px 48px -24px rgba(11,31,58,.55);
   -webkit-backdrop-filter:none;backdrop-filter:none}
-.brand-strip::before{content:"";position:absolute;height:84px;
-  background:var(--signal);inset-inline:0;bottom:0}
 .brand-strip>*{position:relative;z-index:1}
 .brand-strip .brand-calm{background:transparent;color:#EAF2FA;padding-inline:0}
 .brand-strip .brand-calm::before{
   background:radial-gradient(circle at 4px 4px,var(--signal) 3px,transparent 3.5px) 0 0/9px 8px repeat-x}
 .brand-strip .brand-line{color:#FFFFFF}
-.brand-strip .route-stop{color:var(--signal-ink)}
-.brand-strip .route-stop i{background:#0B1F3A;
-  border-color:#0B1F3A;color:#FFFFFF;box-shadow:none}
-.brand-strip .route-stop.is-system{color:var(--signal-ink)}
-.brand-strip .route-stop.is-system i{background:var(--accent-strong);border-color:var(--accent-strong)}
+.brand-strip .route-stop{color:#EAF2FA}
+.brand-strip .route-stop i{background:#FFFFFF;
+  border-color:#FFFFFF;color:#0B1F3A;box-shadow:none}
+.brand-strip .route-stop.is-system{color:#FFFFFF}
+.brand-strip .route-stop.is-system i{background:var(--signal);
+  border-color:var(--signal);color:var(--signal-ink)}
 .brand-strip .route-dots{
-  background:radial-gradient(circle,var(--signal-ink) 3px,transparent 3.6px) 0 50%/15px 10px repeat-x}
+  background:radial-gradient(circle,var(--signal) 3px,transparent 3.6px) 0 50%/15px 10px repeat-x}
 .kargo-help-btn{background:var(--signal);color:var(--signal-ink);
   border:1px solid var(--signal-ink);
   box-shadow:0 16px 34px -12px rgba(11,31,58,.55)}
 .kargo-help-btn:hover{filter:brightness(1.05)}
 .kargo-help-btn:focus-visible{outline:3px solid var(--signal-ink);outline-offset:3px}
-@media(max-width:640px){
-  .brand-strip::before{height:84px}
-}
 
 /* ---- Signal Yellow on every page (~10%, few grouped places) ----
    Taste direction: yellow is the third colour on every screen, in
