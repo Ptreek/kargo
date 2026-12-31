@@ -209,7 +209,7 @@
       const r = Ops.reorder_alert(num('op_daily'), num('op_lead'), num('op_safety'), num('op_onhand'));
       document.getElementById('op_po_out').textContent =
         (r.should_reorder ? t('reorder_now') : t('reorder_ok'))
-        + ' · ROP ' + r.reorder_point + (r.days_left != null ? ' · ' + r.days_left + 'd' : '');
+        + ' · ROP ' + r.reorder_point + (r.days_left != null ? ' · ' + Math.round(r.days_left) + 'd' : '');
     };
     s.querySelector('#op_geo').onclick = () => {
       if (!navigator.geolocation) return;
