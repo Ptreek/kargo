@@ -55,10 +55,10 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v98/);
+assert.match(read('sw.js'),/kargo-shell-v99/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
-assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
+assert.match(page,/grid-template-columns:minmax\(0,clamp\(300px,22vw,360px\)\) minmax\(0,1fr\)/);
 assert.match(page,/\.conv-list\{[^}]*min-width:0[^}]*overflow:hidden/);
 assert.match(page,/#conv-list\{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain\}/);
 assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:ellipsis/);
@@ -100,3 +100,11 @@ assert.match(js,/adminName\(last\)/);
 assert.match(read('supabase/proposed_admin_display_name.sql'),/add column if not exists display_name/);
 assert.match(read('supabase/proposed_admin_display_name.sql'),/NOT applied/);
 console.log('ai-team admin sender name: ok');
+
+// Enlarged chat uses empty space: wider page cap, taller shell, no 920px cap.
+assert.match(page,/body>main:has\(#agents\):has\(\.chat-shell\)\{width:100%;max-width:1680px/);
+assert.match(page,/height:max\(680px,calc\(100dvh - 168px\)\)/);
+assert.doesNotMatch(page,/max-height:920px/);
+assert.match(page,/@media\(max-width:760px\)\{body>main:has\(#agents\):has\(\.chat-shell\)\{padding:6px 6px 14px\}/);
+assert.match(page,/height:max\(560px,calc\(100dvh - 142px\)\)/);
+console.log('ai-team enlarged chat: ok');
