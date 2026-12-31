@@ -34,6 +34,17 @@ assert.match(caffe, /h2\.head\{flex-wrap:wrap\}/);
 assert.match(caffe, /\.kpi \.soon-badge\{[^}]*align-self:flex-start/);
 assert.match(caffe, /\.sidelabel>\[data-i\]\{white-space:normal/);
 // No script text leaks after </html>
+assert.match(caffe, /\.soon-dim\{pointer-events:none/);
+assert.match(caffe, /\.soon-dim>\*:not\(\.soon-badge\)\{opacity:\.5/);
+assert.ok((caffe.match(/soon-dim/g)||[]).length>=8);
+assert.match(ops, /panel soon-dim/);
+// miles: no full-yellow KPI card while Coming soon; English menu titles
+assert.match(caffe, /\.kpi:first-child\.soon-dim\{background:var\(--surface\)/);
+assert.match(caffe, /ops:'Operations center'/);
+assert.match(ops, /data-i="ops"/);
+assert.match(sidebar, /sidemenu:'Main menu'/);
+assert.match(sidebar, /overview:'Overview'/);
+assert.match(sidebar, /ops:'Operations center'/);
 assert.ok(caffe.trimEnd().endsWith('</html>'));
 assert.match(caffe, /kargo-plan-updated[\s\S]*<\/script><\/body><\/html>/);
 

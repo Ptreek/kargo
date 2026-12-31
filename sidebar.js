@@ -134,11 +134,30 @@
         if(location.hash===a.getAttribute('href'))show(a.getAttribute('href').slice(1),true);
       }
     });
+    var SIDE_T={
+      ar:{sidemenu:'القائمة الرئيسية',overview:'نظرة عامة',ops:'مركز العمليات'},
+      en:{sidemenu:'Main menu',overview:'Overview',ops:'Operations center'}
+    };
+    function syncSideLang(){
+      var lang=document.documentElement.lang==='en'?'en':'ar';
+      aside.querySelectorAll('[data-i]').forEach(function(n){
+        var v=SIDE_T[lang][n.getAttribute('data-i')];
+        if(v)n.textContent=v;
+      });
+      var active=nav.querySelector('.sidelink.active .sidelabel');
+      var cur=toggle.querySelector('.sidecurrent');
+      if(active&&cur)cur.textContent=[].map.call(active.childNodes,function(n){
+        return n.textContent.trim();}).filter(Boolean).join(' ');
+    }
     var langBtn=document.getElementById('lang');
     if(langBtn)langBtn.addEventListener('click',function(){
-      setTimeout(function(){syncCollapse();fromHash();},0);
+      setTimeout(function(){syncCollapse();syncSideLang();fromHash();syncSideLang();},0);
     });
-    fromHash();
+    if(window.MutationObserver){
+      new MutationObserver(syncSideLang).observe(document.documentElement,
+        {attributes:true,attributeFilter:['lang']});
+    }
+    fromHash();syncSideLang();
     window.kargoShowSection=show;
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);

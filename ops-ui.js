@@ -45,7 +45,7 @@
   const el = html => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
   const field = (id, label, type, extra) =>
     `<label><span>${esc(label)}</span><input id="${id}" type="${type || 'text'}" ${extra || ''}></label>`;
-  const soonPanel = title => `<div class="panel"><b>${esc(title)}</b><span class="soon-badge">${t('soon')}</span><p class="hint" style="margin-top:10px">${t('soon_b')}</p></div>`;
+  const soonPanel = title => `<div class="panel soon-dim" aria-disabled="true"><b>${esc(title)}</b><span class="soon-badge">${t('soon')}</span><p class="hint" style="margin-top:10px">${t('soon_b')}</p></div>`;
   const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const num = id => Number(val(id)) || 0;
   const db = () => (typeof sb !== 'undefined' && sb && uid() !== 'device') ? sb : null;
@@ -66,7 +66,7 @@
   }
 
   function cafeSection() {
-    const s = el(`<section id="opscenter"><h2><i class="fa-solid fa-gears"></i><span>${t('ops')}</span></h2>
+    const s = el(`<section id="opscenter"><h2><i class="fa-solid fa-gears"></i><span data-i="ops">${t('ops')}</span></h2>
     <p class="hint">${t('local')}</p>
     <div class="cols two">
      <div class="panel"><b>${t('waste')}</b><div class="form" style="margin-top:10px">
