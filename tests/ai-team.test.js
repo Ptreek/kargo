@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team.js\?v=20/);
+assert.match(page,/ai-team.js\?v=21/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -55,7 +55,7 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v97/);
+assert.match(read('sw.js'),/kargo-shell-v98/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
@@ -86,3 +86,17 @@ assert.match(js,/avatars\/claude.svg\?v=4/);
 assert.match(read('avatars/tomy.svg'),/data:image\/webp;base64,/);
 assert.match(read('avatars/claude.svg'),/data:image\/webp;base64,/);
 console.log('ai-team venom/tomy avatar: ok');
+
+// Admin sender name: sender_admin -> profiles (admin-only page/RLS), past+future,
+// display_name preferred, org_name fallback, generic names fall back to «الأدمن».
+assert.match(js,/sender_admin/);
+assert.match(js,/from\('profiles'\)\.select\('id,org_name,display_name'\)\.eq\('role','admin'\)/);
+assert.match(js,/select\('id,org_name'\)/); // pre-migration fallback
+assert.doesNotMatch(js,/from\('profiles'\)\.select\('[^']*(email|phone)/);
+assert.match(js,/function adminName\(m\)/);
+assert.match(js,/cleanAdminName\(p\.display_name\)\|\|cleanAdminName\(p\.org_name\)/);
+assert.match(js,/class="who">\$\{esc\(adminName\(m\)\)\}/);
+assert.match(js,/adminName\(last\)/);
+assert.match(read('supabase/proposed_admin_display_name.sql'),/add column if not exists display_name/);
+assert.match(read('supabase/proposed_admin_display_name.sql'),/NOT applied/);
+console.log('ai-team admin sender name: ok');
