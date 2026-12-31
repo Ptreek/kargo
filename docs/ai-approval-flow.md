@@ -1,11 +1,15 @@
-# Kargo AI team approvals — UI published, migration not applied
+# Kargo AI team approvals — LIVE
 
-Status: the UI was published 2026-12-31 on Youssef's explicit approval after
-miles delegated approval scope to spidy. The migration
-`supabase/proposed_ai_approval_requests.sql` is still NOT applied: until it is,
-the approvals list stays empty/inert and internal system skills use the
-existing audited update path. Applying the migration needs its own explicit
-approval. Nothing in the database is changed by publishing the UI.
+Status: UI published (PR #187) and migration applied live 2026-12-31 on
+Youssef's explicit approval («اعتمدي تطبيق مايجريشن الموافقات وتحديث
+الـbridge») after miles delegated PR #174 scope to spidy. Applied in one
+transaction from `supabase/proposed_ai_approval_requests.sql`; bridge runbook
+updated with the create/status/consume contract below. Negative tests passed
+in rolled-back transactions (0 test rows left): secret payload rejected,
+pending/rejected/expired/wrong-agent/wrong-kind consume false, approved
+consume true exactly once, admin cannot forge an agent request, anon cannot
+decide, external skill cannot be applied without approval, internal system
+skill applies immediately with audit review:'none' and no approval row.
 
 ## Rules
 
@@ -47,7 +51,7 @@ approval. Nothing in the database is changed by publishing the UI.
   itself. Admins only read (RLS `is_admin()`) and decide via
   `ai_decide_approval`, which accepts a pending unexpired request once.
 
-## Negative tests to run on staging before any live apply
+## Negative tests (passed live, rolled back, 2026-12-31)
 
 1. Anon and cafe/supplier sessions: SELECT on `ai_approval_requests` denied;
    create/consume/status RPCs denied; decide/apply-system-skill denied.
@@ -70,9 +74,9 @@ approval. Nothing in the database is changed by publishing the UI.
 
 ## Risks / open points
 
-- The bridge worker must be updated to create requests and to call the
-  consume gate; until then agents cannot use the flow, and sensitive work
-  remains blocked by the existing approval rules.
+- The bridge worker/runbook is updated to create requests and call the
+  consume gate before sensitive execution; it must keep doing so — the
+  database cannot force an agent to ask.
 - Approval proves an admin decided; it does not sandbox what an agent then
   does. Keep payloads reference-only and titles/details honest and specific.
 - Expired pending rows are marked on decide/status read, not by a cron;
