@@ -7,18 +7,38 @@ const shared = fs.readFileSync(path.join(root, 'shared.css'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'app.css'), 'utf8');
 
 assert.match(shared, /--signal:#FFC400;--signal-ink:#0B1F3A/);
-assert.match(shared, /\.notify-count\.is-warn\{background:var\(--signal\);color:var\(--signal-ink\)\}/);
 assert.match(shared, /\.offline-bar\{[^}]*background:var\(--signal\);color:var\(--signal-ink\)/);
-assert.match(app, /\.pill\.warn\{[^}]*border-color:var\(--signal\)/);
-assert.match(app, /\.risk-warn,\.badge-warn\{[^}]*border-color:var\(--signal\)/);
-
-// Signal Yellow is attention-only: never KPI, navigation, or primary CTA.
-for (const css of [shared, app]) {
-  assert.doesNotMatch(css, /\.(?:kpi|sidenav|secnav|btn-primary)[^{]*\{[^}]*var\(--signal\)/);
-  assert.doesNotMatch(css, /(?<![-\w])color:var\(--signal\)/);
-}
-// Yellow must stay well under 10% of any screen: no pale-yellow fills on
-// repeated badges (dot + border only), and the offline bar stays slim.
-assert.doesNotMatch(app, /background:var\(--signal-soft\)/);
 assert.match(shared, /\.offline-bar\{[^}]*padding:6px 12px/);
+
+// Strong yellow only, grouped in 2-3 places per screen: hero badge,
+// highlighted plan band, final panel, chart series 2 (shared);
+// first KPI card + cart summary (dashboard). No pale-yellow washes
+// and no sprinkles (header strip, KPI dots/bars, heading bars,
+// table rules, price underlines, checklist/step/icon yellows).
+assert.match(shared, /--chart-2:#FFC400/);
+assert.match(shared, /\.badge\{background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(shared, /\.plan-pro::before\{[^}]*height:14px;background:var\(--signal\)/);
+assert.match(shared, /\.final\{background:var\(--signal\);color:var\(--signal-ink\)\}/);
+assert.match(app, /\.kpis \.kpi:first-child\{background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(app, /\.cart\{background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(app, /\.kpi::before\{display:none\}/);
+// Active navigation is navy, not another yellow repeat.
+assert.match(app, /\.sidelink\.active\{background:var\(--sidebar\);color:var\(--sidebar-text\)\}/);
+assert.match(app, /\.secnav a\.active[^{]*\{background:var\(--sidebar\)/);
+
+for (const css of [shared, app]) {
+  // No pale-yellow wash anywhere outside the token definitions.
+  const withoutTokens = css.replace(/--signal-soft:#[0-9A-Fa-f]+;/g, '');
+  assert.doesNotMatch(withoutTokens, /signal-soft/);
+  // Cyan stays the primary CTA; yellow is never small text.
+  assert.doesNotMatch(css, /\.btn-primary[^{]*\{[^}]*var\(--signal\)/);
+  assert.doesNotMatch(css, /(?<![-\w])color:var\(--signal\)/);
+  // Sprinkles stay removed.
+  assert.doesNotMatch(css, /\.top\{border-bottom:[^}]*var\(--signal\)/);
+  assert.doesNotMatch(css, /h2\{border-inline-start-color:var\(--signal\)\}/);
+  assert.doesNotMatch(css, /\.kpi small::before/);
+  assert.doesNotMatch(css, /table th\{border-bottom:[^}]*var\(--signal\)/);
+  assert.doesNotMatch(css, /\.checklist li::before\{background:var\(--signal\)/);
+  assert.doesNotMatch(css, /\.step \.n\{background:var\(--signal\)/);
+}
 console.log('signal-yellow: ok');

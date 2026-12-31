@@ -18,7 +18,7 @@
   --blue:#2563EB;--blue-text:#1D4ED8;--blue-soft:#E3ECFD;
   --ok:#0E9F6E;--ok-text:#0B7A55;--ok-soft:#E2F5EC;
   --warn:#B45309;--warn-text:#9A4308;--warn-soft:#FDF0DC;
-  /* Signal Yellow: genuine attention only, well under 10% of any screen; cyan stays primary CTA. */
+  /* Signal Yellow: third colour at about 10%, grouped in 2-3 places; cyan stays primary CTA. */
   --signal:#FFC400;--signal-ink:#0B1F3A;--signal-soft:#FFF3C4;
   --danger:#C62828;--danger-text:#B71C1C;--danger-soft:#FDE8E8;
   --shadow:0 1px 2px rgba(11,31,58,.05),0 8px 24px rgba(11,31,58,.06);
@@ -164,7 +164,7 @@ textarea[aria-invalid="true"]{border-color:var(--danger)!important;
   color:var(--on-accent);border:2px solid var(--bg)}
 .notify-count[hidden]{display:none}
 .notify-count.is-bad{background:var(--danger);color:var(--bg)}
-.notify-count.is-warn{background:var(--signal);color:var(--signal-ink)}
+.notify-count.is-warn{background:var(--warn);color:#fff}
 .notify-panel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:30;
   width:min(350px,calc(100vw - 24px));max-height:min(420px,70vh);overflow:auto;
   background:var(--glass-strong);border:1px solid var(--glass-border);
@@ -184,7 +184,7 @@ textarea[aria-invalid="true"]{border-color:var(--danger)!important;
 a.notify-item:hover{background:var(--surface-2)}
 .notify-item i{margin-top:3px;flex:none}
 .notify-item.is-bad i{color:var(--danger-text)}
-.notify-item.is-warn{border-inline-start:3px solid var(--signal)}
+.notify-item.is-warn{border-inline-start:3px solid var(--warn)}
 .notify-item.is-warn i{color:var(--warn-text)}
 .notify-item.is-ok i{color:var(--ok-text)}
 .notify-item.is-info i{color:var(--accent-strong)}
@@ -436,3 +436,18 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 .kargo-help-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:640px){.kargo-help-btn{inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.kargo-help-log{flex:1;max-height:none}.kargo-help-panel{inset:0;width:auto;height:auto;max-height:none;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}.kargo-help-msg{max-width:92%}}
 @media print{.kargo-help-btn,.kargo-help-panel,.kargo-help-scrim{display:none!important}}
+
+/* ---- Signal Yellow as third colour (~10%, only 2-3 places) ----
+   Taste direction: one clear hierarchy, colour grouped by meaning,
+   no sprinkles. Navy/paper carry the screen, cyan is the primary
+   CTA, and strong Signal Yellow #FFC400 appears only as the hero
+   badge, the highlighted plan band, chart series 2 and the final
+   call-to-action panel. No pale-yellow washes, no small yellow
+   text on light, never on cyan; logo and octopus unchanged. */
+:root[data-theme="light"],:root[data-theme="dark"]{--chart-2:#FFC400}
+::selection{background:var(--signal);color:var(--signal-ink)}
+.badge{background:var(--signal);color:var(--signal-ink);border:1px solid var(--signal-ink)}
+.plan-pro{position:relative;overflow:hidden;border:2px solid var(--signal);box-shadow:0 30px 56px -24px var(--signal)}
+.plan-pro::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:var(--signal)}
+.final{background:var(--signal);color:var(--signal-ink)}
+@media print{.badge,.final{background:#fff!important;color:#12212F}.plan-pro::before{display:none}}
