@@ -23,7 +23,7 @@ assert.doesNotMatch(js,/from\('ai_approval_requests'\)\.(insert|update|delete)/)
 assert.match(page,/سكل داخلية من السيستم — تتطبق فورًا من غير مراجعة/);
 assert.match(js,/sb\.rpc\('ai_apply_system_skill'/);
 assert.match(sql,/system-skill-applied/);
-assert.match(sql,/'source', 'system', 'status', 'applied'/);
+assert.match(sql,/'source', 'internal', 'status', 'applied'/);
 assert.match(sql,/external skill requires approved approval request/);
 assert.match(sql,/ai_guard_external_skills/);
 assert.match(js,/يطلب موافقة من قسم طلبات الموافقة قبل التركيب/);

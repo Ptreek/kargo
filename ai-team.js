@@ -11,9 +11,17 @@ const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369
 function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
-function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'system',status:'applied'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'system',status:String(x.status||'applied')}).filter(x=>x.name)}
+function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal',status:'applied'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal',status:String(x.status||'applied')}).filter(x=>x.name)}
 function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
+const AVATARS={miles:'avatars/miles.svg',spidy:'avatars/spidy.svg',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'avatars/admin.svg',group:'avatars/group.svg'};
+function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
+function avatarHtml(slug,name,url){
+ const agent=AGENTS.find(x=>x.slug===slug);
+ const src=safeAvatarUrl(url||(agent&&agent.avatar_url))||AVATARS[slug]||'';
+ const bg=slug==='admin'?'#164E63':slug==='group'?'#0B1F3A':color(slug);
+ return `<span class="avatar" style="background:${bg}" aria-hidden="true"><span class="avatar-fallback">${initial(name)}</span>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+}
 function skillChips(a){return [...normSkills(a.skills)].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function convMsgs(conv){return MSGS.filter(m=>conv==='group'?m.kind==='group':(m.kind==='direct'&&(m.agent_slug===conv||m.sender_agent_slug===conv)))}
 function chatSig(){return MSGS.map(m=>m.id+':'+m.status).join(',')+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
@@ -57,26 +65,25 @@ function renderAgents(){
   <p>${esc(a.tasks)}</p></article>`}).join('')+
   `<article class="panel" style="border-style:dashed"><h3>وكيل Muse جديد</h3><p>اربطه في Muse الأول، وبعدين سجّله هنا بالدور والسكلز والـAPIs والحد.</p></article>`;
 }
-function convItem(conv,name,sub,bg){
+function convItem(conv,name,sub,bg,slug){
  const last=convMsgs(conv).slice(-1)[0];
  const time=last&&last.created_at?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
  const preview=last?((last.sender_type==='agent'?agentName(last.sender_agent_slug):'الأدمن')+': '+last.body):sub;
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
-  <span class="avatar" style="background:${bg}">${initial(name)}</span>
+  ${avatarHtml(slug||conv,name)}
   <span class="conv-meta"><span class="conv-name">${esc(name)}<time>${esc(time)}</time></span>
   <span class="conv-last">${esc(preview)}</span></span>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}<span class="dot" aria-hidden="true"></span></button>`;
 }
 function renderChat(){
  document.getElementById('conv-list').innerHTML=
-  convItem('group',t('group'),t('groupSub'),'#0891B2')+
-  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug))).join('');
+  convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
+  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug),a.slug)).join('');
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isGroup?t('group'):(a?a.display_name:CONV);
  document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
  const av=document.getElementById('chat-avatar');
- av.textContent=isGroup?'ف':(a?a.display_name.trim().charAt(0).toUpperCase():'?');
- av.style.background=isGroup?'#0891B2':color(CONV);
+ av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace('class="avatar"','class="avatar" id="chat-avatar"');
  const box0=document.getElementById('msgs');
  const nearBottom=FIRST_RENDER||box0.scrollHeight-box0.scrollTop-box0.clientHeight<120;
  const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
@@ -89,13 +96,13 @@ function renderChat(){
   const time=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug;
-   return sep+`<div class="row agent" style="--agent:${color(slug)}"><span class="avatar" style="background:${color(slug)}">${initial(agentName(slug))}</span>
+   return sep+`<div class="row agent" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
     <div class="bubble"><div class="who">${esc(agentName(slug))}</div><div class="body">${esc(m.body)}</div>
     <div class="meta"><span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}"><div class="bubble"><div class="body">${esc(m.body)}</div>
+  return sep+`<div class="row me ${m.local_status||''}">${avatarHtml('admin',LANG==='ar'?'الأدمن':'Admin')}<div class="bubble"><div class="body">${esc(m.body)}</div>
    <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span></div></div></div>`;
  }).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
@@ -119,7 +126,7 @@ async function queue(body){
  return true;
 }
 const GH_RE=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/tree\/[A-Za-z0-9_.\/-]+)?\/?$/;
-const APPROVAL_KINDS={skill_install:'تركيب سكل خارجية',publish:'نشر',schema:'تغيير قاعدة بيانات',rls:'تغيير صلاحيات',credentials:'مفتاح/سر',data_deletion:'حذف بيانات',external_tool:'أداة خارجية',sensitive:'فعل حساس'};
+const APPROVAL_KINDS={skill_install:'تركيب سكل خارجية',publish:'نشر',schema:'تغيير قاعدة بيانات',rls:'تغيير صلاحيات',credentials:'بيانات دخول',data_deletion:'حذف بيانات',external_tool:'أداة خارجية',sensitive:'فعل حساس'};
 function renderApprovals(){
  const pending=APPROVALS.filter(a=>a.status==='pending').length;
  const badge=document.getElementById('approval-count');
@@ -142,15 +149,16 @@ function renderSkills(){
   `<button type="button" data-skill-agent="${esc(a.slug)}" class="${a.slug===SKILL_AGENT?'active':''}">${esc(a.display_name)}</button>`).join('');
  const a=AGENTS.find(x=>x.slug===SKILL_AGENT);if(!a)return;
  const st={queued:['مستنية التنزيل','wait'],checking:['بيفحص السكل','wait'],needs_approval:['محتاجة موافقة صريحة','wait'],
-  approved:['اتعتمدت — جاهزة للتركيب','ok'],installed:['اتركّبت','ok'],failed:['فشلت','bad'],rejected:['اترفضت','bad']};
+  approved:['اتوافق عليها، مستنية التركيب','ok'],installed:['اتركّبت','ok'],failed:['فشلت','bad'],rejected:['اترفضت','bad']};
  document.getElementById('install-list').innerHTML=INSTALLS.filter(i=>i.agent_slug===SKILL_AGENT).map(i=>{
   const s=st[i.status]||[i.status,''];
   return `<div class="install-card"><span class="st ${s[1]}">${esc(s[0])}</span>
    ${i.skill_name?`<b> ${esc(i.skill_name)}</b>`:''}<br><code>${esc(i.repo_url)}</code>
    ${i.commit_sha?`<br><small>نسخة مثبّتة: <code>${esc(String(i.commit_sha).slice(0,12))}</code></small>`:''}
-   ${i.note?`<br><small>${esc(i.note)}</small>`:''}</div>`}).join('');
+   ${i.note?`<br><small>${esc(i.note)}</small>`:''}
+   ${i.status==='needs_approval'?`<br><button type="button" data-decide="approve" data-id="${esc(i.id)}">أوافق على السكل دي</button> <button type="button" data-decide="reject" data-id="${esc(i.id)}">ارفض</button>`:''}</div>`}).join('');
  document.getElementById('skills-list').innerHTML=normSkills(a.skills).map((s,i)=>
-  `<p>${s.pinned?'مثبّتة ':''}${esc(s.name)} <span class="st">${s.source==='external'?'خارجية':'داخلية — مطبقة'}</span> <button type="button" data-pin="${i}">${s.pinned?'فك التثبيت':'ثبّت'}</button> <button type="button" data-del="${i}">حذف</button></p>`).join('')||'<p class="hint">مفيش سكلز.</p>';
+  `<p>${s.pinned?'مثبّتة ':''}${esc(s.name)} <small>(${s.source==='external'?'خارجية بموافقة':'داخلية، اتطبقت تلقائيًا'})</small> <button type="button" data-pin="${i}">${s.pinned?'فك التثبيت':'ثبّت'}</button> <button type="button" data-del="${i}">حذف</button></p>`).join('')||'<p class="hint">مفيش سكلز.</p>';
  document.getElementById('edit-role').value=a.role;document.getElementById('edit-apis').value=(a.apis||[]).join(', ');
  document.getElementById('edit-permission').value=a.permission;document.getElementById('edit-cap').value=a.daily_cap;
 }
@@ -167,9 +175,6 @@ document.getElementById('conv-list').addEventListener('click',e=>{
  document.getElementById('chat-shell').classList.add('open');renderChat();
 });
 document.getElementById('back-btn').addEventListener('click',()=>document.getElementById('chat-shell').classList.remove('open'));
-document.querySelector('[data-tab="skills"]').addEventListener('click',()=>{
- const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
-});
 document.querySelector('[data-tab="approvals"]').addEventListener('click',()=>{
  const s=document.getElementById('tab-approvals');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
 });
@@ -182,6 +187,9 @@ document.getElementById('approval-list').addEventListener('click',async e=>{
  const {error}=await sb.rpc('ai_decide_approval',{p_id:b.dataset.approvalId,p_decision:decision,p_note:note});
  if(error){b.disabled=false;setStatus('approval-status','متسجلش القرار: '+error.message);return}
  await loadAll();setStatus('approval-status',decision==='approved'?'اتسجلت الموافقة، والوكيل يقدر ينفذ مرة واحدة.':'اتسجل الرفض، والتنفيذ ممنوع.');
+});
+document.querySelector('[data-tab="skills"]').addEventListener('click',()=>{
+ const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
 });
 document.getElementById('composer').addEventListener('submit',async e=>{
  e.preventDefault();const ta=document.getElementById('composer-body');
@@ -202,6 +210,13 @@ document.getElementById('install-skill').addEventListener('submit',async e=>{
  e.target.reset();await loadAll();
  setStatus('install-status','اتسجل طلب التركيب: الوكيل هيفحص السكل وبعدين يطلب موافقة من قسم طلبات الموافقة قبل التركيب.');
 });
+document.getElementById('install-list').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-decide]');if(!b)return;
+ b.disabled=true;setStatus('install-status','بيتسجل القرار…');
+ const {error}=await sb.rpc('ai_decide_skill_install',{p_id:b.dataset.id,p_decision:b.dataset.decide});
+ if(error){setStatus('install-status','متسجلش القرار: '+error.message);b.disabled=false;return}
+ await loadAll();setStatus('install-status',b.dataset.decide==='approve'?'اتوافق على السكل دي واتسجلت في الـaudit، والتركيب هيتم بعدها.':'اترفضت السكل واتسجلت في الـaudit.');
+});
 document.getElementById('skills-list').addEventListener('click',e=>{
  const pin=e.target.dataset.pin,del=e.target.dataset.del;
  if(pin!==undefined)updateAgent(a=>{a.skills[+pin].pinned=!a.skills[+pin].pinned});
@@ -217,7 +232,7 @@ document.getElementById('add-skill').addEventListener('submit',async e=>{
 document.getElementById('edit-agent').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);updateAgent(a=>{a.role=f.get('role');a.apis=String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean);a.permission=f.get('permission');a.daily_cap=+f.get('cap')||a.daily_cap})});
 document.getElementById('add-agent').addEventListener('submit',async e=>{
  e.preventDefault();const f=new FormData(e.target);
- const skills=String(f.get('skills')).split(',').map(s=>s.trim()).filter(Boolean).map(name=>({name,pinned:false}));
+ const skills=String(f.get('skills')).split(',').map(s=>s.trim()).filter(Boolean).map(name=>({name,pinned:false,source:'internal'}));
  const {error}=await sb.rpc('ai_add_agent',{p_display_name:String(f.get('name')),p_role:String(f.get('role')),p_skills:skills,p_apis:String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean),p_daily_cap:+f.get('cap')||200,p_tasks:String(f.get('tasks')||'')});
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();

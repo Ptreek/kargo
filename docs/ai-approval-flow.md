@@ -8,7 +8,7 @@ both decision-makers. Nothing here is applied by merging a draft.
 
 1. **System/internal skills apply without review.** An admin adds one in the
    skills tab; `ai_apply_system_skill` stores it as
-   `{source:'system', status:'applied'}` immediately and audits
+   `{source:'internal', status:'applied'}` immediately and audits
    `system-skill-applied` with `review:'none'`. No approval request is made.
 2. **External GitHub skills still need inspection + explicit approval.**
    The agent downloads and inspects the repo (SKILL.md required, scripts and

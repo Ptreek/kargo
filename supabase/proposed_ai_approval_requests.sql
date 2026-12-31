@@ -222,7 +222,7 @@ begin
    where lower(coalesce(s ->> 'name','')) <> lower(v_name);
   v_skills := v_skills || jsonb_build_array(jsonb_build_object(
     'name', v_name, 'pinned', coalesce(p_pinned,false),
-    'source', 'system', 'status', 'applied'));
+    'source', 'internal', 'status', 'applied'));
   if jsonb_array_length(v_skills) > 30 then raise exception 'max 30 skills'; end if;
   select count(*) into v_pinned from jsonb_array_elements(v_skills) s
    where coalesce((s ->> 'pinned')::boolean,false);
@@ -231,7 +231,7 @@ begin
   update public.ai_agents set skills = v_skills, updated_at = now() where slug = p_slug;
   insert into public.ai_audit_log(actor_admin, agent_slug, action, result, metadata)
   values (v_admin, p_slug, 'system-skill-applied', 'applied',
-          jsonb_build_object('skill', v_name, 'review', 'none', 'source', 'system'));
+          jsonb_build_object('skill', v_name, 'review', 'none', 'source', 'internal'));
   return jsonb_build_object('slug', p_slug, 'skill', v_name, 'status', 'applied');
 end $$;
 

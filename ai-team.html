@@ -23,7 +23,7 @@
 .conv-head{padding:16px 16px 10px;letter-spacing:.01em;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
 .conv{transition:background .15s ease;display:flex;gap:10px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:13px 14px;cursor:pointer;font:inherit;color:inherit}
 .conv:hover{background:rgba(8,145,178,.07)}.conv.active{background:rgba(8,145,178,.14);box-shadow:inset 3px 0 0 var(--accent,#0891B2)}
-.avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem}
+.avatar{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem;overflow:hidden;border:2px solid var(--surface,#fff);box-shadow:0 1px 5px rgba(11,31,58,.18)}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.avatar-fallback{line-height:1}.chat-top .avatar{flex-basis:44px;width:44px;height:44px}
 .conv-meta{display:block;min-width:0;flex:1 1 auto;overflow:hidden}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400;flex:0 0 auto}
 .conv-last{display:block;max-width:100%;font-size:.82rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:0 0 9px}
@@ -36,7 +36,7 @@
 .row{display:flex;gap:8px;align-items:flex-end;max-width:86%;min-width:0}
 .row.me{align-self:flex-start;flex-direction:row-reverse}
 .row.agent{align-self:flex-end}
-.row .avatar{flex-basis:30px;width:30px;height:30px;font-size:.8rem}
+.row .avatar{flex-basis:36px;width:36px;height:36px;font-size:.85rem}
 .bubble{min-width:0;max-width:100%;overflow-wrap:anywhere;padding:10px 14px 8px;border-radius:18px;line-height:1.7;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.07)}
 .row.me .bubble{background:var(--accent-strong);color:var(--on-accent);border-start-end-radius:4px}
 .row.agent .bubble{background:var(--surface);color:var(--text);border:1px solid var(--border,#d7e0e8);border-inline-start:3px solid var(--agent,#0891B2);border-start-start-radius:4px}
@@ -68,7 +68,7 @@
 :root[data-theme="dark"] .row.failed .bubble{background:#7f1d1d;color:#fecaca}
 :root[data-theme="dark"] .msgs{background:linear-gradient(180deg,rgba(34,184,216,.07),transparent 220px)}
 @media(max-width:760px){.hero-actions{float:none;justify-content:flex-end;margin-bottom:8px}.chat-shell{grid-template-columns:minmax(0,1fr);min-height:70vh;border-radius:16px}.conv{transition:background .15s ease;padding:12px 10px;gap:8px}.chat-top{padding:10px}.msgs{padding:12px 10px}.composer{padding:8px}.send-btn{min-width:56px;padding:0 12px}.conv-list{display:flex}.chat-pane{display:none}
-.chat-shell.open .conv-list{display:none}.chat-shell.open .chat-pane{display:flex}.back-btn{display:block}.row{max-width:94%}.msgs{max-height:none}}
+.chat-shell.open .conv-list{display:none}.chat-shell.open .chat-pane{display:flex}.back-btn{display:block}.row{max-width:96%}.row .avatar{flex-basis:34px;width:34px;height:34px}.conv .avatar{flex-basis:44px;width:44px;height:44px}.msgs{max-height:none}}
 .composer textarea:focus{border-color:var(--accent,#0891B2);box-shadow:0 0 0 3px rgba(8,145,178,.18)}
 .send-btn{transition:filter .15s ease,opacity .15s ease}.send-btn:hover:not(:disabled){filter:brightness(1.08)}
 .kargo-help-btn{background:var(--surface,#fff)!important;color:var(--muted,#52677a)!important;border:1px solid var(--border,#d7e0e8)!important;box-shadow:0 4px 14px rgba(11,31,58,.12)!important;opacity:.92}
@@ -99,7 +99,7 @@
 </section>
 <section id="tab-skills" class="panel" hidden>
  <h2>السكلز</h2>
- <p class="hint">السكلز الداخلية المكتوبة من السيستم بتتطبق فورًا من غير مراجعة. أما سكل GitHub الخارجية: اختار الوكيل وحط لينك الريبو (لازم SKILL.md)، الوكيل بينزّلها ويفحصها، وبعدين يطلب موافقة صريحة من قسم «طلبات الموافقة» قبل التركيب. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
+ <p class="hint">السكلز الداخلية المكتوبة من السيستم بتتطبق تلقائيًا من غير مراجعة. السكلز الخارجية من GitHub: حط لينك الريبو (لازم فيه SKILL.md)، الوكيل بيفحصها ويعرض النتيجة هنا، وطلب الموافقة بيظهر في قسم «طلبات الموافقة» جوه السيستم، والتركيب ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، وكل قرار بيتسجل audit. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
  <div class="skill-agent-chips" id="skills-chips"></div>
  <form id="install-skill" class="install-box">
   <input name="repo" type="url" required placeholder="https://github.com/owner/repo" aria-label="لينك ريبو GitHub">
@@ -128,5 +128,5 @@
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=10';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=12';document.body.appendChild(s)});
 </script></body></html>
