@@ -1,0 +1,47 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const caffe = read('caffe.html');
+const ops = read('ops-ui.js');
+const sidebar = read('sidebar.js');
+const sw = read('sw.js');
+
+// Bilingual Coming soon copy + Signal Yellow badge only
+assert.match(caffe, /soon:'قريباً'/);
+assert.match(caffe, /soon:'Coming soon'/);
+assert.match(caffe, /\.soon-badge\{[^}]*background:#FFC400[^}]*color:#0B1F3A/);
+assert.match(caffe, /soon_cat_t:'كتالوج الموردين — قريباً'/);
+assert.match(caffe, /soon_cat_t:'Supplier catalog — Coming soon'/);
+
+// Every supplier surface in the cafe account is labelled / placeholdered
+for (const id of ['catalog', 'ordersec']) {
+  assert.match(caffe, new RegExp(`id="${id}"[\\s\\S]{0,300}soon-badge`), id);
+}
+assert.match(caffe, /id="addall"[^>]*disabled[^>]*data-i="soon"/);
+assert.match(caffe, /id="dlord"[^>]*disabled[^>]*data-i="soon"/);
+assert.match(caffe, /id="buy"[^>]*disabled[^>]*data-i="soon"/);
+assert.match(ops, /soonPanel\(t\('qa'\)\)/);
+assert.match(ops, /soonPanel\(t\('wallet'\)\)/);
+assert.match(ops, /soonPanel\(t\('reorder'\)\)/);
+assert.match(sidebar, /soon-badge/);
+
+// No order can complete from the cafe UI; no supplier data is fetched/shown
+assert.match(caffe, /async function placeOrder\(\)\{\s*return;/);
+assert.match(caffe, /function renderCatalog\(\)\{\s*\$\('cat'\)\.replaceChildren\(\)/);
+assert.match(caffe, /function renderOrders\(\)\{\s*\$\('ord'\)\.replaceChildren\(\);return;/);
+assert.match(caffe, /function renderOffers\(\)\{\s*const box=\$\('offers'\);if\(!box\)return;/);
+assert.doesNotMatch(caffe, /sb\.from\('orders'\)/);
+assert.doesNotMatch(caffe, /sb\.from\('order_items'\)/);
+assert.match(caffe, /sb\.from\('catalog'\)\.select\('id,name_ar,name_en,unit'\)/);
+assert.doesNotMatch(ops.split('function merchantSection')[0], /from\('wallet_transactions'\)\.select/);
+assert.doesNotMatch(caffe, /\['material','supplier'/);
+assert.match(caffe, /\$\('k1'\)\.textContent='–'/);
+
+// Internal cafe work stays available
+for (const id of ['inventory', 'recipesec', 'syncsetup']) assert.match(caffe, new RegExp(`id="${id}"`));
+assert.match(ops, /op_w_add/);
+assert.match(ops, /op_sh_calc/);
+assert.match(sw, /kargo-shell-v82/);
+console.log('coming-soon: ok');

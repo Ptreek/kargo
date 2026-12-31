@@ -61,7 +61,9 @@
         var icon=pane.head.querySelector('i');
         chip.innerHTML=icon?icon.outerHTML:'<i class="fa-solid fa-layer-group" aria-hidden="true"></i>';
         var src=pane.head.querySelector('[data-i]');
-        if(src){var c=src.cloneNode(true);c.removeAttribute('id');label.appendChild(c);}
+        if(src){var c=src.cloneNode(true);c.removeAttribute('id');label.appendChild(c);
+          var soon=pane.head.querySelector('.soon-badge');
+          if(soon){var sb2=soon.cloneNode(true);sb2.removeAttribute('id');label.appendChild(sb2);}}
         else label.textContent=pane.head.textContent.trim();
       }else{
         chip.innerHTML='<i class="fa-solid fa-gauge-high" aria-hidden="true"></i>';

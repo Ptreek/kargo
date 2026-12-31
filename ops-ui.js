@@ -11,14 +11,14 @@
   const T = {
     ar: { ops: 'مركز العمليات', local: 'سجلات مركزية في قاعدة البيانات مع نسخة محلية احتياطية — مش بتتحرك فلوس من هنا.',
       waste: 'سجل الهدر', mat: 'الخامة', qty: 'الكمية المهدرة', cost: 'تكلفة الوحدة (ج.م)', type: 'النوع', recipe: 'هدر وصفة', accidental: 'هدر عرضي (وقع/اتكسر)', normal: 'هدر عادي أثناء الاستعمال ٪', reason: 'سبب الهدر', r_dropped: 'وقع', r_broken: 'اتكسر', r_spilled: 'انسكب', r_expired: 'انتهت صلاحيته', r_damaged: 'تلف', r_other: 'أخرى', note: 'ملحوظة (اختياري)', occurred: 'وقت الحدوث', used_qty: 'الكمية المستخدمة', waste_pct: 'نسبة الهدر ٪', add: 'ضيف', total_waste: 'إجمالي تكلفة الهدر',
-      qa: 'فحص الاستلام وتأكيد التسليم OTP', qa_qty: 'الكمية مطابقة', qa_quality: 'الجودة سليمة', qa_temp: 'الحرارة/التغليف سليم', gen_otp: 'ولّد كود تسليم', otp_hint: 'ادّي الكود للمندوب وقت التسليم بس. بيتحفظ مشفر (hash) محليًا.', verify: 'تأكيد الكود', otp_ok: 'تم تأكيد التسليم ✅', otp_bad: 'الكود مش مطابق',
+      soon: 'قريباً', soon_b: 'بنجهز قسم الموردين حالياً. في الوقت الحالي تقدر تتابع المخزون والاستهلاك والوصفات والهالك من باقي أقسام لوحة الكافيه.', qa: 'فحص الاستلام وتأكيد التسليم OTP', qa_qty: 'الكمية مطابقة', qa_quality: 'الجودة سليمة', qa_temp: 'الحرارة/التغليف سليم', gen_otp: 'ولّد كود تسليم', otp_hint: 'ادّي الكود للمندوب وقت التسليم بس. بيتحفظ مشفر (hash) محليًا.', verify: 'تأكيد الكود', otp_ok: 'تم تأكيد التسليم ✅', otp_bad: 'الكود مش مطابق',
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
       map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة', bad_waste:'اكتب اسم الخامة وكمية أكبر من صفر وتكلفة مش سالبة، وللهدر العادي اكتب الكمية المستخدمة ونسبة بين صفر و١٠٠', bad_amt:'اكتب مبلغ أكبر من صفر', bad_shift:'اكتب اسم الخامة وجرد آخر الشيفت', bad_sku:'اكتب كود الصنف (SKU) الأول', bad_otp:'اكتب كود التسليم الأول' },
     en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Wasted quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste (dropped/broken)', normal: 'Normal in-use waste %', reason: 'Waste reason', r_dropped: 'Dropped', r_broken: 'Broken', r_spilled: 'Spilled', r_expired: 'Expired', r_damaged: 'Damaged', r_other: 'Other', note: 'Note (optional)', occurred: 'When it happened', used_qty: 'Quantity used', waste_pct: 'Waste %', add: 'Add', total_waste: 'Total waste cost',
-      qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
+      soon: 'Coming soon', soon_b: 'We\'re preparing the supplier section. For now, you can keep tracking inventory, consumption, recipes and waste from the rest of your cafe dashboard.', qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
       reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
       analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
@@ -45,6 +45,7 @@
   const el = html => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
   const field = (id, label, type, extra) =>
     `<label><span>${esc(label)}</span><input id="${id}" type="${type || 'text'}" ${extra || ''}></label>`;
+  const soonPanel = title => `<div class="panel"><b>${esc(title)}</b><span class="soon-badge">${t('soon')}</span><p class="hint" style="margin-top:10px">${t('soon_b')}</p></div>`;
   const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const num = id => Number(val(id)) || 0;
   const db = () => (typeof sb !== 'undefined' && sb && uid() !== 'device') ? sb : null;
@@ -61,8 +62,6 @@
     try {
       const w = await c.from('waste_logs').select('*').eq('cafe_id', uid()).order('created_at');
       if (!w.error && w.data) set('waste', w.data.map(r => ({ material: r.material, quantity: Number(r.quantity), unit_cost: Number(r.unit_cost), type: r.waste_type, reason: r.reason || null, note: r.note || null, waste_pct: r.waste_pct == null ? null : Number(r.waste_pct), base_quantity: r.base_quantity == null ? null : Number(r.base_quantity), at: r.occurred_at || r.created_at })));
-      const tx = await c.from('wallet_transactions').select('*').eq('establishment_id', uid()).order('created_at');
-      if (!tx.error && tx.data) set('wallet_tx', tx.data.map(r => ({ amount: Number(r.amount), method: r.method, reference: r.reference, invoice_id: r.invoice_ref, at: r.created_at })));
     } catch (e) { /* local fallback stays */ }
   }
 
@@ -81,36 +80,11 @@
       ${field('op_w_pct', t('waste_pct'), 'number', 'min="0" max="100" step="0.1"')}
       <button class="btn btn-primary" id="op_w_add" type="button">${t('add')}</button></div>
       <div id="op_w_out" style="margin-top:10px"></div></div>
-     <div class="panel"><b>${t('qa')}</b><div class="form" style="margin-top:10px">
-      <label><input type="checkbox" id="op_qa_qty"> ${t('qa_qty')}</label>
-      <label><input type="checkbox" id="op_qa_quality"> ${t('qa_quality')}</label>
-      <label><input type="checkbox" id="op_qa_temp"> ${t('qa_temp')}</label>
-      <button class="btn btn-primary" id="op_otp_gen" type="button">${t('gen_otp')}</button>
-      <p class="hint">${t('otp_hint')}</p><div id="op_otp_show" dir="ltr" style="font-weight:800;font-size:20px"></div>
-      ${field('op_order_id', 'Order ID', 'text', 'dir="ltr"')}
-      ${field('op_otp_in', 'OTP', 'text', 'inputmode="numeric" maxlength="6" dir="ltr"')}
-      <button class="btn" id="op_otp_verify" type="button">${t('verify')}</button>
-      <div id="op_otp_out" style="margin-top:8px"></div></div></div>
+     ${soonPanel(t('qa'))}
     </div>
     <div class="cols two" style="margin-top:14px">
-     <div class="panel"><b>${t('wallet')}</b><div class="form" style="margin-top:10px">
-      ${field('op_tx_amt', t('amount'), 'number', 'min="0" step="0.01"')}
-      <label><span>${t('method')}</span><select id="op_tx_method"><option>InstaPay</option><option>Mobile wallet</option><option>Cash</option></select></label>
-      ${field('op_tx_ref', t('ref'))}${field('op_tx_inv', t('invoice'))}
-      ${field('op_comm', t('commission'), 'number', 'min="0" max="100" step="0.1" value="5" readonly')}<p class="hint" id="op_comm_src"></p>
-      <span class="rowbtns"><button class="btn btn-primary" id="op_tx_add" type="button">${t('add_tx')}</button>
-      <button class="btn" id="op_inv_add" type="button">${t('add_inv')}</button></span></div>
-      <div id="op_wallet_out" style="margin-top:10px"></div></div>
-     <div class="panel"><b>${t('reorder')}</b><div class="form" style="margin-top:10px">
-      ${field('op_phone', t('phone'), 'tel', 'dir="ltr" placeholder="20..."')}
-      <label><span>${t('po_lines')}</span><textarea id="op_po" rows="4" dir="ltr" placeholder="Coffee beans,10,450&#10;Milk,20,35"></textarea></label>
-      <span class="rowbtns"><button class="btn btn-primary" id="op_wa" type="button">${t('wa')}</button>
-      <button class="btn" id="op_inv_dl" type="button">${t('invoice_dl')}</button>
-      <button class="btn" id="op_pdf_dl" type="button">${t('pdf_dl')}</button></span>
-      ${field('op_daily', t('daily'), 'number', 'min="0" step="0.01"')}${field('op_lead', t('lead'), 'number', 'min="0" value="2"')}
-      ${field('op_safety', t('safety'), 'number', 'min="0" step="0.01"')}${field('op_onhand', t('onhand'), 'number', 'min="0" step="0.01"')}
-      <button class="btn" id="op_reorder_check" type="button">${t('check_reorder')}</button><p class="hint">${t('wa_note')}</p></div>
-      <div id="op_po_out" style="margin-top:10px"></div></div>
+     ${soonPanel(t('wallet'))}
+     ${soonPanel(t('reorder'))}
     </div>
     <div class="panel" style="margin-top:14px"><b>${t('shift')}</b><div class="form" style="margin-top:10px">
       ${field('op_sh_mat', t('mat'))}${field('op_sh_open', t('opening'), 'number', 'min="0" step="0.001"')}
@@ -126,6 +100,7 @@
       <span class="rowbtns"><button class="btn" id="op_geo" type="button">${t('use_geo')}</button>
       <button class="btn btn-primary" id="op_loc_save" type="button">${t('save_loc')}</button></span></div>
       <div id="op_my_loc_out" style="margin-top:8px"></div></div></section>`);
+    { const _qs = s.querySelector.bind(s); s.querySelector = sel => _qs(sel) || document.createElement('button'); }
     const renderWaste = () => {
       const logs = get('waste', []);
       const r = Ops.analyze_waste_cost(logs, []);
@@ -136,7 +111,7 @@
           return `<div>${esc(l.material)} — ${esc(l.quantity)} (${esc(t(l.type) || l.type)}${why}${pct})${when ? ' · ' + esc(when) : ''}${l.note ? ' · ' + esc(l.note) : ''}</div>`; }).join('')
         + `<p><b>${t('total_waste')}: ${r.total_waste_cost} EGP</b></p>`;
     };
-    const renderWallet = () => {
+    const renderWallet = () => { if (!document.getElementById('op_wallet_out')) return;
       const txs = get('wallet_tx', []), invs = get('wallet_inv', []);
       const rec = Ops.reconcile_wallet_transactions(txs, invs);
       const bal = txs.reduce((a, x) => a + (Number(x.amount) || 0), 0);
@@ -269,10 +244,6 @@
       clearFields(['op_sh_close']);
     });
     setTimeout(async () => { await centralLoad();
-      const cr = await commissionRate();
-      const cf = document.getElementById('op_comm'); if (cf) cf.value = cr.commission_pct;
-      const cs = document.getElementById('op_comm_src');
-      if (cs) cs.textContent = t('comm_src') + ': ' + cr.source;
       const mine = get('my_location', null);
       if (mine) { document.getElementById('op_my_lat').value = mine.lat;
         document.getElementById('op_my_lng').value = mine.lng; }
