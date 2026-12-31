@@ -3,7 +3,7 @@
 <title>Kargo | Demo dashboard</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><script src="theme.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cairo:wght@700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="shared.css?v=31"><style>
+<link rel="stylesheet" href="shared.css?v=32"><style>
 body{background:var(--bg);color:var(--text);margin:0;font-family:var(--font);transition:background-color .25s ease,color .25s ease}
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .side{background:var(--sidebar);color:var(--sidebar-text);transition:background-color .25s ease,color .25s ease;padding:20px 14px;position:sticky;top:0;height:100vh;box-sizing:border-box;overflow:auto}
@@ -66,4 +66,4 @@ document.getElementById('nav').innerHTML=T[lang].nav[role].map(function(n){retur
 document.querySelectorAll('[data-section]').forEach(function(b){b.onclick=function(){section=b.dataset.section;render()}});view()}
 document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){role=b.dataset.role;section='overview';render()}});
 document.getElementById('lang').onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('kargo_lang',lang);render()};render();
-</script></body></html>
+</script><button type="button" class="kargo-help-btn" onclick="toast(lang==='ar'?'دي معاينة تجريبية — المساعدة الحقيقية بعد تسجيل الدخول':'This is a sample preview — real help opens after login')">مساعدة · Help</button></body></html>

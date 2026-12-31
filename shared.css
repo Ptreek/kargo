@@ -488,3 +488,49 @@ section h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em}
 @media(max-width:640px){
   .brand-strip::before{height:84px}
 }
+
+/* ---- Signal Yellow on every page (~10%, few grouped places) ----
+   Taste direction: yellow is the third colour on every screen, in
+   one grouped brand moment per page plus the yellow help button —
+   never sprinkles. Navy/paper carry the screen, cyan stays the
+   primary CTA, strong #FFC400 only (no pale wash), navy text on
+   yellow, never yellow on cyan; logo/octopus unchanged.
+   Pages that already carry ~10% (homepage hero band, dashboard
+   first KPI + cart) are untouched; this covers the pages that
+   were missing it: login, legal, offline, AI team and preview. */
+
+/* Login: one yellow brand band crowning the card (the side panel
+   with the brand strip is hidden on phones, so mobile had almost
+   no yellow). Band + help button ≈ 10% of the first screen. */
+body:has(>.side) .box::before{content:"حاسبها بهدوء";display:flex;
+  align-items:center;justify-content:center;height:88px;
+  margin:-30px -28px 24px;background:var(--signal);
+  color:var(--signal-ink);font:900 21px var(--font);
+  border-radius:20px 20px 0 0;border-bottom:1px solid var(--signal-ink)}
+@media(max-width:640px){
+  body:has(>.side) .box::before{margin:-24px -18px 20px}
+}
+
+/* Legal / offline / AI team: the same single yellow band at the
+   top of the page column, plus the help button ≈ 10%. */
+body>main[style]::before,body>main:has(#agents)::before{content:"حاسبها بهدوء";display:flex;
+  align-items:center;justify-content:center;height:76px;
+  margin:-24px -24px 28px;background:var(--signal);
+  color:var(--signal-ink);font:900 20px var(--font);
+  border-radius:20px;border:1px solid var(--signal-ink)}
+@media print{body>main[style]::before,body>main:has(#agents)::before,body:has(>.side) .box::before{
+  background:#fff!important;color:#12212F}}
+
+/* Preview/demo: selected role, first card and the help button are
+   the three yellow places; the sample badge joins them. */
+.rolebox button[aria-selected="true"]{background:var(--signal);
+  color:var(--signal-ink);border-color:var(--signal-ink)}
+.grid .card:first-child{position:relative;overflow:hidden;
+  border-color:var(--signal-ink);padding-bottom:72px}
+.grid .card:first-child::after{content:"";position:absolute;
+  inset-inline:0;bottom:0;height:54px;background:var(--signal);
+  border-top:1px solid var(--signal-ink)}
+a.kargo-help-btn,button.kargo-help-btn{text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px}
+body>main:has(#agents){padding:20px 14px 72px;max-width:1150px;margin:auto}
+body>main:has(#agents)::before{margin:-6px 0 24px}
