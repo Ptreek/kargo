@@ -83,6 +83,9 @@ button[disabled].soon-btn{opacity:.75;cursor:not-allowed}
 .soon-dim{pointer-events:none;user-select:none}
 .soon-dim>*:not(.soon-badge){opacity:.5;filter:saturate(.55)}
 .soon-dim .soon-badge{opacity:1}
+/* miles review: ingredient line must not squeeze on mobile */
+@media(max-width:600px){.chip{display:flex;flex-wrap:wrap;border-radius:14px;row-gap:4px}
+.chip input{width:64px!important}.rc{padding:10px}}
 </style></head>
 <body><div id="shell"></div>
 <main>
