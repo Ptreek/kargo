@@ -61,7 +61,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 .install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
 .st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
 .st.wait{background:rgba(8,145,178,.12);color:var(--accent,#0891B2);border:1px solid rgba(8,145,178,.3)}
-.approval-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:14px;margin:10px 0;background:var(--surface,#fff)}.approval-card.pending{border-inline-start:4px solid #FFC400}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.approval-count{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 8px;font-weight:800}
+.approval-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:14px;margin:10px 0;background:var(--surface,#fff)}.approval-card.pending{border-inline-start:4px solid #FFC400}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.approval-count{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 8px;font-weight:800}.ai-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.ai-toolbar .btn{min-height:44px}.approval-banner{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:12px 14px;border:2px solid #FFC400;border-radius:14px;background:#FFF4CC;color:#0B1F3A;font:inherit;font-weight:800;cursor:pointer;text-align:start}.approval-banner[hidden]{display:none}:root[data-theme="dark"] .approval-banner{background:#3A2E00;color:#FFE58A}
 .st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
 :root[data-theme="dark"] .team-hero{background:#0A1626;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 :root[data-theme="dark"] .chat-shell{box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -83,7 +83,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
 <p class="hint" data-i18n="intro">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p><div class="signal-strip" aria-hidden="true"></div></section>
-<div class="chat-shell open" id="chat-shell">
+<div class="ai-toolbar" aria-label="أدوات فريق AI"><button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count-top" hidden>0</span></button><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div><button class="approval-banner" id="approval-banner" type="button" hidden><span id="approval-banner-text">في طلب موافقة مستني قرارك</span><span>افتح ←</span></button><div class="chat-shell open" id="chat-shell">
  <aside class="conv-list" aria-label="المحادثات"><div class="conv-head" data-i18n="conversations">المحادثات</div><div id="conv-list"></div>
  <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button> <button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count" hidden>0</span></button></div></aside>
  <section class="chat-pane" aria-label="المحادثة">
@@ -131,5 +131,5 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=23';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=24';document.body.appendChild(s)});
 </script></body></html>
