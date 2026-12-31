@@ -55,7 +55,7 @@ assert.match(js,/now-LAST_FALLBACK>=2500/); // always-on visible light sync, RT 
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v104/);
+assert.match(read('sw.js'),/kargo-shell-v105/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,clamp\(300px,22vw,360px\)\) minmax\(0,1fr\)/);
