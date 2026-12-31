@@ -43,11 +43,16 @@ for (const css of [shared, app]) {
 }
 console.log('signal-yellow: ok');
 
-// Homepage first screen + help button: yellow grouped in the pilot
-// pill, the brand-strip yellow band and the help button only.
+// Homepage first screen + help button: the brand card is navy
+// throughout (one background only, no yellow band inside it);
+// yellow lives in the pilot pill, price note, system route icon,
+// route dots and help button.
 assert.match(shared, /\.hero \.pilot\{[^}]*background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(shared, /\.hero \.trial-note\{[^}]*background:var\(--signal\);color:var\(--signal-ink\)/);
 assert.match(shared, /\.brand-strip\{position:relative;overflow:hidden;background:#0B1F3A/);
-assert.match(shared, /\.brand-strip::before\{[^}]*height:84px;[^}]*background:var\(--signal\)/);
+assert.doesNotMatch(shared, /\.brand-strip::before\{[^}]*background:var\(--signal\)/);
+assert.match(shared, /\.brand-strip \.route-stop\.is-system i\{background:var\(--signal\);/);
+assert.match(shared, /\.brand-strip \.route-dots\{\s*background:radial-gradient\(circle,var\(--signal\)/);
 assert.match(shared, /\.kargo-help-btn\{background:var\(--signal\);color:var\(--signal-ink\)/);
 
 // Yellow on every page: login band, legal/offline/AI-team band,
@@ -58,7 +63,7 @@ assert.match(shared, /\.rolebox button\[aria-selected="true"\]\{background:var\(
 assert.match(shared, /\.grid \.card:first-child::after\{[^}]*height:54px;background:var\(--signal\)/);
 for (const page of ['index.html','login.html','caffe.html','merchant.html','admin.html','ai-team.html','preview.html','privacy.html','terms.html','offline.html']) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
-  assert.match(html, /shared\.css\?v=32/, page + ' loads current shared.css');
+  assert.match(html, page === 'index.html' ? /shared\.css\?v=33/ : /shared\.css\?v=32/, page + ' loads current shared.css');
   assert.ok(html.includes('ui.js?v=32') || html.includes('kargo-help-btn'), page + ' has the yellow help button');
 }
 console.log('signal-yellow all-pages: ok');
