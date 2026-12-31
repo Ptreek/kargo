@@ -1,8 +1,8 @@
 // Admin-only AI team chat (individual + group, one chat system) + skills.
 // Live bridge (Supabase, RLS admin-only). Each agent replies themselves via
-// the bridge; no fake replies; admin sender name shown from their profile (sender_admin -> profiles), fallback «الأدمن». Skill installs are
+// the bridge; no fake replies; each admin's internal display name is shown above their message (fallback «الأدمن»). Skill installs are
 // requested by GitHub repo URL and carried out by the named agent itself.
-let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],APPROVALS=[],ADMINS={},ME_ID='',CONV='group',SKILL_AGENT='';
+let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],CONV='group',SKILL_AGENT='',CURRENT_ADMIN_NAME='';
 let SENDING=false,LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true,LAST_VISIBLE_ID='',RT_CONNECTED=false,LAST_SYNC=0,LAST_FALLBACK=0,PENDING=[],LANG=localStorage.getItem('kargo-ai-lang')||'ar',SEEN=JSON.parse(localStorage.getItem('kargo-ai-seen')||'{}');
 const I18N={ar:{adminOnly:'أدمن فقط',title:'فريق الـAI',intro:'شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.',conversations:'المحادثات',waiting:'الوكيل بيجهز الرد…',group:'جروب الفريق',groupSub:'كل الوكلاء بيردوا بنفسهم',empty:'مفيش رسايل لسه',emptySub:'ابعت أول رسالة والرد هيظهر هنا لحظيًا.',placeholder:'اكتب رسالة…',send:'ابعت',live:'متصل لحظيًا ✓ الردود بتظهر لوحدها',fallback:'الاتصال اللحظي بيحاول تاني… فيه تحديث احتياطي'},en:{adminOnly:'Admin only',title:'AI Team',intro:'One team chat: choose the group or a single agent. Each agent replies itself; a new message wakes it and reply state stays visible. No fake replies.',conversations:'Conversations',waiting:'Agent is preparing a reply…',group:'Team group',groupSub:'Every agent replies itself',empty:'No messages yet',emptySub:'Send the first message and the reply will appear here live.',placeholder:'Write a message…',send:'Send',live:'Live ✓ replies appear automatically',fallback:'Reconnecting live… fallback refresh is on'}};
 function t(k){return I18N[LANG][k]||k}
@@ -11,13 +11,11 @@ const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369
 function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
-function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal',status:'applied'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal',status:String(x.status||'applied')}).filter(x=>x.name)}
-const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug stays claude-2 for routing
-function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
-function cleanAdminName(v){const n=String(v||'').trim();return (!n||/^(admin|00|—|-)$/i.test(n)||/^\d+$/.test(n))?'':n.slice(0,40)}
-function adminName(m){const id=m&&(m.sender_admin||(m.local_status?ME_ID:''));return (id&&ADMINS[id])||(LANG==='ar'?'الأدمن':'Admin')}
+function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal'}).filter(x=>x.name)}
+function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
+function adminName(m){return String((m&&(m.sender_admin_name||m.admin_name))||'').trim()||(LANG==='ar'?'الأدمن':'Admin')}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
-const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=5','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
+const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'logo.svg',group:'octopus.svg'};
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
@@ -28,37 +26,30 @@ function avatarHtml(slug,name,url){
 }
 function skillChips(a){return [...normSkills(a.skills)].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function convMsgs(conv){return MSGS.filter(m=>conv==='group'?m.kind==='group':(m.kind==='direct'&&(m.agent_slug===conv||m.sender_agent_slug===conv)))}
-function chatSig(){return MSGS.map(m=>m.id+':'+m.status+':'+(m.sender_admin||'')).join(',')+'|'+JSON.stringify(ADMINS)+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
+function chatSig(){return MSGS.map(m=>m.id+':'+m.status).join(',')+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
 async function loadAll(light){
  const seq=++LOAD_SEQ;
  const msgsQ=sb.from('ai_messages').select('*').order('created_at',{ascending:false}).limit(200);
  const delsQ=sb.from('ai_message_deliveries').select('*');
  if(light){
-  const [msgs,deliveries,approvals]=await Promise.all([msgsQ,delsQ,
-   sb.from('ai_approval_requests').select('*').order('requested_at',{ascending:false}).limit(50)]);
+  const [msgs,deliveries]=await Promise.all([msgsQ,delsQ]);
   if(seq!==LOAD_SEQ)return; // a newer load started; never overwrite it with stale data
   if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
   MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];LAST_SYNC=Date.now();
   const sig=chatSig();if(sig!==CHAT_SIG){CHAT_SIG=sig;renderChat()}
-  if(!approvals.error)applyApprovals(approvals.data||[]);
   return;
  }
+ try{const {data:{user}}=await sb.auth.getUser();const md=(user&&user.user_metadata)||{};CURRENT_ADMIN_NAME=String(md.full_name||md.name||md.display_name||'').trim()}catch(e){}
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
- const adminsQ=(async()=>{let r=await sb.from('profiles').select('id,org_name,display_name').eq('role','admin');
-  if(r.error)r=await sb.from('profiles').select('id,org_name').eq('role','admin');return r})();
- const meQ=sb.auth.getUser().then(r=>r&&r.data&&r.data.user?r.data.user.id:'').catch(()=> '');
- const [agents,msgs,deliveries,usage,installs,admins,meId,approvals]=await Promise.all([
+ const [agents,msgs,deliveries,usage,installs]=await Promise.all([
   sb.from('ai_agents').select('*').eq('enabled',true).order('created_at'),msgsQ,delsQ,
   sb.from('ai_usage_daily').select('*').eq('day',today),
-  sb.from('ai_skill_installs').select('*').order('created_at',{ascending:false}).limit(50),adminsQ,meQ,
-  sb.from('ai_approval_requests').select('*').order('requested_at',{ascending:false}).limit(50)]);
+  sb.from('ai_skill_installs').select('*').order('created_at',{ascending:false}).limit(50)]);
  if(seq!==LOAD_SEQ)return;
  if(agents.error)throw agents.error;if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
- ADMINS={};for(const p of (admins&&!admins.error?admins.data:[])||[]){const n=cleanAdminName(p.display_name)||cleanAdminName(p.org_name);if(n)ADMINS[p.id]=n}ME_ID=meId||ME_ID;
  AGENTS=agents.data||[];MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];USAGE={};LAST_SYNC=Date.now();
  for(const u of usage.data||[])USAGE[u.agent_slug]=u.used;
  INSTALLS=installs.error?[]:(installs.data||[]); // table lands with the approved migration
- if(!approvals.error)applyApprovals(approvals.data||[],true);
  if(!SKILL_AGENT&&AGENTS[0])SKILL_AGENT=AGENTS[0].slug;
  const sig=chatSig(),full=JSON.stringify([AGENTS,USAGE,INSTALLS]);
  if(sig!==CHAT_SIG||FIRST_RENDER){CHAT_SIG=sig;renderChat()}
@@ -67,7 +58,7 @@ async function loadAll(light){
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
   const cap=Math.max(0,+a.daily_cap||0),used=Math.min(cap,USAGE[a.slug]||0),left=cap-used,pct=cap?Math.round(used/cap*100):0;
-  return `<article class="panel"><h3>${esc(agentName(a.slug))} <span class="pill">${esc(a.status)}</span></h3>
+  return `<article class="panel"><h3>${esc(a.display_name)} <span class="pill">${esc(a.status)}</span></h3>
   <p><b>${esc(a.role)}</b> · ${esc(a.runtime)} · صلاحية ${esc(a.permission)}</p>
   <p>السكلز: ${skillChips(a)}</p><p>APIs: ${(a.apis||[]).map(esc).join('، ')}</p>
   <p>الحد اليومي الداخلي: فاضل ${left} من ${cap}</p>
@@ -93,12 +84,12 @@ function scrollToLatest(smooth){
 function renderChat(){
  document.getElementById('conv-list').innerHTML=
   convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
-  AGENTS.map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('');
+  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug),a.slug)).join('');
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
- document.getElementById('chat-title').textContent=isGroup?t('group'):(a?agentName(a.slug):CONV);
+ document.getElementById('chat-title').textContent=isGroup?t('group'):(a?a.display_name:CONV);
  document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
  const av=document.getElementById('chat-avatar');
- if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?agentName(a.slug):CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
+ if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
  const box0=document.getElementById('msgs');
  const forceLatest=FIRST_RENDER;
  const prevScrollTop=box0.scrollTop;
@@ -132,12 +123,8 @@ function renderChat(){
   if(hasNewLatest)document.getElementById('new-reply-btn').hidden=false;
  }
  LAST_VISIBLE_ID=latestId;
- const waitingSlugs=[...new Set(DELIVERIES.filter(d=>['queued','delivered'].includes(d.status)&&MSGS.some(m=>m.id===d.message_id&&(CONV==='group'?m.kind==='group':m.agent_slug===CONV))).map(d=>d.agent_slug))];
- const optimistic=PENDING.some(m=>CONV==='group'?m.kind==='group':m.agent_slug===CONV);
- const ws=document.getElementById('waiting-strip');
- if(ws){ws.hidden=!(waitingSlugs.length||optimistic);
-  const label=ws.querySelector('[data-i18n="waiting"]');
-  if(label)label.textContent=waitingSlugs.length?(LANG==='ar'?'بيجهز الرد: ':'Preparing: ')+waitingSlugs.map(agentName).join('، '):t('waiting');}
+ const waiting=DELIVERIES.some(d=>['queued','delivered'].includes(d.status)&&MSGS.some(m=>m.id===d.message_id&&(CONV==='group'?m.kind==='group':m.agent_slug===CONV)));
+ const ws=document.getElementById('waiting-strip');if(ws)ws.hidden=!waiting;
  const lastAgent=convMsgs(CONV).filter(m=>m.sender_type==='agent').slice(-1)[0];if(lastAgent){SEEN[CONV]=String(lastAgent.created_at);localStorage.setItem('kargo-ai-seen',JSON.stringify(SEEN))}
  FIRST_RENDER=false;
 }
@@ -160,7 +147,7 @@ async function queue(body,retryOf){
  const key=retryOf?retryOf.key:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
  let pending=PENDING.find(m=>m.id===tempId);
  if(pending){pending.local_status='sending';pending.status='sending'}
- else{pending={id:tempId,kind:conv==='group'?'group':'direct',agent_slug:conv==='group'?null:conv,conv,key,sender_type:'admin',body,created_at:new Date().toISOString(),local_status:'sending',status:'sending'};PENDING.push(pending)}
+ else{pending={id:tempId,kind:conv==='group'?'group':'direct',agent_slug:conv==='group'?null:conv,conv,key,sender_type:'admin',sender_admin_name:CURRENT_ADMIN_NAME,body,created_at:new Date().toISOString(),local_status:'sending',status:'sending'};PENDING.push(pending)}
  setStatus('chat-status','بيتبعت…');
  try{FIRST_RENDER=true;renderChat()}catch(e){/* render must never block sending */}
  try{
@@ -180,42 +167,9 @@ async function queue(body,retryOf){
  }
 }
 const GH_RE=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/tree\/[A-Za-z0-9_.\/-]+)?\/?$/;
-const APPROVAL_KINDS={skill_install:'تركيب سكل خارجية',publish:'نشر',schema:'تغيير قاعدة بيانات',rls:'تغيير صلاحيات',credentials:'بيانات دخول',data_deletion:'حذف بيانات',external_tool:'أداة خارجية',sensitive:'فعل حساس'};
-
-// Approvals: dedupe strictly by id (realtime + poll may deliver the same row);
-// a genuinely new pending request opens the section so it is seen at once.
-let APPROVAL_SIG='',APPROVAL_SEEN=new Set();
-function applyApprovals(rows,initial){
- const byId=new Map();for(const r of rows||[])if(r&&r.id)byId.set(r.id,r);
- const next=[...byId.values()];
- const sig=JSON.stringify(next.map(a=>[a.id,a.status,a.decided_at||'',a.consumed_at||'']));
- const fresh=next.filter(a=>a.status==='pending'&&!APPROVAL_SEEN.has(a.id));
- for(const a of next)APPROVAL_SEEN.add(a.id);
- APPROVALS=next;
- if(sig!==APPROVAL_SIG){APPROVAL_SIG=sig;renderApprovals()}
- if(!initial&&fresh.length){const sec=document.getElementById('tab-approvals');if(sec&&sec.hidden)sec.hidden=false;
-  setStatus('approval-status','وصل طلب موافقة جديد — بص عليه تحت.')}
-}
-function renderApprovals(){
- const pending=APPROVALS.filter(a=>a.status==='pending').length;
- for(const id of ['approval-count','approval-count-top']){const badge=document.getElementById(id);if(badge){badge.textContent=pending;badge.hidden=!pending}}
- const banner=document.getElementById('approval-banner');if(banner){banner.hidden=!pending;const t=document.getElementById('approval-banner-text');if(t)t.textContent=pending===1?'في طلب موافقة مستني قرارك':`في ${pending} طلبات موافقة مستنية قرارك`}
- const st={pending:['مستنية قرارك','wait'],approved:['اتعتمدت — لسه ما اتنفذتش','ok'],rejected:['اترفضت','bad'],expired:['انتهت مدتها','bad'],consumed:['اتنفذت بالموافقة','ok'],cancelled:['اتلغت','bad']};
- const list=document.getElementById('approval-list');if(!list)return;
- list.innerHTML=[...APPROVALS].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)).map(a=>{
-  const s=st[a.status]||[a.status,''];
-  return `<article class="approval-card ${a.status==='pending'?'pending':''}"><span class="st ${s[1]}">${esc(s[0])}</span>
-   <b> ${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}
-   <h3>${esc(a.title)}</h3><p>${esc(a.details)}</p>
-   ${a.risk?`<p><b>المخاطرة:</b> ${esc(a.risk)}</p>`:''}
-   <small>اتطلب ${esc(new Date(a.requested_at||a.created_at).toLocaleString('ar-EG'))} · ينتهي ${esc(new Date(a.expires_at).toLocaleString('ar-EG'))}</small>
-   ${a.decision_note?`<br><small>ملحوظة القرار: ${esc(a.decision_note)}</small>`:''}
-   ${a.status==='pending'?`<div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div>`:''}
-  </article>`}).join('')||'<p class="hint">مفيش طلبات موافقة.</p>';
-}
 function renderSkills(){
  document.getElementById('skills-chips').innerHTML=AGENTS.map(a=>
-  `<button type="button" data-skill-agent="${esc(a.slug)}" class="${a.slug===SKILL_AGENT?'active':''}">${esc(agentName(a.slug))}</button>`).join('');
+  `<button type="button" data-skill-agent="${esc(a.slug)}" class="${a.slug===SKILL_AGENT?'active':''}">${esc(a.display_name)}</button>`).join('');
  const a=AGENTS.find(x=>x.slug===SKILL_AGENT);if(!a)return;
  const st={queued:['مستنية التنزيل','wait'],checking:['بيفحص السكل','wait'],needs_approval:['محتاجة موافقة صريحة','wait'],
   approved:['اتوافق عليها، مستنية التركيب','ok'],installed:['اتركّبت','ok'],failed:['فشلت','bad'],rejected:['اترفضت','bad']};
@@ -244,20 +198,9 @@ document.getElementById('conv-list').addEventListener('click',e=>{
  document.getElementById('chat-shell').classList.add('open');renderChat();
 });
 document.getElementById('back-btn').addEventListener('click',()=>document.getElementById('chat-shell').classList.remove('open'));
-function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollIntoView({behavior:'smooth'})}
-document.querySelectorAll('[data-tab="approvals"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-approvals');if(s.hidden)openApprovals();else s.hidden=true}));
-document.getElementById('approval-banner')?.addEventListener('click',openApprovals);
-document.getElementById('approval-list').addEventListener('click',async e=>{
- const b=e.target.closest('[data-approval-decide]');if(!b)return;
- const decision=b.dataset.approvalDecide;
- if(!confirm(decision==='approved'?'توافق على الطلب ده؟ الموافقة لمرة واحدة بس.':'ترفض الطلب ده؟'))return;
- const note=prompt('ملحوظة القرار (اختياري)')||'';
- b.disabled=true;setStatus('approval-status','بيتسجل القرار…');
- const {error}=await sb.rpc('ai_decide_approval',{p_id:b.dataset.approvalId,p_decision:decision,p_note:note});
- if(error){b.disabled=false;setStatus('approval-status','متسجلش القرار: '+error.message);return}
- await loadAll();setStatus('approval-status',decision==='approved'?'اتسجلت الموافقة، والوكيل يقدر ينفذ مرة واحدة.':'اتسجل الرفض، والتنفيذ ممنوع.');
+document.querySelector('[data-tab="skills"]').addEventListener('click',()=>{
+ const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
 });
-document.querySelectorAll('[data-tab="skills"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'})}));
 document.getElementById('composer').addEventListener('submit',async e=>{
  e.preventDefault();const ta=document.getElementById('composer-body');
  if(await queue(ta.value)){ta.value='';ta.style.height='auto'}
@@ -275,7 +218,7 @@ document.getElementById('install-skill').addEventListener('submit',async e=>{
  const {error}=await sb.rpc('ai_request_skill_install',{p_agent_slug:SKILL_AGENT,p_repo_url:url});
  if(error){setStatus('install-status','متسجلش: '+error.message);return}
  e.target.reset();await loadAll();
- setStatus('install-status','اتسجل طلب التركيب: الوكيل هيفحص السكل وبعدين يطلب موافقة من قسم طلبات الموافقة قبل التركيب.');
+ setStatus('install-status','اتسجل طلب التركيب الوكيل هينزّل السكل ويفحصها ويعرض النتيجة، والتركيب الفعلي بعد موافقة صريحة على السكل دي.');
 });
 document.getElementById('install-list').addEventListener('click',async e=>{
  const b=e.target.closest('[data-decide]');if(!b)return;
@@ -289,15 +232,7 @@ document.getElementById('skills-list').addEventListener('click',e=>{
  if(pin!==undefined)updateAgent(a=>{a.skills[+pin].pinned=!a.skills[+pin].pinned});
  if(del!==undefined)updateAgent(a=>a.skills.splice(+del,1));
 });
-document.getElementById('add-skill').addEventListener('submit',async e=>{
- e.preventDefault();const f=new FormData(e.target),name=String(f.get('skill')).trim();if(!name)return;
- // System/internal skills apply immediately, no review or approval request.
- const {error}=await sb.rpc('ai_apply_system_skill',{p_slug:SKILL_AGENT,p_name:name,p_pinned:f.get('pinned')==='on'});
- if(error){ // approval migration not applied yet: keep the existing audited path working
-  updateAgent(a=>a.skills.push({name,pinned:f.get('pinned')==='on',source:'internal',status:'applied'}));}
- else await loadAll();
- e.target.reset();
-});
+document.getElementById('add-skill').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const name=String(f.get('skill')).trim();if(name)updateAgent(a=>a.skills.push({name,pinned:false,source:'internal'}));e.target.reset()});
 document.getElementById('edit-agent').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);updateAgent(a=>{a.role=f.get('role');a.apis=String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean);a.permission=f.get('permission');a.daily_cap=+f.get('cap')||a.daily_cap})});
 document.getElementById('add-agent').addEventListener('submit',async e=>{
  e.preventDefault();const f=new FormData(e.target);
@@ -338,11 +273,6 @@ async function subscribeRealtime(){
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_messages'},p=>applyRealtime('ai_messages',p))
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},p=>applyRealtime('ai_message_deliveries',p))
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_skill_installs'},()=>loadAll().catch(()=>{}))
-  .on('postgres_changes',{event:'*',schema:'public',table:'ai_approval_requests'},p=>{
-    if(p.eventType==='DELETE')applyApprovals(APPROVALS.filter(a=>a.id!==(p.old||{}).id));
-    else if(p.new)applyApprovals([p.new,...APPROVALS.filter(a=>a.id!==p.new.id)]);
-    scheduleLightSync(); // reconcile once, cheap
-   })
   .subscribe(status=>{
    RT_CONNECTED=status==='SUBSCRIBED';
    if(RT_CONNECTED){RT_TRIES=0;setStatus('live-status',t('live'));scheduleLightSync()}
@@ -354,12 +284,10 @@ async function subscribeRealtime(){
 }
 sb.auth.onAuthStateChange((event,session)=>{if(session)sb.realtime.setAuth(session.access_token).catch(()=>{})});
 subscribeRealtime();
-// Realtime is the fast path, but a missed event must never hide a reply or an
-// approval request: one cheap light sync every 2.5s while the page is visible
-// (messages + deliveries + approvals), full agents/skills sync every 60s.
-// This is plain HTTP reads under admin RLS; it calls no model, zero tokens.
-setInterval(()=>{if(document.hidden)return;const now=Date.now();if(now-LAST_FALLBACK>=2500){LAST_FALLBACK=now;loadAll(true).catch(()=>{})}},500);
+// No periodic query while Realtime is healthy. If it drops, at most one
+// light sync every 5s; full agents/skills sync every 60s.
+setInterval(()=>{if(document.hidden)return;const now=Date.now();if(!RT_CONNECTED&&now-LAST_FALLBACK>=5000){LAST_FALLBACK=now;loadAll(true).catch(()=>{})}},1000);
 setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>2500)scheduleLightSync()});
-window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>2500)scheduleLightSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>15000)scheduleLightSync()});
+window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>15000)scheduleLightSync()});
 window.addEventListener('online',()=>{subscribeRealtime();scheduleLightSync()});

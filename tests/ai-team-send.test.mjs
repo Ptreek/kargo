@@ -20,5 +20,5 @@ assert.match(js, /sendErrorText/);
 assert.match(js, /btn\.disabled=true/);
 assert.match(js, /btn\.disabled=false/);
 assert.match(js, /render must never block sending/);
-assert.match(html, /ai-team\.js\?v=16/);
+assert.match(html, /ai-team\.js\?v=17/);
 console.log('ai-team send: ok');
