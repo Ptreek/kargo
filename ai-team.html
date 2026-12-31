@@ -6,42 +6,94 @@
 <title>Kargo | فريق الـAI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="shared.css?v=32"><link rel="stylesheet" href="app.css?v=32">
-<style>.signal-badge,.signal-chip{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);padding:2px 10px;border-radius:99px;font-weight:700}
-.chat-list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chat-list button{border:1px solid var(--border,#ccc);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit}.chat-list button.active{background:var(--accent,#0891B2);color:#fff}
-.chat-box{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto;padding:12px;border:1px solid var(--border,#ddd);border-radius:16px;margin:10px 0}
-.bubble{max-width:82%;padding:9px 12px;border-radius:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}.bubble.me{align-self:flex-start;background:var(--accent,#0891B2);color:#fff;border-bottom-right-radius:4px}.bubble.agent{align-self:flex-end;background:var(--surface-muted,#eef4f8);border-bottom-left-radius:4px}.bubble small{display:block;opacity:.75;font-size:.78em}</style></head>
+<style>
+.signal-badge{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);padding:2px 10px;border-radius:99px;font-weight:700}
+.chat-shell{display:grid;grid-template-columns:290px 1fr;border:1px solid var(--border,#d7e0e8);border-radius:20px;overflow:hidden;background:var(--surface,#fff);min-height:560px;box-shadow:0 8px 30px rgba(11,31,58,.08)}
+.conv-list{border-inline-end:1px solid var(--border,#d7e0e8);background:var(--surface-2,#f3f6f9);display:flex;flex-direction:column}
+.conv-head{padding:14px 16px;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
+.conv{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.conv:hover{background:rgba(8,145,178,.07)}.conv.active{background:rgba(8,145,178,.14);box-shadow:inset 3px 0 0 var(--accent,#0891B2)}
+.avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem}
+.conv-meta{min-width:0;flex:1}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400}
+.conv-last{font-size:.82rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:0 0 9px}
+.chat-pane{display:flex;flex-direction:column;min-width:0}
+.chat-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
+.chat-top b{font-size:1.05rem}.chat-top small{display:block;opacity:.7}
+.back-btn{display:none;background:none;border:0;font:inherit;font-weight:700;cursor:pointer;color:inherit;padding:4px 8px}
+.msgs{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(8,145,178,.05),transparent 220px);max-height:62vh}
+.day-sep{align-self:center;background:var(--surface-2,#e8eef3);border:1px solid var(--border,#d7e0e8);border-radius:99px;padding:2px 12px;font-size:.75rem;opacity:.85;margin:8px 0}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+.row.me{align-self:flex-start;flex-direction:row-reverse}
+.row.agent{align-self:flex-end}
+.row .avatar{flex-basis:30px;width:30px;height:30px;font-size:.8rem}
+.bubble{padding:9px 13px 7px;border-radius:16px;line-height:1.65;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.14)}
+.row.me .bubble{background:var(--accent,#0891B2);color:#fff;border-start-end-radius:4px}
+.row.agent .bubble{background:var(--surface,#fff);color:var(--text,#0B1F3A);border:1px solid var(--border,#d7e0e8);border-inline-start:4px solid var(--agent,#0891B2);border-start-start-radius:4px}
+.bubble .who{font-weight:700;font-size:.85rem;color:var(--agent,#0891B2);margin-bottom:2px}
+.bubble .body{white-space:pre-wrap;font-weight:500}
+.bubble .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;font-size:.88rem;font-weight:600;opacity:.95;margin-top:5px;line-height:1.5}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
+.composer textarea{flex:1;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
+.send-btn{flex:0 0 auto;min-width:64px;height:46px;border-radius:99px;border:0;background:var(--accent,#0891B2);color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
+.send-btn:disabled{opacity:.5}
+.chat-status{padding:0 14px 8px;font-size:.95rem;font-weight:600;opacity:.95;min-height:1em}
+.skill-agent-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.skill-agent-chips button{border:1px solid var(--border,#cbd8e2);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600}
+.skill-agent-chips button.active{background:var(--accent,#0891B2);color:#fff;border-color:var(--accent,#0891B2)}
+.install-box{display:flex;gap:8px;flex-wrap:wrap}.install-box input{flex:1;min-width:230px;direction:ltr;text-align:left}
+.install-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface,#fff)}
+.install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
+.st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
+.st.wait{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00}
+.st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
+@media(max-width:760px){.chat-shell{grid-template-columns:1fr;min-height:70vh}.conv-list{display:flex}.chat-pane{display:none}
+.chat-shell.open .conv-list{display:none}.chat-shell.open .chat-pane{display:flex}.back-btn{display:block}.row{max-width:94%}.msgs{max-height:none}}
+</style></head>
 <body><main>
 <p><span class="signal-badge">أدمن فقط</span></p>
 <h1>فريق الـAI</h1>
-<p class="hint">وكلاء Muse وأدوارهم وسكلزهم والـAPIs والحد اليومي الداخلي. التعريفات والرسايل محفوظة في سيستم kargo للأدمنز بس؛ حد اشتراك Muse مش معروض لأنه مش متاح من مصدر رسمي.</p>
-<section id="agents" class="cols two"></section>
-<h2>كلم الفريق</h2>
-<p class="hint">طابور رسايل آمن للأدمنز بس، مش شات فوري مضمون. الرسالة بتتسجل queued في الجسر لحد ما الوكيل يرد؛ مفيش رد وهمي. حد الرسالة 2000 حرف، و200 رسالة في الساعة، وآخر 200 رسالة معروضة، والاحتفاظ 90 يوم، وحالة التسليم لكل وكيل باينة. صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات بيتسجل audit.</p>
-<p><button class="btn btn-primary" data-tab="direct" type="button">فردي</button> <button class="btn" data-tab="group" type="button">جروب الفريق</button> <button class="btn" data-tab="skills" type="button">السكلز</button></p>
-<section id="tab-direct" class="panel"><div id="direct-list" class="chat-list" role="listbox" aria-label="اختر وكيل"></div><select id="direct-agent" hidden></select><div id="direct-msgs" class="chat-box"></div>
-<p id="direct-status" class="hint" role="status" aria-live="polite"></p><form id="direct-form" class="form"><label>رسالتك<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للوكيل</button></form></section>
-<section id="tab-group" class="panel" hidden><div id="group-msgs" class="chat-box"></div>
-<p id="group-status" class="hint" role="status" aria-live="polite"></p><form id="group-form" class="form"><label>رسالة للفريق كله<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للجروب</button></form></section>
-<section id="tab-skills" class="panel" hidden><label>الوكيل<select id="skills-agent"></select></label><div id="skills-list"></div>
-<form id="add-skill" class="form"><label>سكل جديدة<input name="skill" required></label><button class="btn" type="submit">ضيف سكل</button></form>
-<form id="edit-agent" class="form"><label>الدور<input id="edit-role" name="role"></label><label>APIs<input id="edit-apis" name="apis"></label>
-<label>الصلاحية<select id="edit-permission" name="permission"><option>read</option><option>draft</option><option>execute</option></select></label>
-<label>الحد اليومي<input id="edit-cap" name="cap" type="number" min="1"></label><button class="btn btn-primary" type="submit">احفظ التعديل</button></form></section>
-<h2>إضافة وكيل</h2>
+<p class="hint">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل لحظيًا، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p>
+<div class="chat-shell" id="chat-shell">
+ <aside class="conv-list" aria-label="المحادثات"><div class="conv-head">المحادثات</div><div id="conv-list"></div>
+ <div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div></aside>
+ <section class="chat-pane" aria-label="المحادثة">
+  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small></div></div>
+  <div class="msgs" id="msgs"></div>
+  <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
+  <form class="composer" id="composer"><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="send-btn" type="submit" aria-label="ابعت">ابعت</button></form>
+ </section>
+</div>
+<section id="tab-skills" class="panel" hidden>
+ <h2>السكلز</h2>
+ <p class="hint">اختار الوكيل، وحط لينك ريبو GitHub اللي فيه السكل (لازم يكون فيه ملف SKILL.md). الوكيل بينزّلها ويفحصها ويعرض النتيجة هنا، والتركيب الفعلي ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، حتى لو شكلها آمن. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
+ <div class="skill-agent-chips" id="skills-chips"></div>
+ <form id="install-skill" class="install-box">
+  <input name="repo" type="url" required placeholder="https://github.com/owner/repo" aria-label="لينك ريبو GitHub">
+  <button class="btn btn-primary" type="submit">ركّب السكل</button>
+ </form>
+ <p id="install-status" class="hint" role="status" aria-live="polite"></p>
+ <div id="install-list"></div>
+ <h3>سكلز الوكيل الحالية</h3><div id="skills-list"></div>
+ <form id="add-skill" class="form"><label>ضيف اسم سكل يدويًا<input name="skill" required></label><button class="btn" type="submit">ضيف</button></form>
+ <form id="edit-agent" class="form"><label>الدور<input id="edit-role" name="role"></label><label>APIs<input id="edit-apis" name="apis"></label>
+ <label>الصلاحية<select id="edit-permission" name="permission"><option>read</option><option>draft</option><option>execute</option></select></label>
+ <label>الحد اليومي<input id="edit-cap" name="cap" type="number" min="1"></label><button class="btn btn-primary" type="submit">احفظ التعديل</button></form>
+</section>
+<details><summary><b>الوكلاء والأدوار والحد اليومي</b></summary><section id="agents" class="cols two"></section></details>
+<details><summary><b>إضافة وكيل Muse</b></summary>
 <form id="add-agent" class="panel form">
 <label>الاسم<input name="name" required></label><label>الدور<input name="role" required></label>
 <label>السكلز (بفواصل)<input name="skills"></label><label>APIs (بفواصل)<input name="apis"></label>
 <label>الحد اليومي<input name="cap" type="number" min="1" value="200"></label>
 <label>الوظايف<input name="tasks"></label>
-<button class="btn btn-primary" type="submit">ضيف وكيل Muse</button></form>
-<h2>APIs مساعدة</h2>
-<div class="panel"><p><b>Gemini API</b> — بحث وتحليل. الحد يتعرض من عدّادنا بعد تأكيد حد AI Studio.</p>
-<p><b>Claude API</b> — محتاج مفتاح، من غير رقم متخيّل.</p></div>
+<button class="btn btn-primary" type="submit">ضيف وكيل Muse</button></form></details>
+<p class="hint">حدود الأمان: رسالة 2000 حرف، 200 رسالة في الساعة، حد يومي لكل وكيل، آخر 200 رسالة، الاحتفاظ 90 يوم، صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات أو تركيب بيتسجل audit. تركيب السكلز من GitHub بس، وبحد أقصى 10 طلبات تركيب في اليوم.</p>
 <p><a href="admin.html">رجوع للإدارة</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ui.js?v=32"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=4';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=6';document.body.appendChild(s)});
 </script></body></html>
