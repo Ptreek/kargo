@@ -78,6 +78,34 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 :root[data-theme="dark"] .msgs{background:#0d1828}
 :root[data-theme="dark"] .live-card{background:#111C2E}
 :root[data-theme="dark"] .waiting-strip{background:#111C2E}
+/* WhatsApp-like layout, Kargo palette */
+:root{--chat-bg:#F3F6F9;--chat-me:#0B1F3A;--chat-me-text:#ffffff;--chat-agent:#ffffff;--chat-name-admin:#22B8D8;--chat-name-agent:#0891B2;--chat-meta:#52677a;--chat-meta-me:#dbeafe;--chat-send:#0891B2}
+:root[data-theme="dark"]{--chat-bg:#0B1220;--chat-me:#0B1F3A;--chat-me-text:#ffffff;--chat-agent:#111C2E;--chat-name-admin:#22B8D8;--chat-name-agent:#22B8D8;--chat-meta:#a9bccd;--chat-meta-me:#dbeafe;--chat-send:#22B8D8}
+.chat-shell{border-radius:14px}
+.chat-top{background:#0B1F3A!important;color:#fff}.chat-top small{color:#dbeafe}.chat-top .live-status{color:#7dd3e8}
+.msgs{background-color:var(--chat-bg)!important;background-image:radial-gradient(rgba(11,31,58,.055) 1px,transparent 1.4px),radial-gradient(rgba(8,145,178,.045) 1px,transparent 1.4px);background-size:26px 26px,38px 38px;background-position:0 0,12px 18px;gap:4px;padding:16px 7%}
+:root[data-theme="dark"] .msgs{background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px),radial-gradient(rgba(34,184,216,.05) 1px,transparent 1.4px)}
+.day-sep{background:var(--chat-agent);border:0;box-shadow:0 1px 2px rgba(11,31,58,.14);color:var(--chat-meta);font-weight:600}
+.row{max-width:min(78%,680px);gap:7px;margin-top:7px}
+.row .avatar{flex-basis:34px;width:34px;height:34px;align-self:flex-start;margin-top:2px}
+.bubble{position:relative;padding:7px 10px 6px;border-radius:9px;box-shadow:0 1px 1px rgba(11,31,58,.16);line-height:1.65}
+.row.me .bubble{background:var(--chat-me);color:var(--chat-me-text);border-start-end-radius:2px}
+.row.agent .bubble{background:var(--chat-agent);color:var(--text);border:1px solid var(--border,#d7e0e8);border-inline-start:0;border-start-start-radius:2px}
+.row.me .bubble::before,.row.agent .bubble::before{content:"";position:absolute;top:0;width:9px;height:11px;background:inherit}
+.row.me .bubble::before{inset-inline-end:-7px;clip-path:polygon(0 0,100% 0,0 100%)}
+.row.agent .bubble::before{inset-inline-start:-7px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.bubble .who{font-size:.82rem;line-height:1.35;margin-bottom:1px}
+.row.me .bubble .who{color:var(--chat-name-admin)}
+.row.agent .bubble .who{color:var(--chat-name-agent)}
+.bubble .meta{justify-content:flex-end;gap:5px;font-size:.72rem;font-weight:500;color:var(--chat-meta);opacity:1;margin-top:2px;line-height:1.35}
+.row.me .bubble .meta{color:var(--chat-meta-me)}
+.row.failed .bubble{background:#991b1b;color:#fff}.row.failed .bubble .who,.row.failed .bubble .meta{color:#fecaca}
+.composer{background:transparent;border-top:0;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.composer textarea{border:0;border-radius:26px;padding:13px 18px;background:var(--chat-agent);box-shadow:0 1px 3px rgba(11,31,58,.18)}
+.send-btn{min-width:50px;width:50px;height:50px;border-radius:50%;padding:0;background:var(--chat-send);color:#fff;font-size:0;box-shadow:0 1px 3px rgba(11,31,58,.25)}
+.send-btn::before{content:"➤";font-size:1.15rem;display:block;transform:scaleX(-1)}
+[dir="ltr"] .send-btn::before{transform:none}
+@media(max-width:760px){.msgs{padding:12px 10px}.row{max-width:92%}.row .avatar{flex-basis:32px;width:32px;height:32px}.chat-shell{border-radius:12px}}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
