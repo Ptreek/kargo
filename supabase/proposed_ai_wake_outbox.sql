@@ -38,7 +38,12 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.status = 'queued' then
+  if new.status = 'queued' and exists (
+    select 1
+    from public.ai_messages m
+    where m.id = new.message_id
+      and new.agent_slug is distinct from m.sender_agent_slug
+  ) then
     insert into public.ai_wake_outbox(message_id, agent_slug)
     values (new.message_id, new.agent_slug)
     on conflict (message_id, agent_slug) do nothing;
