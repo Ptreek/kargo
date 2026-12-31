@@ -55,7 +55,7 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v85/);
+assert.match(read('sw.js'),/kargo-shell-v86/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
@@ -64,4 +64,4 @@ assert.match(page,/#conv-list\{min-width:0;overflow-y:auto;overflow-x:hidden\}/)
 assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:ellipsis/);
 assert.match(page,/\.chat-pane\{[^}]*min-width:0[^}]*overflow:hidden/);
 assert.match(page,/\.composer textarea\{flex:1 1 auto;min-width:0/);
-assert.match(page,/@media\(max-width:760px\)\{\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);
+assert.match(page,/@media\(max-width:760px\)\{[^@]*\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);
