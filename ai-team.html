@@ -23,7 +23,7 @@
 .conv-head{padding:16px 16px 10px;letter-spacing:.01em;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
 .conv{transition:background .15s ease;display:flex;gap:10px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:13px 14px;cursor:pointer;font:inherit;color:inherit}
 .conv:hover{background:rgba(8,145,178,.07)}.conv.active{background:rgba(8,145,178,.14);box-shadow:inset 3px 0 0 var(--accent,#0891B2)}
-.avatar{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem;overflow:hidden;border:2px solid var(--surface,#fff);box-shadow:0 1px 5px rgba(11,31,58,.18)}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.avatar-fallback{line-height:1}.chat-top .avatar{flex-basis:44px;width:44px;height:44px}
+.avatar{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem;overflow:hidden;border:2px solid var(--surface,#fff);box-shadow:0 1px 5px rgba(11,31,58,.18)}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.avatar-brand{color:#0B1F3A}.avatar-brand img{object-fit:contain;padding:5px;box-sizing:border-box}.avatar-fallback{line-height:1}.chat-top .avatar{flex-basis:44px;width:44px;height:44px}
 .conv-meta{display:block;min-width:0;flex:1 1 auto;overflow:hidden}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400;flex:0 0 auto}
 .conv-last{display:block;max-width:100%;font-size:.82rem;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:0 0 9px}
@@ -121,5 +121,5 @@
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=12';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=13';document.body.appendChild(s)});
 </script></body></html>
