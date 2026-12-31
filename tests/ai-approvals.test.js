@@ -63,7 +63,7 @@ assert.match(js,/function applyApprovals\(rows,initial\)/);
 assert.match(js,/byId\.set\(r\.id,r\)/);
 assert.match(js,/order\('requested_at'/);
 assert.doesNotMatch(js,/ai_approval_requests'\)\.select\('\*'\)\.order\('created_at'/);
-assert.match(page,/ai-team\.js\?v=24/);
+assert.match(page,/ai-team\.js\?v=25/);
 console.log('ai-approvals instant: ok');
 
 assert.match(page,/id="approval-banner"/);assert.match(js,/banner\.hidden=!pending/);

@@ -78,6 +78,29 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 :root[data-theme="dark"] .msgs{background:#0d1828}
 :root[data-theme="dark"] .live-card{background:#111C2E}
 :root[data-theme="dark"] .waiting-strip{background:#111C2E}
+
+/* WhatsApp-like layout, Kargo Nile Signal palette (Signal Yellow = attention only) */
+.msgs{background-color:#EAF3F7;background-image:radial-gradient(rgba(8,145,178,.10) 1px,transparent 1.4px),radial-gradient(rgba(11,31,58,.06) 1px,transparent 1.4px);background-size:26px 26px,38px 38px;background-position:0 0,13px 19px}
+:root[data-theme="dark"] .msgs{background-color:#0B1B2E;background-image:radial-gradient(rgba(34,184,216,.12) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px);background-size:26px 26px,38px 38px}
+.row{gap:6px}.row.grouped{margin-top:-6px}.row .avatar{margin-bottom:2px}.row.grouped .avatar{visibility:hidden}
+.bubble{position:relative;padding:7px 10px 6px;border-radius:10px;min-width:110px}
+.row.me .bubble{background:#D7F0F7;color:#0B1F3A;border:1px solid rgba(8,145,178,.25);border-start-end-radius:2px}
+.row.agent .bubble{background:#fff;border:1px solid rgba(11,31,58,.08);border-inline-start:0;border-start-start-radius:2px}
+:root[data-theme="dark"] .row.me .bubble{background:#164E63;color:#E6F7FC}
+:root[data-theme="dark"] .row.agent .bubble{background:#16283F;color:#E6F7FC}
+.bubble .who{font-size:.82rem;margin-bottom:1px}
+.bubble .meta{justify-content:flex-end;gap:4px;font-size:.72rem;font-weight:500;opacity:.75;margin-top:2px;float:inline-end;margin-inline-start:10px;position:relative;top:6px}
+.ticks{font-size:.78rem;letter-spacing:-3px;color:#8aa0b4}.ticks.read{color:#0891B2}.ticks.failed{color:#b91c1c;letter-spacing:0}
+.day-sep{background:#fff;border:0;box-shadow:0 1px 2px rgba(11,31,58,.15);color:#41576b;font-weight:600}
+:root[data-theme="dark"] .day-sep{background:#1D334F;color:#cfe6f2}
+.unread-sep{align-self:stretch;text-align:center;background:rgba(255,196,0,.16);color:#0B1F3A;border-block:1px solid rgba(255,196,0,.55);font-size:.78rem;font-weight:800;padding:4px;margin:6px -16px}
+:root[data-theme="dark"] .unread-sep{color:#FFE58A}
+.thread-approval{align-self:center;width:min(560px,96%);background:#fff;border:1px solid rgba(255,196,0,.8);border-inline-start:5px solid #FFC400;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(11,31,58,.12)}
+:root[data-theme="dark"] .thread-approval{background:#16283F;color:#E6F7FC}
+.thread-approval h3{margin:4px 0}.thread-approval .approval-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chat-top{background:#0B1F3A}.composer{background:#EAF3F7}:root[data-theme="dark"] .composer{background:#0B1B2E}
+.composer textarea{background:#fff;border:0;box-shadow:0 1px 3px rgba(11,31,58,.15)}:root[data-theme="dark"] .composer textarea{background:#16283F}
+.send-btn{border-radius:50%;width:48px;min-width:48px;height:48px;padding:0;font-size:1.15rem}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -131,5 +154,5 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=24';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=25';document.body.appendChild(s)});
 </script></body></html>

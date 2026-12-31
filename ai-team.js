@@ -16,6 +16,9 @@ const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug st
 function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function cleanAdminName(v){const n=String(v||'').trim();return (!n||/^(admin|00|—|-)$/i.test(n)||/^\d+$/.test(n))?'':n.slice(0,40)}
 function adminName(m){const id=m&&(m.sender_admin||(m.local_status?ME_ID:''));return (id&&ADMINS[id])||(LANG==='ar'?'الأدمن':'Admin')}
+const ADMIN_COLORS=['#0891B2','#164E63','#0369A1','#0E7490','#155E75','#1D4ED8'];
+function adminColor(m){const id=String((m&&(m.sender_admin||(m.local_status?ME_ID:'')))||'');let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ADMIN_COLORS[h%ADMIN_COLORS.length]}
+function ticks(m){const st=m.local_status||m.status;if(st==='failed')return '<span class="ticks failed" title="فشل">!</span>';if(st==='sending')return '<span class="ticks" title="بيتبعت">◷</span>';if(st==='answered')return '<span class="ticks read" title="اترد عليها">✓✓</span>';if(st==='delivered')return '<span class="ticks" title="وصلت">✓✓</span>';return '<span class="ticks" title="اتسجلت">✓</span>'}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
 const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=5','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
@@ -104,24 +107,29 @@ function renderChat(){
  const prevScrollTop=box0.scrollTop;
  const nearBottom=forceLatest||box0.scrollHeight-box0.scrollTop-box0.clientHeight<120;
  const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
- let lastDay='';
+ let lastDay='',prevKey='',unreadShown=false;
+ const seenAt=SEEN[CONV]||'';
  const visible=[...convMsgs(CONV),...PENDING.filter(m=>CONV==='group'?m.kind==='group':m.agent_slug===CONV)];
+ const threadApprovals=APPROVALS.filter(a=>a.status==='pending');
  document.getElementById('msgs').innerHTML=visible.map(m=>{
   const d=m.created_at?new Date(m.created_at):null;
   const day=d?d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}):'';
-  const sep=day&&day!==lastDay?`<div class="day-sep">${esc(day)}</div>`:'';lastDay=day||lastDay;
+  let sep=day&&day!==lastDay?`<div class="day-sep">${esc(day)}</div>`:'';lastDay=day||lastDay;
+  if(!unreadShown&&seenAt&&m.sender_type==='agent'&&String(m.created_at)>seenAt){sep+=`<div class="unread-sep">${LANG==='ar'?'رسائل غير مقروءة':'Unread messages'}</div>`;unreadShown=true}
   const time=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+  const key=m.sender_type==='agent'?('a:'+m.sender_agent_slug):('m:'+(m.sender_admin||ME_ID||'admin'));
+  const grouped=key===prevKey&&!sep;prevKey=key;
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug;
-   return sep+`<div class="row agent" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
-    <div class="bubble"><div class="who">${esc(agentName(slug))}</div><div class="body">${esc(m.body)}</div>
+   return sep+`<div class="row agent${grouped?' grouped':''}" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
+    <div class="bubble">${grouped?'':`<div class="who">${esc(agentName(slug))}</div>`}<div class="body">${esc(m.body)}</div>
     <div class="meta"><span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}">${avatarHtml('admin',adminName(m))}<div class="bubble"><div class="who">${esc(adminName(m))}</div><div class="body">${esc(m.body)}</div>
-   <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
- }).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
+  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}">${avatarHtml('admin',adminName(m))}<div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${esc(m.body)}</div>
+   <div class="meta"><span>${esc(time)}</span>${ticks(m)}<span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
+ }).join('')+threadApprovals.map(a=>`<article class="thread-approval"><span class="st wait">طلب موافقة مستني قرارك</span> <b>${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}<h3>${esc(a.title)}</h3><p>${esc(a.details)}</p><div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div></article>`).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
  const latestId=visible.length?String(visible[visible.length-1].id):'';
  const hasNewLatest=latestId&&latestId!==LAST_VISIBLE_ID;
@@ -306,7 +314,9 @@ document.getElementById('add-agent').addEventListener('submit',async e=>{
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();
 });
-document.getElementById('msgs').addEventListener('click',e=>{
+document.getElementById('msgs').addEventListener('click',async e=>{
+ const ab=e.target.closest('[data-approval-decide]');
+ if(ab){const decision=ab.dataset.approvalDecide;if(!confirm(decision==='approved'?'توافق على الطلب ده؟ الموافقة لمرة واحدة بس.':'ترفض الطلب ده؟'))return;const note=prompt('ملحوظة القرار (اختياري)')||'';ab.disabled=true;const {error}=await sb.rpc('ai_decide_approval',{p_id:ab.dataset.approvalId,p_decision:decision,p_note:note});if(error){ab.disabled=false;setStatus('chat-status','متسجلش القرار: '+error.message);return}await loadAll();return}
  const b=e.target.closest('[data-retry]');if(!b)return;
  const m=PENDING.find(x=>x.id===b.dataset.retry);if(m)queue(m.body,m);
 });
