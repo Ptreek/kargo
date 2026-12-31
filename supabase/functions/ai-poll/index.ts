@@ -5,6 +5,8 @@
 // Deploy with JWT verification OFF (the only data exposed is the random
 // token, same as the ai_poll_token RPC); the service-role key stays
 // server-side in function secrets. Deploy BOTH files: index.ts + poll.mjs.
+// No client header or shared secret is required: agent hooks have no safe
+// secret injection, and the response carries nothing but the random token.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { pollToken } from './poll.mjs';
 
