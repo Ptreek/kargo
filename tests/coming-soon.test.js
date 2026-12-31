@@ -64,5 +64,5 @@ assert.match(caffe, /\$\('k1'\)\.textContent='–'/);
 for (const id of ['inventory', 'recipesec', 'syncsetup']) assert.match(caffe, new RegExp(`id="${id}"`));
 assert.match(ops, /op_w_add/);
 assert.match(ops, /op_sh_calc/);
-assert.match(sw, /kargo-shell-v82/);
+assert.match(sw, /kargo-shell-v83/);
 console.log('coming-soon: ok');
