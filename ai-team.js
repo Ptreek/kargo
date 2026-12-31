@@ -35,13 +35,16 @@ function renderAgents(){
 }
 function renderMsgs(){
  const direct=document.getElementById('direct-agent').value;
+ document.getElementById('direct-list').innerHTML=AGENTS.map(a=>`<button type="button" data-agent="${esc(a.slug)}" class="${a.slug===direct?'active':''}">${esc(a.display_name)}</button>`).join('');
  const show=(kind,slug)=>MSGS.filter(m=>m.kind===kind&&(kind==='group'||m.agent_slug===slug||m.sender_agent_slug===slug))
   .map(m=>{
    const sender=m.sender_type==='agent'?agentName(m.sender_agent_slug):'الأدمن';
    const dels=DELIVERIES.filter(d=>d.message_id===m.id);
-   return `<p><b>${esc(sender)}</b> · ${esc(m.status)}<br>${esc(m.body)}${dels.length?'<br><span class=hint>التسليم: '+dels.map(d=>esc(agentName(d.agent_slug))+': '+esc(d.status)+(d.failure_reason?' ('+esc(d.failure_reason)+')':'')).join('، ')+'</span>':''}</p>`;}).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
+   const time=m.created_at?new Date(m.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+   return `<div class="bubble ${m.sender_type==='agent'?'agent':'me'}"><small>${esc(sender)} · ${esc(time)} · ${esc(m.status)}</small>${esc(m.body)}${dels.length?'<small>التسليم: '+dels.map(d=>esc(agentName(d.agent_slug))+': '+esc(d.status)+(d.failure_reason?' ('+esc(d.failure_reason)+')':'')).join('، ')+'</small>':''}</div>`;}).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
  document.getElementById('direct-msgs').innerHTML=show('direct',direct);
  document.getElementById('group-msgs').innerHTML=show('group');
+ for(const id of ['direct-msgs','group-msgs']){const el=document.getElementById(id);el.scrollTop=el.scrollHeight}
 }
 async function queue(kind,slug,body){
  body=String(body||'').trim();const statusId=kind==='group'?'group-status':'direct-status';
@@ -74,6 +77,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
  for(const t of ['direct','group','skills'])document.getElementById('tab-'+t).hidden=t!==b.dataset.tab;
 }));
 document.getElementById('direct-agent').addEventListener('change',renderMsgs);
+document.getElementById('direct-list').addEventListener('click',e=>{const b=e.target.closest('[data-agent]');if(!b)return;document.getElementById('direct-agent').value=b.dataset.agent;renderMsgs()});
 document.getElementById('skills-agent').addEventListener('change',renderSkillsEditor);
 document.getElementById('direct-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);if(await queue('direct',document.getElementById('direct-agent').value,String(f.get('body'))))e.target.reset()});
 document.getElementById('group-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);if(await queue('group','',String(f.get('body'))))e.target.reset()});
@@ -87,7 +91,7 @@ document.getElementById('edit-agent').addEventListener('submit',e=>{e.preventDef
 document.getElementById('add-agent').addEventListener('submit',async e=>{
  e.preventDefault();const f=new FormData(e.target);
  const skills=String(f.get('skills')).split(',').map(s=>s.trim()).filter(Boolean).map(name=>({name,pinned:false}));
- const {error}=await sb.rpc('ai_add_agent',{p_display_name:String(f.get('name')),p_role:String(f.get('role')),p_skills:skills,p_apis:String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean),p_daily_cap:+f.get('cap')||10,p_tasks:String(f.get('tasks')||'')});
+ const {error}=await sb.rpc('ai_add_agent',{p_display_name:String(f.get('name')),p_role:String(f.get('role')),p_skills:skills,p_apis:String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean),p_daily_cap:+f.get('cap')||200,p_tasks:String(f.get('tasks')||'')});
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();
 });
@@ -96,3 +100,5 @@ sb.channel('ai-agents-channel')
  .on('postgres_changes',{event:'*',schema:'public',table:'ai_messages'},()=>loadAll().catch(()=>{}))
  .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},()=>loadAll().catch(()=>{}))
  .subscribe();
+
+setInterval(()=>loadAll().catch(()=>{}),10000);

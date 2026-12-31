@@ -12,7 +12,7 @@ create table if not exists public.ai_agents (
   skills jsonb not null default '[]'::jsonb check (jsonb_typeof(skills)='array'),
   apis text[] not null default '{}',
   permission text not null default 'draft' check (permission in ('read','draft','execute')),
-  daily_cap int not null default 10 check (daily_cap between 1 and 200),
+  daily_cap int not null default 200 check (daily_cap between 1 and 200),
   status text not null default 'مستني',
   tasks text not null default '',
   enabled boolean not null default true,
@@ -91,10 +91,10 @@ create policy ai_audit_admin_select on public.ai_audit_log for select to authent
 -- admin-checked RPCs below, or the service-role bridge for agent replies.
 
 insert into public.ai_agents(slug,display_name,role,skills,apis,permission,daily_cap,status,tasks) values
- ('spidy','spidy','المنسق العام','[{"name":"تنسيق","pinned":true},{"name":"تطوير Kargo","pinned":true},{"name":"ذاكرة وقرارات","pinned":false}]','{GitHub,Supabase,Gmail,Facebook}','draft',20,'شغال','توزيع الشغل وعرض القرارات'),
- ('miles','miles','المراجع','[{"name":"مراجعة","pinned":true},{"name":"جاهزية إطلاق","pinned":false},{"name":"براند","pinned":false}]','{"Muse relay"}','draft',10,'مستني مراجعة','مراجعة قبل أي تنفيذ أو نشر'),
- ('claude','Muse','وكيل شبكة — الدور يتحدد','[{"name":"تطوير Kargo","pinned":false}]','{"Muse relay"}','read',10,'مستني تحديد دور','يشتغل مع الفريق بعد تحديد الدور'),
- ('claude-2','Muse 2','وكيل شبكة جديد — الدور يتحدد','[{"name":"تطوير Kargo","pinned":false}]','{"Muse relay"}','read',10,'جديد — مستني تحديد دور','يشتغل مع الفريق بعد تحديد الدور')
+ ('spidy','spidy','المنسق العام','[{"name":"تنسيق","pinned":true},{"name":"تطوير Kargo","pinned":true},{"name":"ذاكرة وقرارات","pinned":false}]','{GitHub,Supabase,Gmail,Facebook}','draft',200,'شغال','توزيع الشغل وعرض القرارات'),
+ ('miles','miles','المراجع','[{"name":"مراجعة","pinned":true},{"name":"جاهزية إطلاق","pinned":false},{"name":"براند","pinned":false}]','{"Muse relay"}','draft',200,'مستني مراجعة','مراجعة قبل أي تنفيذ أو نشر'),
+ ('claude','Muse','وكيل شبكة — الدور يتحدد','[{"name":"تطوير Kargo","pinned":false}]','{"Muse relay"}','read',200,'مستني تحديد دور','يشتغل مع الفريق بعد تحديد الدور'),
+ ('claude-2','Muse 2','وكيل شبكة جديد — الدور يتحدد','[{"name":"تطوير Kargo","pinned":false}]','{"Muse relay"}','read',200,'جديد — مستني تحديد دور','يشتغل مع الفريق بعد تحديد الدور')
 on conflict (slug) do nothing;
 
 create or replace function public.ai_send_message(p_kind text, p_agent_slug text, p_body text, p_idempotency_key text)
@@ -120,10 +120,10 @@ begin
     return jsonb_build_object('id', v_existing.id, 'status', v_existing.status, 'duplicate', true);
   end if;
 
-  -- Rate limit: 30 admin messages per hour.
+  -- Rate limit: 200 admin messages per hour.
   if (select count(*) from public.ai_messages
-      where sender_admin = v_admin and created_at > now() - interval '1 hour') >= 30 then
-    raise exception 'rate limit: 30 messages per hour';
+      where sender_admin = v_admin and created_at > now() - interval '1 hour') >= 200 then
+    raise exception 'rate limit: 200 messages per hour';
   end if;
 
   if p_kind = 'direct' and not exists (select 1 from public.ai_agents where slug = p_agent_slug and enabled) then
@@ -206,7 +206,7 @@ begin
   insert into public.ai_agents(slug, display_name, role, skills, apis, permission, daily_cap, status, tasks)
   values (v_slug, left(btrim(p_display_name),60), left(coalesce(p_role,'الدور يتحدد'),200),
           case when jsonb_typeof(p_skills)='array' then p_skills else '[]'::jsonb end,
-          coalesce(p_apis,'{}'), 'draft', least(greatest(coalesce(p_daily_cap,10),1),200),
+          coalesce(p_apis,'{}'), 'draft', least(greatest(coalesce(p_daily_cap,200),1),200),
           'مستني الإضافة', left(coalesce(p_tasks,''),300));
   insert into public.ai_audit_log(actor_admin, agent_slug, action, result)
   values (v_admin, v_slug, 'agent-add', 'ok');
