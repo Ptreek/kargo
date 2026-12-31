@@ -270,6 +270,48 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
  .panel{position:fixed;z-index:70;inset:0;overflow-y:auto;margin:0;border-radius:0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
  .kargo-help-btn{display:none!important}
 }
+
+/* Signal Yellow draft v2: yellow ONLY on important things — unread badges,
+   approval requests, help button, and the send button. Header and composer
+   surround stay navy/neutral; bubbles stay navy/cyan/white. */
+:root{--signal-yellow:#FFC400;--signal-ink:#0B1F3A}
+.signal-strip{background:var(--accent,#0891B2)}
+.chat-top{background:#0B1F3A!important;color:#fff!important;border-bottom:1px solid rgba(255,255,255,.14)}
+.chat-top small{color:#D7F0F7!important;opacity:.85}
+.chat-top .live-status{color:#7dd3e8!important}
+.chat-head-icons,.head-icons{color:#fff!important}
+.conv-head .head-icons{color:inherit!important}
+.chat-top .icon-btn:hover{background:rgba(255,255,255,.12)}
+.conv-head .icon-btn:hover{background:rgba(11,31,58,.08)}
+.chat-top .avatar,.conv-head .avatar{border:0;box-shadow:none}
+.drawer-btn{background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;box-shadow:none}
+.drawer-btn:active{transform:translateY(1px)}
+.unread,.approval-count{background:var(--signal-yellow)!important;color:var(--signal-ink)!important;border:1.5px solid var(--signal-ink);font-weight:900}
+.conv-side time.hot{color:#0891B2;font-weight:800}
+:root[data-theme="dark"] .conv-side time.hot{color:#22B8D8}
+.composer{background:transparent!important;border-top:0}
+.composer-pill{background:#fff;border:1px solid var(--border,#d7e0e8);box-shadow:0 1px 3px rgba(11,31,58,.18)}
+:root[data-theme="dark"] .composer-pill{background:#16283F;border-color:rgba(255,255,255,.14)}
+.composer textarea{color:var(--text,#0B1F3A)}
+:root[data-theme="dark"] .composer textarea{color:#E6F7FC}
+.composer textarea::placeholder{color:#5B6B7A;opacity:1}
+:root[data-theme="dark"] .composer textarea::placeholder{color:#9FB6C9}
+.comp-icon{color:#52677a}
+:root[data-theme="dark"] .comp-icon{color:#9FB6C9}
+.send-btn{background:var(--signal-yellow)!important;color:var(--signal-ink)!important;border:2px solid var(--signal-ink);box-shadow:0 2px 0 rgba(11,31,58,.35)}
+.send-btn:focus-visible,.drawer-btn:focus-visible,.kargo-help-btn:focus-visible{outline:3px solid #0891B2;outline-offset:2px}
+.kargo-help-btn{background:var(--signal-yellow)!important;color:var(--signal-ink)!important;border:2px solid var(--signal-ink)!important;box-shadow:0 3px 0 var(--signal-ink)!important;opacity:1!important;font-weight:900}
+.new-reply{background:var(--signal-yellow);color:var(--signal-ink);border:1.5px solid var(--signal-ink);font-weight:900}
+@media(max-width:760px){
+ .chat-top{min-height:60px;padding:6px 10px;gap:8px}
+ .chat-head-icons{gap:2px}
+ .chat-head-icons .icon-btn{width:36px;height:36px}
+ .msgs{padding-bottom:78px}
+ .composer{min-height:68px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:8px}
+ .composer-pill{min-height:48px}
+ .send-btn{width:48px;min-width:48px;height:48px;min-height:48px}
+ .kargo-help-btn{display:grid!important;place-items:center;position:fixed;z-index:40;inset-inline-end:14px;bottom:calc(80px + env(safe-area-inset-bottom))!important;width:auto;height:46px;min-width:46px;padding:0 16px!important;border-radius:99px!important;font-size:.95rem;line-height:1}
+}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -323,5 +365,5 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=30';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=31';document.body.appendChild(s)});
 </script></body></html>
