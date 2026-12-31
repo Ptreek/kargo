@@ -198,8 +198,8 @@ function applyApprovals(rows,initial){
 }
 function renderApprovals(){
  const pending=APPROVALS.filter(a=>a.status==='pending').length;
- const badge=document.getElementById('approval-count');
- if(badge){badge.textContent=pending;badge.hidden=!pending}
+ for(const id of ['approval-count','approval-count-top']){const badge=document.getElementById(id);if(badge){badge.textContent=pending;badge.hidden=!pending}}
+ const banner=document.getElementById('approval-banner');if(banner){banner.hidden=!pending;const t=document.getElementById('approval-banner-text');if(t)t.textContent=pending===1?'في طلب موافقة مستني قرارك':`في ${pending} طلبات موافقة مستنية قرارك`}
  const st={pending:['مستنية قرارك','wait'],approved:['اتعتمدت — لسه ما اتنفذتش','ok'],rejected:['اترفضت','bad'],expired:['انتهت مدتها','bad'],consumed:['اتنفذت بالموافقة','ok'],cancelled:['اتلغت','bad']};
  const list=document.getElementById('approval-list');if(!list)return;
  list.innerHTML=[...APPROVALS].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)).map(a=>{
@@ -244,9 +244,9 @@ document.getElementById('conv-list').addEventListener('click',e=>{
  document.getElementById('chat-shell').classList.add('open');renderChat();
 });
 document.getElementById('back-btn').addEventListener('click',()=>document.getElementById('chat-shell').classList.remove('open'));
-document.querySelector('[data-tab="approvals"]').addEventListener('click',()=>{
- const s=document.getElementById('tab-approvals');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
-});
+function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollIntoView({behavior:'smooth'})}
+document.querySelectorAll('[data-tab="approvals"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-approvals');if(s.hidden)openApprovals();else s.hidden=true}));
+document.getElementById('approval-banner')?.addEventListener('click',openApprovals);
 document.getElementById('approval-list').addEventListener('click',async e=>{
  const b=e.target.closest('[data-approval-decide]');if(!b)return;
  const decision=b.dataset.approvalDecide;
@@ -257,9 +257,7 @@ document.getElementById('approval-list').addEventListener('click',async e=>{
  if(error){b.disabled=false;setStatus('approval-status','متسجلش القرار: '+error.message);return}
  await loadAll();setStatus('approval-status',decision==='approved'?'اتسجلت الموافقة، والوكيل يقدر ينفذ مرة واحدة.':'اتسجل الرفض، والتنفيذ ممنوع.');
 });
-document.querySelector('[data-tab="skills"]').addEventListener('click',()=>{
- const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'});
-});
+document.querySelectorAll('[data-tab="skills"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'})}));
 document.getElementById('composer').addEventListener('submit',async e=>{
  e.preventDefault();const ta=document.getElementById('composer-body');
  if(await queue(ta.value)){ta.value='';ta.style.height='auto'}
