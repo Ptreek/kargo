@@ -83,9 +83,39 @@ button[disabled].soon-btn{opacity:.75;cursor:not-allowed}
 .soon-dim{pointer-events:none;user-select:none}
 .soon-dim>*:not(.soon-badge){opacity:.5;filter:saturate(.55)}
 .soon-dim .soon-badge{opacity:1}
-/* miles review: ingredient line must not squeeze on mobile */
-@media(max-width:600px){.chip{display:flex;flex-wrap:wrap;border-radius:14px;row-gap:4px}
-.chip input{width:64px!important}.rc{padding:10px}}
+/* miles review: ingredient line must not squeeze on mobile; the name
+   takes the free width and wraps normally, qty/unit/actions stay put. */
+.rc .chip{display:flex;width:100%;box-sizing:border-box;margin:6px 0}
+.rc .chip .ing-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.rc .chip input{flex:none}
+.rc .chip button{flex:none}
+@media(max-width:600px){.rc .chip{flex-wrap:wrap;border-radius:14px;row-gap:4px}
+.rc .chip input{width:64px!important}.rc{padding:10px}}
+/* miles review: inventory table header must not clip on mobile.
+   Panel/grid children may shrink, headers wrap, inputs narrow so all
+   six columns fit the phone width instead of running off-screen. */
+.cols>*{min-width:0}
+.panel.tw{min-width:0;max-width:100%}
+@media(max-width:640px){
+.panel.tw table:has(#inv){font-size:12px;table-layout:fixed;width:100%}
+.panel.tw th,.panel.tw td{padding:8px 5px;white-space:normal;overflow-wrap:break-word;line-height:1.45;vertical-align:middle}
+.panel.tw table:has(#inv) th:nth-child(1),.panel.tw table:has(#inv) td:nth-child(1){width:21%}
+.panel.tw table:has(#inv) th:nth-child(2),.panel.tw table:has(#inv) td:nth-child(2){width:13%}
+.panel.tw table:has(#inv) th:nth-child(3),.panel.tw table:has(#inv) td:nth-child(3){width:15%}
+.panel.tw table:has(#inv) th:nth-child(4),.panel.tw table:has(#inv) td:nth-child(4){width:17%}
+.panel.tw table:has(#inv) th:nth-child(5),.panel.tw table:has(#inv) td:nth-child(5){width:17%}
+.panel.tw table:has(#inv) th:nth-child(6),.panel.tw table:has(#inv) td:nth-child(6){width:17%}
+.panel.tw td input{width:100%!important;max-width:54px;min-width:0;padding-inline:6px;box-sizing:border-box}
+.panel.tw{padding-inline:10px}
+.panel.tw th,.panel.tw td{padding-inline:3px}
+.panel.tw th{font-size:10.5px}
+.panel.tw .pill{display:inline-block;max-width:100%;box-sizing:border-box;padding:2px 4px;font-size:10.5px;white-space:normal;text-align:center;line-height:1.4}
+.panel.tw td input,.rc .chip input{font-size:14px;padding-inline:4px}
+.panel.tw td input::-webkit-outer-spin-button,.panel.tw td input::-webkit-inner-spin-button,.rc .chip input::-webkit-outer-spin-button,.rc .chip input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.panel.tw td input,.rc .chip input{-moz-appearance:textfield;appearance:textfield}
+.rc .chip{gap:6px;padding-inline:8px}
+.rc .chip input{width:52px!important}
+.rc .chip button{min-width:26px;min-height:32px;padding:0 2px}}
 </style></head>
 <body><div id="shell"></div>
 <main>
@@ -907,7 +937,7 @@ function renderRec(){
       if(error)return toast(kargoErr(error),true);await load()})};
     head.append(name,save,del);d.appendChild(head);
     (m.recipe_ingredients||[]).forEach(i=>{const p=cat.find(x=>x.id===i.material_id);
-      const c=el('span','chip',(p?nm(p):'?')+' × ');
+      const c=el('span','chip');c.appendChild(el('span','ing-name',(p?nm(p):'?')+' × '));
       const q=el('input');q.type='number';q.min='0.001';q.max='100000';q.step='0.001';
       const disp=recipeQtyDisplay(i.quantity,i.unit||(p&&p.unit)||'');
       q.value=disp.quantity;q.style.width='76px';q.dataset.unit=disp.unit;

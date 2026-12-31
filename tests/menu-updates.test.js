@@ -32,4 +32,9 @@ assert(s&&s.name==='Mint tea'&&s.units===40,'slowest is mint tea: '+JSON.stringi
 assert.strictEqual(slowItemSuggestion(menu,daily.slice(0,10),now),null,'not enough data days -> null');
 const shared=menu.map(x=>({...x,recipe_ingredients:[{material_id:'beans',quantity:0.018}]}));
 assert.strictEqual(slowItemSuggestion(shared,daily,now),null,'shared-only ingredients -> no false claim');
+// miles mobile preview fixes: ingredient name gets free width, table fits
+assert(html.includes("el('span','ing-name'"),'ingredient name wrapped in flexible span');
+assert(html.includes('.rc .chip .ing-name{flex:1 1 auto;min-width:0'),'ingredient name flexes, not squeezed');
+assert(html.includes('.panel.tw th,.panel.tw td{padding:8px 5px;white-space:normal'),'inventory headers wrap on mobile, not clipped');
+assert(html.includes('.cols>*{min-width:0}'),'grid children shrink to phone width');
 console.log('menu updates: ok');
