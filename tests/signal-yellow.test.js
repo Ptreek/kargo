@@ -10,22 +10,35 @@ assert.match(shared, /--signal:#FFC400;--signal-ink:#0B1F3A/);
 assert.match(shared, /\.offline-bar\{[^}]*background:var\(--signal\);color:var\(--signal-ink\)/);
 assert.match(shared, /\.offline-bar\{[^}]*padding:6px 12px/);
 
-// Signal Yellow is the visible third colour (~10%, 60/30/10):
-// badges, steps, checklist, KPI bars, active nav, headings, table rule.
+// Strong yellow only, grouped in 2-3 places per screen: hero badge,
+// highlighted plan band, final panel, chart series 2 (shared);
+// first KPI card + cart summary (dashboard). No pale-yellow washes
+// and no sprinkles (header strip, KPI dots/bars, heading bars,
+// table rules, price underlines, checklist/step/icon yellows).
+assert.match(shared, /--chart-2:#FFC400/);
 assert.match(shared, /\.badge\{background:var\(--signal\);color:var\(--signal-ink\)/);
-assert.match(shared, /\.step \.n\{background:var\(--signal\);color:var\(--signal-ink\)/);
-assert.match(shared, /\.checklist li::before\{background:var\(--signal\);color:var\(--signal-ink\)/);
-assert.match(app, /\.top\{border-bottom:3px solid var\(--signal\)\}/);
-assert.match(app, /h2\{border-inline-start-color:var\(--signal\)\}/);
-assert.match(app, /\.kpi::before\{height:6px;background:linear-gradient\(90deg,var\(--signal\) 55%,var\(--accent\)\)\}/);
-assert.match(app, /\.sidelink\.active\{background:var\(--signal\);color:var\(--signal-ink\)\}/);
-assert.match(app, /table th\{border-bottom:2px solid var\(--signal\)\}/);
-assert.match(app, /\.pill\.New,\.pill\.warn\{background:var\(--signal-soft\)\}/);
+assert.match(shared, /\.plan-pro::before\{[^}]*height:14px;background:var\(--signal\)/);
+assert.match(shared, /\.final\{background:var\(--signal\);color:var\(--signal-ink\)\}/);
+assert.match(app, /\.kpis \.kpi:first-child\{background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(app, /\.cart\{background:var\(--signal\);color:var\(--signal-ink\)/);
+assert.match(app, /\.kpi::before\{display:none\}/);
+// Active navigation is navy, not another yellow repeat.
+assert.match(app, /\.sidelink\.active\{background:var\(--sidebar\);color:var\(--sidebar-text\)\}/);
+assert.match(app, /\.secnav a\.active[^{]*\{background:var\(--sidebar\)/);
 
-// Cyan stays the primary CTA; yellow is never small text on light
-// and never sits on cyan.
 for (const css of [shared, app]) {
+  // No pale-yellow wash anywhere outside the token definitions.
+  const withoutTokens = css.replace(/--signal-soft:#[0-9A-Fa-f]+;/g, '');
+  assert.doesNotMatch(withoutTokens, /signal-soft/);
+  // Cyan stays the primary CTA; yellow is never small text.
   assert.doesNotMatch(css, /\.btn-primary[^{]*\{[^}]*var\(--signal\)/);
   assert.doesNotMatch(css, /(?<![-\w])color:var\(--signal\)/);
+  // Sprinkles stay removed.
+  assert.doesNotMatch(css, /\.top\{border-bottom:[^}]*var\(--signal\)/);
+  assert.doesNotMatch(css, /h2\{border-inline-start-color:var\(--signal\)\}/);
+  assert.doesNotMatch(css, /\.kpi small::before/);
+  assert.doesNotMatch(css, /table th\{border-bottom:[^}]*var\(--signal\)/);
+  assert.doesNotMatch(css, /\.checklist li::before\{background:var\(--signal\)/);
+  assert.doesNotMatch(css, /\.step \.n\{background:var\(--signal\)/);
 }
 console.log('signal-yellow: ok');

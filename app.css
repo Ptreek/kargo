@@ -57,15 +57,15 @@ tbody tr:hover{background:var(--surface-2)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;
   font-size:12px;font-weight:700;border:1px solid transparent;background:var(--surface-2);color:var(--muted)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.pill.New{color:var(--warn-text);background:var(--surface);border-color:var(--signal)}
-.pill.New::before{background:var(--signal);box-shadow:0 0 0 1px var(--signal-ink)}
+.pill.New{color:var(--warn-text);background:var(--warn-soft);border-color:transparent}
+.pill.New::before{background:var(--warn)}
 .pill.Preparing{color:var(--accent-strong);background:var(--accent-soft)}
 .pill.Shipped{color:var(--blue-text);background:var(--blue-soft)}
 .pill.Delivered{color:var(--ok-text);background:var(--ok-soft)}
 .pill.Cancelled{color:var(--danger-text);background:var(--danger-soft)}
 .pill.bad{color:var(--danger-text);background:var(--danger-soft)}
-.pill.warn{color:var(--warn-text);background:var(--surface);border-color:var(--signal)}
-.pill.warn::before{background:var(--signal);box-shadow:0 0 0 1px var(--signal-ink)}
+.pill.warn{color:var(--warn-text);background:var(--warn-soft);border-color:transparent}
+.pill.warn::before{background:var(--warn)}
 .pill.ok{color:var(--ok-text);background:var(--ok-soft)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
 .form label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
@@ -144,8 +144,8 @@ code{background:var(--surface-2);border:1px solid var(--border);border-radius:6p
 .badge-info::before{content:"";width:7px;height:7px;border-radius:50%;
   background:currentColor;flex:none}
 .risk-bad,.badge-bad{color:var(--danger-text);background:var(--danger-soft)}
-.risk-warn,.badge-warn{color:var(--warn-text);background:var(--surface);border-color:var(--signal)}
-.risk-warn::before,.badge-warn::before{background:var(--signal);box-shadow:0 0 0 1px var(--signal-ink)}
+.risk-warn,.badge-warn{color:var(--warn-text);background:var(--warn-soft);border-color:transparent}
+.risk-warn::before,.badge-warn::before{background:var(--warn)}
 .risk-ok,.badge-ok{color:var(--ok-text);background:var(--ok-soft)}
 .risk-info,.badge-info{color:var(--blue-text);background:var(--blue-soft)}
 
@@ -426,25 +426,20 @@ td.empty{padding:92px 18px 24px}
 :root[data-theme="dark"] .empty{background-image:url("octopus-dark.svg")}
 :root[data-theme="dark"] .notify-empty{background-image:url("octopus-dark.svg")}
 
-/* ---- Signal Yellow as third colour (~10% of a screen, 60/30/10) ----
-   Visible third colour in the dashboard: header strip, section
-   headings, KPI top bars + first KPI tint, active nav pill, table
-   header rule, status badges, cart top rule and price underline.
-   Cyan stays the primary CTA; no small yellow text on light. */
-.top{border-bottom:3px solid var(--signal)}
-h2{border-inline-start-color:var(--signal)}
-h2 i{color:var(--warn-text)}
-.kpi::before{height:6px;background:linear-gradient(90deg,var(--signal) 55%,var(--accent))}
-.kpis .kpi:first-child{background:linear-gradient(160deg,var(--signal-soft),var(--glass))}
-.kpi small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 1px var(--signal-ink);margin-inline-end:7px;vertical-align:1px}
-.secnav a.active,.secnav button.active,.secnav a[aria-current="page"]{background:var(--signal);color:var(--signal-ink)}
-.sidelink.active{background:var(--signal);color:var(--signal-ink)}
-.sidelink.active .sideicon{color:var(--signal-ink)}
-.pill.New,.pill.warn{background:var(--signal-soft)}
-.risk-warn,.badge-warn{background:var(--signal-soft)}
-table th{border-bottom:2px solid var(--signal)}
-.cart{border-top:4px solid var(--signal)}
-.pc .pr{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:3px;text-underline-offset:5px}
-.empty{border-color:var(--signal)}
-@media print{.top{border-bottom:1px solid #DCE5EE}.kpi::before,.kpi small::before{display:none}}
-.panel:has(.pill.warn),.panel:has(.risk-warn){background:linear-gradient(160deg,var(--signal-soft),var(--surface) 70%);border-color:var(--signal)}
+/* ---- Signal Yellow as third colour (~10%, only 2-3 places) ----
+   Grouped, not sprinkled: the first KPI is the one solid yellow
+   card, the cart summary is the second solid block when present,
+   and chart series 2 (shared.css) is the third. Active navigation
+   goes navy so yellow never repeats across the chrome. No header
+   strip, KPI dots/bars, heading bars, table rules, price underlines
+   or pale-yellow washes. Cyan stays the primary CTA; text on
+   yellow is navy. */
+.kpi::before{display:none}
+.kpis .kpi:first-child{background:var(--signal);color:var(--signal-ink);border-color:var(--signal-ink)}
+.kpis .kpi:first-child small,.kpis .kpi:first-child b{color:var(--signal-ink)}
+@media(min-width:641px){.kpis .kpi:first-child{grid-column:span 2}}
+.secnav a.active,.secnav button.active,.secnav a[aria-current="page"]{background:var(--sidebar);color:var(--sidebar-text);border-color:var(--sidebar)}
+.sidelink.active{background:var(--sidebar);color:var(--sidebar-text)}
+.sidelink.active .sideicon{color:var(--sidebar-text)}
+.cart{background:var(--signal);color:var(--signal-ink);border-color:var(--signal-ink)}
+@media print{.kpis .kpi:first-child,.cart{background:#fff!important;color:#12212F}}
