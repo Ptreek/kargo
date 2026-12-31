@@ -2,11 +2,28 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const sql = fs.readFileSync(new URL('../supabase/proposed_ai_poll_token.sql', import.meta.url), 'utf8');
 const fn = fs.readFileSync(new URL('../supabase/functions/ai-poll/index.ts', import.meta.url), 'utf8');
-// Public surface: random token only.
+// Public surface: random token only. The message text is read server-side
+// ONLY for the spidy-mention check in the trigger; it is never returned.
 assert.match(sql, /returns uuid/);
-assert.doesNotMatch(sql.replace(/^--.*$/gm,''), /body|count|created_at/);
+const sqlCode = sql.replace(/^--.*$/gm, '');
+assert.doesNotMatch(sqlCode, /count|created_at|sender_admin|sender_agent/);
+assert.equal((sqlCode.match(/new\.body/g) || []).length, 2, 'body only in mention check');
 assert.match(sql, /revoke all on public\.ai_poll_tokens from public, anon, authenticated/);
-assert.match(sql, /sender_type = 'admin'/);
+assert.match(sql, /sender_type <> 'admin'/);
+// Poll-only aliases venom/tomy are seeded and the ai_agents FK is dropped
+// so their rows are accepted without becoming channel agents.
+assert.match(sql, /drop constraint if exists ai_poll_tokens_agent_slug_fkey/);
+assert.match(sql, /array\['venom', 'tomy'\]/);
+// Group rotation excludes spidy unless mentioned by name; direct rotates
+// the addressed slug plus its alias.
+assert.match(sql, /array\['miles', 'claude', 'claude-2', 'venom', 'tomy'\]/);
+assert.match(sql, /سبايدي/);
+assert.match(sql, /new\.agent_slug = 'claude'[\s\S]*?'venom'/);
+assert.match(sql, /new\.agent_slug = 'claude-2'[\s\S]*?'tomy'/);
+// Function resolves aliases before their rows are seeded, and a malformed
+// known token is a fresh baseline, not a 400.
+assert.match(fn, /venom: 'claude', tomy: 'claude-2'/);
+assert.match(fn, /TOKEN_RE\.test\(rawKnown\) \? rawKnown : ''/);
 // pgcrypto is in the extensions schema; with search_path = public an
 // unqualified gen_random_bytes would break every ai_messages write.
 assert.match(sql, /extensions\.gen_random_bytes\(16\)/);
