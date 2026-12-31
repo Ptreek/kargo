@@ -17,4 +17,12 @@ assert.match(page,/var\(--signal/);assert.doesNotMatch(page,/color:var\(--signal
 // Only admin surface links to it.
 assert.match(read('admin.html'),/href="ai-team\.html"/);
 for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
+// Chat access: direct/group/skills, queued honestly, pin max 3.
+for(const t of ['direct','group','skills'])assert.match(page,new RegExp(`data-tab="${t}"`));
+assert.match(page,/طابور رسايل آمن/);assert.match(page,/مفيش رد وهمي/);
+assert.match(js,/status:'queued'/);assert.match(js,/kind==='group'/);
+assert.match(js,/filter\(x=>x\.pinned\)\.length>=3/);assert.match(js,/data-pin/);
+assert.match(js,/name:'Muse'/);assert.match(js,/permission/);
 console.log('ai-team: ok');
+
+assert.match(js,/sender:'الأدمن'/);assert.doesNotMatch(js,/📌|Youssef|يوسف/);assert.match(js,/deliveries/);assert.match(js,/audit\('agent-edit'/);assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
