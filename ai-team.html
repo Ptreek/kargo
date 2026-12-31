@@ -61,6 +61,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 .install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
 .st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
 .st.wait{background:rgba(8,145,178,.12);color:var(--accent,#0891B2);border:1px solid rgba(8,145,178,.3)}
+.approval-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:14px;margin:10px 0;background:var(--surface,#fff)}.approval-card.pending{border-inline-start:4px solid #FFC400}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.approval-count{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 8px;font-weight:800}
 .st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
 :root[data-theme="dark"] .team-hero{background:#0A1626;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 :root[data-theme="dark"] .chat-shell{box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -84,7 +85,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <p class="hint" data-i18n="intro">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p><div class="signal-strip" aria-hidden="true"></div></section>
 <div class="chat-shell open" id="chat-shell">
  <aside class="conv-list" aria-label="المحادثات"><div class="conv-head" data-i18n="conversations">المحادثات</div><div id="conv-list"></div>
- <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div></aside>
+ <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button> <button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count" hidden>0</span></button></div></aside>
  <section class="chat-pane" aria-label="المحادثة">
   <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div></div>
   <div class="waiting-strip" id="waiting-strip" hidden><span class="pulse"></span><span data-i18n="waiting">الوكيل بيجهز الرد…</span></div><div class="msgs" id="msgs" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
@@ -93,9 +94,15 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
   <form class="composer" id="composer"><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="send-btn" type="submit" aria-label="ابعت">ابعت</button></form>
  </section>
 </div>
+<section id="tab-approvals" class="panel" hidden>
+ <h2>طلبات الموافقة</h2>
+ <p class="hint">أي موافقة يحتاجها وكيل لازم يطلبها من هنا جوه السيستم. الطلب بيظهر pending، والتنفيذ الحساس واقف تمامًا لحد ما توافق. الموافقة لمرة واحدة وبتتسجل audit، والرفض أو انتهاء المدة بيمنع التنفيذ.</p>
+ <p id="approval-status" class="hint" role="status" aria-live="polite"></p>
+ <div id="approval-list"></div>
+</section>
 <section id="tab-skills" class="panel" hidden>
  <h2>السكلز</h2>
- <p class="hint">السكلز الداخلية المكتوبة من السيستم بتتطبق تلقائيًا من غير مراجعة. السكلز الخارجية من GitHub: حط لينك الريبو (لازم فيه SKILL.md)، الوكيل بيفحصها ويعرض النتيجة هنا، وطلب الموافقة بيظهر في الواجهة دي، والتركيب ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، وكل قرار بيتسجل audit. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
+ <p class="hint">السكلز الداخلية المكتوبة من السيستم بتتطبق تلقائيًا من غير مراجعة. السكلز الخارجية من GitHub: حط لينك الريبو (لازم فيه SKILL.md)، الوكيل بيفحصها ويعرض النتيجة هنا، وطلب الموافقة بيظهر في قسم «طلبات الموافقة» جوه السيستم، والتركيب ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، وكل قرار بيتسجل audit. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
  <div class="skill-agent-chips" id="skills-chips"></div>
  <form id="install-skill" class="install-box">
   <input name="repo" type="url" required placeholder="https://github.com/owner/repo" aria-label="لينك ريبو GitHub">
@@ -104,7 +111,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
  <p id="install-status" class="hint" role="status" aria-live="polite"></p>
  <div id="install-list"></div>
  <h3>سكلز الوكيل الحالية</h3><div id="skills-list"></div>
- <form id="add-skill" class="form"><label>ضيف سكل داخلية (تتطبق تلقائيًا)<input name="skill" required></label><button class="btn" type="submit">ضيف</button></form>
+ <form id="add-skill" class="form"><label>سكل داخلية من السيستم — تتطبق فورًا من غير مراجعة<input name="skill" required maxlength="80"></label><label><input type="checkbox" name="pinned"> مثبّتة</label><button class="btn" type="submit">طبّق فورًا</button></form>
  <form id="edit-agent" class="form"><label>الدور<input id="edit-role" name="role"></label><label>APIs<input id="edit-apis" name="apis"></label>
  <label>الصلاحية<select id="edit-permission" name="permission"><option>read</option><option>draft</option><option>execute</option></select></label>
  <label>الحد اليومي<input id="edit-cap" name="cap" type="number" min="1"></label><button class="btn btn-primary" type="submit">احفظ التعديل</button></form>
@@ -124,5 +131,5 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=21';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=22';document.body.appendChild(s)});
 </script></body></html>
