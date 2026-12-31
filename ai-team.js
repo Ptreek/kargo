@@ -15,7 +15,7 @@ function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'
 const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug stays claude-2 for routing
 function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
-const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=4','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
+const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=5','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
