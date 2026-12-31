@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/طابور رسايل آمن/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=4/);
+assert.match(page,/ai-team\.js\?v=5/);
 for(const t of ['direct','group','skills'])assert.match(page,new RegExp(`data-tab="${t}"`));
 // Schema: RLS admin-only, no direct-write policies, anti-impersonation, limits, audit.
 for(const t of ['ai_agents','ai_messages','ai_message_deliveries','ai_usage_daily','ai_audit_log'])
