@@ -160,20 +160,58 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
  .chat-head-icons{gap:17px}.composer{padding-inline:7px}
  .conv-head{min-height:59px}
 }
+
+/* v3 — polished WhatsApp structure, Kargo palette, clean solid background */
+body{background:linear-gradient(180deg,#0B1F3A 0 118px,#DCE8EE 118px)}
+:root[data-theme="dark"] body{background:linear-gradient(180deg,#081625 0 118px,#050E18 118px)}
+body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
+.team-hero,.ai-toolbar{display:none!important}
+.chat-shell{height:calc(100dvh - 36px);min-height:600px;border-radius:6px;box-shadow:0 6px 24px rgba(11,31,58,.22)}
+.msgs,.composer{background-image:none!important}
+.msgs{background-color:#E9F1F5;padding:18px 8% 20px}
+:root[data-theme="dark"] .msgs{background-color:#0A1929}
+.conv-head{background:#F0F4F7}:root[data-theme="dark"] .conv-head{background:#10243E}
+.conv-search{padding:0;background:transparent;margin:10px 12px 6px}
+.conv-search input{width:100%;border:0;outline:0;background:#EAF1F5;border-radius:10px;padding:10px 14px 10px 38px;font:inherit;color:inherit}
+:root[data-theme="dark"] .conv-search input{background:#16283F}
+.conv-search{position:relative}.conv-search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:#667781}
+.icon-btn{border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;padding:0}
+.icon-btn:hover{background:rgba(8,145,178,.12)}
+.head-icons,.chat-head-icons{gap:4px}
+.side-nav{border-top:1px solid #E9EEF2;padding:8px 10px;display:grid;gap:2px}
+:root[data-theme="dark"] .side-nav{border-color:#1D334F}
+.side-nav button{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:start}
+.side-nav button:hover{background:#EAF3F7}:root[data-theme="dark"] .side-nav button:hover{background:#16283F}
+.side-nav .approval-count{margin-inline-start:auto}
+.conv-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.conv-side time{font-size:.74rem;color:#667781}.conv-side time.hot{color:#0891B2;font-weight:700}
+.row{max-width:min(65%,720px)}
+.bubble{font-size:.97rem;padding:7px 10px 8px}
+.row.me .bubble{background:#CDEFF8}:root[data-theme="dark"] .row.me .bubble{background:#155E75}
+.system-pill{background:#FFF6D6;color:#665200;border-radius:9px;padding:7px 14px}
+.approval-banner{position:fixed;z-index:30;top:14px;inset-inline:0;margin-inline:auto;width:min(560px,calc(100% - 24px));border-radius:99px;box-shadow:0 8px 24px rgba(11,31,58,.28)}
+.thread-approval{border-radius:10px;padding:14px 16px}
+.thread-approval .btn{min-height:42px;border-radius:99px;padding:8px 20px}
+.composer{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.composer-pill{border-radius:28px;padding:3px 6px}
+.send-btn svg{display:block;margin:auto}
+.chat-status{padding:0 8%;background:#E9F1F5}:root[data-theme="dark"] .chat-status{background:#0A1929}
+.waiting-strip{padding-inline:8%}
+@media(max-width:760px){body{background:none}body>main:has(#agents):has(.chat-shell){padding:0}.chat-shell{height:100dvh;min-height:100dvh;border-radius:0}.approval-banner{display:flex!important;top:66px}.msgs{padding:14px 12px 18px}.row{max-width:88%}.chat-status,.waiting-strip{padding-inline:14px}}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
 <p class="hint" data-i18n="intro">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p><div class="signal-strip" aria-hidden="true"></div></section>
 <div class="ai-toolbar" aria-label="أدوات فريق AI"><button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count-top" hidden>0</span></button><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div><button class="approval-banner" id="approval-banner" type="button" hidden><span id="approval-banner-text">في طلب موافقة مستني قرارك</span><span>افتح ←</span></button><div class="chat-shell open" id="chat-shell">
- <aside class="conv-list" aria-label="المحادثات"><div class="conv-head"><span class="avatar avatar-brand"><img src="logo.svg" alt=""></span><b data-i18n="conversations">المحادثات</b><span class="head-icons" aria-hidden="true"><span>◉</span><span>✎</span><span>⋮</span></span></div><div class="conv-search"><span>⌕</span><span>بحث أو بدء محادثة جديدة</span></div><div id="conv-list"></div>
- <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button> <button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count" hidden>0</span></button></div></aside>
+ <aside class="conv-list" aria-label="المحادثات"><div class="conv-head"><span class="avatar avatar-brand"><img src="logo.svg" alt=""></span><b data-i18n="conversations">المحادثات</b><span class="head-icons"><button class="icon-btn" id="side-approvals" type="button" aria-label="طلبات الموافقة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button><button class="icon-btn" id="side-lang" type="button" aria-label="English / عربي" style="font-weight:800;font-size:.8rem">EN</button></span></div><div class="conv-search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="conv-search-input" type="search" placeholder="بحث في المحادثات" aria-label="بحث في المحادثات"></div><div id="conv-list"></div>
+ <nav class="side-nav"><button data-tab="approvals" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> طلبات الموافقة <span class="approval-count" id="approval-count" hidden>0</span></button><button data-tab="skills" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg> السكلز وتركيبها</button><span data-theme-toggle></span></nav></aside>
  <section class="chat-pane" aria-label="المحادثة">
-  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div><span class="chat-head-icons" aria-hidden="true"><span>▣</span><span>☎</span><span>⌕</span><span>⋮</span></span></div>
+  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div><span class="chat-head-icons"><button class="icon-btn" data-head="video" type="button" aria-label="مكالمة فيديو"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 10 6-3v10l-6-3"/></svg></button><button class="icon-btn" data-head="phone" type="button" aria-label="مكالمة صوتية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button class="icon-btn" data-head="search" type="button" aria-label="بحث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icon-btn" data-head="approvals" type="button" aria-label="طلبات الموافقة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></button></span></div>
   <div class="waiting-strip" id="waiting-strip" hidden><span class="pulse"></span><span data-i18n="waiting">الوكيل بيجهز الرد…</span></div><div class="msgs" id="msgs" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
   <button class="new-reply" id="new-reply-btn" type="button" hidden>رسائل جديدة ↓</button>
   <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
-  <form class="composer" id="composer"><div class="composer-pill"><button class="comp-icon" id="emoji-btn" type="button" aria-label="إيموجي">☺</button><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="comp-icon" id="attach-btn" type="button" aria-label="إرفاق">⌘</button></div><button class="send-btn" id="send-btn" type="submit" aria-label="ابعت">🎤</button></form>
+  <form class="composer" id="composer"><div class="composer-pill"><button class="comp-icon" id="emoji-btn" type="button" aria-label="إيموجي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="comp-icon" id="attach-btn" type="button" aria-label="إرفاق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 12-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12 4.4a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4"/></svg></button></div><button class="send-btn" id="send-btn" type="submit" aria-label="رسالة صوتية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
  </section>
 </div>
 <section id="tab-approvals" class="panel" hidden>
@@ -213,5 +251,5 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=25';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=26';document.body.appendChild(s)});
 </script></body></html>

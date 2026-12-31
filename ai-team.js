@@ -85,8 +85,8 @@ function convItem(conv,name,sub,bg,slug){
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
   ${avatarHtml(slug||conv,name)}
-  <span class="conv-meta"><span class="conv-name">${esc(name)}<time>${esc(time)}</time></span>
-  <span class="conv-last">${esc(preview)}</span></span>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}<span class="dot" aria-hidden="true"></span></button>`;
+  <span class="conv-meta"><span class="conv-name">${esc(name)}</span>
+  <span class="conv-last">${esc(preview)}</span></span><span class="conv-side"><time class="${unread&&CONV!==conv?'hot':''}">${esc(time)}</time>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}</span></button>`;
 }
 function scrollToLatest(smooth){
  const box=document.getElementById('msgs');
@@ -94,9 +94,12 @@ function scrollToLatest(smooth){
  requestAnimationFrame(()=>requestAnimationFrame(go));
 }
 function renderChat(){
+ const q=(document.getElementById('conv-search-input')?.value||'').trim().toLowerCase();
+ const match=(name,sub)=>!q||(name+' '+sub).toLowerCase().includes(q);
  document.getElementById('conv-list').innerHTML=
-  convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
-  AGENTS.map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('');
+  (match(t('group'),t('groupSub'))?convItem('group',t('group'),t('groupSub'),'#0891B2','group'):'')+
+  AGENTS.filter(a=>match(agentName(a.slug),a.role)).map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('')||
+  `<div class="empty-state"><b>${LANG==='ar'?'مفيش نتائج':'No results'}</b></div>`;
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isGroup?t('group'):(a?agentName(a.slug):CONV);
  document.getElementById('chat-sub').textContent=isGroup?AGENTS.map(x=>agentName(x.slug)).join('، ')+(LANG==='ar'?' — متصل':' — online'):(LANG==='ar'?'متصل':'online');
@@ -255,7 +258,7 @@ document.getElementById('back-btn').addEventListener('click',()=>document.getEle
 function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollIntoView({behavior:'smooth'})}
 document.querySelectorAll('[data-tab="approvals"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-approvals');if(s.hidden)openApprovals();else s.hidden=true}));
 document.getElementById('approval-banner')?.addEventListener('click',openApprovals);
-document.getElementById('approval-list').addEventListener('click',async e=>{
+async function decideApproval(e){
  const b=e.target.closest('[data-approval-decide]');if(!b)return;
  const decision=b.dataset.approvalDecide;
  if(!confirm(decision==='approved'?'توافق على الطلب ده؟ الموافقة لمرة واحدة بس.':'ترفض الطلب ده؟'))return;
@@ -264,7 +267,9 @@ document.getElementById('approval-list').addEventListener('click',async e=>{
  const {error}=await sb.rpc('ai_decide_approval',{p_id:b.dataset.approvalId,p_decision:decision,p_note:note});
  if(error){b.disabled=false;setStatus('approval-status','متسجلش القرار: '+error.message);return}
  await loadAll();setStatus('approval-status',decision==='approved'?'اتسجلت الموافقة، والوكيل يقدر ينفذ مرة واحدة.':'اتسجل الرفض، والتنفيذ ممنوع.');
-});
+}
+document.getElementById('approval-list').addEventListener('click',decideApproval);
+document.getElementById('msgs').addEventListener('click',decideApproval);
 document.querySelectorAll('[data-tab="skills"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'})}));
 document.getElementById('composer').addEventListener('submit',async e=>{
  e.preventDefault();const ta=document.getElementById('composer-body');
@@ -272,7 +277,7 @@ document.getElementById('composer').addEventListener('submit',async e=>{
 });
 const ta=document.getElementById('composer-body');
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('composer').requestSubmit()}});
-function syncSendBtn(){const b=document.getElementById('send-btn');if(!b)return;const has=ta.value.trim().length>0;b.textContent=has?(document.documentElement.dir==='rtl'?'➤':'➤'):'🎤';b.setAttribute('aria-label',has?t('send'):(LANG==='ar'?'رسالة صوتية':'Voice message'))}
+function syncSendBtn(){const b=document.getElementById('send-btn');if(!b)return;const has=ta.value.trim().length>0;b.innerHTML=has?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:scaleX('+(document.documentElement.dir==='rtl'?-1:1)+')"><path d="M3 11.5 21 3l-6.5 18-3-7.5L3 11.5Z"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';b.setAttribute('aria-label',has?t('send'):(LANG==='ar'?'رسالة صوتية':'Voice message'))}
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';syncSendBtn()});syncSendBtn();
 document.getElementById('emoji-btn')?.addEventListener('click',()=>{ta.value+='😊';ta.focus();ta.dispatchEvent(new Event('input'))});
 document.getElementById('attach-btn')?.addEventListener('click',()=>setStatus('chat-status',LANG==='ar'?'إرفاق الملفات مش متاح في القناة دلوقتي.':'Attachments are not available in this channel yet.'));
@@ -377,3 +382,12 @@ setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>2500)scheduleLightSync()});
 window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>2500)scheduleLightSync()});
 window.addEventListener('online',()=>{subscribeRealtime();scheduleLightSync()});
+
+document.getElementById('conv-search-input')?.addEventListener('input',renderChat);
+document.getElementById('side-approvals')?.addEventListener('click',openApprovals);
+document.getElementById('side-lang')?.addEventListener('click',()=>document.getElementById('lang-toggle')?.click());
+document.querySelectorAll('[data-head]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.head==='approvals')return openApprovals();
+ if(b.dataset.head==='search'){document.getElementById('chat-shell').classList.remove('open');document.getElementById('conv-search-input')?.focus();return}
+ setStatus('chat-status',LANG==='ar'?'المكالمات مش متاحة في قناة الفريق دلوقتي.':'Calls are not available in the team channel yet.');
+}));
