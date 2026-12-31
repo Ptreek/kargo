@@ -700,13 +700,25 @@ revoke all on function place_order(uuid, jsonb, uuid), place_orders(jsonb, uuid)
   cancel_order(uuid), add_stock(uuid, integer) from public, anon;
 grant execute on function place_order(uuid, jsonb, uuid), place_orders(jsonb, uuid),
   cancel_order(uuid), add_stock(uuid, integer) to authenticated;
--- Keep the old 2-arg signature callable during rollout.
-create or replace function place_order(p_merchant uuid, p_items jsonb) returns uuid
-language sql security definer set search_path = public as $$
-  select place_order(p_merchant, p_items, null::uuid);
-$$;
-revoke all on function place_order(uuid, jsonb) from public, anon;
-grant execute on function place_order(uuid, jsonb) to authenticated;
+-- The old 2-arg place_order(uuid, jsonb) wrapper is REMOVED, not kept:
+-- its parameter names (p_merchant, p_items) are a prefix of the 3-arg
+-- function's, so a PostgREST named-parameter call supplying only
+-- p_merchant/p_items matches BOTH overloads and fails as ambiguous
+-- (PGRST203) instead of resolving to the gated 3-arg function with its
+-- default idempotency key. No client calls the 2-arg form (checkout uses
+-- place_orders; see docs/place-order-valid-cart-negative-proof.md).
+-- Revoke first so no role can execute it even if the drop is skipped,
+-- then drop it so re-running this file never recreates the ambiguity.
+-- Proposed standalone migration for live projects:
+-- supabase/proposed_place_order_wrapper_removal.sql (NOT applied live
+-- until Youssef + miles explicitly approve).
+do $$ begin
+  if to_regprocedure('public.place_order(uuid,jsonb)') is not null then
+    revoke all on function place_order(uuid, jsonb)
+      from public, anon, authenticated, service_role;
+  end if;
+end $$;
+drop function if exists place_order(uuid, jsonb);
 
 -- ---------------------------------------------------------------- insights
 -- Analysis + reports + suggested orders, all from the same consumption logs
