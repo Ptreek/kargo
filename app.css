@@ -425,3 +425,26 @@ td.empty{padding:92px 18px 24px}
 
 :root[data-theme="dark"] .empty{background-image:url("octopus-dark.svg")}
 :root[data-theme="dark"] .notify-empty{background-image:url("octopus-dark.svg")}
+
+/* ---- Signal Yellow as third colour (~10% of a screen, 60/30/10) ----
+   Visible third colour in the dashboard: header strip, section
+   headings, KPI top bars + first KPI tint, active nav pill, table
+   header rule, status badges, cart top rule and price underline.
+   Cyan stays the primary CTA; no small yellow text on light. */
+.top{border-bottom:3px solid var(--signal)}
+h2{border-inline-start-color:var(--signal)}
+h2 i{color:var(--warn-text)}
+.kpi::before{height:6px;background:linear-gradient(90deg,var(--signal) 55%,var(--accent))}
+.kpis .kpi:first-child{background:linear-gradient(160deg,var(--signal-soft),var(--glass))}
+.kpi small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 1px var(--signal-ink);margin-inline-end:7px;vertical-align:1px}
+.secnav a.active,.secnav button.active,.secnav a[aria-current="page"]{background:var(--signal);color:var(--signal-ink)}
+.sidelink.active{background:var(--signal);color:var(--signal-ink)}
+.sidelink.active .sideicon{color:var(--signal-ink)}
+.pill.New,.pill.warn{background:var(--signal-soft)}
+.risk-warn,.badge-warn{background:var(--signal-soft)}
+table th{border-bottom:2px solid var(--signal)}
+.cart{border-top:4px solid var(--signal)}
+.pc .pr{text-decoration:underline;text-decoration-color:var(--signal);text-decoration-thickness:3px;text-underline-offset:5px}
+.empty{border-color:var(--signal)}
+@media print{.top{border-bottom:1px solid #DCE5EE}.kpi::before,.kpi small::before{display:none}}
+.panel:has(.pill.warn),.panel:has(.risk-warn){background:linear-gradient(160deg,var(--signal-soft),var(--surface) 70%);border-color:var(--signal)}
