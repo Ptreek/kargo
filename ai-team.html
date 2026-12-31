@@ -217,6 +217,33 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
  .approval-banner[hidden]{display:none!important}
  .chat-shell{flex:1 1 auto;min-height:0;height:auto!important;border-radius:0}
 }
+
+/* organized mobile layout + clear profile save feedback */
+#my-profile{padding:8px 12px}
+#my-profile-details>summary{list-style:none;cursor:pointer;min-height:48px}
+#my-profile-details>summary::-webkit-details-marker{display:none}
+.my-profile-row{display:flex;gap:10px;align-items:center}
+.my-profile-edit{margin-inline-start:auto;color:var(--accent,#0891B2);font-size:1.05rem}
+#my-profile-form{display:grid;gap:8px;margin-top:10px}
+#my-profile-form label{display:grid;gap:4px;font-size:.85rem;font-weight:700}
+#my-profile-form input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border,#cbd8e2);border-radius:12px;font:inherit;font-size:16px;background:var(--surface,#fff);color:inherit}
+#my-profile-save{min-height:46px;font-weight:800}
+#my-profile-save:disabled{opacity:.6}
+.profile-status{margin:0;padding:10px 12px;border-radius:12px;font-weight:800;line-height:1.5}
+.profile-status.ok{background:#E2F4EA;color:#116B3A}
+.profile-status.err{background:#FDE8E8;color:#9B1C1C}
+:root[data-theme="dark"] .profile-status.ok{background:#123B28;color:#8FE3B0}
+:root[data-theme="dark"] .profile-status.err{background:#4A1717;color:#FFB3B3}
+@media(max-width:760px){
+ body>main:has(#agents):has(.chat-shell){display:flex;flex-direction:column;height:100dvh;padding:0;overflow:hidden}
+ .team-hero,.ai-toolbar{display:none!important}
+ .approval-banner{flex:0 0 auto;margin:6px 8px}
+ .chat-shell{flex:1 1 auto;min-height:0;height:auto!important;border-radius:0}
+ .conv-list,.chat-pane{min-height:0}
+ #conv-list{flex:1 1 auto;overflow-y:auto}
+ .side-nav{flex:0 0 auto}
+ .composer{flex:0 0 auto}
+}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -270,5 +297,5 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=28';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=29';document.body.appendChild(s)});
 </script></body></html>
