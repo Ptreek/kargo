@@ -60,6 +60,20 @@ details.panel summary::-webkit-details-marker{display:none}
 .soon-panel h3{margin:10px 0 6px;font-size:18px}
 .soon-panel p{color:var(--muted);line-height:1.9;margin:0 auto;max-width:560px}
 .sidelabel .soon-badge{margin-inline-start:6px;padding:0 7px;font-size:10.5px}
+/* Clip fix: the Coming soon badge must never be cut off. In the sidebar
+   the section label ellipsises and the badge stays whole; headings/KPIs
+   wrap instead of overflowing on narrow screens. */
+.sidelabel{display:flex;align-items:center;min-width:0}
+@media(max-width:900px){.dashlayout.collapsed .sidelabel{display:flex}}
+.sidelabel>[data-i]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidelabel .soon-badge{flex:none}
+h2 .soon-badge,.kpi .soon-badge{flex:none}
+h2.head{flex-wrap:wrap}
+.kpi .soon-badge{margin-inline-start:0;margin-top:6px;align-self:flex-start}
+.kpis .kpi:first-child .soon-badge{background:#0B1F3A;color:#FFC400}
+/* Sidebar labels wrap to two lines instead of clipping beside the badge */
+.sidelink{height:auto;min-height:44px;padding-block:6px}
+.sidelabel>[data-i]{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 button[disabled].soon-btn{opacity:.75;cursor:not-allowed}
 </style></head>
 <body><div id="shell"></div>
@@ -1079,5 +1093,5 @@ requireAuth('cafe').then(async p=>{
   if(window.kargoOnReturn)kargoOnReturn(refreshOnReturn);
   if(window.kargoRealtime)kargoRealtime(sb,['notifications','orders','order_items','cafe_stock','support_threads','support_messages'],refreshOnReturn);
   setInterval(()=>refreshNotifs().catch(()=>{}),60000)});
-</script></body></html>
 document.addEventListener('kargo-plan-updated',()=>{try{renderPlan()}catch(e){}});
+</script></body></html>

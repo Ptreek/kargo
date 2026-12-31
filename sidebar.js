@@ -70,7 +70,7 @@
         label.innerHTML='<span data-i="overview">نظرة عامة</span>';
       }
       a.appendChild(chip);a.appendChild(label);
-      a.title=label.textContent.trim();
+      a.title=[].map.call(label.childNodes,function(n){return n.textContent.trim();}).filter(Boolean).join(' ');
       nav.appendChild(a);links[pane.id]=a;
     });
     aside.appendChild(burger);
@@ -112,7 +112,7 @@
       });
       var cur=toggle.querySelector('.sidecurrent');
       var lab=links[id].querySelector('.sidelabel');
-      if(cur&&lab){cur.removeAttribute('data-i');cur.textContent=lab.textContent.trim();}
+      if(cur&&lab){cur.removeAttribute('data-i');cur.textContent=[].map.call(lab.childNodes,function(n){return n.textContent.trim();}).filter(Boolean).join(' ');}
       closeDrawer();
       window.dispatchEvent(new Event('resize'));
       if(focus)content.scrollIntoView({block:'start'});

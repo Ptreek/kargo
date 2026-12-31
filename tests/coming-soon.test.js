@@ -26,6 +26,16 @@ assert.match(ops, /soonPanel\(t\('qa'\)\)/);
 assert.match(ops, /soonPanel\(t\('wallet'\)\)/);
 assert.match(ops, /soonPanel\(t\('reorder'\)\)/);
 assert.match(sidebar, /soon-badge/);
+// Clip fix: sidebar label ellipsises, badge stays whole, headings wrap
+assert.match(caffe, /\.sidelabel\{display:flex;align-items:center;min-width:0\}/);
+assert.match(caffe, /\.sidelabel>\[data-i\]\{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\}/);
+assert.match(caffe, /\.sidelabel \.soon-badge\{flex:none\}/);
+assert.match(caffe, /h2\.head\{flex-wrap:wrap\}/);
+assert.match(caffe, /\.kpi \.soon-badge\{[^}]*align-self:flex-start/);
+assert.match(caffe, /\.sidelabel>\[data-i\]\{white-space:normal/);
+// No script text leaks after </html>
+assert.ok(caffe.trimEnd().endsWith('</html>'));
+assert.match(caffe, /kargo-plan-updated[\s\S]*<\/script><\/body><\/html>/);
 
 // No order can complete from the cafe UI; no supplier data is fetched/shown
 assert.match(caffe, /async function placeOrder\(\)\{\s*return;/);
