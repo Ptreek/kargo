@@ -1,0 +1,27 @@
+-- DRAFT TEMPLATE for the OneClick technician — do not run as-is.
+-- Run only with cafe-owner + technician approval, after the real invoice /
+-- line / item tables are identified by read-only schema exploration.
+-- Replace every <...> placeholder; verify one full day against the
+-- «تجميع بالأصناف» report before the agent is pointed at this view.
+--
+-- Goal: ONE aggregated view. No customer, phone, payment, or cost columns.
+
+-- CREATE VIEW dbo.kargo_daily_sales AS
+-- SELECT
+--     CAST(<invoice_date> AS date)        AS sale_date,
+--     <item_code>                         AS item_code,
+--     <item_name>                         AS item_name,
+--     <category_name>                     AS category,
+--     SUM(<quantity>)                     AS quantity_sold,   -- returns netted/signed
+--     MAX(<unit_price>)                   AS unit_price,
+--     SUM(<line_total>)                   AS total_amount,
+--     SUM(<line_discount>)                AS discount_amount
+-- FROM <invoice_lines> JOIN <invoices> ... JOIN <items> ...
+-- WHERE <not_cancelled_or_flagged_consistently>
+-- GROUP BY CAST(<invoice_date> AS date), <item_code>, <item_name>, <category_name>;
+--
+-- Dedicated read-only login (password set by the technician, never in git):
+-- CREATE LOGIN kargo_readonly WITH PASSWORD = '<set-by-technician>';
+-- CREATE USER  kargo_readonly FOR LOGIN kargo_readonly;
+-- GRANT SELECT ON dbo.kargo_daily_sales TO kargo_readonly;
+-- Explicitly NOT: sa, db_datareader, or any write permission.
