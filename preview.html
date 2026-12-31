@@ -13,6 +13,8 @@ body{background:var(--bg);color:var(--text);margin:0;font-family:var(--font);tra
 .rolebox button[aria-selected="true"],.nav button[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .nav{display:grid;gap:6px}.side small{opacity:.75;line-height:1.7;display:block;margin-top:18px}
 main{padding:24px;min-width:0}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.top>div:first-child{min-width:0;flex:1 1 280px}#title{line-height:1.35;overflow-wrap:anywhere;padding-inline:2px;margin:.35em 0}
+.rolebox button:focus-visible,.nav button:focus-visible,.act:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}.badge{display:inline-block;background:var(--accent-soft);color:var(--accent-strong);border-radius:999px;padding:5px 11px;font-weight:800;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
 .card,.panel{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);transition:background-color .25s ease,border-color .25s ease,color .25s ease;border-radius:18px;padding:18px;box-sizing:border-box}
@@ -33,7 +35,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:11px 8px;border-bottom:1
 <small data-i="safe">معاينة آمنة ببيانات تجريبية فقط. لا حساب، لا بيانات حقيقية، ولا أي إجراء بيتنفذ على السيستم.</small></aside>
 <main><div class="top"><div><span class="badge" data-i="sample">بيانات تجريبية</span><h1 id="title"></h1><p class="muted" id="subtitle"></p></div>
 <div class="tools"><button class="btn" id="lang">EN</button><span data-theme-toggle></span><a class="btn" href="login.html" data-i="login">تسجيل الدخول</a></div></div>
-<div id="content"></div></main></div><div class="toast" id="toast" hidden></div>
+<div id="content"></div></main></div><div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 var lang=localStorage.getItem('kargo_lang')==='en'?'en':'ar',role='cafe',section='overview',approved=false,advanced=false;
 var T={ar:{cafe:'الكافيه',supplier:'المورّد',safe:'معاينة آمنة ببيانات تجريبية فقط. لا حساب، لا بيانات حقيقية، ولا أي إجراء بيتنفذ على السيستم.',sample:'بيانات تجريبية',login:'تسجيل الدخول',nav:{cafe:[['overview','نظرة عامة'],['inventory','المخزون والتنبيهات'],['suggested','طلب مقترح'],['orders','الطلبات والاستلام'],['waste','الهدر'],['settlements','التسويات']],supplier:[['overview','نظرة عامة'],['orders','طلبات الكافيهات'],['catalog','الكتالوج والمخزون'],['slow','الراكد والهامش'],['settlements','التسويات']]},approve:'اعتماد الطلب التجريبي',approved:'تم الاعتماد في المعاينة — الطلب بقى قيد التجهيز',advance:'تقديم حالة الطلب',advanced:'الحالة اتقدمت في المعاينة',preparing:'قيد التجهيز',waiting:'بانتظار اعتمادك'},
