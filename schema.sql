@@ -151,6 +151,32 @@ create table if not exists raw_materials (
   created_at timestamptz default now()
 );
 
+
+-- Supplier ordering gate. The flag is seeded false here, before the gated
+-- order functions are (re)defined later in this file, so a single run of
+-- this schema never leaves a window where ordering is open by default.
+-- RLS is on with no authenticated policies: only service-role / SQL-editor
+-- access can read or flip the flag, and every flip is audited below.
+create table if not exists app_settings (
+  key text primary key,
+  enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table app_settings enable row level security;
+insert into app_settings(key, enabled)
+values ('supplier_ordering_enabled', false)
+on conflict (key) do nothing;
+
+create table if not exists app_settings_audit (
+  id bigint generated always as identity primary key,
+  key text not null,
+  old_enabled boolean,
+  new_enabled boolean not null,
+  changed_by text not null,
+  changed_at timestamptz not null default now()
+);
+alter table app_settings_audit enable row level security;
+
 -- Retarget legacy foreign keys that pointed at raw_materials to products.
 -- Rows that reference a raw material with no matching product cannot be
 -- mapped and are deleted (back up before running on a live project).
@@ -233,6 +259,47 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from profiles where profiles.id = auth.uid() and role = 'admin');
 $$;
 revoke all on function my_role(), is_admin() from public, anon;
+
+-- Reads the ordering flag despite RLS (security definer, pinned
+-- search_path). Not executable by authenticated/anon, so it cannot be
+-- called directly to probe or flip state; place_order() runs as the
+-- function owner and can call it internally. Missing row = disabled.
+create or replace function supplier_ordering_enabled() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select enabled from app_settings
+      where key = 'supplier_ordering_enabled'),
+    false);
+$$;
+create or replace function assert_supplier_ordering_enabled() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not supplier_ordering_enabled() then
+    raise exception 'طلبات الموردين قريبًا / Supplier ordering is coming soon'
+      using errcode = 'KARGO';
+  end if;
+end $$;
+revoke all on function supplier_ordering_enabled(),
+  assert_supplier_ordering_enabled() from public, anon, authenticated;
+
+create or replace function audit_app_settings_change() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into app_settings_audit(key, old_enabled, new_enabled, changed_by)
+  values (new.key,
+          case when tg_op = 'UPDATE' then old.enabled end,
+          new.enabled,
+          coalesce(auth.uid()::text, current_user));
+  new.updated_at := now();
+  return new;
+end $$;
+revoke all on function audit_app_settings_change()
+  from public, anon, authenticated;
+drop trigger if exists app_settings_audit_trigger on app_settings;
+create trigger app_settings_audit_trigger
+  before insert or update on app_settings
+  for each row execute function audit_app_settings_change();
+
 grant execute on function my_role(), is_admin() to authenticated;
 
 -- ---------------------------------------------------------------- RLS
@@ -485,6 +552,10 @@ begin
        and idempotency_key = p_idempotency_key;
     if found then return oid; end if;
   end if;
+  -- Supplier ordering gate: after the idempotency lookup so a retry of an
+  -- order placed before the gate returns the existing order, but before
+  -- any validation/insert so no new order can be created while disabled.
+  perform assert_supplier_ordering_enabled();
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 30 then
     raise exception 'invalid items';
   end if;
@@ -545,6 +616,9 @@ create or replace function place_orders(p_cart jsonb, p_idempotency_key uuid def
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare entry record; ids jsonb := '[]'::jsonb;
 begin
+  if p_idempotency_key is null then
+    perform assert_supplier_ordering_enabled();
+  end if;
   if jsonb_typeof(p_cart) <> 'array' or jsonb_array_length(p_cart) not between 1 and 20 then
     raise exception 'invalid cart';
   end if;
