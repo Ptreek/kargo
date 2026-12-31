@@ -55,7 +55,7 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v94/);
+assert.match(read('sw.js'),/kargo-shell-v95/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
@@ -79,9 +79,10 @@ assert.match(sql,/revoke all on function public\.ai_decide_skill_install\(uuid,t
 console.log('ai-team skills policy: ok');
 
 // tomy display name (slug unchanged) + real avatars for tomy and Muse.
+assert.match(js,/claude:'venom'/);
 assert.match(js,/'claude-2':'tomy'/);
 assert.match(js,/avatars\/tomy\.svg/);
 assert.match(js,/avatars\/claude\.svg\?v=2/);
 assert.match(read('avatars/tomy.svg'),/data:image\/webp;base64,/);
 assert.match(read('avatars/claude.svg'),/data:image\/webp;base64,/);
-console.log('ai-team tomy avatar: ok');
+console.log('ai-team venom/tomy avatar: ok');

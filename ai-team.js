@@ -12,7 +12,7 @@ function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal'}).filter(x=>x.name)}
-const DISPLAY_NAMES={'claude-2':'tomy'}; // display only; slug stays claude-2 for routing
+const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug stays claude-2 for routing
 function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
 const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=2','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
