@@ -34,11 +34,13 @@ async function loadAll(light){
  const msgsQ=sb.from('ai_messages').select('*').order('created_at',{ascending:false}).limit(200);
  const delsQ=sb.from('ai_message_deliveries').select('*');
  if(light){
-  const [msgs,deliveries]=await Promise.all([msgsQ,delsQ]);
+  const [msgs,deliveries,approvals]=await Promise.all([msgsQ,delsQ,
+   sb.from('ai_approval_requests').select('*').order('requested_at',{ascending:false}).limit(50)]);
   if(seq!==LOAD_SEQ)return; // a newer load started; never overwrite it with stale data
   if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
   MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];LAST_SYNC=Date.now();
   const sig=chatSig();if(sig!==CHAT_SIG){CHAT_SIG=sig;renderChat()}
+  if(!approvals.error)applyApprovals(approvals.data||[]);
   return;
  }
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
@@ -49,18 +51,18 @@ async function loadAll(light){
   sb.from('ai_agents').select('*').eq('enabled',true).order('created_at'),msgsQ,delsQ,
   sb.from('ai_usage_daily').select('*').eq('day',today),
   sb.from('ai_skill_installs').select('*').order('created_at',{ascending:false}).limit(50),adminsQ,meQ,
-  sb.from('ai_approval_requests').select('*').order('created_at',{ascending:false}).limit(50)]);
+  sb.from('ai_approval_requests').select('*').order('requested_at',{ascending:false}).limit(50)]);
  if(seq!==LOAD_SEQ)return;
  if(agents.error)throw agents.error;if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
  ADMINS={};for(const p of (admins&&!admins.error?admins.data:[])||[]){const n=cleanAdminName(p.display_name)||cleanAdminName(p.org_name);if(n)ADMINS[p.id]=n}ME_ID=meId||ME_ID;
  AGENTS=agents.data||[];MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];USAGE={};LAST_SYNC=Date.now();
  for(const u of usage.data||[])USAGE[u.agent_slug]=u.used;
  INSTALLS=installs.error?[]:(installs.data||[]); // table lands with the approved migration
- APPROVALS=approvals.error?[]:(approvals.data||[]); // inert until the approval migration is applied
+ if(!approvals.error)applyApprovals(approvals.data||[],true);
  if(!SKILL_AGENT&&AGENTS[0])SKILL_AGENT=AGENTS[0].slug;
- const sig=chatSig(),full=JSON.stringify([AGENTS,USAGE,INSTALLS,APPROVALS]);
+ const sig=chatSig(),full=JSON.stringify([AGENTS,USAGE,INSTALLS]);
  if(sig!==CHAT_SIG||FIRST_RENDER){CHAT_SIG=sig;renderChat()}
- if(full!==FULL_SIG){FULL_SIG=full;renderAgents();renderSkills();renderApprovals()}
+ if(full!==FULL_SIG){FULL_SIG=full;renderAgents();renderSkills()}
 }
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
@@ -130,8 +132,12 @@ function renderChat(){
   if(hasNewLatest)document.getElementById('new-reply-btn').hidden=false;
  }
  LAST_VISIBLE_ID=latestId;
- const waiting=DELIVERIES.some(d=>['queued','delivered'].includes(d.status)&&MSGS.some(m=>m.id===d.message_id&&(CONV==='group'?m.kind==='group':m.agent_slug===CONV)));
- const ws=document.getElementById('waiting-strip');if(ws)ws.hidden=!waiting;
+ const waitingSlugs=[...new Set(DELIVERIES.filter(d=>['queued','delivered'].includes(d.status)&&MSGS.some(m=>m.id===d.message_id&&(CONV==='group'?m.kind==='group':m.agent_slug===CONV))).map(d=>d.agent_slug))];
+ const optimistic=PENDING.some(m=>CONV==='group'?m.kind==='group':m.agent_slug===CONV);
+ const ws=document.getElementById('waiting-strip');
+ if(ws){ws.hidden=!(waitingSlugs.length||optimistic);
+  const label=ws.querySelector('[data-i18n="waiting"]');
+  if(label)label.textContent=waitingSlugs.length?(LANG==='ar'?'بيجهز الرد: ':'Preparing: ')+waitingSlugs.map(agentName).join('، '):t('waiting');}
  const lastAgent=convMsgs(CONV).filter(m=>m.sender_type==='agent').slice(-1)[0];if(lastAgent){SEEN[CONV]=String(lastAgent.created_at);localStorage.setItem('kargo-ai-seen',JSON.stringify(SEEN))}
  FIRST_RENDER=false;
 }
@@ -175,6 +181,21 @@ async function queue(body,retryOf){
 }
 const GH_RE=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/tree\/[A-Za-z0-9_.\/-]+)?\/?$/;
 const APPROVAL_KINDS={skill_install:'تركيب سكل خارجية',publish:'نشر',schema:'تغيير قاعدة بيانات',rls:'تغيير صلاحيات',credentials:'بيانات دخول',data_deletion:'حذف بيانات',external_tool:'أداة خارجية',sensitive:'فعل حساس'};
+
+// Approvals: dedupe strictly by id (realtime + poll may deliver the same row);
+// a genuinely new pending request opens the section so it is seen at once.
+let APPROVAL_SIG='',APPROVAL_SEEN=new Set();
+function applyApprovals(rows,initial){
+ const byId=new Map();for(const r of rows||[])if(r&&r.id)byId.set(r.id,r);
+ const next=[...byId.values()];
+ const sig=JSON.stringify(next.map(a=>[a.id,a.status,a.decided_at||'',a.consumed_at||'']));
+ const fresh=next.filter(a=>a.status==='pending'&&!APPROVAL_SEEN.has(a.id));
+ for(const a of next)APPROVAL_SEEN.add(a.id);
+ APPROVALS=next;
+ if(sig!==APPROVAL_SIG){APPROVAL_SIG=sig;renderApprovals()}
+ if(!initial&&fresh.length){const sec=document.getElementById('tab-approvals');if(sec&&sec.hidden)sec.hidden=false;
+  setStatus('approval-status','وصل طلب موافقة جديد — بص عليه تحت.')}
+}
 function renderApprovals(){
  const pending=APPROVALS.filter(a=>a.status==='pending').length;
  const badge=document.getElementById('approval-count');
@@ -187,7 +208,7 @@ function renderApprovals(){
    <b> ${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}
    <h3>${esc(a.title)}</h3><p>${esc(a.details)}</p>
    ${a.risk?`<p><b>المخاطرة:</b> ${esc(a.risk)}</p>`:''}
-   <small>اتطلب ${esc(new Date(a.created_at).toLocaleString('ar-EG'))} · ينتهي ${esc(new Date(a.expires_at).toLocaleString('ar-EG'))}</small>
+   <small>اتطلب ${esc(new Date(a.requested_at||a.created_at).toLocaleString('ar-EG'))} · ينتهي ${esc(new Date(a.expires_at).toLocaleString('ar-EG'))}</small>
    ${a.decision_note?`<br><small>ملحوظة القرار: ${esc(a.decision_note)}</small>`:''}
    ${a.status==='pending'?`<div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div>`:''}
   </article>`}).join('')||'<p class="hint">مفيش طلبات موافقة.</p>';
@@ -319,7 +340,11 @@ async function subscribeRealtime(){
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_messages'},p=>applyRealtime('ai_messages',p))
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},p=>applyRealtime('ai_message_deliveries',p))
   .on('postgres_changes',{event:'*',schema:'public',table:'ai_skill_installs'},()=>loadAll().catch(()=>{}))
-  .on('postgres_changes',{event:'*',schema:'public',table:'ai_approval_requests'},()=>loadAll().catch(()=>{}))
+  .on('postgres_changes',{event:'*',schema:'public',table:'ai_approval_requests'},p=>{
+    if(p.eventType==='DELETE')applyApprovals(APPROVALS.filter(a=>a.id!==(p.old||{}).id));
+    else if(p.new)applyApprovals([p.new,...APPROVALS.filter(a=>a.id!==p.new.id)]);
+    scheduleLightSync(); // reconcile once, cheap
+   })
   .subscribe(status=>{
    RT_CONNECTED=status==='SUBSCRIBED';
    if(RT_CONNECTED){RT_TRIES=0;setStatus('live-status',t('live'));scheduleLightSync()}
@@ -331,10 +356,12 @@ async function subscribeRealtime(){
 }
 sb.auth.onAuthStateChange((event,session)=>{if(session)sb.realtime.setAuth(session.access_token).catch(()=>{})});
 subscribeRealtime();
-// No periodic query while Realtime is healthy. If it drops, at most one
-// light sync every 5s; full agents/skills sync every 60s.
-setInterval(()=>{if(document.hidden)return;const now=Date.now();if(!RT_CONNECTED&&now-LAST_FALLBACK>=5000){LAST_FALLBACK=now;loadAll(true).catch(()=>{})}},1000);
+// Realtime is the fast path, but a missed event must never hide a reply or an
+// approval request: one cheap light sync every 2.5s while the page is visible
+// (messages + deliveries + approvals), full agents/skills sync every 60s.
+// This is plain HTTP reads under admin RLS; it calls no model, zero tokens.
+setInterval(()=>{if(document.hidden)return;const now=Date.now();if(now-LAST_FALLBACK>=2500){LAST_FALLBACK=now;loadAll(true).catch(()=>{})}},500);
 setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>15000)scheduleLightSync()});
-window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>15000)scheduleLightSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>2500)scheduleLightSync()});
+window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>2500)scheduleLightSync()});
 window.addEventListener('online',()=>{subscribeRealtime();scheduleLightSync()});

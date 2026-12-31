@@ -56,3 +56,12 @@ assert.doesNotMatch(js,/api[_-]?key|service_role|secret/i);
 assert.match(doc,/Negative tests \(passed live, rolled back/);
 assert.match(doc,/ai_consume_approval/);
 console.log('ai-approvals: ok');
+// Instant appearance (2026-12-31): approvals ride the 2.5s light sync too,
+// realtime upserts directly (no full-load race), dedupe strictly by id.
+assert.match(js,/now-LAST_FALLBACK>=2500/);
+assert.match(js,/function applyApprovals\(rows,initial\)/);
+assert.match(js,/byId\.set\(r\.id,r\)/);
+assert.match(js,/order\('requested_at'/);
+assert.doesNotMatch(js,/ai_approval_requests'\)\.select\('\*'\)\.order\('created_at'/);
+assert.match(page,/ai-team\.js\?v=23/);
+console.log('ai-approvals instant: ok');
