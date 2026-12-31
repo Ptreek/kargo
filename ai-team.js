@@ -15,7 +15,7 @@ function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'
 const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug stays claude-2 for routing
 function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function cleanAdminName(v){const n=String(v||'').trim();return (!n||/^(admin|00|—|-)$/i.test(n)||/^\d+$/.test(n))?'':n.slice(0,40)}
-function adminName(m){const id=m&&(m.sender_admin||(m.local_status?ME_ID:''));return (id&&ADMINS[id])||(LANG==='ar'?'الأدمن':'Admin')}
+function adminName(m){const stored=cleanAdminName(m&&m.sender_admin_name);if(stored)return stored;const id=m&&(m.sender_admin||(m.local_status?ME_ID:''));return (id&&ADMINS[id])||(LANG==='ar'?'الأدمن':'Admin')}
 const ADMIN_COLORS=['#0891B2','#164E63','#0369A1','#0E7490','#155E75','#1D4ED8'];
 function adminColor(m){const id=String((m&&(m.sender_admin||(m.local_status?ME_ID:'')))||'');let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ADMIN_COLORS[h%ADMIN_COLORS.length]}
 function ticks(m){const st=m.local_status||m.status;if(st==='failed')return '<span class="ticks failed" title="فشل">!</span>';if(st==='sending')return '<span class="ticks" title="بيتبعت">◷</span>';if(st==='answered')return '<span class="ticks read" title="اترد عليها">✓✓</span>';if(st==='delivered')return '<span class="ticks" title="وصلت">✓✓</span>';return '<span class="ticks" title="اتسجلت">✓</span>'}
@@ -24,14 +24,14 @@ const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',cla
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
- const src=safeAvatarUrl(url||(agent&&agent.avatar_url))||AVATARS[slug]||'';
- const brand=slug==='admin'||slug==='group';
- const bg=brand?'#F3F6F9':color(slug);
- return `<span class="avatar${brand?' avatar-brand':''}" style="background:${bg}" aria-hidden="true"><span class="avatar-fallback">${initial(name)}</span>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+ const src=slug==='admin'?'':(safeAvatarUrl(url||(agent&&agent.avatar_url))||AVATARS[slug]||'');
+ const brand=slug==='group';
+ const bg=slug==='admin'?'linear-gradient(135deg,#0B1F3A,#0891B2)':(brand?'#F3F6F9':color(slug));
+ return `<span class="avatar${brand?' avatar-brand':''}${slug==='admin'?' avatar-admin':''}" style="background:${bg}" aria-hidden="true"><span class="avatar-fallback">${initial(name)}</span>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
 }
 function skillChips(a){return [...normSkills(a.skills)].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function convMsgs(conv){return MSGS.filter(m=>conv==='group'?m.kind==='group':(m.kind==='direct'&&(m.agent_slug===conv||m.sender_agent_slug===conv)))}
-function chatSig(){return MSGS.map(m=>m.id+':'+m.status+':'+(m.sender_admin||'')).join(',')+'|'+JSON.stringify(ADMINS)+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
+function chatSig(){return MSGS.map(m=>m.id+':'+m.status+':'+(m.sender_admin||'')+':'+(m.sender_admin_name||'')).join(',')+'|'+JSON.stringify(ADMINS)+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
 async function loadAll(light){
  const seq=++LOAD_SEQ;
  const msgsQ=sb.from('ai_messages').select('*').order('created_at',{ascending:false}).limit(200);
