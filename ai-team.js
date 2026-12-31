@@ -41,7 +41,9 @@ function renderMsgs(){
    const sender=m.sender_type==='agent'?agentName(m.sender_agent_slug):'الأدمن';
    const dels=DELIVERIES.filter(d=>d.message_id===m.id);
    const time=m.created_at?new Date(m.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-   return `<div class="bubble ${m.sender_type==='agent'?'agent':'me'}"><small>${esc(sender)} · ${esc(time)} · ${esc(m.status)}</small>${esc(m.body)}${dels.length?'<small>التسليم: '+dels.map(d=>esc(agentName(d.agent_slug))+': '+esc(d.status)+(d.failure_reason?' ('+esc(d.failure_reason)+')':'')).join('، ')+'</small>':''}</div>`;}).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
+   const st={queued:'مستنية الرد',delivered:'وصلت للوكيل',answered:'اترد عليها',failed:'فشل التسليم'}[m.status]||m.status;
+   const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
+   return `<div class="bubble ${m.sender_type==='agent'?'agent':'me'}"><div class="bubble-head"><b>${esc(sender)}</b><span>${esc(time)}</span></div><div class="bubble-body">${esc(m.body)}</div><small>${esc(st)}${dels.length?' · '+dels.map(d=>esc(agentName(d.agent_slug))+': '+esc(dst(d))).join('، '):''}</small></div>`;}).join('')||'<p class="hint">مفيش رسايل لسه.</p>';
  document.getElementById('direct-msgs').innerHTML=show('direct',direct);
  document.getElementById('group-msgs').innerHTML=show('group');
  for(const id of ['direct-msgs','group-msgs']){const el=document.getElementById(id);el.scrollTop=el.scrollHeight}
@@ -101,4 +103,4 @@ sb.channel('ai-agents-channel')
  .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},()=>loadAll().catch(()=>{}))
  .subscribe();
 
-setInterval(()=>loadAll().catch(()=>{}),10000);
+setInterval(()=>loadAll().catch(()=>{}),5000);
