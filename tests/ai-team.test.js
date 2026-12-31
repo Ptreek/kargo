@@ -45,3 +45,14 @@ assert.match(read('admin.html'),/href="ai-team\.html"/);
 for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
 console.log('ai-team bridge: ok');
 assert.match(page,/msgs/);assert.match(js,/bubble/);assert.match(js,/setInterval/);
+
+// RTL/mobile overlap guard: long last-message preview must ellipsize inside
+// its column instead of widening the conversation list over the chat pane.
+assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
+assert.match(page,/\.conv-list\{[^}]*min-width:0[^}]*overflow:hidden/);
+assert.match(page,/#conv-list\{min-width:0;overflow-y:auto;overflow-x:hidden\}/);
+assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:ellipsis/);
+assert.match(page,/\.chat-pane\{[^}]*min-width:0[^}]*overflow:hidden/);
+assert.match(page,/\.composer textarea\{flex:1 1 auto;min-width:0/);
+assert.match(page,/@media\(max-width:760px\)\{\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);
+assert.match(read('sw.js'),/kargo-shell-v79/);
