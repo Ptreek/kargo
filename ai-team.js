@@ -12,9 +12,10 @@ function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal'}).filter(x=>x.name)}
-function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
+const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug stays claude-2 for routing
+function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
-const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'logo.svg',group:'octopus.svg'};
+const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=2','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
@@ -56,7 +57,7 @@ async function loadAll(light){
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
   const cap=Math.max(0,+a.daily_cap||0),used=Math.min(cap,USAGE[a.slug]||0),left=cap-used,pct=cap?Math.round(used/cap*100):0;
-  return `<article class="panel"><h3>${esc(a.display_name)} <span class="pill">${esc(a.status)}</span></h3>
+  return `<article class="panel"><h3>${esc(agentName(a.slug))} <span class="pill">${esc(a.status)}</span></h3>
   <p><b>${esc(a.role)}</b> · ${esc(a.runtime)} · صلاحية ${esc(a.permission)}</p>
   <p>السكلز: ${skillChips(a)}</p><p>APIs: ${(a.apis||[]).map(esc).join('، ')}</p>
   <p>الحد اليومي الداخلي: فاضل ${left} من ${cap}</p>
@@ -82,12 +83,12 @@ function scrollToLatest(smooth){
 function renderChat(){
  document.getElementById('conv-list').innerHTML=
   convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
-  AGENTS.map(a=>convItem(a.slug,a.display_name,a.role,color(a.slug),a.slug)).join('');
+  AGENTS.map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('');
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
- document.getElementById('chat-title').textContent=isGroup?t('group'):(a?a.display_name:CONV);
+ document.getElementById('chat-title').textContent=isGroup?t('group'):(a?agentName(a.slug):CONV);
  document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
  const av=document.getElementById('chat-avatar');
- if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
+ if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?agentName(a.slug):CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
  const box0=document.getElementById('msgs');
  const forceLatest=FIRST_RENDER;
  const prevScrollTop=box0.scrollTop;
@@ -167,7 +168,7 @@ async function queue(body,retryOf){
 const GH_RE=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/tree\/[A-Za-z0-9_.\/-]+)?\/?$/;
 function renderSkills(){
  document.getElementById('skills-chips').innerHTML=AGENTS.map(a=>
-  `<button type="button" data-skill-agent="${esc(a.slug)}" class="${a.slug===SKILL_AGENT?'active':''}">${esc(a.display_name)}</button>`).join('');
+  `<button type="button" data-skill-agent="${esc(a.slug)}" class="${a.slug===SKILL_AGENT?'active':''}">${esc(agentName(a.slug))}</button>`).join('');
  const a=AGENTS.find(x=>x.slug===SKILL_AGENT);if(!a)return;
  const st={queued:['مستنية التنزيل','wait'],checking:['بيفحص السكل','wait'],needs_approval:['محتاجة موافقة صريحة','wait'],
   approved:['اتوافق عليها، مستنية التركيب','ok'],installed:['اتركّبت','ok'],failed:['فشلت','bad'],rejected:['اترفضت','bad']};
