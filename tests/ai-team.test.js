@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=13/);
+assert.match(page,/ai-team\.js\?v=14/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -55,12 +55,12 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v90/);
+assert.match(read('sw.js'),/kargo-shell-v91/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
 assert.match(page,/\.conv-list\{[^}]*min-width:0[^}]*overflow:hidden/);
-assert.match(page,/#conv-list\{min-width:0;overflow-y:auto;overflow-x:hidden\}/);
+assert.match(page,/#conv-list\{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain\}/);
 assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:ellipsis/);
 assert.match(page,/\.chat-pane\{[^}]*min-width:0[^}]*overflow:hidden/);
 assert.match(page,/\.composer textarea\{flex:1 1 auto;min-width:0/);
