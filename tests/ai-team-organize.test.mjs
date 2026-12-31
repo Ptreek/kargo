@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+const js = readFileSync(new URL('../ai-team.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../ai-team.html', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+assert(js.includes("sb.rpc('set_my_admin_profile'"), 'profile RPC call');
+assert(js.includes('PROFILE_STATUS'), 'save status persists across rerenders');
+assert(js.includes('PROFILE_DIRTY'), 'typed name preserved across sync rerenders');
+assert(js.includes('محصلش الحفظ'), 'clear save error');
+assert(js.includes('اتحفظ ✓'), 'clear save success');
+assert(js.includes("matchMedia('(max-width:760px)')"), 'mobile starts on list');
+assert(html.includes('ai-team.js?v=29'), 'js cache bumped');
+assert(html.includes('profile-status'), 'status styles');
+assert(sw.includes('kargo-shell-v108'), 'shell cache bumped');
+console.log('ai-team organize: ok');

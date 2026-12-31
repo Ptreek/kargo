@@ -3,6 +3,7 @@
 // the bridge; no fake replies; admin sender name shown from their profile (sender_admin -> profiles), fallback «الأدمن». Skill installs are
 // requested by GitHub repo URL and carried out by the named agent itself.
 let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],APPROVALS=[],ADMINS={},ADMIN_LIST=[],DM_MSGS=[],DM_READY=false,ME_ID='',CONV='group',SKILL_AGENT='';
+let PROFILE_STATUS='',PROFILE_STATUS_OK=false,PROFILE_DIRTY=false;
 let SENDING=false,LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true,LAST_VISIBLE_ID='',RT_CONNECTED=false,LAST_SYNC=0,LAST_FALLBACK=0,PENDING=[],LANG=localStorage.getItem('kargo-ai-lang')||'ar',SEEN=JSON.parse(localStorage.getItem('kargo-ai-seen')||'{}');
 const I18N={ar:{adminOnly:'أدمن فقط',title:'فريق الـAI',intro:'شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.',conversations:'المحادثات',waiting:'الوكيل بيجهز الرد…',group:'جروب الفريق',groupSub:'كل الوكلاء بيردوا بنفسهم',empty:'مفيش رسايل لسه',emptySub:'ابعت أول رسالة والرد هيظهر هنا لحظيًا.',placeholder:'رسالة',send:'ابعت',live:'متصل لحظيًا ✓ الردود بتظهر لوحدها',fallback:'الاتصال اللحظي بيحاول تاني… فيه تحديث احتياطي'},en:{adminOnly:'Admin only',title:'AI Team',intro:'One team chat: choose the group or a single agent. Each agent replies itself; a new message wakes it and reply state stays visible. No fake replies.',conversations:'Conversations',waiting:'Agent is preparing a reply…',group:'Team group',groupSub:'Every agent replies itself',empty:'No messages yet',emptySub:'Send the first message and the reply will appear here live.',placeholder:'Message',send:'Send',live:'Live ✓ replies appear automatically',fallback:'Reconnecting live… fallback refresh is on'}};
 function t(k){return I18N[LANG][k]||k}
@@ -115,24 +116,47 @@ function dmConvItem(p){
 function renderMyProfile(){
  const box=document.getElementById('my-profile');if(!box)return;
  const me=adminProfile(ME_ID),name=cleanAdminName(me.display_name);
- box.innerHTML=`<div class="my-profile-row">${adminAvatar(ME_ID)}<div class="my-profile-meta"><b>${esc(name||(LANG==='ar'?'لسه ما كتبتش اسمك':'No display name yet'))}</b><small>${LANG==='ar'?'بروفايلك كأدمن':'Your admin profile'}</small></div></div>
- <form id="my-profile-form"><input id="my-display-name" maxlength="60" placeholder="${LANG==='ar'?'اسم العرض بتاعك':'Your display name'}" value="${esc(name)}" aria-label="اسم العرض">
- <input id="my-avatar-url" maxlength="500" placeholder="${LANG==='ar'?'رابط صورة البروفايل (اختياري)':'Profile image URL (optional)'}" value="${esc(me.avatar_url||'')}" aria-label="رابط صورة البروفايل">
- <button type="submit" class="btn btn-primary">${LANG==='ar'?'احفظ البروفايل':'Save profile'}</button>
- <small id="my-profile-status" role="status"></small></form>`;
- document.getElementById('my-profile-form').addEventListener('submit',saveMyProfile);
+ const curName=document.getElementById('my-display-name'),curAvatar=document.getElementById('my-avatar-url');
+ const typedName=PROFILE_DIRTY&&curName?curName.value:name;
+ const typedAvatar=PROFILE_DIRTY&&curAvatar?curAvatar.value:(me.avatar_url||'');
+ const wasOpen=document.getElementById('my-profile-details')?.open;
+ box.innerHTML=`<details id="my-profile-details" ${(!name||wasOpen)?'open':''}><summary class="my-profile-row">${adminAvatar(ME_ID)}<span class="my-profile-meta"><b>${esc(name||(LANG==='ar'?'لسه ما كتبتش اسمك':'No display name yet'))}</b><small>${LANG==='ar'?'بروفايلي — دوس للتعديل':'My profile — tap to edit'}</small></span><span class="my-profile-edit" aria-hidden="true">✎</span></summary>
+ <form id="my-profile-form"><label>${LANG==='ar'?'اسم العرض':'Display name'}<input id="my-display-name" maxlength="60" autocomplete="name" placeholder="${LANG==='ar'?'اكتب اسمك هنا':'Your name'}" value="${esc(typedName)}"></label>
+ <label>${LANG==='ar'?'رابط صورة البروفايل (اختياري)':'Profile image URL (optional)'}<input id="my-avatar-url" maxlength="500" inputmode="url" placeholder="https://…/photo.png" value="${esc(typedAvatar)}"></label>
+ <button type="submit" id="my-profile-save" class="btn btn-primary">${LANG==='ar'?'احفظ الاسم':'Save name'}</button>
+ <p id="my-profile-status" class="profile-status ${PROFILE_STATUS_OK?'ok':'err'}" role="alert" ${PROFILE_STATUS?'':'hidden'}>${esc(PROFILE_STATUS)}</p></form></details>`;
+ const form=document.getElementById('my-profile-form');
+ form.addEventListener('submit',saveMyProfile);
+ form.addEventListener('input',()=>{PROFILE_DIRTY=true});
+}
+function setProfileStatus(text,ok){
+ PROFILE_STATUS=text;PROFILE_STATUS_OK=!!ok;
+ const st=document.getElementById('my-profile-status');
+ if(st){st.textContent=text;st.hidden=!text;st.className='profile-status '+(ok?'ok':'err')}
 }
 async function saveMyProfile(e){
  e.preventDefault();
  const name=document.getElementById('my-display-name').value.trim();
  const avatar=document.getElementById('my-avatar-url').value.trim();
- const st=document.getElementById('my-profile-status');
- if(name.length<1||name.length>60){st.textContent='اكتب اسم من 1 لـ60 حرف.';return}
- if(avatar&&!safeAvatarUrl(avatar)){st.textContent='رابط الصورة لازم يكون https وينتهي بـ png/jpg/webp.';return}
- const {error}=await sb.rpc('set_my_admin_profile',{p_display_name:name,p_avatar_url:avatar||null});
- if(error){st.textContent='محصلش الحفظ: '+error.message;return}
- st.textContent='اتحفظ ✓ اسمك هيظهر فوق رسائلك.';
- await loadAll();
+ const btn=document.getElementById('my-profile-save');
+ if(name.length<1||name.length>60){setProfileStatus('اكتب اسم من 1 لـ60 حرف الأول.',false);return}
+ if(avatar&&!safeAvatarUrl(avatar)){setProfileStatus('رابط الصورة لازم يكون https وينتهي بـ png/jpg/webp، أو سيبه فاضي.',false);return}
+ btn.disabled=true;btn.textContent=LANG==='ar'?'بيحفظ…':'Saving…';setProfileStatus('',true);
+ try{
+  const {data,error}=await sb.rpc('set_my_admin_profile',{p_display_name:name,p_avatar_url:avatar||null});
+  if(error)throw error;
+  const me=adminProfile(ME_ID);me.display_name=(data&&data.display_name)||name;me.avatar_url=(data&&data.avatar_url)||avatar||null;
+  if(ME_ID)ADMINS[ME_ID]=name;
+  PROFILE_DIRTY=false;
+  setProfileStatus('اتحفظ ✓ اسمك بقى «'+name+'» وهيظهر فوق رسائلك.',true);
+  renderMyProfile();renderChat();
+  loadAll().catch(()=>{});
+ }catch(err){
+  setProfileStatus('محصلش الحفظ: '+((err&&err.message)||err)+' — جرّب تاني.',false);
+ }finally{
+  const b=document.getElementById('my-profile-save');
+  if(b){b.disabled=false;b.textContent=LANG==='ar'?'احفظ الاسم':'Save name'}
+ }
 }
 function renderChat(){
  const q=(document.getElementById('conv-search-input')?.value||'').trim().toLowerCase();
@@ -386,6 +410,7 @@ document.getElementById('msgs').addEventListener('scroll',e=>{
 });
 applyLang();
 document.getElementById('lang-toggle')?.addEventListener('click',()=>{LANG=LANG==='ar'?'en':'ar';applyLang();renderChat()});
+if(window.matchMedia('(max-width:760px)').matches)document.getElementById('chat-shell')?.classList.remove('open');
 loadAll().catch(err=>{document.getElementById('msgs').innerHTML='<div class="empty-state"><b>مقدرناش نحمّل الشات</b>راجع الاتصال وحاول تاني.</div>';setStatus('chat-status','مقدرناش نحمّل الشات: '+(err.message||err))});
 // Fast path: apply the Realtime row immediately (no 200-message reload).
 // Fallback path: one coalesced light sync only while the socket is down.
