@@ -3,7 +3,7 @@
 // the bridge; no fake replies; sender shown as «الأدمن». Skill installs are
 // requested by GitHub repo URL and carried out by the named agent itself.
 let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],CONV='group',SKILL_AGENT='';
-let LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true,LAST_VISIBLE_ID='',RT_CONNECTED=false,LAST_SYNC=0,LAST_FALLBACK=0,PENDING=[],LANG=localStorage.getItem('kargo-ai-lang')||'ar',SEEN=JSON.parse(localStorage.getItem('kargo-ai-seen')||'{}');
+let SENDING=false,LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true,LAST_VISIBLE_ID='',RT_CONNECTED=false,LAST_SYNC=0,LAST_FALLBACK=0,PENDING=[],LANG=localStorage.getItem('kargo-ai-lang')||'ar',SEEN=JSON.parse(localStorage.getItem('kargo-ai-seen')||'{}');
 const I18N={ar:{adminOnly:'أدمن فقط',title:'فريق الـAI',intro:'شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.',conversations:'المحادثات',waiting:'الوكيل بيجهز الرد…',group:'جروب الفريق',groupSub:'كل الوكلاء بيردوا بنفسهم',empty:'مفيش رسايل لسه',emptySub:'ابعت أول رسالة والرد هيظهر هنا لحظيًا.',placeholder:'اكتب رسالة…',send:'ابعت',live:'متصل لحظيًا ✓ الردود بتظهر لوحدها',fallback:'الاتصال اللحظي بيحاول تاني… فيه تحديث احتياطي'},en:{adminOnly:'Admin only',title:'AI Team',intro:'One team chat: choose the group or a single agent. Each agent replies itself; a new message wakes it and reply state stays visible. No fake replies.',conversations:'Conversations',waiting:'Agent is preparing a reply…',group:'Team group',groupSub:'Every agent replies itself',empty:'No messages yet',emptySub:'Send the first message and the reply will appear here live.',placeholder:'Write a message…',send:'Send',live:'Live ✓ replies appear automatically',fallback:'Reconnecting live… fallback refresh is on'}};
 function t(k){return I18N[LANG][k]||k}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));const b=document.getElementById('lang-toggle');if(b)b.textContent=LANG==='ar'?'English':'العربية';const ta=document.getElementById('composer-body');if(ta)ta.placeholder=t('placeholder');const sb=document.querySelector('.send-btn');if(sb)sb.textContent=t('send');localStorage.setItem('kargo-ai-lang',LANG)}
@@ -87,7 +87,7 @@ function renderChat(){
  document.getElementById('chat-title').textContent=isGroup?t('group'):(a?a.display_name:CONV);
  document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
  const av=document.getElementById('chat-avatar');
- av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace('class="avatar"','class="avatar" id="chat-avatar"');
+ if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?a.display_name:CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
  const box0=document.getElementById('msgs');
  const forceLatest=FIRST_RENDER;
  const prevScrollTop=box0.scrollTop;
@@ -109,7 +109,7 @@ function renderChat(){
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
   return sep+`<div class="row me ${m.local_status||''}">${avatarHtml('admin',LANG==='ar'?'الأدمن':'Admin')}<div class="bubble"><div class="body">${esc(m.body)}</div>
-   <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span></div></div></div>`;
+   <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
  }).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
  const latestId=visible.length?String(visible[visible.length-1].id):'';
@@ -126,17 +126,43 @@ function renderChat(){
  const lastAgent=convMsgs(CONV).filter(m=>m.sender_type==='agent').slice(-1)[0];if(lastAgent){SEEN[CONV]=String(lastAgent.created_at);localStorage.setItem('kargo-ai-seen',JSON.stringify(SEEN))}
  FIRST_RENDER=false;
 }
-async function queue(body){
+function sendErrorText(error){
+ const msg=String((error&&error.message)||error||'');
+ if(/admin only|permission denied|JWT|401|403/i.test(msg))return 'متبعتتش: الجلسة مش أدمن أو انتهت. سجّل دخول أدمن وحاول تاني.';
+ if(/rate limit/i.test(msg))return 'متبعتتش: وصلت لحد 200 رسالة في الساعة. استنى شوية وحاول تاني.';
+ if(/daily cap/i.test(msg))return 'متبعتتش: الحد اليومي للوكيل خلص النهاردة.';
+ if(/failed to fetch|network|load failed/i.test(msg))return 'متبعتتش: مفيش اتصال بالسيرفر. راجع النت ودوس إعادة محاولة.';
+ return 'متبعتتش: '+(msg||'حصل خطأ غير معروف')+' — دوس إعادة محاولة.';
+}
+async function queue(body,retryOf){
  body=String(body||'').trim();
  if(!body){setStatus('chat-status','اكتب رسالة الأول.');return false}
+ if(SENDING)return false;
+ SENDING=true;
+ const btn=document.querySelector('.send-btn');if(btn)btn.disabled=true;
+ const conv=retryOf?retryOf.conv:CONV;
+ const tempId=retryOf?retryOf.id:'local-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+ const key=retryOf?retryOf.key:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+ let pending=PENDING.find(m=>m.id===tempId);
+ if(pending){pending.local_status='sending';pending.status='sending'}
+ else{pending={id:tempId,kind:conv==='group'?'group':'direct',agent_slug:conv==='group'?null:conv,conv,key,sender_type:'admin',body,created_at:new Date().toISOString(),local_status:'sending',status:'sending'};PENDING.push(pending)}
  setStatus('chat-status','بيتبعت…');
- const tempId='local-'+Date.now();PENDING.push({id:tempId,kind:CONV==='group'?'group':'direct',agent_slug:CONV==='group'?null:CONV,sender_type:'admin',body,created_at:new Date().toISOString(),local_status:'sending',status:'sending'});FIRST_RENDER=true;renderChat();
- const key=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
- const {data,error}=await sb.rpc('ai_send_message',{p_kind:CONV==='group'?'group':'direct',p_agent_slug:CONV==='group'?null:CONV,p_body:body.slice(0,2000),p_idempotency_key:key});
- if(error){const x=PENDING.find(m=>m.id===tempId);if(x){x.local_status='failed';x.status='failed'}renderChat();setStatus('chat-status','متبعتتش: '+error.message);return false}
- PENDING=PENDING.filter(m=>m.id!==tempId);await loadAll(true);
- setStatus('chat-status',data&&data.status==='queued'?'اتسجلت الرسالة queued والوكيل صحي':'الرسالة اتسجلت بس التسليم فشل (الحد اليومي)');
- return true;
+ try{FIRST_RENDER=true;renderChat()}catch(e){/* render must never block sending */}
+ try{
+  const {data,error}=await sb.rpc('ai_send_message',{p_kind:conv==='group'?'group':'direct',p_agent_slug:conv==='group'?null:conv,p_body:body.slice(0,2000),p_idempotency_key:key});
+  if(error)throw error;
+  PENDING=PENDING.filter(m=>m.id!==tempId);
+  try{await loadAll(true)}catch(e){try{renderChat()}catch(_){}}
+  setStatus('chat-status',data&&data.status==='queued'?'اتسجلت الرسالة والوكيل صحي':'الرسالة اتسجلت بس التسليم فشل (الحد اليومي)');
+  return true;
+ }catch(error){
+  pending.local_status='failed';pending.status='failed';
+  try{renderChat()}catch(e){}
+  setStatus('chat-status',sendErrorText(error));
+  return false;
+ }finally{
+  SENDING=false;if(btn)btn.disabled=false;
+ }
 }
 const GH_RE=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(\/tree\/[A-Za-z0-9_.\/-]+)?\/?$/;
 function renderSkills(){
@@ -178,7 +204,7 @@ document.getElementById('composer').addEventListener('submit',async e=>{
  if(await queue(ta.value)){ta.value='';ta.style.height='auto'}
 });
 const ta=document.getElementById('composer-body');
-ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('composer').requestSubmit()}});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('composer').requestSubmit()}});
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px'});
 document.getElementById('skills-chips').addEventListener('click',e=>{
  const b=e.target.closest('[data-skill-agent]');if(!b)return;SKILL_AGENT=b.dataset.skillAgent;renderSkills();
@@ -212,6 +238,10 @@ document.getElementById('add-agent').addEventListener('submit',async e=>{
  const {error}=await sb.rpc('ai_add_agent',{p_display_name:String(f.get('name')),p_role:String(f.get('role')),p_skills:skills,p_apis:String(f.get('apis')).split(',').map(s=>s.trim()).filter(Boolean),p_daily_cap:+f.get('cap')||200,p_tasks:String(f.get('tasks')||'')});
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();
+});
+document.getElementById('msgs').addEventListener('click',e=>{
+ const b=e.target.closest('[data-retry]');if(!b)return;
+ const m=PENDING.find(x=>x.id===b.dataset.retry);if(m)queue(m.body,m);
 });
 document.getElementById('new-reply-btn').addEventListener('click',()=>scrollToLatest(true));
 document.getElementById('msgs').addEventListener('scroll',e=>{
