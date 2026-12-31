@@ -10,10 +10,10 @@
 <body><main>
 <p><span class="signal-badge">أدمن فقط</span></p>
 <h1>فريق الـAI</h1>
-<p class="hint">وكلاء Muse وأدوارهم وسكلزهم والـAPIs والحد اليومي الداخلي. التعريفات محلية على جهاز الأدمن لحد اعتماد schema صراحة؛ حد اشتراك Muse مش معروض لأنه مش متاح من مصدر رسمي.</p>
+<p class="hint">وكلاء Muse وأدوارهم وسكلزهم والـAPIs والحد اليومي الداخلي. التعريفات والرسايل محفوظة في سيستم kargo للأدمنز بس؛ حد اشتراك Muse مش معروض لأنه مش متاح من مصدر رسمي.</p>
 <section id="agents" class="cols two"></section>
 <h2>كلم الفريق</h2>
-<p class="hint">طابور رسايل آمن للأدمنز بس، مش شات فوري مضمون. الرسالة بتتسجل queued لحد ما الجسر يوصلها ويرد الوكيل؛ مفيش رد وهمي. حد الرسالة 2000 حرف، وآخر 200 رسالة محليًا، وحالة التسليم لكل وكيل باينة. صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات بيتسجل audit محلي.</p>
+<p class="hint">طابور رسايل آمن للأدمنز بس، مش شات فوري مضمون. الرسالة بتتسجل queued في الجسر لحد ما الوكيل يرد؛ مفيش رد وهمي. حد الرسالة 2000 حرف، و30 رسالة في الساعة، وآخر 200 رسالة معروضة، والاحتفاظ 90 يوم، وحالة التسليم لكل وكيل باينة. صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات بيتسجل audit.</p>
 <p><button class="btn btn-primary" data-tab="direct" type="button">فردي</button> <button class="btn" data-tab="group" type="button">جروب الفريق</button> <button class="btn" data-tab="skills" type="button">السكلز</button></p>
 <section id="tab-direct" class="panel"><label>الوكيل<select id="direct-agent"></select></label><div id="direct-msgs"></div>
 <p id="direct-status" class="hint" role="status" aria-live="polite"></p><form id="direct-form" class="form"><label>رسالتك<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للوكيل</button></form></section>
@@ -40,5 +40,5 @@
 <script src="ui.js?v=32"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=2';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=3';document.body.appendChild(s)});
 </script></body></html>
