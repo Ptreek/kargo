@@ -92,7 +92,7 @@
 </div>
 <section id="tab-skills" class="panel" hidden>
  <h2>السكلز</h2>
- <p class="hint">اختار الوكيل، وحط لينك ريبو GitHub اللي فيه السكل (لازم يكون فيه ملف SKILL.md). الوكيل بينزّلها ويفحصها ويعرض النتيجة هنا، والتركيب الفعلي ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، حتى لو شكلها آمن. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
+ <p class="hint">السكلز الداخلية المكتوبة من السيستم بتتطبق تلقائيًا من غير مراجعة. السكلز الخارجية من GitHub: حط لينك الريبو (لازم فيه SKILL.md)، الوكيل بيفحصها ويعرض النتيجة هنا، وطلب الموافقة بيظهر في الواجهة دي، والتركيب ما بيحصلش إلا بعد موافقة صريحة على كل سكل لوحدها، وكل قرار بيتسجل audit. مفيش تنفيذ كود من الريبو تلقائيًا.</p>
  <div class="skill-agent-chips" id="skills-chips"></div>
  <form id="install-skill" class="install-box">
   <input name="repo" type="url" required placeholder="https://github.com/owner/repo" aria-label="لينك ريبو GitHub">
@@ -101,7 +101,7 @@
  <p id="install-status" class="hint" role="status" aria-live="polite"></p>
  <div id="install-list"></div>
  <h3>سكلز الوكيل الحالية</h3><div id="skills-list"></div>
- <form id="add-skill" class="form"><label>ضيف اسم سكل يدويًا<input name="skill" required></label><button class="btn" type="submit">ضيف</button></form>
+ <form id="add-skill" class="form"><label>ضيف سكل داخلية (تتطبق تلقائيًا)<input name="skill" required></label><button class="btn" type="submit">ضيف</button></form>
  <form id="edit-agent" class="form"><label>الدور<input id="edit-role" name="role"></label><label>APIs<input id="edit-apis" name="apis"></label>
  <label>الصلاحية<select id="edit-permission" name="permission"><option>read</option><option>draft</option><option>execute</option></select></label>
  <label>الحد اليومي<input id="edit-cap" name="cap" type="number" min="1"></label><button class="btn btn-primary" type="submit">احفظ التعديل</button></form>
@@ -121,5 +121,5 @@
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=9';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=10';document.body.appendChild(s)});
 </script></body></html>
