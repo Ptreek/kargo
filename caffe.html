@@ -529,13 +529,67 @@ function renderOnboarding(){
   const ob=$('onboard');if(done<4)ob.open=true;else ob.open=false}
 
 /* ---------- catalog + cart + review ---------- */
+/* fuzzy-search:start — pure helpers, extracted by tests/catalog-search.test.js.
+   Arabic/English tolerant matching: hamza/taa-marbuta/alef-maqsura variants,
+   harakat + tatweel, Latin accents, Arabic-Indic digits, prefix/substring,
+   subsequence, and 1–2 edit typos (incl. adjacent transposition). */
+function normSearch(s){
+  return String(s==null?'':s).normalize('NFKD').toLowerCase()
+    .replace(/[ً-ٰٟـ]/g,'').replace(/[̀-ͯ]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)%16))
+    .replace(/[^a-z0-9ء-ي]+/g,' ').trim().replace(/\s+/g,' ')}
+function editDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  if(a.length===b.length){const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);
+    if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return 1}
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const cur=[i];let rowMin=i;
+    for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(cur[j]<rowMin)rowMin=cur[j]}
+    if(rowMin>max)return max+1;prev=cur}
+  return prev[b.length]}
+function isSubseq(q,t){let i=0;for(const ch of t)if(ch===q[i])i++;return i===q.length}
+function tokenScore(q,t){
+  if(!q||!t)return 0;
+  if(q===t)return 100;
+  if(t.startsWith(q))return 85-Math.min(10,t.length-q.length);
+  if(q.length>=3&&t.includes(q))return 70;
+  const max=q.length>=7?2:q.length>=4?1:0;
+  if(max&&editDist(q,t,max)<=max)return 62-10*editDist(q,t,max);
+  if(q.length>=3&&isSubseq(q,t))return 45;
+  return 0}
+const _searchCand=new WeakMap();
+function catalogSearchScore(p,rawQ){
+  const q=normSearch(rawQ);if(!q)return 1;
+  let entry=_searchCand.get(p);
+  if(!entry){
+    const fields=[[p.name_ar,1],[p.name_en,1],[p.supplier,.9],[p.unit,.7]];
+    const cand=[];
+    for(const [v,w] of fields){const n=normSearch(v);if(!n)continue;
+      n.split(' ').forEach(t=>cand.push([t,w]));
+      if(n.includes(' '))cand.push([n.replace(/ /g,''),w])}
+    entry={cand,hay:fields.map(([v])=>normSearch(v)).join(' ')};
+    _searchCand.set(p,entry)}
+  let total=0;
+  for(const qt of q.split(' ')){
+    let best=0;for(const [t,w] of entry.cand)best=Math.max(best,tokenScore(qt,t)*w);
+    if(!best)return 0;total+=best}
+  return total+(entry.hay.includes(q)?20:0)}
+/* fuzzy-search:end */
 function catalogView(){
-  const q=($('catq').value||'').trim().toLowerCase(),sup=$('catsup').value,sort=$('catsort').value;
-  let list=cat.filter(p=>(!sup||p.supplier===sup)&&
-    (!q||(p.name_ar+' '+p.name_en+' '+p.supplier).toLowerCase().includes(q)));
-  const by={name:(a,b)=>nm(a).localeCompare(nm(b)),price_asc:(a,b)=>a.price-b.price,
-    price_desc:(a,b)=>b.price-a.price,stock_desc:(a,b)=>b.stock-a.stock,stock_asc:(a,b)=>a.stock-b.stock};
-  return list.sort(by[sort]||by.name)}
+  const q=$('catq').value||'',sup=$('catsup').value,sort=$('catsort').value;
+  const scored=cat.filter(p=>!sup||p.supplier===sup)
+    .map(p=>({p,s:catalogSearchScore(p,q)})).filter(x=>x.s>0);
+  const by={name:(a,b)=>nm(a.p).localeCompare(nm(b.p)),price_asc:(a,b)=>a.p.price-b.p.price,
+    price_desc:(a,b)=>b.p.price-a.p.price,stock_desc:(a,b)=>b.p.stock-a.p.stock,stock_asc:(a,b)=>a.p.stock-b.p.stock};
+  /* Relevance leads only on the default name sort; an explicit price/stock
+     sort the cafe picked is respected, relevance breaks its ties. */
+  const cmp=(q.trim()&&(!sort||sort==='name'))
+    ?(a,b)=>(b.s-a.s)||by.name(a,b)
+    :(a,b)=>((by[sort]||by.name)(a,b))||(b.s-a.s);
+  return scored.sort(cmp).map(x=>x.p)}
 function renderCatalog(){
   const supSel=$('catsup'),keep=supSel.value;supSel.replaceChildren();
   const all=el('option','',t('all'));all.value='';supSel.appendChild(all);
