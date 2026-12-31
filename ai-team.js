@@ -7,13 +7,24 @@ const AI_TEAM_KEY='kargo_ai_team_agents_v1',AI_CHAT_KEY='kargo_ai_team_messages_
 const DEFAULT_AGENTS=[
  {name:'spidy',runtime:'Muse',role:'المنسق العام',skills:[{name:'تنسيق',pinned:true},{name:'تطوير Kargo',pinned:true},{name:'ذاكرة وقرارات',pinned:false}],apis:['GitHub','Supabase','Gmail','Facebook'],permission:'draft',cap:20,used:0,status:'شغال',tasks:'توزيع الشغل وعرض القرارات'},
  {name:'miles',runtime:'Muse',role:'المراجع',skills:[{name:'مراجعة',pinned:true},{name:'جاهزية إطلاق',pinned:false},{name:'براند',pinned:false}],apis:['Muse relay'],permission:'draft',cap:10,used:0,status:'مستني مراجعة',tasks:'مراجعة قبل أي تنفيذ أو نشر'},
- {name:'Muse',runtime:'Muse',role:'وكيل شبكة — الدور يتحدد',skills:[{name:'تطوير Kargo',pinned:false}],apis:['Muse relay'],permission:'read',cap:10,used:0,status:'مستني تحديد دور',tasks:'يشتغل مع الفريق بعد تحديد الدور'}
+ {name:'Muse',runtime:'Muse',role:'وكيل شبكة — الدور يتحدد',skills:[{name:'تطوير Kargo',pinned:false}],apis:['Muse relay'],permission:'read',cap:10,used:0,status:'مستني تحديد دور',tasks:'يشتغل مع الفريق بعد تحديد الدور'},
+ {name:'Muse 2',runtime:'Muse',role:'وكيل شبكة جديد — الدور يتحدد',skills:[{name:'تطوير Kargo',pinned:false}],apis:['Muse relay'],permission:'read',cap:10,used:0,status:'جديد — مستني تحديد دور',tasks:'يشتغل مع الفريق بعد تحديد الدور'}
 ];
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false}:{name:String(x.name||''),pinned:!!x.pinned}).filter(x=>x.name)}
-function loadAgents(){try{const v=JSON.parse(localStorage.getItem(AI_TEAM_KEY));const a=Array.isArray(v)&&v.length?v:DEFAULT_AGENTS;return a.map(x=>({...x,skills:normSkills(x.skills),permission:x.permission||'draft'}))}catch(e){return DEFAULT_AGENTS}}
-function saveAgents(a){try{localStorage.setItem(AI_TEAM_KEY,JSON.stringify(a))}catch(e){}}
-function loadMsgs(){try{const v=JSON.parse(localStorage.getItem(AI_CHAT_KEY));return Array.isArray(v)?v:[]}catch(e){return[]}}
-function saveMsgs(m){try{localStorage.setItem(AI_CHAT_KEY,JSON.stringify(m))}catch(e){}}
+let memAgents=null,memMsgs=null;
+function normAgent(x){return {...x,name:String(x.name||'وكيل'),runtime:x.runtime||'Muse',role:x.role||'الدور يتحدد',skills:normSkills(x.skills),apis:Array.isArray(x.apis)?x.apis:[],permission:x.permission||'draft',cap:+x.cap||10,used:+x.used||0,status:String(x.status||'مستني'),tasks:x.tasks||''}}
+function loadAgents(){
+ let stored=null;try{stored=JSON.parse(localStorage.getItem(AI_TEAM_KEY))}catch(e){}
+ const base=Array.isArray(memAgents)&&memAgents.length?memAgents:(Array.isArray(stored)&&stored.length?stored:[]);
+ const agents=base.map(normAgent);
+ // New network agents must appear even when an older roster is saved locally.
+ for(const d of DEFAULT_AGENTS)if(!agents.some(a=>a.name===d.name))agents.push(normAgent(d));
+ return agents;
+}
+function saveAgents(a){memAgents=a;try{localStorage.setItem(AI_TEAM_KEY,JSON.stringify(a))}catch(e){}}
+function loadMsgs(){if(Array.isArray(memMsgs))return memMsgs;try{const v=JSON.parse(localStorage.getItem(AI_CHAT_KEY));return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveMsgs(m){memMsgs=m;try{localStorage.setItem(AI_CHAT_KEY,JSON.stringify(m));return true}catch(e){return false}}
+function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function skillChips(a){return [...a.skills].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill ${s.pinned?'signal-chip':''}">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function renderAgents(){
@@ -38,8 +49,13 @@ function renderMsgs(){
  document.getElementById('group-msgs').innerHTML=show('group');
 }
 function queue(kind,agent,body){
- const msgs=loadMsgs();msgs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),kind,agent:agent||'',sender:'الأدمن',body,status:'queued',deliveries:(kind==='group'?loadAgents().map(a=>({agent:a.name,status:'queued'})):[{agent,status:'queued'}]),created_at:new Date().toISOString()});
- saveMsgs(msgs.slice(-200));audit('message-queued',agent||'group');renderMsgs();
+ body=String(body||'').trim();const statusId=kind==='group'?'group-status':'direct-status';
+ if(!body){setStatus(statusId,'اكتب رسالة الأول.');return false}
+ if(kind==='direct'&&!agent){setStatus(statusId,'اختار وكيل الأول.');return false}
+ const msgs=loadMsgs();msgs.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),kind,agent:agent||'',sender:'الأدمن',body:body.slice(0,2000),status:'queued',deliveries:(kind==='group'?loadAgents().map(a=>({agent:a.name,status:'queued'})):[{agent,status:'queued'}]),created_at:new Date().toISOString()});
+ const saved=saveMsgs(msgs.slice(-200));audit('message-queued',agent||'group');renderMsgs();
+ setStatus(statusId,saved?'اتسجلت الرسالة queued ✓':'اتسجلت الرسالة queued في الجلسة دي ✓ (التخزين المحلي مش متاح)');
+ return true;
 }
 function renderSkillsEditor(){
  const agents=loadAgents(),name=document.getElementById('skills-agent').value||agents[0]?.name,a=agents.find(x=>x.name===name);if(!a)return;
@@ -54,8 +70,8 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 }));
 document.getElementById('direct-agent').addEventListener('change',renderMsgs);
 document.getElementById('skills-agent').addEventListener('change',renderSkillsEditor);
-document.getElementById('direct-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);queue('direct',document.getElementById('direct-agent').value,String(f.get('body')));e.target.reset()});
-document.getElementById('group-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);queue('group','',String(f.get('body')));e.target.reset()});
+document.getElementById('direct-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(queue('direct',document.getElementById('direct-agent').value,String(f.get('body'))))e.target.reset()});
+document.getElementById('group-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(queue('group','',String(f.get('body'))))e.target.reset()});
 document.getElementById('skills-list').addEventListener('click',e=>{
  const pin=e.target.dataset.pin,del=e.target.dataset.del;
  if(pin!==undefined)updateAgent(a=>{const s=a.skills[+pin];if(!s.pinned&&a.skills.filter(x=>x.pinned).length>=3){alert('أقصى 3 سكلز مثبّتة');return}s.pinned=!s.pinned});

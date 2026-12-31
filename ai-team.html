@@ -16,9 +16,9 @@
 <p class="hint">طابور رسايل آمن للأدمنز بس، مش شات فوري مضمون. الرسالة بتتسجل queued لحد ما الجسر يوصلها ويرد الوكيل؛ مفيش رد وهمي. حد الرسالة 2000 حرف، وآخر 200 رسالة محليًا، وحالة التسليم لكل وكيل باينة. صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات بيتسجل audit محلي.</p>
 <p><button class="btn btn-primary" data-tab="direct" type="button">فردي</button> <button class="btn" data-tab="group" type="button">جروب الفريق</button> <button class="btn" data-tab="skills" type="button">السكلز</button></p>
 <section id="tab-direct" class="panel"><label>الوكيل<select id="direct-agent"></select></label><div id="direct-msgs"></div>
-<form id="direct-form" class="form"><label>رسالتك<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للوكيل</button></form></section>
+<p id="direct-status" class="hint" role="status" aria-live="polite"></p><form id="direct-form" class="form"><label>رسالتك<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للوكيل</button></form></section>
 <section id="tab-group" class="panel" hidden><div id="group-msgs"></div>
-<form id="group-form" class="form"><label>رسالة للفريق كله<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للجروب</button></form></section>
+<p id="group-status" class="hint" role="status" aria-live="polite"></p><form id="group-form" class="form"><label>رسالة للفريق كله<textarea name="body" required maxlength="2000"></textarea></label><button class="btn btn-primary" type="submit">ابعت للجروب</button></form></section>
 <section id="tab-skills" class="panel" hidden><label>الوكيل<select id="skills-agent"></select></label><div id="skills-list"></div>
 <form id="add-skill" class="form"><label>سكل جديدة<input name="skill" required></label><button class="btn" type="submit">ضيف سكل</button></form>
 <form id="edit-agent" class="form"><label>الدور<input id="edit-role" name="role"></label><label>APIs<input id="edit-apis" name="apis"></label>
@@ -40,5 +40,5 @@
 <script src="ui.js?v=32"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=2';document.body.appendChild(s)});
 </script></body></html>
