@@ -4,9 +4,10 @@ const page=read('ai-team.html'),js=read('ai-team.js');
 const sql=read('supabase/proposed_ai_approval_requests.sql');
 const doc=read('docs/ai-approval-flow.md');
 
-// Migration is a proposed file, clearly gated; UI inert without it.
+// Migration applied live 2026-12-31 on explicit approval; source file kept.
 assert.match(sql,/DRAFT ONLY: do not apply live without explicit approval/);
-assert.match(doc,/migration[\s\S]*NOT applied/i);
+assert.match(doc,/migration applied live/i);
+assert.match(doc,/consume true exactly once/i);
 
 // UI: approvals section, pending badge, decide RPC, realtime, escaped fields.
 assert.match(page,/data-tab="approvals"/);
