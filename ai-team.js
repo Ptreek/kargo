@@ -4,9 +4,9 @@
 // requested by GitHub repo URL and carried out by the named agent itself.
 let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],APPROVALS=[],ADMINS={},ME_ID='',CONV='group',SKILL_AGENT='';
 let SENDING=false,LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true,LAST_VISIBLE_ID='',RT_CONNECTED=false,LAST_SYNC=0,LAST_FALLBACK=0,PENDING=[],LANG=localStorage.getItem('kargo-ai-lang')||'ar',SEEN=JSON.parse(localStorage.getItem('kargo-ai-seen')||'{}');
-const I18N={ar:{adminOnly:'أدمن فقط',title:'فريق الـAI',intro:'شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.',conversations:'المحادثات',waiting:'الوكيل بيجهز الرد…',group:'جروب الفريق',groupSub:'كل الوكلاء بيردوا بنفسهم',empty:'مفيش رسايل لسه',emptySub:'ابعت أول رسالة والرد هيظهر هنا لحظيًا.',placeholder:'اكتب رسالة…',send:'ابعت',live:'متصل لحظيًا ✓ الردود بتظهر لوحدها',fallback:'الاتصال اللحظي بيحاول تاني… فيه تحديث احتياطي'},en:{adminOnly:'Admin only',title:'AI Team',intro:'One team chat: choose the group or a single agent. Each agent replies itself; a new message wakes it and reply state stays visible. No fake replies.',conversations:'Conversations',waiting:'Agent is preparing a reply…',group:'Team group',groupSub:'Every agent replies itself',empty:'No messages yet',emptySub:'Send the first message and the reply will appear here live.',placeholder:'Write a message…',send:'Send',live:'Live ✓ replies appear automatically',fallback:'Reconnecting live… fallback refresh is on'}};
+const I18N={ar:{adminOnly:'أدمن فقط',title:'فريق الـAI',intro:'شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.',conversations:'المحادثات',waiting:'الوكيل بيجهز الرد…',group:'جروب الفريق',groupSub:'كل الوكلاء بيردوا بنفسهم',empty:'مفيش رسايل لسه',emptySub:'ابعت أول رسالة والرد هيظهر هنا لحظيًا.',placeholder:'رسالة',send:'ابعت',live:'متصل لحظيًا ✓ الردود بتظهر لوحدها',fallback:'الاتصال اللحظي بيحاول تاني… فيه تحديث احتياطي'},en:{adminOnly:'Admin only',title:'AI Team',intro:'One team chat: choose the group or a single agent. Each agent replies itself; a new message wakes it and reply state stays visible. No fake replies.',conversations:'Conversations',waiting:'Agent is preparing a reply…',group:'Team group',groupSub:'Every agent replies itself',empty:'No messages yet',emptySub:'Send the first message and the reply will appear here live.',placeholder:'Message',send:'Send',live:'Live ✓ replies appear automatically',fallback:'Reconnecting live… fallback refresh is on'}};
 function t(k){return I18N[LANG][k]||k}
-function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));const b=document.getElementById('lang-toggle');if(b)b.textContent=LANG==='ar'?'English':'العربية';const ta=document.getElementById('composer-body');if(ta)ta.placeholder=t('placeholder');const sb=document.querySelector('.send-btn');if(sb)sb.textContent=t('send');localStorage.setItem('kargo-ai-lang',LANG)}
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));const b=document.getElementById('lang-toggle');if(b)b.textContent=LANG==='ar'?'English':'العربية';const ta=document.getElementById('composer-body');if(ta)ta.placeholder=t('placeholder');localStorage.setItem('kargo-ai-lang',LANG)}
 const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369A1'};
 function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -16,6 +16,9 @@ const DISPLAY_NAMES={claude:'venom','claude-2':'tomy'}; // display only; slug st
 function agentName(slug){if(DISPLAY_NAMES[slug])return DISPLAY_NAMES[slug];const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function cleanAdminName(v){const n=String(v||'').trim();return (!n||/^(admin|00|—|-)$/i.test(n)||/^\d+$/.test(n))?'':n.slice(0,40)}
 function adminName(m){const id=m&&(m.sender_admin||(m.local_status?ME_ID:''));return (id&&ADMINS[id])||(LANG==='ar'?'الأدمن':'Admin')}
+const ADMIN_COLORS=['#0891B2','#164E63','#0369A1','#0E7490','#155E75','#1D4ED8'];
+function adminColor(m){const id=String((m&&(m.sender_admin||(m.local_status?ME_ID:'')))||'');let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ADMIN_COLORS[h%ADMIN_COLORS.length]}
+function ticks(m){const st=m.local_status||m.status;if(st==='failed')return '<span class="ticks failed" title="فشل">!</span>';if(st==='sending')return '<span class="ticks" title="بيتبعت">◷</span>';if(st==='answered')return '<span class="ticks read" title="اترد عليها">✓✓</span>';if(st==='delivered')return '<span class="ticks" title="وصلت">✓✓</span>';return '<span class="ticks" title="اتسجلت">✓</span>'}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
 const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=5','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
 function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
@@ -82,8 +85,8 @@ function convItem(conv,name,sub,bg,slug){
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
   ${avatarHtml(slug||conv,name)}
-  <span class="conv-meta"><span class="conv-name">${esc(name)}<time>${esc(time)}</time></span>
-  <span class="conv-last">${esc(preview)}</span></span>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}<span class="dot" aria-hidden="true"></span></button>`;
+  <span class="conv-meta"><span class="conv-name">${esc(name)}</span>
+  <span class="conv-last">${esc(preview)}</span></span><span class="conv-side"><time class="${unread&&CONV!==conv?'hot':''}">${esc(time)}</time>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}</span></button>`;
 }
 function scrollToLatest(smooth){
  const box=document.getElementById('msgs');
@@ -91,12 +94,15 @@ function scrollToLatest(smooth){
  requestAnimationFrame(()=>requestAnimationFrame(go));
 }
 function renderChat(){
+ const q=(document.getElementById('conv-search-input')?.value||'').trim().toLowerCase();
+ const match=(name,sub)=>!q||(name+' '+sub).toLowerCase().includes(q);
  document.getElementById('conv-list').innerHTML=
-  convItem('group',t('group'),t('groupSub'),'#0891B2','group')+
-  AGENTS.map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('');
+  (match(t('group'),t('groupSub'))?convItem('group',t('group'),t('groupSub'),'#0891B2','group'):'')+
+  AGENTS.filter(a=>match(agentName(a.slug),a.role)).map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('')||
+  `<div class="empty-state"><b>${LANG==='ar'?'مفيش نتائج':'No results'}</b></div>`;
  const isGroup=CONV==='group',a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isGroup?t('group'):(a?agentName(a.slug):CONV);
- document.getElementById('chat-sub').textContent=isGroup?t('groupSub'):(a?a.role:'');
+ document.getElementById('chat-sub').textContent=isGroup?AGENTS.map(x=>agentName(x.slug)).join('، ')+(LANG==='ar'?' — متصل':' — online'):(LANG==='ar'?'متصل':'online');
  const av=document.getElementById('chat-avatar');
  if(av)av.outerHTML=avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?agentName(a.slug):CONV)).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
  const box0=document.getElementById('msgs');
@@ -104,24 +110,29 @@ function renderChat(){
  const prevScrollTop=box0.scrollTop;
  const nearBottom=forceLatest||box0.scrollHeight-box0.scrollTop-box0.clientHeight<120;
  const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
- let lastDay='';
+ let lastDay='',prevKey='',unreadShown=false;
+ const seenAt=SEEN[CONV]||'';
  const visible=[...convMsgs(CONV),...PENDING.filter(m=>CONV==='group'?m.kind==='group':m.agent_slug===CONV)];
- document.getElementById('msgs').innerHTML=visible.map(m=>{
+ const threadApprovals=APPROVALS.filter(a=>a.status==='pending');
+ document.getElementById('msgs').innerHTML=`<div class="system-pill">${LANG==='ar'?'قناة فريق kargo — كل وكيل بيرد بنفسه، واسم كل أدمن ظاهر على رسالته':'Kargo team channel — each agent replies itself, every admin name shown'}</div>`+visible.map(m=>{
   const d=m.created_at?new Date(m.created_at):null;
   const day=d?d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}):'';
-  const sep=day&&day!==lastDay?`<div class="day-sep">${esc(day)}</div>`:'';lastDay=day||lastDay;
+  let sep=day&&day!==lastDay?`<div class="day-sep">${esc(day)}</div>`:'';lastDay=day||lastDay;
+  if(!unreadShown&&seenAt&&m.sender_type==='agent'&&String(m.created_at)>seenAt){sep+=`<div class="unread-sep">${LANG==='ar'?'رسائل غير مقروءة':'Unread messages'}</div>`;unreadShown=true}
   const time=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+  const key=m.sender_type==='agent'?('a:'+m.sender_agent_slug):('m:'+(m.sender_admin||ME_ID||'admin'));
+  const grouped=key===prevKey&&!sep;prevKey=key;
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug;
-   return sep+`<div class="row agent" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
-    <div class="bubble"><div class="who">${esc(agentName(slug))}</div><div class="body">${esc(m.body)}</div>
+   return sep+`<div class="row agent${grouped?' grouped':''}" style="--agent:${color(slug)}">${avatarHtml(slug,agentName(slug))}
+    <div class="bubble">${grouped?'':`<div class="who">${esc(agentName(slug))}</div>`}<div class="body">${esc(m.body)}</div>
     <div class="meta"><span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}">${avatarHtml('admin',adminName(m))}<div class="bubble"><div class="who">${esc(adminName(m))}</div><div class="body">${esc(m.body)}</div>
-   <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
- }).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
+  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}">${avatarHtml('admin',adminName(m))}<div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${esc(m.body)}</div>
+   <div class="meta"><span>${esc(time)}</span>${ticks(m)}<span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
+ }).join('')+(visible.length?'':`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`)+threadApprovals.map(a=>`<article class="thread-approval"><span class="st wait">طلب موافقة مستني قرارك</span> <b>${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}<h3>${esc(a.title)}</h3><p>${esc(a.details)}</p><div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div></article>`).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
  const latestId=visible.length?String(visible[visible.length-1].id):'';
  const hasNewLatest=latestId&&latestId!==LAST_VISIBLE_ID;
@@ -247,7 +258,7 @@ document.getElementById('back-btn').addEventListener('click',()=>document.getEle
 function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollIntoView({behavior:'smooth'})}
 document.querySelectorAll('[data-tab="approvals"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-approvals');if(s.hidden)openApprovals();else s.hidden=true}));
 document.getElementById('approval-banner')?.addEventListener('click',openApprovals);
-document.getElementById('approval-list').addEventListener('click',async e=>{
+async function decideApproval(e){
  const b=e.target.closest('[data-approval-decide]');if(!b)return;
  const decision=b.dataset.approvalDecide;
  if(!confirm(decision==='approved'?'توافق على الطلب ده؟ الموافقة لمرة واحدة بس.':'ترفض الطلب ده؟'))return;
@@ -256,15 +267,21 @@ document.getElementById('approval-list').addEventListener('click',async e=>{
  const {error}=await sb.rpc('ai_decide_approval',{p_id:b.dataset.approvalId,p_decision:decision,p_note:note});
  if(error){b.disabled=false;setStatus('approval-status','متسجلش القرار: '+error.message);return}
  await loadAll();setStatus('approval-status',decision==='approved'?'اتسجلت الموافقة، والوكيل يقدر ينفذ مرة واحدة.':'اتسجل الرفض، والتنفيذ ممنوع.');
-});
+}
+document.getElementById('approval-list').addEventListener('click',decideApproval);
+document.getElementById('msgs').addEventListener('click',decideApproval);
 document.querySelectorAll('[data-tab="skills"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-skills');s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:'smooth'})}));
 document.getElementById('composer').addEventListener('submit',async e=>{
  e.preventDefault();const ta=document.getElementById('composer-body');
- if(await queue(ta.value)){ta.value='';ta.style.height='auto'}
+ if(await queue(ta.value)){ta.value='';ta.style.height='auto';syncSendBtn()}
 });
 const ta=document.getElementById('composer-body');
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('composer').requestSubmit()}});
-ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px'});
+function syncSendBtn(){const b=document.getElementById('send-btn');if(!b)return;const has=ta.value.trim().length>0;b.innerHTML=has?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:scaleX('+(document.documentElement.dir==='rtl'?-1:1)+')"><path d="M3 11.5 21 3l-6.5 18-3-7.5L3 11.5Z"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';b.setAttribute('aria-label',has?t('send'):(LANG==='ar'?'رسالة صوتية':'Voice message'))}
+ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';syncSendBtn()});syncSendBtn();
+document.getElementById('emoji-btn')?.addEventListener('click',()=>{ta.value+='😊';ta.focus();ta.dispatchEvent(new Event('input'))});
+document.getElementById('attach-btn')?.addEventListener('click',()=>setStatus('chat-status',LANG==='ar'?'إرفاق الملفات مش متاح في القناة دلوقتي.':'Attachments are not available in this channel yet.'));
+document.getElementById('composer').addEventListener('submit',e=>{if(!ta.value.trim()){e.preventDefault();setStatus('chat-status',LANG==='ar'?'التسجيل الصوتي مش متاح في القناة دلوقتي — اكتب رسالة.':'Voice recording is not available yet — type a message.')}});
 document.getElementById('skills-chips').addEventListener('click',e=>{
  const b=e.target.closest('[data-skill-agent]');if(!b)return;SKILL_AGENT=b.dataset.skillAgent;renderSkills();
 });
@@ -306,7 +323,9 @@ document.getElementById('add-agent').addEventListener('submit',async e=>{
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();
 });
-document.getElementById('msgs').addEventListener('click',e=>{
+document.getElementById('msgs').addEventListener('click',async e=>{
+ const ab=e.target.closest('[data-approval-decide]');
+ if(ab){const decision=ab.dataset.approvalDecide;if(!confirm(decision==='approved'?'توافق على الطلب ده؟ الموافقة لمرة واحدة بس.':'ترفض الطلب ده؟'))return;const note=prompt('ملحوظة القرار (اختياري)')||'';ab.disabled=true;const {error}=await sb.rpc('ai_decide_approval',{p_id:ab.dataset.approvalId,p_decision:decision,p_note:note});if(error){ab.disabled=false;setStatus('chat-status','متسجلش القرار: '+error.message);return}await loadAll();return}
  const b=e.target.closest('[data-retry]');if(!b)return;
  const m=PENDING.find(x=>x.id===b.dataset.retry);if(m)queue(m.body,m);
 });
@@ -363,3 +382,12 @@ setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LAST_SYNC>2500)scheduleLightSync()});
 window.addEventListener('focus',()=>{if(Date.now()-LAST_SYNC>2500)scheduleLightSync()});
 window.addEventListener('online',()=>{subscribeRealtime();scheduleLightSync()});
+
+document.getElementById('conv-search-input')?.addEventListener('input',renderChat);
+document.getElementById('side-approvals')?.addEventListener('click',openApprovals);
+document.getElementById('side-lang')?.addEventListener('click',()=>document.getElementById('lang-toggle')?.click());
+document.querySelectorAll('[data-head]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.head==='approvals')return openApprovals();
+ if(b.dataset.head==='search'){document.getElementById('chat-shell').classList.remove('open');document.getElementById('conv-search-input')?.focus();return}
+ setStatus('chat-status',LANG==='ar'?'المكالمات مش متاحة في قناة الفريق دلوقتي.':'Calls are not available in the team channel yet.');
+}));

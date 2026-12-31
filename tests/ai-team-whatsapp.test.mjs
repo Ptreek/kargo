@@ -5,20 +5,20 @@ const html = readFileSync(new URL('../ai-team.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../supabase-ai-admin-names.sql', import.meta.url), 'utf8');
 
 // WhatsApp-like layout with the Kargo palette
-assert.match(html, /--chat-bg:#F3F6F9;--chat-me:#0B1F3A/);
-assert.match(html, /--chat-name-agent:#0891B2/);
-assert.match(html, /\[data-theme="dark"\]\{--chat-bg:#0B1220;--chat-me:#0B1F3A;[^}]*--chat-agent:#111C2E;[^}]*--chat-name-agent:#22B8D8/);
-assert.match(html, /\.row\.me \.bubble\{background:var\(--chat-me\);color:var\(--chat-me-text\)/);
-assert.match(html, /\.row\.agent \.bubble\{background:var\(--chat-agent\)/);
-assert.match(html, /\.send-btn\{[^}]*background:var\(--chat-send\)/);
+assert.match(html, /\.msgs,\.composer\{background-image:none!important\}/); // clean background, no doodles
+assert.match(html, /\.send-btn\{[^}]*background:#0891B2/);
+assert.match(html, /:root\[data-theme="dark"\] \.composer-pill\{background:#16283F\}/);
+assert.match(html, /\.composer-pill\{flex:1/);
+assert.match(html, /\.chat-head-icons/);
+assert.match(html, /\.send-btn\{width:48px;min-width:48px;height:48px;border-radius:50%/);
 assert.doesNotMatch(html, /#ece5dd|#d9fdd3|#075e54|#0b141a|#005c4b|#1f2c34|#00a884/i);
 assert.match(html, /clip-path:polygon/); // bubble tails
-assert.match(html, /radial-gradient/); // calm conversation pattern
+assert.match(html, /\.msgs,\.composer\{background-image:none!important\}/);
 assert.match(html, /border-radius:50%/); // round send button / avatars
 assert.match(html, /@media\(max-width:760px\)/); // mobile layout retained
 assert.match(html, /\.unread\{background:#FFC400/);
 // Existing main features retained (no regression from the old draft)
-assert.match(html, /ai-team\.js\?v=24/);
+assert.match(html, /ai-team\.js\?v=26/);
 assert.match(html, /tab-approvals/);
 assert.match(html, /body>main:has\(#agents\)/);
 
