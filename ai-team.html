@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" style="visibility:hidden"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#F3F6F9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><script src="theme.js"></script>
 <title>Kargo | فريق الـAI</title>
@@ -37,6 +37,8 @@
 .composer textarea{flex:1;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
 .send-btn{flex:0 0 auto;min-width:64px;height:46px;border-radius:99px;border:0;background:var(--accent,#0891B2);color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
 .send-btn:disabled{opacity:.5}
+.new-reply{position:sticky;bottom:8px;align-self:center;background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00;border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(11,31,58,.2)}
+.live-status{font-size:.8rem;font-weight:700;color:var(--accent,#0891B2)}
 .chat-status{padding:0 14px 8px;font-size:.95rem;font-weight:600;opacity:.95;min-height:1em}
 .skill-agent-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .skill-agent-chips button{border:1px solid var(--border,#cbd8e2);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600}
@@ -58,8 +60,9 @@
  <aside class="conv-list" aria-label="المحادثات"><div class="conv-head">المحادثات</div><div id="conv-list"></div>
  <div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div></aside>
  <section class="chat-pane" aria-label="المحادثة">
-  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small></div></div>
+  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div></div>
   <div class="msgs" id="msgs"></div>
+  <button class="new-reply" id="new-reply-btn" type="button" hidden>رد جديد ↓</button>
   <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
   <form class="composer" id="composer"><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="send-btn" type="submit" aria-label="ابعت">ابعت</button></form>
  </section>
@@ -95,5 +98,5 @@
 <script src="ui.js?v=32"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=6';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=8';document.body.appendChild(s)});
 </script></body></html>

@@ -3,6 +3,7 @@
 // the bridge; no fake replies; sender shown as «الأدمن». Skill installs are
 // requested by GitHub repo URL and carried out by the named agent itself.
 let AGENTS=[],MSGS=[],DELIVERIES=[],USAGE={},INSTALLS=[],CONV='group',SKILL_AGENT='';
+let LOAD_SEQ=0,CHAT_SIG='',FULL_SIG='',FIRST_RENDER=true;
 const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369A1'};
 function color(slug){return COLORS[slug]||'#0891B2'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -12,20 +13,33 @@ function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.displa
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
 function skillChips(a){return [...normSkills(a.skills)].sort((x,y)=>y.pinned-x.pinned).map(s=>`<span class="pill">${s.pinned?'مثبّتة: ':''}${esc(s.name)}</span>`).join(' ')}
 function convMsgs(conv){return MSGS.filter(m=>conv==='group'?m.kind==='group':(m.kind==='direct'&&(m.agent_slug===conv||m.sender_agent_slug===conv)))}
-async function loadAll(){
+function chatSig(){return MSGS.map(m=>m.id+':'+m.status).join(',')+'|'+DELIVERIES.map(d=>d.message_id+d.agent_slug+d.status).join(',')}
+async function loadAll(light){
+ const seq=++LOAD_SEQ;
+ const msgsQ=sb.from('ai_messages').select('*').order('created_at',{ascending:false}).limit(200);
+ const delsQ=sb.from('ai_message_deliveries').select('*');
+ if(light){
+  const [msgs,deliveries]=await Promise.all([msgsQ,delsQ]);
+  if(seq!==LOAD_SEQ)return; // a newer load started; never overwrite it with stale data
+  if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
+  MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];
+  const sig=chatSig();if(sig!==CHAT_SIG){CHAT_SIG=sig;renderChat()}
+  return;
+ }
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
  const [agents,msgs,deliveries,usage,installs]=await Promise.all([
-  sb.from('ai_agents').select('*').eq('enabled',true).order('created_at'),
-  sb.from('ai_messages').select('*').order('created_at',{ascending:false}).limit(200),
-  sb.from('ai_message_deliveries').select('*'),
+  sb.from('ai_agents').select('*').eq('enabled',true).order('created_at'),msgsQ,delsQ,
   sb.from('ai_usage_daily').select('*').eq('day',today),
   sb.from('ai_skill_installs').select('*').order('created_at',{ascending:false}).limit(50)]);
- if(agents.error)throw agents.error;
+ if(seq!==LOAD_SEQ)return;
+ if(agents.error)throw agents.error;if(msgs.error)throw msgs.error;if(deliveries.error)throw deliveries.error;
  AGENTS=agents.data||[];MSGS=(msgs.data||[]).slice().reverse();DELIVERIES=deliveries.data||[];USAGE={};
  for(const u of usage.data||[])USAGE[u.agent_slug]=u.used;
  INSTALLS=installs.error?[]:(installs.data||[]); // table lands with the approved migration
  if(!SKILL_AGENT&&AGENTS[0])SKILL_AGENT=AGENTS[0].slug;
- renderAgents();renderChat();renderSkills();
+ const sig=chatSig(),full=JSON.stringify([AGENTS,USAGE,INSTALLS]);
+ if(sig!==CHAT_SIG||FIRST_RENDER){CHAT_SIG=sig;renderChat()}
+ if(full!==FULL_SIG){FULL_SIG=full;renderAgents();renderSkills()}
 }
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
@@ -57,6 +71,8 @@ function renderChat(){
  const av=document.getElementById('chat-avatar');
  av.textContent=isGroup?'ف':(a?a.display_name.trim().charAt(0).toUpperCase():'?');
  av.style.background=isGroup?'#0891B2':color(CONV);
+ const box0=document.getElementById('msgs');
+ const nearBottom=FIRST_RENDER||box0.scrollHeight-box0.scrollTop-box0.clientHeight<120;
  const dst=d=>({queued:'مستني',delivered:'وصلته',answered:'رد',failed:'فشل'}[d.status]||d.status);
  let lastDay='';
  document.getElementById('msgs').innerHTML=convMsgs(CONV).map(m=>{
@@ -75,7 +91,10 @@ function renderChat(){
   return sep+`<div class="row me"><div class="bubble"><div class="body">${esc(m.body)}</div>
    <div class="meta"><span>${esc(time)}</span><span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span></div></div></div>`;
  }).join('')||'<p class="hint" style="text-align:center">مفيش رسايل لسه. ابعت أول رسالة.</p>';
- const box=document.getElementById('msgs');box.scrollTop=box.scrollHeight;
+ const box=document.getElementById('msgs');
+ if(nearBottom){box.scrollTop=box.scrollHeight;document.getElementById('new-reply-btn').hidden=true}
+ else document.getElementById('new-reply-btn').hidden=false;
+ FIRST_RENDER=false;
 }
 async function queue(body){
  body=String(body||'').trim();
@@ -115,7 +134,7 @@ async function updateAgent(fn){
  await loadAll();
 }
 document.getElementById('conv-list').addEventListener('click',e=>{
- const b=e.target.closest('[data-conv]');if(!b)return;CONV=b.dataset.conv;
+ const b=e.target.closest('[data-conv]');if(!b)return;CONV=b.dataset.conv;FIRST_RENDER=true;
  document.getElementById('chat-shell').classList.add('open');renderChat();
 });
 document.getElementById('back-btn').addEventListener('click',()=>document.getElementById('chat-shell').classList.remove('open'));
@@ -155,10 +174,39 @@ document.getElementById('add-agent').addEventListener('submit',async e=>{
  if(error){alert('متضفش: '+error.message);return}
  e.target.reset();await loadAll();
 });
+document.getElementById('new-reply-btn').addEventListener('click',()=>{
+ const box=document.getElementById('msgs');box.scrollTop=box.scrollHeight;
+ document.getElementById('new-reply-btn').hidden=true;
+});
+document.getElementById('msgs').addEventListener('scroll',e=>{
+ const b=e.target;if(b.scrollHeight-b.scrollTop-b.clientHeight<120)document.getElementById('new-reply-btn').hidden=true;
+});
 loadAll().catch(err=>setStatus('chat-status','مقدرناش نحمّل الشات: '+(err.message||err)));
-sb.channel('ai-agents-channel')
- .on('postgres_changes',{event:'*',schema:'public',table:'ai_messages'},()=>loadAll().catch(()=>{}))
- .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},()=>loadAll().catch(()=>{}))
- .on('postgres_changes',{event:'*',schema:'public',table:'ai_skill_installs'},()=>loadAll().catch(()=>{}))
- .subscribe();
-setInterval(()=>loadAll().catch(()=>{}),10000);
+// Replies appear without manual refresh: Realtime push (authenticated, so RLS
+// lets admin rows through) + a light 3s poll of messages/deliveries as
+// fallback if the socket drops. Full reload every 30s for agents/skills.
+let RT_TRIES=0;
+async function subscribeRealtime(){
+ try{
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session)await sb.realtime.setAuth(data.session.access_token);
+ }catch(e){}
+ sb.channel('ai-agents-channel')
+  .on('postgres_changes',{event:'*',schema:'public',table:'ai_messages'},()=>loadAll(true).catch(()=>{}))
+  .on('postgres_changes',{event:'*',schema:'public',table:'ai_message_deliveries'},()=>loadAll(true).catch(()=>{}))
+  .on('postgres_changes',{event:'*',schema:'public',table:'ai_skill_installs'},()=>loadAll().catch(()=>{}))
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED'){RT_TRIES=0;setStatus('live-status','متصل لحظيًا ✓ الردود بتظهر لوحدها')}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+    setStatus('live-status','الاتصال اللحظي بيحاول تاني… الردود بتتحدث كل 3 ثواني');
+    if(RT_TRIES<10){RT_TRIES++;setTimeout(()=>{sb.removeAllChannels().then(subscribeRealtime).catch(()=>{})},Math.min(30000,2000*RT_TRIES))}
+   }
+  });
+}
+sb.auth.onAuthStateChange((event,session)=>{if(session)sb.realtime.setAuth(session.access_token).catch(()=>{})});
+subscribeRealtime();
+setInterval(()=>{if(!document.hidden)loadAll(true).catch(()=>{})},3000);
+setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll(true).catch(()=>{})});
+window.addEventListener('focus',()=>loadAll(true).catch(()=>{}));
+window.addEventListener('online',()=>loadAll(true).catch(()=>{}));

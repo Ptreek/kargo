@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=6/);
+assert.match(page,/ai-team\.js\?v=8/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -45,3 +45,14 @@ assert.match(read('admin.html'),/href="ai-team\.html"/);
 for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
 console.log('ai-team bridge: ok');
 assert.match(page,/msgs/);assert.match(js,/bubble/);assert.match(js,/setInterval/);
+
+// Replies without manual refresh: realtime socket allowed + authenticated,
+// light poll fallback, stale-load guard, scroll preservation.
+assert.match(page,/wss:\/\/\*\.supabase\.co/);
+assert.match(js,/realtime\.setAuth/);
+assert.match(js,/loadAll\(true\)/);
+assert.match(js,/},3000\)/);
+assert.match(js,/seq!==LOAD_SEQ/);
+assert.match(js,/new-reply-btn/);
+assert.match(js,/visibilitychange/);
+assert.match(read('sw.js'),/kargo-shell-v80/);
