@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const page=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
 const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
 // Avatar image beside conversation, header, agent and admin messages.
-assert.match(js,/const AVATARS=\{miles:'avatars\/miles\.svg',spidy:'avatars\/spidy\.svg'/);
+assert.match(js,/const AVATARS=\{miles:'avatars\/miles\.svg\?v=88',spidy:'avatars\/spidy\.svg\?v=88'/);
 assert.match(js,/avatarHtml\(slug\|\|conv,name\)/);
 assert.match(js,/avatarHtml\(isGroup\?'group':CONV/);
 assert.match(js,/avatarHtml\(slug,agentName\(slug\)\)/);

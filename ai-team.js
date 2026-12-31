@@ -14,8 +14,8 @@ function setStatus(id,text){const el=document.getElementById(id);if(el)el.textCo
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal'}).filter(x=>x.name)}
 function agentName(slug){const a=AGENTS.find(x=>x.slug===slug);return a?a.display_name:slug}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
-const AVATARS={miles:'avatars/miles.svg',spidy:'avatars/spidy.svg',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'avatars/admin.svg',group:'avatars/group.svg'};
-function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
+const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg','claude-2':'avatars/claude-2.svg',admin:'avatars/admin.svg',group:'avatars/group.svg'};
+function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|data:image\/(png|jpeg|webp|svg\+xml);)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
  const src=safeAvatarUrl(url||(agent&&agent.avatar_url))||AVATARS[slug]||'';
