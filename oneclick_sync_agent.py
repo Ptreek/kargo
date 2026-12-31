@@ -16,6 +16,15 @@ Safety contract:
     backfill, late return/correction) never double-deducts.
   * A day is marked synced locally only after kargo confirms; on startup
     the agent backfills the last 7 days so an offline/closed PC catches up.
+  * Offline queue backup: before any network call the aggregated sales
+    snapshot is written atomically to a local queue file (with a .bak
+    mirror) next to the state file. If the PC is offline, kargo is down,
+    or the agent crashes mid-pass, the queued days survive beyond the
+    7-day read window and replay on the next pass (idempotent absolute
+    quantities, fresh reads win for overlapping days). The queue is
+    cleared only after kargo confirms every queued day; entries older
+    than 30 days are pruned with a loud warning. The queue holds the
+    same aggregated item/day quantities only — no token, no customers.
   * Logs carry time, row counts and outcomes only — never sales rows,
     tokens, or connection strings.
 
@@ -55,6 +64,7 @@ log = logging.getLogger("kargo-oneclick")
 
 DEFAULT_EVERY_SECONDS = 900          # 15 minutes, as approved for the pilot
 BACKFILL_DAYS = 7
+MAX_QUEUE_AGE_DAYS = 30  # queued offline days kept this long, then pruned loudly
 MAX_ROWS = 5000                      # aggregated rows per pass; view is per item/day
 MAX_QUANTITY = 1_000_000
 HTTP_TIMEOUT = 20
@@ -246,7 +256,89 @@ def save_state(path, state):
     tmp.replace(p)
 
 
-def sync_once(cfg, state_path, dry_run=False, today=None, connect=None, opener=None):
+def queue_path_for(state_path):
+    return Path(state_path).with_name(".oneclick_sync_queue.json")
+
+
+def _valid_queue(data):
+    """Sanitise a loaded queue -> {day_iso: {item_name: quantity}} or None."""
+    if not isinstance(data, dict) or not isinstance(data.get("days"), dict):
+        return None
+    out = {}
+    for day, items in data["days"].items():
+        try:
+            date.fromisoformat(str(day)[:10])
+        except ValueError:
+            return None
+        if not isinstance(items, dict):
+            return None
+        clean = {}
+        for name, qty in items.items():
+            q = float(qty)
+            if not str(name).strip() or not math.isfinite(q) or abs(q) > MAX_QUANTITY:
+                return None
+            clean[str(name)] = q
+        if clean:
+            out[str(day)[:10]] = clean
+    return out
+
+
+def load_queue(path):
+    """Load queued sales; fall back to the .bak mirror if main is corrupt."""
+    p = Path(path)
+    for candidate in (p, p.with_suffix(p.suffix + ".bak")):
+        try:
+            days = _valid_queue(json.loads(candidate.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            days = None
+        if days is not None:
+            if candidate != p:
+                log.warning("Offline queue file unreadable; recovered %d day(s) from backup", len(days))
+            return days
+    if p.exists():
+        log.warning("Offline queue and its backup are both unreadable; starting with an empty queue")
+    return {}
+
+
+def save_queue(path, sales_by_day):
+    """Atomically persist the queue plus a .bak mirror of the same snapshot."""
+    p = Path(path)
+    blob = json.dumps({"days": sales_by_day,
+                       "queued_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")},
+                      ensure_ascii=False, sort_keys=True)
+    for target in (p, p.with_suffix(p.suffix + ".bak")):
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        tmp.write_text(blob, encoding="utf-8")
+        tmp.replace(target)
+
+
+def clear_queue(path):
+    p = Path(path)
+    for target in (p, p.with_suffix(p.suffix + ".bak")):
+        try:
+            target.unlink()
+        except OSError:
+            pass
+
+
+def merge_queue(queued, fresh, today):
+    """Queued offline days + fresh read (fresh wins a day); prune stale.
+
+    Returns (sales_by_day, pruned_days). A fresh aggregate for a day is the
+    complete current truth for that day, so it replaces the queued copy.
+    """
+    cutoff = today - timedelta(days=MAX_QUEUE_AGE_DAYS)
+    merged, pruned = {}, []
+    for day, items in sorted({**queued, **fresh}.items()):
+        d = date.fromisoformat(day)
+        if d < cutoff or d > today:
+            pruned.append(day)
+        else:
+            merged[day] = items
+    return merged, pruned
+
+
+def sync_once(cfg, state_path, dry_run=False, today=None, connect=None, opener=None, queue_path=None):
     """One pass: backfill window -> aggregate -> post each changed day.
 
     Returns number of product-day rows posted (or that would post). Raises
@@ -255,15 +347,33 @@ def sync_once(cfg, state_path, dry_run=False, today=None, connect=None, opener=N
     today = today or date.today()
     start = today - timedelta(days=BACKFILL_DAYS - 1)
     rows = read_sales(cfg, start, today, connect=connect)
-    sales = normalise(rows, today=today)
+    fresh = normalise(rows, today=today)
+    qpath = Path(queue_path) if queue_path else queue_path_for(state_path)
+    queued = load_queue(qpath)
+    sales, pruned = merge_queue(queued, fresh, today)
+    if pruned:
+        log.warning("Pruned %d queued day(s) older than %d days (never confirmed): %s",
+                    len(pruned), MAX_QUEUE_AGE_DAYS, ", ".join(pruned))
     if not sales:
-        log.info("No sales rows in the last %d days; nothing to sync", BACKFILL_DAYS)
+        if queued and not dry_run:
+            clear_queue(qpath)
+        log.info("No sales rows in the last %d days and queue is empty; nothing to sync",
+                 BACKFILL_DAYS)
         return 0
+    if queued:
+        log.info("Replaying offline queue: %d queued day(s), %d day(s) total",
+                 len(queued), len(sales))
     fp = fingerprint(sales)
     state = load_state(state_path)
     if not dry_run and state.get("fingerprint") == fp:
+        # Already confirmed (e.g. crash after confirm, before queue clear).
+        clear_queue(qpath)
         log.info("No change since last confirmed sync (%d day(s)); skipping", len(sales))
         return 0
+    if not dry_run:
+        # Backup BEFORE any network call: offline/crash from here on loses
+        # nothing, even if these days fall out of the 7-day read window.
+        save_queue(qpath, sales)
 
     data = rpc(cfg, "sync_menu", {"p_token": cfg["token"]}, opener=opener) or {}
     if data.get("cafe_id") and str(data["cafe_id"]) != str(cfg["cafe_id"]):
@@ -290,12 +400,19 @@ def sync_once(cfg, state_path, dry_run=False, today=None, connect=None, opener=N
         log.warning("%d item(s) matched no recipe (first: %s); fix menu/recipes in kargo",
                     len(set(unmatched_all)), sorted(set(unmatched_all))[0])
     if posted == 0:
-        raise SyncError("No sales matched a menu recipe; nothing synced")
-    if not dry_run:
+        raise SyncError("No sales matched a menu recipe; nothing synced (kept in offline queue)")
+    if not dry_run and unmatched_all:
+        # Matched days are confirmed, but unmatched items would be lost if we
+        # cleared the queue / marked the fingerprint. Keep both so the next
+        # pass retries after recipes are fixed; re-posting is idempotent.
+        log.warning("Keeping offline queue: %d unmatched item(s) still need a recipe",
+                    len(set(unmatched_all)))
+    elif not dry_run:
         # Only after every day above was confirmed by kargo.
         save_state(state_path, {"fingerprint": fp,
                                 "last_sync_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                                 "days": sorted(sales)})
+        clear_queue(qpath)
     return posted
 
 
@@ -308,6 +425,8 @@ def main(argv=None):
                     help="seconds between passes in --watch (default 900 = 15 min)")
     ap.add_argument("--dry-run", action="store_true", help="read + compute, send nothing")
     ap.add_argument("--state", default=str(Path(__file__).with_name(".oneclick_sync_state.json")))
+    ap.add_argument("--queue", default=None,
+                    help="offline queue file (default: .oneclick_sync_queue.json beside --state)")
     a = ap.parse_args(argv)
     if a.every < 60:
         ap.error("--every must be at least 60 seconds")
@@ -317,7 +436,7 @@ def main(argv=None):
         sys.exit(f"Refusing to start: {exc}")
     if not a.watch:
         try:
-            n = sync_once(cfg, a.state, dry_run=a.dry_run)
+            n = sync_once(cfg, a.state, dry_run=a.dry_run, queue_path=a.queue)
         except SyncError as exc:
             sys.exit(f"Failed: {exc}")
         log.info("%s %d product-day row(s)", "Would sync" if a.dry_run else "Synced", n)
@@ -325,7 +444,7 @@ def main(argv=None):
     log.info("Watching every %ds (Ctrl+C to stop)", a.every)
     while True:
         try:
-            sync_once(cfg, a.state, dry_run=a.dry_run)
+            sync_once(cfg, a.state, dry_run=a.dry_run, queue_path=a.queue)
         except SyncError as exc:
             log.error("Sync pass failed (will retry next cycle): %s", exc)
         except Exception as exc:  # keep the loop alive on a cashier PC

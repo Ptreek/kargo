@@ -19,6 +19,17 @@ by hand. Outbound HTTPS only — no inbound ports, SQL Server never exposed.
   double-deducts).
 - Unchanged data is skipped by local fingerprint; a day counts as synced
   only after kargo confirms.
+- Offline queue backup: before any network call, the aggregated sales
+  snapshot is saved atomically to `.oneclick_sync_queue.json` beside the
+  state file, with a `.bak` mirror (corrupt main file recovers from the
+  mirror). If the PC/kargo is offline or the agent crashes mid-pass, queued
+  days survive beyond the 7-day read window and replay next pass — fresh
+  reads win for overlapping days, re-posting is idempotent, and the queue
+  (plus mirror) is cleared only after kargo confirms. Queued days older
+  than 30 days are pruned with a loud log warning. The queue holds item/day
+  quantities only — no token or credentials. `--queue` overrides the path;
+  `--dry-run` never writes it. Unmatched items (no recipe) also keep the
+  queue so they retry after recipes are fixed instead of being dropped.
 - Only aggregated columns leave the machine: date, item code/name, category,
   quantity, unit price, total, discount. No customers, phones, payments,
   cost, or credentials. Logs hold time/counts/outcomes only.
@@ -49,7 +60,8 @@ login gets `SELECT` on this view only — not `db_datareader`, never `sa`.
    `--watch` (900s loop) is the fallback if scheduling is unavailable.
 7. Shadow-run 3–7 days comparing against OneClick reports before trusting
    the numbers for ordering decisions.
-8. Rollback: delete the scheduled task, revoke the cafe token, drop the
+8. Rollback: delete the scheduled task, revoke the cafe token, remove the
+   local state/queue files, drop the
    read-only login/view. Nothing on the PC or in kargo is left half-open.
 
 ## Open items before install
