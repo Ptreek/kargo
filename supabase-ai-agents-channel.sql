@@ -255,7 +255,7 @@ create table if not exists public.ai_skill_installs (
   agent_slug text not null references public.ai_agents(slug),
   repo_url text not null check (repo_url ~ '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/tree/[A-Za-z0-9_./-]+)?/?$'),
   status text not null default 'queued'
-    check (status in ('queued','checking','needs_approval','installed','failed','rejected')),
+    check (status in ('queued','checking','needs_approval','approved','installed','failed','rejected')),
   skill_name text,
   commit_sha text check (commit_sha is null or commit_sha ~ '^[0-9a-f]{7,64}$'),
   note text check (note is null or length(note) <= 500),
@@ -318,3 +318,36 @@ begin
     alter publication supabase_realtime add table public.ai_skill_installs;
   end if;
 end $$;
+
+-- Approved skills policy (2026-12-31): internal system-written skills apply
+-- automatically (ai_update_agent, audited, no review step). External GitHub
+-- skills stay inspection + explicit per-skill approval: the agent reports
+-- 'needs_approval' (service role only), then an admin decides from the
+-- system UI through this RPC; every decision is audited. Approving only
+-- moves the row to 'approved' for the bridge/agent to install; no repo code
+-- is executed by this schema, and admins cannot fake 'installed'.
+alter table public.ai_skill_installs drop constraint if exists ai_skill_installs_status_check;
+alter table public.ai_skill_installs add constraint ai_skill_installs_status_check
+  check (status in ('queued','checking','needs_approval','approved','installed','failed','rejected'));
+
+create or replace function public.ai_decide_skill_install(p_id uuid, p_decision text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_admin uuid := auth.uid(); v_row public.ai_skill_installs;
+begin
+  if v_admin is null or not public.is_admin() then raise exception 'admin only'; end if;
+  if p_decision not in ('approve','reject') then raise exception 'invalid decision'; end if;
+  update public.ai_skill_installs
+     set status = case when p_decision='approve' then 'approved' else 'rejected' end,
+         updated_at = now()
+   where id = p_id and status = 'needs_approval'
+   returning * into v_row;
+  if v_row.id is null then raise exception 'not awaiting approval'; end if;
+  insert into public.ai_audit_log(actor_admin, agent_slug, action, entity_id, result, metadata)
+  values (v_admin, v_row.agent_slug, 'skill-install-decision', v_row.id, v_row.status,
+          jsonb_build_object('repo_url', v_row.repo_url, 'skill_name', v_row.skill_name,
+                             'commit_sha', v_row.commit_sha));
+  return jsonb_build_object('id', v_row.id, 'status', v_row.status);
+end $$;
+
+revoke all on function public.ai_decide_skill_install(uuid,text) from public, anon;
+grant execute on function public.ai_decide_skill_install(uuid,text) to authenticated;

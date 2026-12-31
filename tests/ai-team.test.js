@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=9/);
+assert.match(page,/ai-team\.js\?v=10/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -55,7 +55,7 @@ assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v86/);
+assert.match(read('sw.js'),/kargo-shell-v87/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
@@ -65,3 +65,15 @@ assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:e
 assert.match(page,/\.chat-pane\{[^}]*min-width:0[^}]*overflow:hidden/);
 assert.match(page,/\.composer textarea\{flex:1 1 auto;min-width:0/);
 assert.match(page,/@media\(max-width:760px\)\{[^@]*\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);
+
+// Skills policy: internal auto-apply, external inspection + explicit
+// per-skill approval from the system UI, audited decisions.
+assert.match(page,/السكلز الداخلية المكتوبة من السيستم بتتطبق تلقائيًا من غير مراجعة/);
+assert.match(page,/موافقة صريحة على كل سكل لوحدها/);
+assert.match(js,/source:'internal'/);assert.match(js,/داخلية، اتطبقت تلقائيًا/);
+assert.match(js,/ai_decide_skill_install/);assert.match(js,/data-decide="approve"/);
+assert.match(js,/needs_approval'\?/);
+assert.match(sql,/ai_decide_skill_install/);assert.match(sql,/'approved'/);
+assert.match(sql,/status = 'needs_approval'/);assert.match(sql,/skill-install-decision/);
+assert.match(sql,/revoke all on function public\.ai_decide_skill_install\(uuid,text\) from public, anon/);
+console.log('ai-team skills policy: ok');
