@@ -86,3 +86,17 @@ assert.match(js,/avatars\/claude.svg\?v=5/);
 assert.match(read('avatars/tomy.svg'),/data:image\/webp;base64,/);
 assert.match(read('avatars/claude.svg'),/data:image\/webp;base64,/);
 console.log('ai-team venom/tomy avatar: ok');
+
+// Admin sender name: sender_admin -> profiles (admin-only page/RLS), past+future,
+// display_name preferred, org_name fallback, generic names fall back to «الأدمن».
+assert.match(js,/sender_admin/);
+assert.match(js,/from\('profiles'\)\.select\('id,org_name,display_name'\)\.eq\('role','admin'\)/);
+assert.match(js,/select\('id,org_name'\)/); // pre-migration fallback
+assert.doesNotMatch(js,/from\('profiles'\)\.select\('[^']*(email|phone)/);
+assert.match(js,/function adminName\(m\)/);
+assert.match(js,/cleanAdminName\(p\.display_name\)\|\|cleanAdminName\(p\.org_name\)/);
+assert.match(js,/class="who">\$\{esc\(adminName\(m\)\)\}/);
+assert.match(js,/adminName\(last\)/);
+assert.match(read('supabase/proposed_admin_display_name.sql'),/add column if not exists display_name/);
+assert.match(read('supabase/proposed_admin_display_name.sql'),/NOT applied/);
+console.log('ai-team admin sender name: ok');
