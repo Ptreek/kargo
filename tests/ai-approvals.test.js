@@ -53,6 +53,6 @@ assert.doesNotMatch(sql,/Youssef|يوسف/);
 assert.doesNotMatch(js,/api[_-]?key|service_role|secret/i);
 
 // Negative-test design is documented for staging.
-assert.match(doc,/Negative tests to run on staging/);
+assert.match(doc,/Negative tests \(passed live, rolled back/);
 assert.match(doc,/ai_consume_approval/);
 console.log('ai-approvals: ok');
