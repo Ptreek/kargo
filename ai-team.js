@@ -468,3 +468,13 @@ document.querySelectorAll('[data-head]').forEach(b=>b.addEventListener('click',(
  if(b.dataset.head==='search'){document.getElementById('chat-shell').classList.remove('open');document.getElementById('conv-search-input')?.focus();return}
  setStatus('chat-status',LANG==='ar'?'المكالمات مش متاحة في قناة الفريق دلوقتي.':'Calls are not available in the team channel yet.');
 }));
+
+// Mobile drawer: extras slide in, chat keeps full screen.
+(function(){const shell=document.getElementById('chat-shell');const btn=document.getElementById('drawer-btn');const bd=document.getElementById('drawer-backdrop');
+const close=()=>shell?.classList.remove('drawer-open');
+btn?.addEventListener('click',()=>shell?.classList.toggle('drawer-open'));
+bd?.addEventListener('click',close);
+document.getElementById('conv-list')?.addEventListener('click',e=>{if(e.target.closest('.conv'))close()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',close));
+const sync=()=>{const src=document.getElementById('approval-count');const dst=document.getElementById('approval-count-drawer');if(src&&dst){dst.textContent=src.textContent;dst.hidden=src.hidden}};
+new MutationObserver(sync).observe(document.getElementById('approval-count')||document.body,{childList:true,attributes:true,subtree:true});sync();})();
