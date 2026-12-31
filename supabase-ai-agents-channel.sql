@@ -245,3 +245,76 @@ begin
     alter publication supabase_realtime add table public.ai_message_deliveries;
   end if;
 end $$;
+
+-- Skill installs from a GitHub repo link (admin pastes URL, named agent
+-- downloads + inspects + installs itself). Draft: apply only after explicit
+-- approval from both sides. No repo code is executed by this schema; the
+-- bridge/agent reports status back through the service role only.
+create table if not exists public.ai_skill_installs (
+  id uuid primary key default gen_random_uuid(),
+  agent_slug text not null references public.ai_agents(slug),
+  repo_url text not null check (repo_url ~ '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/tree/[A-Za-z0-9_./-]+)?/?$'),
+  status text not null default 'queued'
+    check (status in ('queued','checking','needs_approval','installed','failed','rejected')),
+  skill_name text,
+  commit_sha text check (commit_sha is null or commit_sha ~ '^[0-9a-f]{7,64}$'),
+  note text check (note is null or length(note) <= 500),
+  requested_by uuid references public.profiles(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+-- One open install per agent+repo; re-requesting returns the open row.
+create unique index if not exists ai_skill_installs_open_uniq
+  on public.ai_skill_installs(agent_slug, repo_url)
+  where status in ('queued','checking','needs_approval');
+
+alter table public.ai_skill_installs enable row level security;
+revoke all on public.ai_skill_installs from anon, authenticated;
+grant select on public.ai_skill_installs to authenticated;
+drop policy if exists ai_skill_installs_admin_select on public.ai_skill_installs;
+create policy ai_skill_installs_admin_select on public.ai_skill_installs
+  for select to authenticated using (public.is_admin());
+-- No direct INSERT/UPDATE/DELETE policies: admin requests go through the RPC
+-- below; status transitions are written only by the bridge (service role),
+-- so an admin session cannot fake an "installed" skill.
+
+create or replace function public.ai_request_skill_install(p_agent_slug text, p_repo_url text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_admin uuid := auth.uid(); v_row public.ai_skill_installs; v_today int;
+begin
+  if v_admin is null or not public.is_admin() then raise exception 'admin only'; end if;
+  if not exists (select 1 from public.ai_agents where slug = p_agent_slug and enabled) then
+    raise exception 'unknown agent';
+  end if;
+  if p_repo_url is null or p_repo_url !~ '^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/tree/[A-Za-z0-9_./-]+)?/?$' then
+    raise exception 'github repo url only';
+  end if;
+  select count(*) into v_today from public.ai_skill_installs
+   where requested_by = v_admin and created_at > now() - interval '1 day';
+  if v_today >= 10 then raise exception 'rate limit: 10 skill installs per day'; end if;
+  insert into public.ai_skill_installs(agent_slug, repo_url, requested_by)
+  values (p_agent_slug, rtrim(p_repo_url, '/'), v_admin)
+  on conflict (agent_slug, repo_url) where status in ('queued','checking','needs_approval')
+  do nothing
+  returning * into v_row;
+  if v_row.id is null then
+    select * into v_row from public.ai_skill_installs
+     where agent_slug = p_agent_slug and repo_url = rtrim(p_repo_url, '/')
+       and status in ('queued','checking','needs_approval');
+  else
+    insert into public.ai_audit_log(actor_admin, agent_slug, action, entity_id, result, metadata)
+    values (v_admin, p_agent_slug, 'skill-install-request', v_row.id, 'queued',
+            jsonb_build_object('repo_url', v_row.repo_url));
+  end if;
+  return jsonb_build_object('id', v_row.id, 'status', v_row.status);
+end $$;
+
+revoke all on function public.ai_request_skill_install(text,text) from public, anon;
+grant execute on function public.ai_request_skill_install(text,text) to authenticated;
+
+do $$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='ai_skill_installs') then
+    alter publication supabase_realtime add table public.ai_skill_installs;
+  end if;
+end $$;

@@ -16,11 +16,26 @@ assert.doesNotMatch(js,/Youssef|يوسف/);
 assert.match(js,/'الأدمن'/);
 assert.match(js,/اتسجلت الرسالة queued/);
 assert.match(js,/postgres_changes/);
-assert.match(page,/طابور رسايل آمن/);assert.match(page,/مفيش رد وهمي/);
+assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=4/);
-for(const t of ['direct','group','skills'])assert.match(page,new RegExp(`data-tab="${t}"`));
+assert.match(page,/ai-team\.js\?v=7/);
+// Navy/cyan chat + bigger, pill-shaped delivery status.
+assert.match(page,/\.row\.me \.bubble\{background:#0B1F3A;color:#fff/);
+assert.match(page,/\.row\.agent \.bubble\{background:#E6F7FC;color:#0B1F3A;border:2px solid #0891B2/);
+assert.match(page,/\.bubble \.meta\{[^}]*font-size:\.9rem;font-weight:700/);
+assert.match(page,/\.delivery\{[^}]*font-size:\.92rem;font-weight:800/);
+assert.match(page,/\.chat-status\{[^}]*font-size:1\.02rem;font-weight:800/);
+assert.match(js,/class="delivery st-/);
+assert.doesNotMatch(js,/#E11D48|#7C3AED|#D97706|#059669/);
+assert.match(page,/data-tab="skills"/);
+assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
+assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
+assert.match(js,/ai_request_skill_install/);assert.match(js,/GH_RE/);
+assert.match(js,/row agent/);assert.match(js,/row me/);
+assert.match(sql,/ai_skill_installs/);assert.match(sql,/ai_request_skill_install/);
+assert.match(sql,/10 skill installs per day/);assert.match(sql,/github repo url only/);
+assert.doesNotMatch(page,/كل 15 دقيقة/);
 // Schema: RLS admin-only, no direct-write policies, anti-impersonation, limits, audit.
 for(const t of ['ai_agents','ai_messages','ai_message_deliveries','ai_usage_daily','ai_audit_log'])
   assert.match(sql,new RegExp(`alter table public\\.${t} enable row level security`));
@@ -37,4 +52,4 @@ assert.doesNotMatch(sql,/Youssef|يوسف/);
 assert.match(read('admin.html'),/href="ai-team\.html"/);
 for(const f of ['caffe.html','merchant.html','index.html','preview.html'])assert.doesNotMatch(read(f),/ai-team\.html/,f);
 console.log('ai-team bridge: ok');
-assert.match(page,/chat-box/);assert.match(js,/bubble/);assert.match(js,/setInterval/);
+assert.match(page,/msgs/);assert.match(js,/bubble/);assert.match(js,/setInterval/);
