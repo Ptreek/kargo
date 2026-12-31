@@ -434,6 +434,8 @@ function kargoErr(error){
   return ar?'مش قادرين نكمل لأن العنصر مرتبط ببيانات تانية.':'Cannot complete: this item is linked to other data.';
  if(/permission|rls|policy|not allowed|42501/i.test(msg+code))
   return ar?'مش مسموح لحسابك يعمل الإجراء ده.':'Your account is not allowed to do this.';
+ if(code==='KARGO')
+  return ar?'طلبات الموردين قريبًا.':'Supplier ordering is coming soon.';
  if(/invalid login|invalid credentials/i.test(msg))
   return ar?'الإيميل أو كلمة المرور غلط.':'Email or password is incorrect.';
  return ar?'حصلت مشكلة غير متوقعة. حاول تاني، ولو استمرت كلّم إدارة Kargo.'
