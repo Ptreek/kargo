@@ -101,20 +101,79 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 .chat-top{background:#0B1F3A}.composer{background:#EAF3F7}:root[data-theme="dark"] .composer{background:#0B1B2E}
 .composer textarea{background:#fff;border:0;box-shadow:0 1px 3px rgba(11,31,58,.15)}:root[data-theme="dark"] .composer textarea{background:#16283F}
 .send-btn{border-radius:50%;width:48px;min-width:48px;height:48px;padding:0;font-size:1.15rem}
+
+/* WhatsApp structure, Kargo palette — v2 */
+.chat-shell{border-radius:0;border:0;box-shadow:0 1px 4px rgba(11,31,58,.18)}
+.conv-list{background:#fff}:root[data-theme="dark"] .conv-list{background:#0B1B2E}
+.conv-head{display:flex;align-items:center;gap:10px;background:#EAF3F7;padding:10px 14px;min-height:59px;box-sizing:border-box}
+:root[data-theme="dark"] .conv-head{background:#10294A}
+.conv-head .avatar{flex-basis:40px;width:40px;height:40px}.conv-head b{flex:1;font-size:1.15rem}
+.head-icons{display:flex;gap:18px;color:#41576b;font-size:1.15rem}:root[data-theme="dark"] .head-icons{color:#A5E3F2}
+.conv-search{margin:8px 12px;background:#EAF3F7;border-radius:10px;padding:8px 12px;color:#667781;font-size:.92rem;display:flex;gap:10px;align-items:center}
+:root[data-theme="dark"] .conv-search{background:#16283F;color:#9FB6C9}
+.conv{padding:9px 12px;gap:13px;border-bottom:0;position:relative}
+.conv::after{content:"";position:absolute;bottom:0;inset-inline-start:74px;inset-inline-end:0;border-bottom:1px solid #E9EEF2}
+:root[data-theme="dark"] .conv::after{border-color:#1D334F}
+.conv .avatar{flex-basis:49px;width:49px;height:49px;border:0;box-shadow:none}
+.conv-name{font-size:1.05rem;font-weight:500}.conv-name time{font-size:.75rem;color:#667781}.conv-last{font-size:.9rem;color:#667781;opacity:1}
+.conv.active{background:#EAF3F7;box-shadow:none}:root[data-theme="dark"] .conv.active{background:#16283F}
+.unread{background:#0891B2;color:#fff;font-size:.75rem;height:20px;display:grid;place-items:center}
+.chat-top{min-height:59px;padding:6px 14px;gap:12px;background:#0B1F3A}
+.chat-top .avatar{flex-basis:40px;width:40px;height:40px;border:0;box-shadow:none}
+.chat-top b{font-size:1.05rem;font-weight:600}.chat-top small{font-size:.82rem;opacity:.85;color:#D7F0F7}
+.live-status{display:none}.back-btn{font-size:1.35rem;padding:4px 2px;color:#fff}
+.chat-head-icons{display:flex;gap:22px;color:#fff;font-size:1.12rem;flex:0 0 auto;align-items:center}
+.msgs{padding:14px 7% 18px;gap:3px;background-color:#E7EEF2;background-image:radial-gradient(circle at 18px 22px,rgba(8,145,178,.13) 2px,transparent 2.6px),radial-gradient(circle at 62px 70px,rgba(11,31,58,.09) 1.6px,transparent 2.2px),radial-gradient(circle at 96px 18px,transparent 7px,rgba(8,145,178,.10) 7.6px,transparent 8.4px),linear-gradient(45deg,transparent 48%,rgba(11,31,58,.045) 49%,transparent 51%);background-size:112px 112px,112px 112px,112px 112px,56px 56px}
+:root[data-theme="dark"] .msgs{background-color:#081625;background-image:radial-gradient(circle at 18px 22px,rgba(34,184,216,.16) 2px,transparent 2.6px),radial-gradient(circle at 62px 70px,rgba(255,255,255,.08) 1.6px,transparent 2.2px),radial-gradient(circle at 96px 18px,transparent 7px,rgba(34,184,216,.13) 7.6px,transparent 8.4px),linear-gradient(45deg,transparent 48%,rgba(255,255,255,.04) 49%,transparent 51%);background-size:112px 112px,112px 112px,112px 112px,56px 56px}
+.system-pill{align-self:center;background:#FFF4CC;color:#5B4A00;border-radius:8px;padding:6px 12px;font-size:.8rem;box-shadow:0 1px 2px rgba(11,31,58,.15);margin:4px 0 12px;text-align:center;max-width:92%}
+:root[data-theme="dark"] .system-pill{background:#2A2410;color:#FFE58A}
+.day-sep{position:sticky;top:4px;z-index:3;background:#fff;color:#41576b;border-radius:8px;padding:5px 12px;font-size:.8rem;box-shadow:0 1px 3px rgba(11,31,58,.18);margin:10px 0}
+.row{max-width:min(68%,760px);gap:7px;margin-top:7px}.row.grouped{margin-top:2px}
+.row.me{margin-inline-start:auto;align-self:auto}.row.agent{margin-inline-end:auto;align-self:auto}
+.row .avatar{flex-basis:32px;width:32px;height:32px;border:0;box-shadow:none;align-self:flex-start}
+.bubble{border-radius:8px;padding:6px 9px 7px;font-size:.96rem;line-height:1.55;box-shadow:0 1px 1px rgba(11,31,58,.16);min-width:86px}
+.row.me .bubble{background:#D7F0F7;border:0;border-start-end-radius:8px}
+.row.agent .bubble{background:#fff;border:0;border-start-start-radius:8px}
+:root[data-theme="dark"] .row.me .bubble{background:#164E63}:root[data-theme="dark"] .row.agent .bubble{background:#16283F}
+.row:not(.grouped) .bubble::before{content:"";position:absolute;top:0;width:9px;height:13px;background:inherit}
+.row.agent:not(.grouped) .bubble::before{inset-inline-start:-8px;clip-path:polygon(100% 0,0 0,100% 100%)}
+.row.me:not(.grouped) .bubble::before{inset-inline-end:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+.row:not(.grouped) .bubble{border-start-start-radius:0}.row.me:not(.grouped) .bubble{border-start-start-radius:8px;border-start-end-radius:0}
+.bubble .who{font-size:.83rem;font-weight:700}
+.bubble .meta{font-size:.72rem;color:#667781;opacity:1;top:8px}
+:root[data-theme="dark"] .bubble .meta{color:#9FB6C9}
+.ticks{color:#8AA0B4;font-size:.82rem}.ticks.read{color:#22B8D8}
+.composer{gap:7px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:transparent;border-top:0;align-items:flex-end}
+.composer-pill{flex:1;display:flex;align-items:flex-end;gap:4px;background:#fff;border-radius:26px;padding:4px 8px 4px 12px;box-shadow:0 1px 3px rgba(11,31,58,.18);min-width:0}
+:root[data-theme="dark"] .composer-pill{background:#16283F}
+.composer textarea{border:0;box-shadow:none;background:transparent;padding:9px 6px;border-radius:0;min-height:24px}
+.composer textarea:focus{box-shadow:none}
+.comp-icon{flex:0 0 38px;width:38px;height:42px;border:0;background:none;color:#667781;font-size:1.35rem;cursor:pointer;display:grid;place-items:center}
+:root[data-theme="dark"] .comp-icon{color:#9FB6C9}
+.send-btn{width:48px;min-width:48px;height:48px;border-radius:50%;background:#0891B2;color:#fff;font-size:1.25rem;box-shadow:0 1px 3px rgba(11,31,58,.25)}
+.waiting-strip{background:transparent;border:0;color:#41576b;padding:5px 7%}
+@media(max-width:760px){
+ body>main:has(#agents):has(.chat-shell){padding:0}
+ .team-hero,.ai-toolbar,.approval-banner{display:none!important}
+ .chat-shell{height:100dvh;min-height:100dvh;border-radius:0}
+ .msgs{padding:12px 14px 16px}.row{max-width:88%}
+ .chat-head-icons{gap:17px}.composer{padding-inline:7px}
+ .conv-head{min-height:59px}
+}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
 <p class="hint" data-i18n="intro">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p><div class="signal-strip" aria-hidden="true"></div></section>
 <div class="ai-toolbar" aria-label="أدوات فريق AI"><button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count-top" hidden>0</span></button><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div><button class="approval-banner" id="approval-banner" type="button" hidden><span id="approval-banner-text">في طلب موافقة مستني قرارك</span><span>افتح ←</span></button><div class="chat-shell open" id="chat-shell">
- <aside class="conv-list" aria-label="المحادثات"><div class="conv-head" data-i18n="conversations">المحادثات</div><div id="conv-list"></div>
+ <aside class="conv-list" aria-label="المحادثات"><div class="conv-head"><span class="avatar avatar-brand"><img src="logo.svg" alt=""></span><b data-i18n="conversations">المحادثات</b><span class="head-icons" aria-hidden="true"><span>◉</span><span>✎</span><span>⋮</span></span></div><div class="conv-search"><span>⌕</span><span>بحث أو بدء محادثة جديدة</span></div><div id="conv-list"></div>
  <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button> <button class="btn" data-tab="approvals" type="button">طلبات الموافقة <span class="approval-count" id="approval-count" hidden>0</span></button></div></aside>
  <section class="chat-pane" aria-label="المحادثة">
-  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div></div>
+  <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div><span class="chat-head-icons" aria-hidden="true"><span>▣</span><span>☎</span><span>⌕</span><span>⋮</span></span></div>
   <div class="waiting-strip" id="waiting-strip" hidden><span class="pulse"></span><span data-i18n="waiting">الوكيل بيجهز الرد…</span></div><div class="msgs" id="msgs" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
   <button class="new-reply" id="new-reply-btn" type="button" hidden>رسائل جديدة ↓</button>
   <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
-  <form class="composer" id="composer"><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="send-btn" type="submit" aria-label="ابعت">ابعت</button></form>
+  <form class="composer" id="composer"><div class="composer-pill"><button class="comp-icon" id="emoji-btn" type="button" aria-label="إيموجي">☺</button><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="comp-icon" id="attach-btn" type="button" aria-label="إرفاق">⌘</button></div><button class="send-btn" id="send-btn" type="submit" aria-label="ابعت">🎤</button></form>
  </section>
 </div>
 <section id="tab-approvals" class="panel" hidden>

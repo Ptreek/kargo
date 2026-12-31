@@ -120,3 +120,10 @@ assert.match(js,/function adminColor\(m\)/);assert.match(js,/sender_admin\|\|\(m
 assert.match(js,/function ticks\(m\)/);assert.match(js,/unread-sep/);assert.match(js,/thread-approval/);
 assert.match(js,/grouped\?'':`<div class="who" style="color:\$\{adminColor\(m\)\}">/);
 assert.doesNotMatch(page,/#25D366|#075E54|#128C7E/i); // no WhatsApp green; Kargo palette only
+
+// WhatsApp structure v2: header icons/online, wallpaper, bubble tails, composer pill mic/send, mobile full screen
+assert.match(page,/chat-head-icons/);assert.match(page,/conv-search/);assert.match(page,/composer-pill/);
+assert.match(page,/\.row:not\(\.grouped\) \.bubble::before/);assert.match(page,/clip-path:polygon/);
+assert.match(page,/height:100dvh/);assert.match(page,/\.ticks\.read\{color:#22B8D8\}/);
+assert.match(js,/system-pill/);assert.match(js,/syncSendBtn/);assert.match(js,/emoji-btn/);
+assert.match(js,/متصل/);assert.doesNotMatch(page,/#25D366|#128C7E|#075E54/i);
