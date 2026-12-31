@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const html=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
+const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+assert.match(js,/sender_admin_name/);
+assert.match(js,/cleanAdminName\(m&&m\.sender_admin_name\)/);
+assert.match(js,/avatar-admin/);
+assert.match(js,/slug==='admin'\?'':/);
+assert.match(html,/v3 — polished WhatsApp/);
+assert.match(html,/avatar-admin/);
+assert.match(html,/\.row\.me \.bubble\{background:#CDEFF8/);
+assert.match(html,/ai-team\.js\?v=27/);
+assert.match(sw,/kargo-shell-v106/);
+console.log('ai-team whatsapp visible: ok');

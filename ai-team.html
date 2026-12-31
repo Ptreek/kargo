@@ -198,6 +198,8 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 .chat-status{padding:0 8%;background:#E9F1F5}:root[data-theme="dark"] .chat-status{background:#0A1929}
 .waiting-strip{padding-inline:8%}
 @media(max-width:760px){body{background:none}body>main:has(#agents):has(.chat-shell){padding:0}.chat-shell{height:100dvh;min-height:100dvh;border-radius:0}.approval-banner{display:flex!important;top:66px}.msgs{padding:14px 12px 18px}.row{max-width:88%}.chat-status,.waiting-strip{padding-inline:14px}}
+.avatar-admin{color:#fff!important;font-weight:800;border:2px solid #fff;box-shadow:0 2px 7px rgba(11,31,58,.25)}
+.row .avatar{visibility:visible!important}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -251,5 +253,5 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=26';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=27';document.body.appendChild(s)});
 </script></body></html>
