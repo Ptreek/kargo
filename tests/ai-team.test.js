@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team\.js\?v=8/);
+assert.match(page,/ai-team\.js\?v=9/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -51,11 +51,11 @@ assert.match(page,/msgs/);assert.match(js,/bubble/);assert.match(js,/setInterval
 assert.match(page,/wss:\/\/\*\.supabase\.co/);
 assert.match(js,/realtime\.setAuth/);
 assert.match(js,/loadAll\(true\)/);
-assert.match(js,/},3000\)/);
+assert.match(js,/!RT_CONNECTED&&now-LAST_FALLBACK>=5000/);assert.doesNotMatch(js,/},3000\)/);
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v81/);
+assert.match(read('sw.js'),/kargo-shell-v86/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,290px\) minmax\(0,1fr\)/);
@@ -64,4 +64,4 @@ assert.match(page,/#conv-list\{min-width:0;overflow-y:auto;overflow-x:hidden\}/)
 assert.match(page,/\.conv-last\{display:block;max-width:100%[^}]*text-overflow:ellipsis/);
 assert.match(page,/\.chat-pane\{[^}]*min-width:0[^}]*overflow:hidden/);
 assert.match(page,/\.composer textarea\{flex:1 1 auto;min-width:0/);
-assert.match(page,/@media\(max-width:760px\)\{\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);
+assert.match(page,/@media\(max-width:760px\)\{[^@]*\.chat-shell\{grid-template-columns:minmax\(0,1fr\)/);

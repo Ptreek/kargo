@@ -5,13 +5,23 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><script src="theme.js"></script>
 <title>Kargo | فريق الـAI</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="shared.css?v=32"><link rel="stylesheet" href="app.css?v=32">
+<link rel="stylesheet" href="shared.css?v=33"><link rel="stylesheet" href="app.css?v=33">
 <style>
-.signal-badge{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);padding:2px 10px;border-radius:99px;font-weight:700}
-.chat-shell{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);width:100%;max-width:100%;border:1px solid var(--border,#d7e0e8);border-radius:20px;overflow:hidden;background:var(--surface,#fff);min-height:560px;box-shadow:0 8px 30px rgba(11,31,58,.08)}
+.team-hero{background:linear-gradient(135deg,#0B1F3A,#10294a);color:#fff;border-radius:20px;padding:16px 20px;margin:14px 0;box-shadow:0 6px 20px rgba(11,31,58,.12)}
+.team-hero h1{margin:.25rem 0;color:#fff}.team-hero .hint{color:#dbeafe}.signal-strip{height:3px;width:56px;background:var(--accent,#0891B2);border-radius:99px;margin-top:12px}
+.hero-actions{float:inline-end;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hero-actions .theme-toggle{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;gap:7px;align-items:center;min-height:40px}.lang-toggle{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+.waiting-strip{display:flex;align-items:center;gap:9px;background:var(--surface-2,#eef4f8);color:var(--muted,#52677a);font-weight:600;font-size:.92rem;padding:8px 14px;border-bottom:1px solid var(--border,#d7e0e8)}
+.waiting-strip[hidden]{display:none}.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent,#0891B2);flex:0 0 8px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.25;transform:scale(.75)}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.skeleton{height:54px;border-radius:16px;background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));margin:8px 0}
+.empty-state{text-align:center;padding:34px 18px;color:var(--muted)}.empty-state b{display:block;color:var(--text);font-size:1.08rem;margin-bottom:6px}
+.row.pending{opacity:.72}.row.failed .bubble{background:#991b1b}.unread{background:#FFC400;color:#0B1F3A;border-radius:99px;min-width:24px;text-align:center;font-weight:800;padding:1px 7px}
+.conv-head{background:transparent;color:var(--text,#0B1F3A)}.live-card{background:var(--surface,#fff);color:var(--muted,#52677a);border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:12px 14px;margin:12px;line-height:1.65;font-size:.92rem}.live-card b{display:block;font-size:.95rem;color:var(--text,#0B1F3A);margin-top:6px}.live-card b:first-child{margin-top:0}.chat-top{background:#0B1F3A;color:#fff}.chat-top small{color:#dbeafe}.live-status{color:#7dd3e8}
+.signal-badge{background:rgba(34,184,216,.14);color:#a5e3f2;border:1px solid rgba(34,184,216,.35);padding:2px 10px;border-radius:99px;font-weight:600;font-size:.85rem}
+.chat-shell{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);width:100%;max-width:100%;border:1px solid var(--border,#d7e0e8);border-radius:18px;overflow:hidden;background:var(--surface,#fff);min-height:560px;box-shadow:0 4px 18px rgba(11,31,58,.06)}
 .conv-list{border-inline-end:1px solid var(--border,#d7e0e8);background:var(--surface-2,#f3f6f9);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}#conv-list{min-width:0;overflow-y:auto;overflow-x:hidden}
-.conv-head{padding:14px 16px;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
-.conv{display:flex;gap:10px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.conv-head{padding:16px 16px 10px;letter-spacing:.01em;font-weight:700;font-size:1.05rem;border-bottom:1px solid var(--border,#d7e0e8)}
+.conv{transition:background .15s ease;display:flex;gap:10px;align-items:center;width:100%;max-width:100%;min-width:0;overflow:hidden;text-align:start;background:none;border:0;border-bottom:1px solid var(--border,#e5ecf1);padding:13px 14px;cursor:pointer;font:inherit;color:inherit}
 .conv:hover{background:rgba(8,145,178,.07)}.conv.active{background:rgba(8,145,178,.14);box-shadow:inset 3px 0 0 var(--accent,#0891B2)}
 .avatar{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1rem}
 .conv-meta{display:block;min-width:0;flex:1 1 auto;overflow:hidden}.conv-name{font-weight:700;display:flex;justify-content:space-between;gap:8px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.conv-name time{font-size:.72rem;opacity:.65;font-weight:400;flex:0 0 auto}
@@ -21,47 +31,60 @@
 .chat-top{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;overflow:hidden;padding:10px 14px;border-bottom:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
 .chat-top>div{min-width:0;flex:1 1 auto;overflow:hidden}.chat-top b{font-size:1.05rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-top small{display:block;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back-btn{display:none;background:none;border:0;font:inherit;font-weight:700;cursor:pointer;color:inherit;padding:4px 8px}
-.msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,rgba(8,145,178,.05),transparent 220px);max-height:62vh}
+.msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2,#f7fafc);max-height:62vh}
 .day-sep{align-self:center;background:var(--surface-2,#e8eef3);border:1px solid var(--border,#d7e0e8);border-radius:99px;padding:2px 12px;font-size:.75rem;opacity:.85;margin:8px 0}
 .row{display:flex;gap:8px;align-items:flex-end;max-width:86%;min-width:0}
 .row.me{align-self:flex-start;flex-direction:row-reverse}
 .row.agent{align-self:flex-end}
 .row .avatar{flex-basis:30px;width:30px;height:30px;font-size:.8rem}
-.bubble{min-width:0;max-width:100%;overflow-wrap:anywhere;padding:9px 13px 7px;border-radius:16px;line-height:1.65;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.14)}
-.row.me .bubble{background:var(--accent,#0891B2);color:#fff;border-start-end-radius:4px}
-.row.agent .bubble{background:var(--surface,#fff);color:var(--text,#0B1F3A);border:1px solid var(--border,#d7e0e8);border-inline-start:4px solid var(--agent,#0891B2);border-start-start-radius:4px}
+.bubble{min-width:0;max-width:100%;overflow-wrap:anywhere;padding:10px 14px 8px;border-radius:18px;line-height:1.7;font-size:1rem;word-break:break-word;box-shadow:0 1px 2px rgba(11,31,58,.07)}
+.row.me .bubble{background:var(--accent-strong);color:var(--on-accent);border-start-end-radius:4px}
+.row.agent .bubble{background:var(--surface);color:var(--text);border:1px solid var(--border,#d7e0e8);border-inline-start:3px solid var(--agent,#0891B2);border-start-start-radius:4px}
 .bubble .who{font-weight:700;font-size:.85rem;color:var(--agent,#0891B2);margin-bottom:2px}
 .bubble .body{white-space:pre-wrap;font-weight:500}
 .bubble .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;font-size:.88rem;font-weight:600;opacity:.95;margin-top:5px;line-height:1.5}
 .composer{display:flex;gap:8px;min-width:0;max-width:100%;align-items:flex-end;padding:10px;border-top:1px solid var(--border,#d7e0e8);background:var(--surface,#fff)}
-.composer textarea{flex:1 1 auto;min-width:0;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
-.send-btn{flex:0 0 auto;min-width:64px;height:46px;border-radius:99px;border:0;background:var(--accent,#0891B2);color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
+.composer textarea{flex:1 1 auto;min-width:0;outline:none;transition:border-color .15s ease,box-shadow .15s ease;resize:none;border:1px solid var(--border,#cbd8e2);border-radius:22px;padding:11px 16px;font:inherit;max-height:120px;background:var(--surface-2,#f7fafc);color:inherit}
+.send-btn{flex:0 0 auto;min-width:64px;height:46px;border-radius:99px;border:0;background:var(--accent-strong);color:var(--on-accent);font:inherit;font-weight:700;cursor:pointer;padding:0 16px}
 .send-btn:disabled{opacity:.5}
-.new-reply{position:sticky;bottom:8px;align-self:center;background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00;border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(11,31,58,.2)}
+.new-reply{position:sticky;bottom:8px;align-self:center;background:#0B1F3A;color:#fff;border:1px solid rgba(34,184,216,.5);border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(11,31,58,.2)}
 .live-status{font-size:.8rem;font-weight:700;color:var(--accent,#0891B2)}
 .chat-status{padding:0 14px 8px;font-size:.95rem;font-weight:600;opacity:.95;min-height:1em}
 .skill-agent-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .skill-agent-chips button{border:1px solid var(--border,#cbd8e2);background:var(--surface,#fff);color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:600}
-.skill-agent-chips button.active{background:var(--accent,#0891B2);color:#fff;border-color:var(--accent,#0891B2)}
+.skill-agent-chips button.active{background:var(--accent-strong);color:var(--on-accent);border-color:var(--accent-strong)}
 .install-box{display:flex;gap:8px;flex-wrap:wrap;min-width:0}.install-box input{flex:1 1 230px;min-width:min(230px,100%);max-width:100%;direction:ltr;text-align:left}
 .install-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface,#fff)}
 .install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
 .st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
-.st.wait{background:var(--signal,#FFC400);color:var(--signal-ink,#0B1F3A);border:1px solid #b98a00}
+.st.wait{background:rgba(8,145,178,.12);color:var(--accent,#0891B2);border:1px solid rgba(8,145,178,.3)}
 .st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
-@media(max-width:760px){.chat-shell{grid-template-columns:minmax(0,1fr);min-height:70vh;border-radius:16px}.conv{padding:12px 10px;gap:8px}.chat-top{padding:10px}.msgs{padding:12px 10px}.composer{padding:8px}.send-btn{min-width:56px;padding:0 12px}.conv-list{display:flex}.chat-pane{display:none}
+:root[data-theme="dark"] .team-hero{background:#0A1626;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .chat-shell{box-shadow:0 8px 30px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .bubble{box-shadow:0 1px 2px rgba(0,0,0,.5)}
+:root[data-theme="dark"] .st.ok{background:#14532d;color:#bbf7d0}
+:root[data-theme="dark"] .st.bad{background:#7f1d1d;color:#fecaca}
+:root[data-theme="dark"] .row.failed .bubble{background:#7f1d1d;color:#fecaca}
+:root[data-theme="dark"] .msgs{background:linear-gradient(180deg,rgba(34,184,216,.07),transparent 220px)}
+@media(max-width:760px){.hero-actions{float:none;justify-content:flex-end;margin-bottom:8px}.chat-shell{grid-template-columns:minmax(0,1fr);min-height:70vh;border-radius:16px}.conv{transition:background .15s ease;padding:12px 10px;gap:8px}.chat-top{padding:10px}.msgs{padding:12px 10px}.composer{padding:8px}.send-btn{min-width:56px;padding:0 12px}.conv-list{display:flex}.chat-pane{display:none}
 .chat-shell.open .conv-list{display:none}.chat-shell.open .chat-pane{display:flex}.back-btn{display:block}.row{max-width:94%}.msgs{max-height:none}}
+.composer textarea:focus{border-color:var(--accent,#0891B2);box-shadow:0 0 0 3px rgba(8,145,178,.18)}
+.send-btn{transition:filter .15s ease,opacity .15s ease}.send-btn:hover:not(:disabled){filter:brightness(1.08)}
+.kargo-help-btn{background:var(--surface,#fff)!important;color:var(--muted,#52677a)!important;border:1px solid var(--border,#d7e0e8)!important;box-shadow:0 4px 14px rgba(11,31,58,.12)!important;opacity:.92}
+:root[data-theme="dark"] .msgs{background:#0d1828}
+:root[data-theme="dark"] .live-card{background:#111C2E}
+:root[data-theme="dark"] .waiting-strip{background:#111C2E}
 </style></head>
 <body><main>
-<p><span class="signal-badge">أدمن فقط</span></p>
-<h1>فريق الـAI</h1>
-<p class="hint">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل لحظيًا، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p>
+<section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
+<h1 data-i18n="title">فريق الـAI</h1>
+<p class="hint" data-i18n="intro">شات واحد للفريق: اختار جروب الفريق أو أي وكيل لوحده، وكل وكيل بيرد بنفسه. الرسالة بتصحّي الوكيل عند وصولها، وحالة كل رد باينة تحت رسالتك. مفيش رد وهمي.</p><div class="signal-strip" aria-hidden="true"></div></section>
 <div class="chat-shell" id="chat-shell">
- <aside class="conv-list" aria-label="المحادثات"><div class="conv-head">المحادثات</div><div id="conv-list"></div>
- <div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div></aside>
+ <aside class="conv-list" aria-label="المحادثات"><div class="conv-head" data-i18n="conversations">المحادثات</div><div id="conv-list"></div>
+ <div class="live-card"><b>الحالة اللحظية</b>متصل، الردود تظهر لوحدها<br><b>الانتظار بدون توكنز</b>الإيقاظ عند وصول رسالة فقط</div><div style="padding:12px 14px"><button class="btn" data-tab="skills" type="button">السكلز وتركيبها</button></div></aside>
  <section class="chat-pane" aria-label="المحادثة">
   <div class="chat-top"><button class="back-btn" id="back-btn" type="button" aria-label="رجوع للمحادثات">رجوع</button><span class="avatar" id="chat-avatar">ف</span><div><b id="chat-title">جروب الفريق</b><small id="chat-sub">كل الوكلاء بيردوا بنفسهم</small><span class="live-status" id="live-status" role="status">بيتصل لحظيًا…</span></div></div>
-  <div class="msgs" id="msgs"></div>
+  <div class="waiting-strip" id="waiting-strip" hidden><span class="pulse"></span><span data-i18n="waiting">الوكيل بيجهز الرد…</span></div><div class="msgs" id="msgs" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
   <button class="new-reply" id="new-reply-btn" type="button" hidden>رد جديد ↓</button>
   <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
   <form class="composer" id="composer"><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="send-btn" type="submit" aria-label="ابعت">ابعت</button></form>
@@ -95,8 +118,8 @@
 <p><a href="admin.html">رجوع للإدارة</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ui.js?v=32"></script><script src="kargo.js"></script>
+<script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=8';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=9';document.body.appendChild(s)});
 </script></body></html>
