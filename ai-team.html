@@ -607,6 +607,16 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
  .msgs{padding-bottom:12px!important}
 }
 </style>
+<style id="ai-team-desktop-composer-bottom">
+/* Desktop only (>=761px): composer flush with screen bottom, 0px gap below.
+   Gap was composer padding-bottom:8px + pane bottom padding. Mobile untouched. */
+@media(min-width:761px){
+ .chat-pane{padding-bottom:0px!important;margin-bottom:0!important}
+ .composer{margin:0!important;margin-top:auto!important;padding-top:8px!important;padding-bottom:0px!important}
+ .composer-pill{margin-bottom:0!important}
+ .send-btn{margin-bottom:0!important}
+}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -660,5 +670,5 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=47';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=48';document.body.appendChild(s)});
 </script></body></html>
