@@ -4,7 +4,7 @@
 // because ai-poll returns it to anyone holding the publishable key.
 // Deploy with JWT verification OFF; auth is the bridge token checked in SQL.
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY come from Edge Function secrets.
-import { validatePublish, tokenShapeOk } from './bridge.mjs';
+import { validatePublish, validateAgentReply, AGENTS, tokenShapeOk } from './bridge.mjs';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -39,6 +39,23 @@ Deno.serve(async (req) => {
       p_token: body.token, p_specialist: body.specialist, p_body: body.body,
       p_task_status: body.task_status ?? null, p_idempotency_key: body.idempotency_key,
     });
+    if (!ok || !data) return deny();
+    return Response.json(data);
+  }
+  if (body.action === 'agent_claim' && AGENTS.includes(body.agent)) {
+    const { ok, data } = await rpc('ai_bridge_agent_claim', { p_agent: body.agent, p_token: body.token });
+    if (!ok || !data) return deny();
+    return Response.json(data);
+  }
+  if (body.action === 'agent_reply') {
+    const err = validateAgentReply(body);
+    if (err) return new Response(JSON.stringify({ error: err }), { status: 400, headers: { 'content-type': 'application/json' } });
+    const { ok, data } = await rpc('ai_bridge_agent_reply', { p_agent: body.agent, p_token: body.token, p_kind: body.kind, p_body: body.body, p_idempotency_key: body.idempotency_key });
+    if (!ok || !data) return deny();
+    return Response.json(data);
+  }
+  if (body.action === 'agent_request' && AGENTS.includes(body.agent)) {
+    const { ok, data } = await rpc('ai_bridge_agent_request', { p_agent: body.agent, p_token: body.token, p_kind: body.kind ?? 'request', p_title: String(body.title ?? '').slice(0,200), p_details: String(body.details ?? '').slice(0,2000) });
     if (!ok || !data) return deny();
     return Response.json(data);
   }
