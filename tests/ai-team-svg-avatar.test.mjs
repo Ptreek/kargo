@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+const m=js.match(/function safeAvatarUrl\(u\)\{[^}]+\}/);
+assert(m,'safeAvatarUrl exists');
+const safeAvatarUrl=new Function(m[0]+';return safeAvatarUrl')();
+assert.equal(safeAvatarUrl('https://kargo.software/avatars/admin-profile.svg'),'https://kargo.software/avatars/admin-profile.svg');
+assert.equal(safeAvatarUrl('https://kargo.software/avatars/admin-profile.svg?v=2'),'https://kargo.software/avatars/admin-profile.svg?v=2');
+assert.equal(safeAvatarUrl('https://evil.example/avatars/admin-profile.svg'),'');
+assert.equal(safeAvatarUrl('https://kargo.software.evil.example/avatars/admin-profile.svg'),'');
+assert.equal(safeAvatarUrl('https://kargo.software/other/admin-profile.svg'),'');
+assert.equal(safeAvatarUrl('https://kargo.software/avatars/../secret.svg'),'');
+assert.equal(safeAvatarUrl('https://example.com/photo.png'),'https://example.com/photo.png');
+assert(html.includes('ai-team.js?v=32'));
+assert(sw.includes('kargo-shell-v111'));
+console.log('ai-team svg avatar: ok');

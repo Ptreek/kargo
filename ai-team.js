@@ -28,7 +28,7 @@ function dmMsgs(peer){return DM_MSGS.filter(m=>(m.sender_admin===ME_ID&&m.recipi
 function ticks(m){const st=m.local_status||m.status;if(st==='failed')return '<span class="ticks failed" title="فشل">!</span>';if(st==='sending')return '<span class="ticks" title="بيتبعت">◷</span>';if(st==='answered')return '<span class="ticks read" title="اترد عليها">✓✓</span>';if(st==='delivered')return '<span class="ticks" title="وصلت">✓✓</span>';return '<span class="ticks" title="اتسجلت">✓</span>'}
 function initial(name){return esc(String(name||'?').trim().charAt(0).toUpperCase())}
 const AVATARS={miles:'avatars/miles.svg?v=88',spidy:'avatars/spidy.svg?v=88',claude:'avatars/claude.svg?v=5','claude-2':'avatars/tomy.svg?v=1',admin:'logo.svg',group:'octopus.svg'};
-function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp);|https:\/\/[a-z0-9.-]+\/[a-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[a-z0-9=&_-]+)?$)/i.test(u)?u:''}
+function safeAvatarUrl(u){u=String(u||'').trim();return /^(avatars\/[a-z0-9._-]+(\?v=[0-9]+)?|octopus\.svg|logo\.svg|data:image\/(png|jpeg|webp);|https:\/\/kargo\.software\/avatars\/[a-z0-9._-]+\.svg(\?v=[0-9]+)?$|https:\/\/[a-z0-9.-]+\/[a-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[a-z0-9=&_-]+)?$)/i.test(u)?u:''}
 function avatarHtml(slug,name,url){
  const agent=AGENTS.find(x=>x.slug===slug);
  const src=safeAvatarUrl(url||(agent&&agent.avatar_url))||(slug==='admin'?'':(AVATARS[slug]||''));
@@ -140,7 +140,7 @@ async function saveMyProfile(e){
  const avatar=document.getElementById('my-avatar-url').value.trim();
  const btn=document.getElementById('my-profile-save');
  if(name.length<1||name.length>60){setProfileStatus('اكتب اسم من 1 لـ60 حرف الأول.',false);return}
- if(avatar&&!safeAvatarUrl(avatar)){setProfileStatus('رابط الصورة لازم يكون https وينتهي بـ png/jpg/webp، أو سيبه فاضي.',false);return}
+ if(avatar&&!safeAvatarUrl(avatar)){setProfileStatus('رابط الصورة لازم يكون https وينتهي بـ png/jpg/webp، أو svg من kargo.software/avatars/، أو سيبه فاضي.',false);return}
  btn.disabled=true;btn.textContent=LANG==='ar'?'بيحفظ…':'Saving…';setProfileStatus('',true);
  try{
   const {data,error}=await sb.rpc('set_my_admin_profile',{p_display_name:name,p_avatar_url:avatar||null});

@@ -15,7 +15,7 @@ alter table public.profiles
   add column if not exists avatar_url text
   check (avatar_url is null or (
     char_length(avatar_url) <= 500
-    and avatar_url ~ '^https://[A-Za-z0-9.-]+/[A-Za-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[A-Za-z0-9=&_-]+)?$'
+    and avatar_url ~ '^(https://kargo\.software/avatars/[A-Za-z0-9._-]+\.svg(\?v=[0-9]+)?|https://[A-Za-z0-9.-]+/[A-Za-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[A-Za-z0-9=&_-]+)?)$'
   ));
 
 -- Each admin sets ONLY their own display name / avatar.
@@ -32,8 +32,8 @@ begin
   end if;
   if v_avatar is not null and (
        char_length(v_avatar) > 500
-       or v_avatar !~ '^https://[A-Za-z0-9.-]+/[A-Za-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[A-Za-z0-9=&_-]+)?$') then
-    raise exception 'avatar must be an https png/jpg/webp URL';
+       or v_avatar !~ '^(https://kargo\.software/avatars/[A-Za-z0-9._-]+\.svg(\?v=[0-9]+)?|https://[A-Za-z0-9.-]+/[A-Za-z0-9._~%/-]+\.(png|jpe?g|webp)(\?[A-Za-z0-9=&_-]+)?)$') then
+    raise exception 'avatar must be an https png/jpg/webp URL, or an svg from kargo.software/avatars/';
   end if;
   update public.profiles
      set display_name = v_name, avatar_url = v_avatar
