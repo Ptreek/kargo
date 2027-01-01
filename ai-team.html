@@ -312,6 +312,23 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
  .send-btn{width:48px;min-width:48px;height:48px;min-height:48px}
  .kargo-help-btn{display:grid!important;place-items:center;position:fixed;z-index:40;inset-inline-end:14px;bottom:calc(80px + env(safe-area-inset-bottom))!important;width:auto;height:46px;min-width:46px;padding:0 16px!important;border-radius:99px!important;font-size:.95rem;line-height:1}
 }
+
+/* Specialists group draft: miles leads, specialists are supervised skills */
+.spec-avatar svg{width:62%;height:62%}
+.spec-group-avatar{position:relative;background:#0B1F3A;overflow:visible}
+.spec-group-avatar .avatar{width:100%;height:100%}
+.spec-dots{position:absolute;inset-inline-end:-3px;bottom:-3px;display:flex;gap:2px;background:var(--surface,#fff);border-radius:99px;padding:2px}
+.spec-dots i{width:8px;height:8px;border-radius:50%;display:block}
+.leader-pill{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 7px;font-size:.7rem;font-weight:800}
+.spec-pill{background:rgba(8,145,178,.14);color:var(--accent,#0891B2);border-radius:99px;padding:0 7px;font-size:.7rem;font-weight:800}
+.row.leader .bubble{border-inline-start:4px solid #FFC400}
+.task-chip{border-radius:99px;padding:0 8px;font-weight:800;font-size:.72rem;background:rgba(8,145,178,.14);color:#0369A1}
+.task-chip.st-review{background:#FFC400;color:#0B1F3A}
+.task-chip.st-approved,.task-chip.st-done{background:#dcfce7;color:#166534}
+.task-chip.st-blocked{background:#fee2e2;color:#991b1b}
+:root[data-theme="dark"] .task-chip{color:#A5E3F2}
+:root[data-theme="dark"] .task-chip.st-approved,:root[data-theme="dark"] .task-chip.st-done{background:#14532d;color:#bbf7d0}
+:root[data-theme="dark"] .task-chip.st-blocked{background:#7f1d1d;color:#fecaca}
 </style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -365,5 +382,5 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=33';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=34';document.body.appendChild(s)});
 </script></body></html>
