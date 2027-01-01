@@ -10,6 +10,9 @@ function t(k){return I18N[LANG][k]||k}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));const b=document.getElementById('lang-toggle');if(b)b.textContent=LANG==='ar'?'English':'العربية';const ta=document.getElementById('composer-body');if(ta)ta.placeholder=t('placeholder');localStorage.setItem('kargo-ai-lang',LANG)}
 const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369A1'};
 function color(slug){return COLORS[slug]||'#0891B2'}
+function imgPath(body){const m=String(body||'').match(/\[img:([A-Za-z0-9_\/-]+\.(?:jpg|png|webp))\]/);return m?m[1]:''}
+function bodyHtml(m){const path=imgPath(m.body);const text=String(m.body||'').replace(/\[img:[^\]]+\]/,'').trim();const own=m.sender_type!=='agent'&&m.sender_admin&&m.sender_admin===ME_ID;return (path?`<img class="msg-img" data-img-path="${esc(path)}" alt="صورة في الشات" loading="lazy">${own?`<button type="button" class="img-delete" data-img-delete="${esc(path)}">احذف الصورة</button>`:''}`:'')+(text?esc(text):'')}
+async function fillSignedImages(){for(const el of document.querySelectorAll('img.msg-img[data-img-path]:not([src])')){const{data,error}=await sb.storage.from('ai-team-images').createSignedUrl(el.dataset.imgPath,3600);if(!error&&data)el.src=data.signedUrl;else el.alt='الصورة مش متاحة'}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
 function normSkills(s){return (Array.isArray(s)?s:[]).map(x=>typeof x==='string'?{name:x,pinned:false,source:'internal',status:'applied'}:{name:String(x.name||''),pinned:!!x.pinned,source:x.source==='external'?'external':'internal',status:String(x.status||'applied')}).filter(x=>x.name)}
@@ -210,12 +213,12 @@ function renderChat(){
    const slug=m.sender_agent_slug,sp=SPEC_BY_SLUG[slug],leader=slug==='miles'&&isSpec;
    const st=m.task_status&&TASK_ST[m.task_status]?`<span class="task-chip st-${esc(m.task_status)}">${esc(TASK_ST[m.task_status])}</span>`:'';
    return sep+`<div class="row agent${grouped?' grouped':''}${leader?' leader':''}" style="--agent:${sp?sp.color:color(slug)}">${sp?specAvatar(slug):avatarHtml(slug,specialistName(slug))}
-    <div class="bubble">${grouped?'':`<div class="who">${esc(specialistName(slug))}${leader?' <span class="leader-pill">الليدر</span>':sp?' <span class="spec-pill">متخصص</span>':''}</div>`}<div class="body">${esc(m.body)}</div>
+    <div class="bubble">${grouped?'':`<div class="who">${esc(specialistName(slug))}${leader?' <span class="leader-pill">الليدر</span>':sp?' <span class="spec-pill">متخصص</span>':''}</div>`}<div class="body">${bodyHtml(m)}</div>
     <div class="meta">${st}<span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}">${adminAvatar(m.sender_admin||ME_ID)}<div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${esc(m.body)}</div>
+  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}">${adminAvatar(m.sender_admin||ME_ID)}<div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${bodyHtml(m)}</div>
    <div class="meta"><span>${esc(time)}</span>${ticks(m)}<span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
  }).join('')+(visible.length?'':`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`)+threadApprovals.map(a=>`<article class="thread-approval"><span class="st wait">طلب موافقة مستني قرارك</span> <b>${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}<h3>${esc(a.title)}</h3><p>${esc(a.details)}</p><div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div></article>`).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
@@ -235,7 +238,7 @@ function renderChat(){
   const label=ws.querySelector('[data-i18n="waiting"]');
   if(label)label.textContent=waitingSlugs.length?(LANG==='ar'?'بيجهز الرد: ':'Preparing: ')+waitingSlugs.map(specialistName).join('، '):t('waiting');}
  const lastAgent=convMsgs(CONV).filter(m=>m.sender_type==='agent').slice(-1)[0];if(lastAgent){SEEN[CONV]=String(lastAgent.created_at);localStorage.setItem('kargo-ai-seen',JSON.stringify(SEEN))}
- FIRST_RENDER=false;
+ FIRST_RENDER=false;fillSignedImages();
 }
 function sendErrorText(error){
  const msg=String((error&&error.message)||error||'');
@@ -247,6 +250,7 @@ function sendErrorText(error){
 }
 async function queue(body,retryOf){
  body=String(body||'').trim();
+ if(pendingImage&&!retryOf){try{setStatus('chat-status','بيرفع الصورة…');const path=await uploadTeamImage(pendingImage);body=(body||'📷 صورة')+' [img:'+path+']';clearPendingImage()}catch(e){setStatus('chat-status','الصورة ما اترفعتش: '+(e.message||e));return false}}
  if(!body){setStatus('chat-status','اكتب رسالة الأول.');return false}
  if(SENDING)return false;
  SENDING=true;
@@ -372,8 +376,8 @@ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposin
 function syncSendBtn(){const b=document.getElementById('send-btn');if(!b)return;const has=ta.value.trim().length>0;b.innerHTML=has?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:scaleX('+(document.documentElement.dir==='rtl'?-1:1)+')"><path d="M3 11.5 21 3l-6.5 18-3-7.5L3 11.5Z"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';b.setAttribute('aria-label',has?t('send'):(LANG==='ar'?'رسالة صوتية':'Voice message'))}
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,120)+'px';syncSendBtn()});syncSendBtn();
 document.getElementById('emoji-btn')?.addEventListener('click',()=>{ta.value+='😊';ta.focus();ta.dispatchEvent(new Event('input'))});
-document.getElementById('attach-btn')?.addEventListener('click',()=>setStatus('chat-status',LANG==='ar'?'إرفاق الملفات مش متاح في القناة دلوقتي.':'Attachments are not available in this channel yet.'));
-document.getElementById('composer').addEventListener('submit',e=>{if(!ta.value.trim()){e.preventDefault();setStatus('chat-status',LANG==='ar'?'التسجيل الصوتي مش متاح في القناة دلوقتي — اكتب رسالة.':'Voice recording is not available yet — type a message.')}});
+document.getElementById('attach-btn')?.addEventListener('click',()=>document.getElementById('img-input')?.click());
+document.getElementById('composer').addEventListener('submit',e=>{if(!ta.value.trim()&&!pendingImage){e.preventDefault();setStatus('chat-status',LANG==='ar'?'التسجيل الصوتي مش متاح في القناة دلوقتي — اكتب رسالة أو ابعت صورة.':'Voice recording is not available yet — type a message or send an image.')}});
 document.getElementById('skills-chips').addEventListener('click',e=>{
  const b=e.target.closest('[data-skill-agent]');if(!b)return;SKILL_AGENT=b.dataset.skillAgent;renderSkills();
 });
@@ -495,3 +499,14 @@ document.getElementById('conv-list')?.addEventListener('click',e=>{if(e.target.c
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',close));
 const sync=()=>{const src=document.getElementById('approval-count');const dst=document.getElementById('approval-count-drawer');if(src&&dst){dst.textContent=src.textContent;dst.hidden=src.hidden}};
 new MutationObserver(sync).observe(document.getElementById('approval-count')||document.body,{childList:true,attributes:true,subtree:true});sync();})();
+
+/* Images in team channel: private bucket, signed URLs (1h), owner delete. */
+const IMG_MAX_BYTES=8*1024*1024,IMG_MAX_DIM=1600,IMG_TYPES=['image/jpeg','image/png','image/webp'];
+let pendingImage=null;
+function validateImageFile(f){if(!f)return 'مفيش صورة';if(!IMG_TYPES.includes(f.type))return 'نوع الصورة مش مسموح، JPG أو PNG أو WebP بس';if(f.size>IMG_MAX_BYTES)return 'الصورة أكبر من 8MB';return ''}
+async function compressImage(f){const bmp=await createImageBitmap(f);const s=Math.min(1,IMG_MAX_DIM/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',0.82))}
+async function uploadTeamImage(blob){if(!ME_ID)throw new Error('سجل دخول الأول');const path=ME_ID+'/'+crypto.randomUUID()+'.jpg';const{error}=await sb.storage.from('ai-team-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;return path}
+function clearPendingImage(){pendingImage=null;document.getElementById('img-preview-strip')?.classList.remove('on');const i=document.getElementById('img-input');if(i)i.value='';syncSendBtn()}
+document.getElementById('img-input')?.addEventListener('change',async e=>{const f=e.target.files[0];const err=validateImageFile(f);if(err){setStatus('chat-status',err);return}try{pendingImage=await compressImage(f);document.getElementById('img-preview').src=URL.createObjectURL(pendingImage);document.getElementById('img-preview-meta').textContent=Math.round(pendingImage.size/1024)+'KB';document.getElementById('img-preview-strip').classList.add('on');syncSendBtn()}catch(_){setStatus('chat-status','الصورة ما اتقرتش، جرّب صورة تانية')}});
+document.getElementById('img-remove')?.addEventListener('click',clearPendingImage);
+document.addEventListener('click',async e=>{if(e.target.classList?.contains('msg-img')&&e.target.src){document.getElementById('img-lightbox-img').src=e.target.src;document.getElementById('img-lightbox').classList.add('on')}if(e.target.id==='img-lightbox')e.target.classList.remove('on');const del=e.target.closest?.('[data-img-delete]');if(del&&confirm('تحذف الصورة دي؟')){const{error}=await sb.storage.from('ai-team-images').remove([del.dataset.imgDelete]);setStatus('chat-status',error?'الصورة ما اتحذفتش: '+error.message:'اتحذفت الصورة ✓');if(!error){del.closest('.bubble')?.querySelector('.msg-img')?.remove();del.remove()}}});

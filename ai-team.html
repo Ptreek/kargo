@@ -329,7 +329,18 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 :root[data-theme="dark"] .task-chip{color:#A5E3F2}
 :root[data-theme="dark"] .task-chip.st-approved,:root[data-theme="dark"] .task-chip.st-done{background:#14532d;color:#bbf7d0}
 :root[data-theme="dark"] .task-chip.st-blocked{background:#7f1d1d;color:#fecaca}
-</style></head>
+</style>
+<style id="ai-team-images">
+.img-preview-strip{display:none;gap:8px;padding:8px 12px;align-items:center}
+.img-preview-strip.on{display:flex}
+.img-preview-strip img{width:56px;height:56px;object-fit:cover;border-radius:12px;border:2px solid #FFC400}
+.img-remove{background:#0B1F3A;color:#fff;border:0;border-radius:99px;width:28px;height:28px;cursor:pointer}
+.msg-img{display:block;max-width:min(280px,78vw);width:100%;border-radius:14px;margin:4px 0;cursor:zoom-in;background:#0B1F3A;min-height:80px}
+.img-delete{background:transparent;border:0;color:#B42318;font:inherit;font-size:.8rem;cursor:pointer;padding:2px 0}
+.img-lightbox{position:fixed;inset:0;background:rgba(3,10,20,.92);display:none;place-items:center;z-index:99;padding:16px}
+.img-lightbox.on{display:grid}.img-lightbox img{max-width:100%;max-height:92dvh;border-radius:14px}
+</style>
+</head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
@@ -342,7 +353,7 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
   <div class="waiting-strip" id="waiting-strip" hidden><span class="pulse"></span><span data-i18n="waiting">الوكيل بيجهز الرد…</span></div><div class="msgs" id="msgs" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div></div>
   <button class="new-reply" id="new-reply-btn" type="button" hidden>رسائل جديدة ↓</button>
   <p class="chat-status" id="chat-status" role="status" aria-live="polite"></p>
-  <form class="composer" id="composer"><div class="composer-pill"><button class="comp-icon" id="emoji-btn" type="button" aria-label="إيموجي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="comp-icon" id="attach-btn" type="button" aria-label="إرفاق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 12-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12 4.4a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4"/></svg></button></div><button class="send-btn" id="send-btn" type="submit" aria-label="رسالة صوتية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
+  <div class="img-preview-strip" id="img-preview-strip"><img id="img-preview" alt="معاينة الصورة"><span id="img-preview-meta"></span><button class="img-remove" id="img-remove" type="button" aria-label="شيل الصورة">×</button></div><input type="file" id="img-input" accept="image/jpeg,image/png,image/webp" hidden><div class="img-lightbox" id="img-lightbox"><img id="img-lightbox-img" alt="صورة مكبرة"></div><form class="composer" id="composer"><div class="composer-pill"><button class="comp-icon" id="emoji-btn" type="button" aria-label="إيموجي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></button><textarea id="composer-body" required maxlength="2000" rows="1" placeholder="اكتب رسالة…" aria-label="رسالتك"></textarea><button class="comp-icon" id="attach-btn" type="button" aria-label="ابعت صورة" title="ابعت صورة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 12-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12 4.4a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4"/></svg></button></div><button class="send-btn" id="send-btn" type="submit" aria-label="رسالة صوتية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
  </section>
 </div>
 <section id="tab-approvals" class="panel" hidden>
@@ -382,5 +393,5 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=34';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=35';document.body.appendChild(s)});
 </script></body></html>
