@@ -483,6 +483,29 @@ body>main:has(.chat-shell){position:fixed;inset:0;height:auto!important;max-widt
 .composer{margin:0}
 @media(max-width:760px){.composer{padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}}
 </style>
+<style id="ai-team-fullscreen-v3">
+/* Fullscreen v3 (2027-01-01 screenshot): page still scrolled and the
+   sections below the chat showed under it, Preparing strip covered the
+   header. Root cause: shell relied on main{position:fixed} while the
+   agents/add-agent/safety/back sections stayed in main flow after a
+   height:100% shell. Fix: shell itself is fixed to the viewport, the
+   below-chat sections render only inside the drawer. */
+html:has(.chat-shell),body:has(.chat-shell){height:100%;overflow:hidden!important;overscroll-behavior:none}
+.chat-shell{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;z-index:20;border:0!important;border-radius:0!important}
+.chat-pane{height:100%!important;min-height:0}
+/* Below-chat sections: hidden in page flow, visible only in drawer */
+main>details,main>p.hint,main>p:has(>a[href="admin.html"]){display:none!important}
+.drawer-extras{display:flex;flex-direction:column;gap:4px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--border,#d7e0e8);font-size:.9rem}
+.drawer-extras>details,.drawer-extras>p.hint,.drawer-extras>p{display:block!important}
+.drawer-extras summary{cursor:pointer;font-weight:700;padding:8px 0}
+.drawer-extras .hint{opacity:.75;line-height:1.6}
+/* Preparing: small centred pill under the header, never covering it */
+.waiting-strip{position:absolute;z-index:7;top:60px;left:50%;right:auto;transform:translateX(-50%);
+ width:max-content;max-width:86%;margin:0;padding:3px 12px;border-radius:99px;
+ font-size:.78rem;line-height:1.5;pointer-events:none;box-shadow:2px 2px 0 #0B1F3A}
+.waiting-strip[hidden]{display:none!important}
+@media(max-width:760px){.waiting-strip{top:58px}}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -536,5 +559,5 @@ body>main:has(.chat-shell){position:fixed;inset:0;height:auto!important;max-widt
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=40';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=41';document.body.appendChild(s)});
 </script></body></html>

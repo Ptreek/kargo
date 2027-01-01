@@ -613,3 +613,12 @@ loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEa
 (function(){const prefs=document.getElementById('notify-prefs');
  const slot=document.querySelector('.side-nav');
  if(prefs&&slot&&prefs.parentElement!==slot)slot.appendChild(prefs);})();
+
+/* Fullscreen v3: sections below the chat (agents/roles, add agent,
+   safety limits, back to admin) belong in the drawer only, never in
+   page flow under the chat. Move the nodes; ids/listeners stay intact. */
+(function(){const aside=document.querySelector('.conv-list');if(!aside)return;
+ const box=document.createElement('div');box.className='drawer-extras';
+ document.querySelectorAll('main>details,main>p.hint,main>p:has(>a[href="admin.html"])')
+  .forEach(el=>box.appendChild(el));
+ if(box.children.length)aside.appendChild(box);})();
