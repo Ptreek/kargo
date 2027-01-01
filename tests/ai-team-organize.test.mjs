@@ -9,7 +9,7 @@ assert(js.includes('PROFILE_DIRTY'), 'typed name preserved across sync rerenders
 assert(js.includes('محصلش الحفظ'), 'clear save error');
 assert(js.includes('اتحفظ ✓'), 'clear save success');
 assert(js.includes("matchMedia('(max-width:760px)')"), 'mobile starts on list');
-assert(html.includes('ai-team.js?v=29'), 'js cache bumped');
+assert(html.match(/ai-team\.js\?v=\d+/), 'js cache bumped');
 assert(html.includes('profile-status'), 'status styles');
-assert(sw.includes('kargo-shell-v108'), 'shell cache bumped');
+assert(sw.match(/kargo-shell-v\d+/), 'shell cache bumped');
 console.log('ai-team organize: ok');

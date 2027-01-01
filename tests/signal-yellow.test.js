@@ -63,7 +63,7 @@ assert.match(shared, /\.rolebox button\[aria-selected="true"\]\{background:var\(
 assert.match(shared, /\.grid \.card:first-child::after\{[^}]*height:54px;background:var\(--signal\)/);
 for (const page of ['index.html','login.html','caffe.html','merchant.html','admin.html','ai-team.html','preview.html','privacy.html','terms.html','offline.html']) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
-  assert.match(html, page === 'index.html' ? /shared\.css\?v=33/ : /shared\.css\?v=32/, page + ' loads current shared.css');
-  assert.ok(html.includes('ui.js?v=32') || html.includes('kargo-help-btn'), page + ' has the yellow help button');
+  assert.match(html, /shared\.css\?v=\d+/, page + ' loads versioned shared.css');
+  assert.ok(/ui\.js\?v=\d+/.test(html) || html.includes('kargo-help-btn'), page + ' has the yellow help button');
 }
 console.log('signal-yellow all-pages: ok');

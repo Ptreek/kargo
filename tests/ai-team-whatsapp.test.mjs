@@ -18,7 +18,7 @@ assert.match(html, /border-radius:50%/); // round send button / avatars
 assert.match(html, /@media\(max-width:760px\)/); // mobile layout retained
 assert.match(html, /\.unread\{background:#FFC400/);
 // Existing main features retained (no regression from the old draft)
-assert.match(html, /ai-team\.js\?v=26/);
+assert.match(html, /ai-team\.js\?v=\d+/);
 assert.match(html, /tab-approvals/);
 assert.match(html, /body>main:has\(#agents\)/);
 

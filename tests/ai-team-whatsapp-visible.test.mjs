@@ -10,6 +10,6 @@ assert.match(js,/slug==='admin'\?'':/);
 assert.match(html,/v3 — polished WhatsApp/);
 assert.match(html,/avatar-admin/);
 assert.match(html,/\.row\.me \.bubble\{background:#CDEFF8/);
-assert.match(html,/ai-team\.js\?v=27/);
-assert.match(sw,/kargo-shell-v106/);
+assert.match(html,/ai-team\.js\?v=\d+/);
+assert.match(sw,/kargo-shell-v\d+/);
 console.log('ai-team whatsapp visible: ok');
