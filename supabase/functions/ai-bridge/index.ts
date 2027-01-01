@@ -19,6 +19,9 @@ async function rpc(name: string, args: Record<string, unknown>) {
   return { ok: r.ok, data };
 }
 const deny = () => new Response(JSON.stringify({ error: 'denied' }), { status: 401, headers: { 'content-type': 'application/json' } });
+// Safe diagnostic only: Postgres/PostgREST error code, never message/details.
+const rpcFail = (data: any, label: string) => data?.message === 'denied' ? deny()
+  : new Response(JSON.stringify({ error: label, code: typeof data?.code === 'string' ? data.code : null }), { status: 500, headers: { 'content-type': 'application/json' } });
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return deny();
@@ -44,20 +47,19 @@ Deno.serve(async (req) => {
   }
   if (body.action === 'agent_claim' && AGENTS.includes(body.agent)) {
     const { ok, data } = await rpc('ai_bridge_agent_claim', { p_agent: body.agent, p_token: body.token });
-    if (!ok || !data) return deny();
+    if (!ok || !data) return rpcFail(data, 'claim_failed');
     return Response.json(data);
   }
   if (body.action === 'agent_reply') {
     const err = validateAgentReply(body);
     if (err) return new Response(JSON.stringify({ error: err }), { status: 400, headers: { 'content-type': 'application/json' } });
     const { ok, data } = await rpc('ai_bridge_agent_reply', { p_agent: body.agent, p_token: body.token, p_kind: body.kind, p_body: body.body, p_idempotency_key: body.idempotency_key });
-    if (!ok || !data) return deny();
+    if (!ok || !data) return rpcFail(data, 'reply_failed');
     return Response.json(data);
   }
   if (body.action === 'agent_request' && AGENTS.includes(body.agent)) {
     const { ok, data } = await rpc('ai_bridge_agent_request', { p_agent: body.agent, p_token: body.token, p_kind: body.kind ?? 'sensitive', p_title: String(body.title ?? '').slice(0,160), p_details: String(body.details ?? '').slice(0,2000) });
-    // Safe diagnostic only: Postgres/PostgREST error code, never message/details.
-    if (!ok || !data) return data?.message === 'denied' ? deny() : new Response(JSON.stringify({ error: 'request_failed', code: typeof data?.code === 'string' ? data.code : null }), { status: 500, headers: { 'content-type': 'application/json' } });
+    if (!ok || !data) return rpcFail(data, 'request_failed');
     return Response.json(data);
   }
   return deny();

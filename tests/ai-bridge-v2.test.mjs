@@ -21,7 +21,11 @@ assert.ok(fix.includes('create schema if not exists private;'));
 assert.ok(fix.indexOf('create schema if not exists private;')<fix.indexOf('create table if not exists public.ai_agents'));
 assert.ok(sql.includes('create schema if not exists private;'));
 const edge=fs.readFileSync(new URL('../supabase/functions/ai-bridge/index.ts',import.meta.url),'utf8');
-assert.ok(edge.includes("error: 'request_failed', code:"));
+assert.ok(edge.includes("rpcFail(data, 'request_failed')"));
+assert.ok(edge.includes("rpcFail(data, 'claim_failed')"));
+assert.ok(edge.includes("rpcFail(data, 'reply_failed')"));
+// v3: column alignment, stale-overload drop, audit can never break request.
+for(const s of ['add column if not exists delivered_at','add column if not exists answered_at','drop function ','exception when others then null',"to_jsonb(m)->>'sender_admin_name'"]) assert.ok(fix.includes(s),s);
 assert.ok(!sql.includes("coalesce(nullif(p_kind,''),'request')"));
 const page=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
 const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
