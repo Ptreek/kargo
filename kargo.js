@@ -141,6 +141,12 @@ async function requireAuth(role) {
     if (res.error) throw res.error;
     session = res.data.session;
   } catch (e) { return authErrorScreen(); }
+  if (!session) {
+    // A refresh can race another tab refreshing/rotating the token and
+    // momentarily read no session. Re-check once before kicking the user out.
+    await new Promise((r) => setTimeout(r, 800));
+    try { session = (await authTimeout(sb.auth.getSession())).data.session; } catch (e) {}
+  }
   if (!session) { location.replace("login.html"); return new Promise(() => {}); }
   let profile;
   try {
@@ -154,7 +160,16 @@ async function requireAuth(role) {
     if (res.error && res.error.code !== "PGRST116") throw res.error;  // PGRST116 = no profile row
     profile = res.data;
   } catch (e) { return authErrorScreen(); }
-  if (!profile) { try { await authTimeout(sb.auth.signOut(), 3000); } catch (e) {} location.replace("login.html"); return new Promise(() => {}); }
+  if (!profile) {
+    // Never signOut here: a transient profile/RLS read must not destroy a
+    // live session (global sign-out revokes the refresh token server-side,
+    // so the next refresh lands logged out). Retry once, then show retry.
+    try {
+      const retry = await authTimeout(sb.from("profiles").select("role, org_name, phone").eq("id", session.user.id).single());
+      if (!retry.error) profile = retry.data;
+    } catch (e) {}
+    if (!profile) return authErrorScreen();
+  }
   if (role && profile.role !== role) { location.replace(HOME[profile.role] || "login.html"); return new Promise(() => {}); }
   if (!profile.phoneMigrationPending && !normalizeEgyptianPhone(profile.phone)) {
     document.documentElement.style.visibility = ""; // dialog must be visible, never a blank hidden page
@@ -216,9 +231,16 @@ if (typeof sb !== "undefined" && sb.auth && sb.auth.onAuthStateChange) {
     if (event === "SIGNED_OUT" && !/(^|\/)login(\.html)?$/.test(location.pathname)) {
       let ar = true;
       try { ar = (localStorage.getItem("kargo_lang") || "ar") === "ar"; } catch (e) {}
-      if (typeof toast === "function" && document.getElementById("toast"))
-        toast(ar ? "جلستك انتهت، هنحوّلك لتسجيل الدخول." : "Session ended — redirecting to sign in.", true);
-      setTimeout(() => location.replace("login.html"), 1200);
+      // Re-check before leaving: a token rotation in another tab can emit
+      // SIGNED_OUT here while a fresh session already exists in storage.
+      setTimeout(async () => {
+        let alive = null;
+        try { alive = (await sb.auth.getSession()).data.session; } catch (e) {}
+        if (alive) return;
+        if (typeof toast === "function" && document.getElementById("toast"))
+          toast(ar ? "جلستك انتهت، هنحوّلك لتسجيل الدخول." : "Session ended — redirecting to sign in.", true);
+        location.replace("login.html");
+      }, 1200);
     }
   });
 }

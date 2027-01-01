@@ -245,7 +245,7 @@ async function redirectByRole(){
      .eq('id',session.user.id).maybeSingle();   // admins can read every profile
     if(pe)throw pe;
     if(p&&HOME[p.role])location.replace(HOME[p.role]);
-    else{await sb.auth.signOut().catch(()=>{});say('no_profile')}
+    else say('no_profile') // never destroy a live session on a missing/transient profile read
   }catch(e){say('net')}}
 $('authForm').addEventListener('submit',async e=>{
   e.preventDefault();
