@@ -670,5 +670,8 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=48';document.body.appendChild(s)});
+let gateDone=false;
+function gateRetry(){if(gateDone)return;gateDone=true;document.documentElement.style.visibility='';document.body.innerHTML='<div role="alert" style="max-width:420px;margin:18vh auto;padding:28px;text-align:center;font-family:system-ui,sans-serif"><p>القناة ما فتحتش: التحقق من تسجيل الدخول علّق أو فشل.</p><p><button type="button" onclick="location.reload()" style="padding:10px 22px;font:inherit;font-weight:700;cursor:pointer">حاول تاني</button> <a href="login.html">تسجيل الدخول</a></p></div>'}
+setTimeout(()=>{if(document.documentElement.style.visibility==='hidden')gateRetry()},10000);
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=49';s.onload=()=>{gateDone=true};s.onerror=gateRetry;document.body.appendChild(s)}).catch(gateRetry);
 </script></body></html>
