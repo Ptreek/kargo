@@ -543,7 +543,7 @@ body>.kargo-help-btn,main>.kargo-help-btn{visibility:hidden!important}
 .ptr-indicator.show{opacity:1;transform:translate(-50%,0)}
 .msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
-</head>
+<style id="ai-team-sidebar-people">.avatar-wrap{position:relative;flex:0 0 auto;display:inline-flex}.presence-dot{position:absolute;bottom:1px;inset-inline-end:1px;width:12px;height:12px;border-radius:50%;background:#94A3B8;border:2px solid #fff}.presence-dot.on{background:#22C55E}:root[data-theme="dark"] .presence-dot{border-color:#0B1B2E}.conv-section{padding:12px 14px 4px;font-weight:800;font-size:.82rem;color:#0891B2}</style></head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
@@ -596,5 +596,5 @@ body>.kargo-help-btn,main>.kargo-help-btn{visibility:hidden!important}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=42';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=43';document.body.appendChild(s)});
 </script></body></html>
