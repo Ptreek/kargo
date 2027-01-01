@@ -571,6 +571,24 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
  .drawer-extras,.side-nav{flex:0 0 auto!important}
 }
 </style>
+<style id="ai-team-desktop-final">
+/* Desktop only (>=761px): mobile rules untouched. Fixed sidebar + full-height chat. */
+@media(min-width:761px){
+ .chat-shell{display:grid!important;grid-template-columns:360px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ .conv-list{position:static!important;transform:none!important;width:auto!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:none!important}
+ #conv-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .drawer-backdrop,.drawer-btn,.back-btn{display:none!important}
+ .chat-pane{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;min-width:0!important;overflow:hidden!important}
+ .chat-top{flex:0 0 auto!important;min-height:64px!important;padding:10px 18px!important}
+ .msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:22px clamp(24px,4vw,72px)!important}
+ .row{max-width:min(68%,820px)!important}
+ .composer{position:static!important;flex:0 0 auto!important;width:auto!important;padding:12px clamp(18px,3vw,48px) 16px!important;background:transparent!important}
+ .composer-pill{min-height:52px!important}
+ .composer textarea{font-size:16px!important;min-height:28px!important}
+ .send-btn{width:52px!important;height:52px!important;flex:0 0 52px!important}
+ .chat-status:empty{display:none!important}
+}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -624,5 +642,5 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=45';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=46';document.body.appendChild(s)});
 </script></body></html>
