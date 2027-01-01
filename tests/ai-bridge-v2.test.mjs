@@ -33,3 +33,6 @@ assert.ok(page.includes('id="approvals-back"')&&page.includes('رجوع لقنا
 assert.ok(js.includes('function closeApprovals()'));
 assert.ok(!js.includes("ADMIN_LIST.find(x=>x.id===ME_ID)||ADMIN_LIST[0]"));
 console.log('ai-bridge v2: ok');
+// v4: atomic claim rotate, dedupe, stage-coded denials.
+for(const s of ['denied_claim_hash','denied_rotate','ai_poll_tokens_agent_slug_uniq','delete from public.ai_poll_tokens']) assert.ok(fix.includes(s),s);
+assert.ok(edge.includes("code: data.message"));

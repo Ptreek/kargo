@@ -1,4 +1,4 @@
--- Standalone activation fix v3 for agent_* denied/request_failed 42P01 (2027-01-01).
+-- Standalone activation fix v4 (v3 + agent_claim atomic rotate/dedupe/stage codes) for agent_* denied/request_failed 42P01 (2027-01-01).
 -- v3: aligns every column the agent_* RPCs touch, drops stale overloads,
 -- audit inserts can never break a request, claim does not depend on
 -- sender_admin_name existing. Run the WHOLE file, not a selection.
@@ -387,5 +387,122 @@ revoke all on function public.ai_bridge_agent_request(text,text,text,text,text) 
 grant execute on function public.ai_bridge_agent_claim(text,text) to service_role;
 grant execute on function public.ai_bridge_agent_reply(text,text,text,text,text) to service_role;
 grant execute on function public.ai_bridge_agent_request(text,text,text,text,text) to service_role;
+-- ===== v4: agent_claim denied while agent_request/specialists claim work
+-- with the same token (2027-01-01 23:49 EET, deterministic). Claim now
+-- verifies + rotates atomically BEFORE touching deliveries, duplicate
+-- ai_poll_tokens rows are removed, and every denial carries a safe stage
+-- code (denied_*) so the Edge can report where it failed, never secrets.
+do $$ begin
+  -- Align every column claim/reply touch, even if tables drifted.
+  if to_regclass('public.ai_messages') is not null then
+    execute 'alter table public.ai_messages add column if not exists kind text';
+    execute 'alter table public.ai_messages add column if not exists agent_slug text';
+    execute 'alter table public.ai_messages add column if not exists sender_type text';
+    execute 'alter table public.ai_messages add column if not exists sender_agent_slug text';
+    execute 'alter table public.ai_messages add column if not exists body text';
+    execute 'alter table public.ai_messages add column if not exists status text';
+    execute 'alter table public.ai_messages add column if not exists idempotency_key text';
+    execute 'alter table public.ai_messages add column if not exists created_at timestamptz not null default now()';
+  end if;
+  if to_regclass('public.ai_message_deliveries') is not null then
+    execute 'alter table public.ai_message_deliveries add column if not exists status text not null default ''queued''';
+    execute 'alter table public.ai_message_deliveries add column if not exists failure_reason text';
+  end if;
+end $$;
+-- Remove duplicate token rows per agent (keep hashed, most recently used),
+-- then enforce uniqueness so check can never pick a stale duplicate row.
+delete from public.ai_poll_tokens t
+ using public.ai_poll_tokens k
+ where k.agent_slug = t.agent_slug
+   and ( (k.bridge_hash is not null and t.bridge_hash is null)
+      or (coalesce(k.bridge_claimed_at,'epoch'::timestamptz) > coalesce(t.bridge_claimed_at,'epoch'::timestamptz))
+      or (coalesce(k.bridge_claimed_at,'epoch'::timestamptz) = coalesce(t.bridge_claimed_at,'epoch'::timestamptz)
+          and k.ctid > t.ctid) );
+create unique index if not exists ai_poll_tokens_agent_slug_uniq
+  on public.ai_poll_tokens(agent_slug);
+-- Deliveries status must allow the claim transition queued -> delivered.
+do $$ declare r record; begin
+  if to_regclass('public.ai_message_deliveries') is not null then
+    for r in select conname from pg_constraint
+      where conrelid='public.ai_message_deliveries'::regclass and contype='c'
+        and pg_get_constraintdef(oid) ilike '%status%'
+        and pg_get_constraintdef(oid) not ilike '%delivered%'
+    loop execute 'alter table public.ai_message_deliveries drop constraint ' || quote_ident(r.conname); end loop;
+  end if;
+end $$;
+-- Stage-coded check/rotate (same security rules, diagnosable denial).
+create or replace function public.ai_bridge_agent_check(p_agent text, p_token text)
+returns text language plpgsql security definer set search_path=public as $$
+declare v_hash text:=encode(extensions.digest(coalesce(p_token,''),'sha256'),'hex');
+ v_row public.ai_poll_tokens%rowtype;
+begin
+ if p_agent not in ('miles','claude','claude-2') then raise exception 'denied_check_agent'; end if;
+ select * into v_row from public.ai_poll_tokens where agent_slug=p_agent for update;
+ if not found or v_row.bridge_hash is null then raise exception 'denied_check_missing'; end if;
+ if v_row.bridge_locked_until is not null and v_row.bridge_locked_until>now() then raise exception 'denied_check_locked'; end if;
+ if v_row.bridge_hash<>v_hash then
+  update public.ai_poll_tokens set bridge_failures=bridge_failures+1,
+   bridge_locked_until=case when bridge_failures+1>=10 then now()+interval '15 minutes' else bridge_locked_until end
+  where agent_slug=p_agent;
+  raise exception 'denied_check_hash';
+ end if;
+ return v_hash;
+end $$;
+create or replace function public.ai_bridge_agent_rotate(p_agent text, p_old_hash text)
+returns text language plpgsql security definer set search_path=public as $$
+declare v_new text:=encode(extensions.gen_random_bytes(32),'hex');
+begin
+ update public.ai_poll_tokens set bridge_hash=encode(extensions.digest(v_new,'sha256'),'hex'),
+  bridge_claimed_at=now(), bridge_failures=0
+ where agent_slug=p_agent and bridge_hash=p_old_hash;
+ if not found then raise exception 'denied_rotate'; end if;
+ return v_new;
+end $$;
+-- Claim: atomic verify+rotate FIRST (single UPDATE keyed by hash), then
+-- pick/mark deliveries. A trigger or drift on deliveries can no longer
+-- turn a valid token into a rotate denial; any later failure rolls the
+-- whole transaction back, so the client keeps its old token and can retry.
+create or replace function public.ai_bridge_agent_claim(p_agent text, p_token text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_hash text:=encode(extensions.digest(coalesce(p_token,''),'sha256'),'hex');
+ v_new text:=encode(extensions.gen_random_bytes(32),'hex');
+ v_msgs jsonb; v_locked timestamptz; v_exists boolean;
+begin
+ if p_agent not in ('miles','claude','claude-2') then raise exception 'denied_claim_agent'; end if;
+ update public.ai_poll_tokens
+    set bridge_hash=encode(extensions.digest(v_new,'sha256'),'hex'),
+        bridge_claimed_at=now(), bridge_failures=0
+  where agent_slug=p_agent and bridge_hash=v_hash
+    and (bridge_locked_until is null or bridge_locked_until<=now());
+ if not found then
+  select true, bridge_locked_until into v_exists, v_locked
+    from public.ai_poll_tokens where agent_slug=p_agent;
+  if not coalesce(v_exists,false) then raise exception 'denied_claim_missing'; end if;
+  if v_locked is not null and v_locked>now() then raise exception 'denied_claim_locked'; end if;
+  update public.ai_poll_tokens set bridge_failures=bridge_failures+1,
+   bridge_locked_until=case when bridge_failures+1>=10 then now()+interval '15 minutes' else bridge_locked_until end
+  where agent_slug=p_agent;
+  raise exception 'denied_claim_hash';
+ end if;
+ with picked as (
+  select m.id,m.kind,m.body,m.created_at,to_jsonb(m)->>'sender_admin_name' as sender_admin_name
+  from public.ai_messages m
+  join public.ai_message_deliveries d on d.message_id=m.id and d.agent_slug=p_agent
+  where m.sender_type='admin' and d.status='queued'
+  order by m.created_at asc limit 20 for update of d skip locked
+ ), marked as (
+  update public.ai_message_deliveries d set status='delivered', delivered_at=now()
+  from picked p where d.message_id=p.id and d.agent_slug=p_agent
+  returning p.id,p.kind,p.body,p.created_at,p.sender_admin_name
+ )
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'kind',kind,'body',body,
+  'created_at',created_at,'sender_admin_name',sender_admin_name) order by created_at),'[]'::jsonb)
+ into v_msgs from marked;
+ return jsonb_build_object('messages',v_msgs,'next_token',v_new);
+end $$;
+revoke all on function public.ai_bridge_agent_check(text,text) from public,anon,authenticated;
+revoke all on function public.ai_bridge_agent_rotate(text,text) from public,anon,authenticated;
+revoke all on function public.ai_bridge_agent_claim(text,text) from public,anon,authenticated;
+grant execute on function public.ai_bridge_agent_claim(text,text) to service_role;
 commit;
 notify pgrst, 'reload schema';
