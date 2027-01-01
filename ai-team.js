@@ -11,7 +11,7 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
 const COLORS={spidy:'#0B1F3A',miles:'#164E63',claude:'#0891B2','claude-2':'#0369A1'};
 function color(slug){return COLORS[slug]||'#0891B2'}
 function imgPath(body){const m=String(body||'').match(/\[img:([A-Za-z0-9_\/-]+\.(?:jpg|png|webp))\]/);return m?m[1]:''}
-function bodyHtml(m){const path=imgPath(m.body);const text=String(m.body||'').replace(/\[img:[^\]]+\]/,'').trim();const own=m.sender_type!=='agent'&&m.sender_admin&&m.sender_admin===ME_ID;return (path?`<img class="msg-img" data-img-path="${esc(path)}" alt="صورة في الشات" loading="lazy">${own?`<button type="button" class="img-delete" data-img-delete="${esc(path)}">احذف الصورة</button>`:''}`:'')+(text?esc(text):'')}
+function bodyHtml(m){const path=imgPath(m.body);const text=String(m.body||'').replace(/\[img:[^\]]+\]/,'').trim();const own=m.sender_type!=='agent'&&m.sender_admin&&m.sender_admin===ME_ID;return (path?`<img class="msg-img" data-img-path="${esc(path)}" alt="صورة في الشات" loading="lazy">${own?`<button type="button" class="img-delete" data-img-delete="${esc(path)}">احذف الصورة</button>`:''}`:'')+(text?mentionHtml(text):'')}
 async function fillSignedImages(){for(const el of document.querySelectorAll('img.msg-img[data-img-path]:not([src])')){const{data,error}=await sb.storage.from('ai-team-images').createSignedUrl(el.dataset.imgPath,3600);if(!error&&data)el.src=data.signedUrl;else{el.alt='الصورة مش متاحة — دوس تحاول تاني';el.dataset.imgRetry='1'}}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(id,text){const el=document.getElementById(id);if(el)el.textContent=text}
@@ -320,6 +320,7 @@ async function queue(body,retryOf){
   if(isDmConv(conv)){({data,error}=await sb.rpc('admin_dm_send',{p_recipient:dmPeerId(conv),p_body:body.slice(0,2000),p_idempotency_key:key}))}
   else{({data,error}=await sb.rpc('ai_send_message',{p_kind:conv==='group'?'group':conv==='specialists'?'specialists':'direct',p_agent_slug:conv==='group'?null:conv==='specialists'?'miles':conv,p_body:body.slice(0,2000),p_idempotency_key:key}))}
   if(error)throw error;
+  if(isDmConv(conv)||/@admin:/i.test(body)){try{sb.functions.invoke('ai-notify')}catch(e){}}
   PENDING=PENDING.filter(m=>m.id!==tempId);
   try{await loadAll(isDmConv(conv)?false:true)}catch(e){try{renderChat()}catch(_){}}
   setStatus('chat-status',isDmConv(conv)?'اتسجلت الرسالة الخاصة ✓':(data&&data.status==='queued'?'اتسجلت الرسالة والوكيل صحي':'الرسالة اتسجلت بس التسليم فشل (الحد اليومي)'));
@@ -562,3 +563,37 @@ function clearPendingImage(){pendingImage=null;document.getElementById('img-prev
 document.getElementById('img-input')?.addEventListener('change',async e=>{const f=e.target.files[0];const err=validateImageFile(f);if(err){setStatus('chat-status',err);return}try{pendingImage=await compressImage(f);document.getElementById('img-preview').src=URL.createObjectURL(pendingImage);document.getElementById('img-preview-meta').textContent=Math.round(pendingImage.size/1024)+'KB';document.getElementById('img-preview-strip').classList.add('on');syncSendBtn()}catch(_){setStatus('chat-status','الصورة ما اتقرتش، جرّب صورة تانية')}});
 document.getElementById('img-remove')?.addEventListener('click',clearPendingImage);
 document.addEventListener('click',async e=>{if(e.target.classList?.contains('msg-img')&&!e.target.src){e.target.removeAttribute('data-img-retry');fillSignedImages()}else if(e.target.classList?.contains('msg-img')&&e.target.src){document.getElementById('img-lightbox-img').src=e.target.src;document.getElementById('img-lightbox').classList.add('on')}if(e.target.id==='img-lightbox'||e.target.id==='img-lightbox-img')document.getElementById('img-lightbox').classList.remove('on');const del=e.target.closest?.('[data-img-delete]');if(del&&confirm('تحذف الصورة دي؟')){const{error}=await sb.storage.from('ai-team-images').remove([del.dataset.imgDelete]);setStatus('chat-status',error?'الصورة ما اتحذفتش: '+error.message:'اتحذفت الصورة ✓');if(!error){del.closest('.bubble')?.querySelector('.msg-img')?.remove();del.remove()}}});
+
+/* ===== Mentions + email notify =====
+   @slug for agents, @admin:<id-prefix> resolved server-side for admins.
+   Email is sent server-side only (outbox + Edge Function); the client never
+   sees another admin's email address. Agents have no mailbox: a mention
+   wakes them via the existing poll/bridge instead of email. */
+const MENTION_RE=/@([a-z0-9][a-z0-9_-]{1,30})/gi;
+function parseMentions(text){const out=[];for(const m of String(text||'').matchAll(MENTION_RE)){const s=m[1].toLowerCase();if(!out.includes(s))out.push(s);if(out.length>=5)break}return out}
+function mentionHtml(text){return esc(text).replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,s)=>'<span class="mention" dir="ltr">@'+s+'</span>')}
+function mentionCandidates(q){q=(q||'').toLowerCase();
+ const agents=AGENTS.map(a=>({slug:a.slug,name:agentName(a.slug),kind:'agent',sub:a.role||'وكيل'}));
+ const admins=ADMIN_LIST.filter(p=>p.id!==ME_ID).map(p=>({slug:'admin:'+String(p.id).slice(0,8),name:adminDisplayName(p.id),kind:'admin',sub:'أدمن — هيوصله إيميل'}));
+ return [...admins,...agents].filter(c=>!q||c.slug.includes(q)||c.name.toLowerCase().includes(q)).slice(0,8)}
+let mentionMenu=null;
+function closeMentionMenu(){mentionMenu?.remove();mentionMenu=null}
+function openMentionMenu(ta){
+ const upto=ta.value.slice(0,ta.selectionStart);const m=upto.match(/@([a-z0-9_-]*)$/i);
+ if(!m){closeMentionMenu();return}
+ const cands=mentionCandidates(m[1]);if(!cands.length){closeMentionMenu();return}
+ closeMentionMenu();mentionMenu=document.createElement('div');mentionMenu.className='mention-menu';mentionMenu.setAttribute('role','listbox');
+ mentionMenu.innerHTML=cands.map(c=>`<button type="button" class="mention-item" data-mention="${esc(c.slug)}"><b dir="ltr">@${esc(c.slug)}</b><span>${esc(c.name)} · ${esc(c.sub)}</span></button>`).join('');
+ document.getElementById('composer').appendChild(mentionMenu);
+ mentionMenu.addEventListener('click',e=>{const b=e.target.closest('[data-mention]');if(!b)return;
+  const start=ta.selectionStart-m[0].length;ta.value=ta.value.slice(0,start)+'@'+b.dataset.mention+' '+ta.value.slice(ta.selectionStart);
+  closeMentionMenu();ta.focus();ta.dispatchEvent(new Event('input'))});
+}
+document.getElementById('composer-body')?.addEventListener('input',e=>openMentionMenu(e.target));
+document.getElementById('composer-body')?.addEventListener('keydown',e=>{if(e.key==='Escape')closeMentionMenu()});
+/* Notification preferences: own row only, via RPC. Default ON, one tap OFF. */
+async function loadNotifyPrefs(){try{const{data}=await sb.rpc('my_notify_prefs');return data||{dm_email:true,mention_email:true}}catch{return{dm_email:true,mention_email:true}}}
+async function setNotifyPref(key,val){const{error}=await sb.rpc('set_my_notify_prefs',{p_dm_email:key==='dm'?val:null,p_mention_email:key==='mention'?val:null});
+ setStatus('chat-status',error?'متحفظش التفضيل: '+error.message:(val?'تنبيه الإيميل اشتغل.':'تنبيه الإيميل وقف.'))}
+document.querySelectorAll('[data-notify-pref]').forEach(el=>el.addEventListener('change',()=>setNotifyPref(el.dataset.notifyPref,el.checked)));
+loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEach(el=>{el.checked=!!p[el.dataset.notifyPref+'_email']})});
