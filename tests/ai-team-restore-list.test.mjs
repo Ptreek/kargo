@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const h=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const j=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
+assert(h.includes('ai-team-restore-list'));
+assert(h.includes('data-conv="group"')&&h.includes('data-conv="miles"')&&h.includes('جروب المتخصصين'));
+assert(h.includes('min-height:55dvh'));
+assert(h.includes('background:#0B1F3A!important'));
+assert(j.includes('Restore list'));
+assert(j.includes('FALLBACK_AGENTS'));
+console.log('ai-team restore list draft: ok');

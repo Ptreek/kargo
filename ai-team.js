@@ -166,7 +166,7 @@ function specGroupAvatar(){return `<span class="avatar spec-group-avatar" aria-h
 function convItem(conv,name,sub,bg,slug){
  const last=convMsgs(conv).slice(-1)[0];
  const time=last&&last.created_at?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
- const preview=last?((last.sender_type==='agent'?specialistName(last.sender_agent_slug):adminName(last))+': '+last.body):sub;
+ const preview=last?((last.sender_type==='agent'?specialistName(last.sender_agent_slug):adminName(last))+': '+mentionText(last.body)):sub;
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
   <span class="avatar-wrap">${conv==='specialists'?specGroupAvatar():avatarHtml(slug||conv,name)}${statusDot(true)}</span>
@@ -182,7 +182,7 @@ function dmConvItem(p){
  const conv='admin:'+p.id,last=dmMsgs(p.id).slice(-1)[0];
  const time=last?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
  const unread=dmMsgs(p.id).filter(m=>m.recipient_admin===ME_ID&&!m.read_at).length;
- const preview=last?((last.sender_admin===ME_ID?(LANG==='ar'?'أنت: ':'You: '):'')+last.body):(LANG==='ar'?'محادثة خاصة بين الأدمنز':'Private admin chat');
+ const preview=last?((last.sender_admin===ME_ID?(LANG==='ar'?'أنت: ':'You: '):'')+mentionText(last.body)):(LANG==='ar'?'محادثة خاصة بين الأدمنز':'Private admin chat');
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}"><span class="avatar-wrap">${adminAvatar(p.id)}${statusDot(true)}</span>
   <span class="conv-meta"><span class="conv-name">${esc(adminDisplayName(p.id))}</span>
   <span class="conv-last">${esc(preview)}</span></span><span class="conv-side"><time class="${unread&&CONV!==conv?'hot':''}">${esc(time)}</time>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}</span></button>`;
@@ -310,7 +310,7 @@ function sendErrorText(error){
  return 'متبعتتش: '+(msg||'حصل خطأ غير معروف')+' — دوس إعادة محاولة.';
 }
 async function queue(body,retryOf){
- body=String(body||'').trim();
+ body=resolveMentionsForSend(String(body||'').trim());
  if(pendingImage&&!retryOf){try{setStatus('chat-status','بيرفع الصورة…');const path=await uploadTeamImage(pendingImage);body=(body||'📷 صورة')+' [img:'+path+']';clearPendingImage()}catch(e){setStatus('chat-status','الصورة ما اترفعتش: '+(e.message||e));return false}}
  if(!body){setStatus('chat-status','اكتب رسالة الأول.');return false}
  if(SENDING)return false;
@@ -580,22 +580,46 @@ document.addEventListener('click',async e=>{if(e.target.classList?.contains('msg
    wakes them via the existing poll/bridge instead of email. */
 const MENTION_RE=/@([a-z0-9][a-z0-9_-]{1,30})/gi;
 function parseMentions(text){const out=[];for(const m of String(text||'').matchAll(MENTION_RE)){const s=m[1].toLowerCase();if(!out.includes(s))out.push(s);if(out.length>=5)break}return out}
-function mentionHtml(text){return esc(text).replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,s)=>'<span class="mention" dir="ltr">@'+s+'</span>')}
-function mentionCandidates(q){q=(q||'').toLowerCase();
- const agents=AGENTS.map(a=>({slug:a.slug,name:agentName(a.slug),kind:'agent',sub:a.role||'وكيل'}));
+/* Mention by registered name: composer + message + list show @الاسم.
+   The internal token (@admin:<id-prefix> / @slug) is only what gets
+   stored/sent, so the server email/wake trigger keeps working. */
+function mentionPeople(){
  const admins=ADMIN_LIST.filter(p=>p.id!==ME_ID).map(p=>({slug:'admin:'+String(p.id).slice(0,8),name:adminDisplayName(p.id),kind:'admin',sub:'أدمن — هيوصله إيميل'}));
- return [...admins,...agents].filter(c=>!q||c.slug.includes(q)||c.name.toLowerCase().includes(q)).slice(0,8)}
+ const agents=AGENTS.map(a=>({slug:a.slug,name:agentName(a.slug),kind:'agent',sub:a.role||'وكيل'}));
+ return [...admins,...agents];}
+function mentionNameForToken(token){
+ token=String(token||'').toLowerCase();
+ if(token.startsWith('admin:')){const pre=token.slice(6);const p=ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre));return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
+ return agentName(token);}
+function mentionText(text){
+ return String(text||'')
+  .replace(/@admin:([a-f0-9]{8})/gi,(w,pre)=>'@'+mentionNameForToken('admin:'+pre))
+  .replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,slug)=>'@'+mentionNameForToken(slug));}
+function mentionHtml(text){
+ return esc(text)
+  .replace(/@admin:([a-f0-9]{8})/gi,(w,pre)=>'<span class="mention">@'+esc(mentionNameForToken('admin:'+pre))+'</span>')
+  .replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,slug)=>'<span class="mention">@'+esc(mentionNameForToken(slug))+'</span>');}
+function resolveMentionsForSend(text){
+ let out=String(text||'');
+ const people=mentionPeople().filter(c=>c.name&&c.name!==c.slug).sort((a,b)=>b.name.length-a.name.length);
+ for(const c of people){
+  const escRe=c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  out=out.replace(new RegExp('@'+escRe+'(?=$|[\\s.,!?؟،؛:()])','g'),'@'+c.slug);
+ }
+ return out;}
+function mentionCandidates(q){q=(q||'').toLowerCase();
+ return mentionPeople().filter(c=>!q||c.slug.includes(q)||c.name.toLowerCase().includes(q)).slice(0,8)}
 let mentionMenu=null;
 function closeMentionMenu(){mentionMenu?.remove();mentionMenu=null}
 function openMentionMenu(ta){
- const upto=ta.value.slice(0,ta.selectionStart);const m=upto.match(/@([a-z0-9_-]*)$/i);
+ const upto=ta.value.slice(0,ta.selectionStart);const m=upto.match(/@([\p{L}\p{N}_-]*)$/u);
  if(!m){closeMentionMenu();return}
  const cands=mentionCandidates(m[1]);if(!cands.length){closeMentionMenu();return}
  closeMentionMenu();mentionMenu=document.createElement('div');mentionMenu.className='mention-menu';mentionMenu.setAttribute('role','listbox');
- mentionMenu.innerHTML=cands.map(c=>`<button type="button" class="mention-item" data-mention="${esc(c.slug)}"><b dir="ltr">@${esc(c.slug)}</b><span>${esc(c.name)} · ${esc(c.sub)}</span></button>`).join('');
+ mentionMenu.innerHTML=cands.map(c=>`<button type="button" class="mention-item" data-mention="${esc(c.slug)}" data-mention-name="${esc(c.name)}"><b>@${esc(c.name)}</b><span>${esc(c.sub)}</span></button>`).join('');
  document.getElementById('composer').appendChild(mentionMenu);
  mentionMenu.addEventListener('click',e=>{const b=e.target.closest('[data-mention]');if(!b)return;
-  const start=ta.selectionStart-m[0].length;ta.value=ta.value.slice(0,start)+'@'+b.dataset.mention+' '+ta.value.slice(ta.selectionStart);
+  const start=ta.selectionStart-m[0].length;ta.value=ta.value.slice(0,start)+'@'+(b.dataset.mentionName||b.dataset.mention)+' '+ta.value.slice(ta.selectionStart);
   closeMentionMenu();ta.focus();ta.dispatchEvent(new Event('input'))});
 }
 document.getElementById('composer-body')?.addEventListener('input',e=>openMentionMenu(e.target));
@@ -681,3 +705,9 @@ loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEa
   msgs.addEventListener('touchend',end,{passive:true});
   msgs.addEventListener('touchcancel',end,{passive:true});}
 })();
+
+/* Restore list: never leave contacts empty — render fallback immediately
+   and re-render if a load error left the list blank. */
+(function(){const ensure=()=>{const el=document.getElementById('conv-list');
+ if(el&&!el.querySelector('.conv')){try{renderChat()}catch(e){}}};
+ ensure();setTimeout(ensure,800);setTimeout(ensure,2500);})();
