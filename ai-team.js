@@ -622,3 +622,52 @@ loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEa
  document.querySelectorAll('main>details,main>p.hint,main>p:has(>a[href="admin.html"])')
   .forEach(el=>box.appendChild(el));
  if(box.children.length)aside.appendChild(box);})();
+
+/* Header-final v4: Preparing + Help inside header, visualViewport shell
+   sizing (zero navy bands), pull-to-refresh + refresh button. */
+(function(){
+ const shell=document.getElementById('chat-shell');
+ const pane=document.querySelector('.chat-pane');
+ const top=document.querySelector('.chat-top');
+ const titleBox=top?top.querySelector('div'):null;
+ const icons=document.querySelector('.chat-head-icons');
+ /* Preparing under group name */
+ const ws=document.getElementById('waiting-strip');
+ if(ws&&titleBox&&ws.parentElement!==titleBox)titleBox.appendChild(ws);
+ /* Help icon in header; keep watching (no 15s give-up) */
+ const moveHelp=()=>{const btn=document.querySelector('.kargo-help-btn');
+  if(btn&&icons&&btn.parentElement!==icons){btn.setAttribute('aria-label','مساعدة');icons.appendChild(btn);return true}
+  return !!btn&&!!icons&&btn.parentElement===icons};
+ if(!moveHelp()){const mo=new MutationObserver(()=>{if(moveHelp())mo.disconnect()});
+  mo.observe(document.body,{childList:true,subtree:true});}
+ /* Refresh button */
+ let refreshBtn=null;
+ const doRefresh=async()=>{if(refreshBtn)refreshBtn.classList.add('spinning');
+  try{await loadAll(false)}catch(e){}
+  if(refreshBtn)refreshBtn.classList.remove('spinning')};
+ if(icons&&!icons.querySelector('.refresh-btn')){
+  refreshBtn=document.createElement('button');refreshBtn.type='button';
+  refreshBtn.className='refresh-btn';refreshBtn.textContent='↻';
+  refreshBtn.setAttribute('aria-label','تحديث');refreshBtn.title='تحديث';
+  refreshBtn.addEventListener('click',doRefresh);icons.prepend(refreshBtn);}
+ /* Shell = visual viewport exactly (iOS toolbars) */
+ const fit=()=>{if(!shell)return;const vv=window.visualViewport;
+  if(vv){shell.style.height=vv.height+'px';shell.style.top=vv.offsetTop+'px'}
+  if(top)document.documentElement.style.setProperty('--chat-top-h',top.offsetHeight+'px')};
+ fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+ if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+ /* Pull-to-refresh on messages: only from scrollTop 0, never blocks scroll */
+ const msgs=document.getElementById('msgs');
+ if(msgs&&pane){
+  const ind=document.createElement('div');ind.className='ptr-indicator';ind.textContent='سيب للتحديث ↻';pane.appendChild(ind);
+  let startY=null,pulling=false;
+  msgs.addEventListener('touchstart',e=>{startY=msgs.scrollTop<=0?e.touches[0].clientY:null;pulling=false},{passive:true});
+  msgs.addEventListener('touchmove',e=>{if(startY===null)return;
+   const dy=e.touches[0].clientY-startY;
+   if(dy>24&&msgs.scrollTop<=0){pulling=dy>72;ind.classList.add('show');
+    ind.textContent=pulling?'سيب للتحديث ↻':'اسحب لتحت ↻'}
+   else ind.classList.remove('show')},{passive:true});
+  const end=()=>{ind.classList.remove('show');if(pulling)doRefresh();startY=null;pulling=false};
+  msgs.addEventListener('touchend',end,{passive:true});
+  msgs.addEventListener('touchcancel',end,{passive:true});}
+})();

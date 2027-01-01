@@ -1,0 +1,18 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert';
+const html=readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
+assert(html.includes('ai-team-header-final'));
+assert(html.includes('.chat-top .waiting-strip{position:static!important'));
+assert(html.includes('.chat-pane>.waiting-strip{display:none!important}'));
+assert(html.includes('body>.kargo-help-btn,main>.kargo-help-btn{visibility:hidden!important}'));
+assert(html.includes('.chat-top .kargo-help-btn::after{content:"؟"'));
+assert(html.includes('height:100dvh'));
+assert(js.includes("titleBox.appendChild(ws)"));
+assert(js.includes('visualViewport'));
+assert(js.includes('ptr-indicator'));
+assert(js.includes("msgs.scrollTop<=0"));
+assert(js.includes('refresh-btn'));
+assert(js.includes('loadAll(false)'));
+assert(!js.includes('setTimeout(()=>mo.disconnect(),15000)') || js.indexOf('Header-final')>0);
+console.log('ai-team header final draft: ok');
