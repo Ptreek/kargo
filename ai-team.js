@@ -540,7 +540,6 @@ document.getElementById('side-lang')?.addEventListener('click',()=>document.getE
 document.querySelectorAll('[data-head]').forEach(b=>b.addEventListener('click',()=>{
  if(b.dataset.head==='approvals')return openApprovals();
  if(b.dataset.head==='search'){document.getElementById('chat-shell').classList.remove('open');document.getElementById('conv-search-input')?.focus();return}
- setStatus('chat-status',LANG==='ar'?'المكالمات مش متاحة في قناة الفريق دلوقتي.':'Calls are not available in the team channel yet.');
 }));
 
 // Mobile drawer: extras slide in, chat keeps full screen.
@@ -597,3 +596,14 @@ async function setNotifyPref(key,val){const{error}=await sb.rpc('set_my_notify_p
  setStatus('chat-status',error?'متحفظش التفضيل: '+error.message:(val?'تنبيه الإيميل اشتغل.':'تنبيه الإيميل وقف.'))}
 document.querySelectorAll('[data-notify-pref]').forEach(el=>el.addEventListener('change',()=>setNotifyPref(el.dataset.notifyPref,el.checked)));
 loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEach(el=>{el.checked=!!p[el.dataset.notifyPref+'_email']})});
+
+/* Chat polish: move the floating Help button into the chat header so it
+   never covers the composer or the send button. */
+(function(){const move=()=>{const btn=document.querySelector('.kargo-help-btn');
+ const slot=document.querySelector('.chat-head-icons');
+ if(btn&&slot&&btn.parentElement!==slot){slot.appendChild(btn);return true}
+ return !!btn&&!!slot};
+ if(move())return;
+ const mo=new MutationObserver(()=>{if(move())mo.disconnect()});
+ mo.observe(document.body,{childList:true,subtree:true});
+ setTimeout(()=>mo.disconnect(),15000);})();
