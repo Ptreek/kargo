@@ -365,8 +365,8 @@ html[data-theme="dark"] .bubble{box-shadow:4px 4px 0 #000}
 </style>
 <style id="ai-team-window-height">
 /* Window height fix: shell fills viewport; site header no longer pushes it down */
-body>main:has(.chat-shell){position:fixed;inset:0;height:100dvh;max-width:none;padding:12px;box-sizing:border-box;overflow:hidden}
-.chat-shell{height:100%!important;min-height:0!important}
+body>main:has(.chat-shell){position:fixed;inset:0;height:100dvh;max-width:none;padding:0;box-sizing:border-box;overflow:hidden}
+.chat-shell{height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:0!important}
 .chat-pane,.conv-list{min-height:0;height:100%}
 .msgs{flex:1 1 auto;min-height:0}
 @media(max-width:760px){
