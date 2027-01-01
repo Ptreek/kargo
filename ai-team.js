@@ -357,8 +357,7 @@ function applyApprovals(rows,initial){
  for(const a of next)APPROVAL_SEEN.add(a.id);
  APPROVALS=next;
  if(sig!==APPROVAL_SIG){APPROVAL_SIG=sig;renderApprovals()}
- if(!initial&&fresh.length){const sec=document.getElementById('tab-approvals');if(sec&&sec.hidden)sec.hidden=false;
-  setStatus('approval-status','وصل طلب موافقة جديد — بص عليه تحت.')}
+ if(!initial&&fresh.length){setStatus('approval-status','وصل طلب موافقة جديد — افتح طلبات الموافقة.')}
 }
 function renderApprovals(){
  const pending=APPROVALS.filter(a=>a.status==='pending').length;
@@ -413,7 +412,9 @@ document.getElementById('conv-list').addEventListener('click',e=>{
  document.getElementById('chat-shell').classList.add('open');renderChat();
 });
 document.getElementById('back-btn').addEventListener('click',()=>document.getElementById('chat-shell').classList.remove('open'));
-function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollIntoView({behavior:'smooth'})}
+function openApprovals(){const s=document.getElementById('tab-approvals');s.hidden=false;s.scrollTop=0;s.scrollIntoView({behavior:'smooth'})}
+function closeApprovals(){const s=document.getElementById('tab-approvals');s.hidden=true;document.getElementById('chat-shell')?.scrollIntoView({behavior:'smooth'});document.getElementById('composer-body')?.focus()}
+document.getElementById('approvals-back')?.addEventListener('click',closeApprovals);
 document.querySelectorAll('[data-tab="approvals"]').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById('tab-approvals');if(s.hidden)openApprovals();else s.hidden=true}));
 document.getElementById('approval-banner-open')?.addEventListener('click',openApprovals);
 document.getElementById('approval-banner-close')?.addEventListener('click',()=>{const b=document.getElementById('approval-banner');if(b){sessionStorage.setItem('kargo-approval-banner-dismissed',b.dataset.sig||'');b.hidden=true}});
@@ -584,12 +585,12 @@ function parseMentions(text){const out=[];for(const m of String(text||'').matchA
    The internal token (@admin:<id-prefix> / @slug) is only what gets
    stored/sent, so the server email/wake trigger keeps working. */
 function mentionPeople(){
- const admins=ADMIN_LIST.filter(p=>p.id!==ME_ID).map(p=>({slug:'admin:'+String(p.id).slice(0,8),name:adminDisplayName(p.id),kind:'admin',sub:'أدمن — هيوصله إيميل'}));
+ const admins=ADMIN_LIST.map(p=>({slug:'admin:'+String(p.id).slice(0,8),name:adminDisplayName(p.id),kind:'admin',sub:p.id===ME_ID?'أنت':'أدمن — هيوصله إيميل'}));
  const agents=AGENTS.map(a=>({slug:a.slug,name:agentName(a.slug),kind:'agent',sub:a.role||'وكيل'}));
  return [...admins,...agents];}
 function mentionNameForToken(token){
  token=String(token||'').toLowerCase();
- if(token==='admin'||token.startsWith('admin:')){const pre=token.slice(6);const p=(pre&&ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre)))||ADMIN_LIST.find(x=>x.id===ME_ID)||ADMIN_LIST[0];return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
+ if(token==='admin'||token.startsWith('admin:')){const pre=token.slice(6);const p=pre?ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre)):ADMIN_LIST.find(x=>x.id===ME_ID);return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
  return agentName(token);}
 function mentionText(text){
  return String(text||'')

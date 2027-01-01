@@ -43,6 +43,6 @@ case "${1:-}" in
   agent-reply) # agent-reply <agent> <group|direct> <body>
     call "$(jq -nc --arg a "$2" --arg k "$3" --arg b "$4" --arg i "bridge-$(date +%s)-$RANDOM$RANDOM" '{action:"agent_reply",agent:$a,kind:$k,body:$b,idempotency_key:$i}')" | jq -c '{id,duplicate}' ;;
   agent-request) # agent-request <agent> <title> <details>  (approval on system, not WhatsApp)
-    call "$(jq -nc --arg a "$2" --arg t "$3" --arg d "$4" '{action:"agent_request",agent:$a,kind:"request",title:$t,details:$d}')" | jq -c '{id}' ;;
+    call "$(jq -nc --arg a "$2" --arg t "$3" --arg d "$4" '{action:"agent_request",agent:$a,kind:"sensitive",title:$t,details:$d}')" | jq -c '{id,status,kind,error}' ;;
   *) echo "usage: $0 claim | publish ... | agent-claim <agent> | agent-reply <agent> <group|direct> <body> | agent-request <agent> <title> <details>" >&2; exit 2 ;;
 esac
