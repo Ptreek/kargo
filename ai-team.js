@@ -78,6 +78,7 @@ async function loadAll(light){
  if(sig!==CHAT_SIG||FIRST_RENDER){CHAT_SIG=sig;renderChat()}
  if(full!==FULL_SIG){FULL_SIG=full;renderAgents();renderSkills()}
 }
+const SPECIALISTS=[{name:'Security Auditor',role:'مراجعة الأسرار وRLS وprompt injection',skill:'kargo_security_auditor',limits:'قراءة فقط، من غير قيم أسرار، وأي إصلاح أو نشر بموافقة.'},{name:'Evidence Collector',role:'إثبات QA للشات والموبايل بالصور والسلوك',skill:'kargo_evidence_collector',limits:'اللي ما اتختبرش يفضل NOT TESTED.'},{name:'i18n Engineer',role:'عربي RTL وجمع CLDR وتنسيق EGP والتواريخ',skill:'kargo_i18n_engineer',limits:'قواعد كتابة كارجو، والنشر بموافقة.'}];
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
   const cap=Math.max(0,+a.daily_cap||0),used=Math.min(cap,USAGE[a.slug]||0),left=cap-used,pct=cap?Math.round(used/cap*100):0;
@@ -87,6 +88,9 @@ function renderAgents(){
   <p>الحد اليومي الداخلي: فاضل ${left} من ${cap}</p>
   <div style="height:8px;background:var(--border,#ddd);border-radius:99px"><div style="height:8px;width:${pct}%;background:var(--accent,#0891B2);border-radius:99px"></div></div>
   <p>${esc(a.tasks)}</p></article>`}).join('')+
+  SPECIALISTS.map(s=>`<article class="panel specialist"><h3>${esc(s.name)} <span class="pill">متخصص</span></h3>
+  <p><b>${esc(s.role)}</b></p><p>السكلز: <span class="pill">${esc(s.skill)}</span></p>
+  <p>${esc(s.limits)}</p><p>تحت إشراف miles — مش وكيل مستقل، من غير حساب أو محادثة مباشرة لوحده.</p></article>`).join('')+
   `<article class="panel" style="border-style:dashed"><h3>وكيل Muse جديد</h3><p>اربطه في Muse الأول، وبعدين سجّله هنا بالدور والسكلز والـAPIs والحد.</p></article>`;
 }
 function convItem(conv,name,sub,bg,slug){
