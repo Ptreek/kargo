@@ -1,0 +1,46 @@
+// ai-bridge: miles-only bridge for the specialists group.
+// Identity = rotating bridge token (hash stored server-side, never in code).
+// The public ai-poll token is only a wake signal and is NOT accepted here,
+// because ai-poll returns it to anyone holding the publishable key.
+// Deploy with JWT verification OFF; auth is the bridge token checked in SQL.
+// SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY come from Edge Function secrets.
+import { validatePublish, tokenShapeOk } from './bridge.mjs';
+
+const url = Deno.env.get('SUPABASE_URL')!;
+const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+async function rpc(name: string, args: Record<string, unknown>) {
+  const r = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  const data = await r.json().catch(() => null);
+  return { ok: r.ok, data };
+}
+const deny = () => new Response(JSON.stringify({ error: 'denied' }), { status: 401, headers: { 'content-type': 'application/json' } });
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return deny();
+  let body: any;
+  try { body = await req.json(); } catch { return deny(); }
+  if (!tokenShapeOk(body?.token)) return deny();
+
+  if (body.action === 'claim') {
+    // Returns unread specialists-group admin messages + next token; rotates.
+    const { ok, data } = await rpc('ai_bridge_claim', { p_token: body.token });
+    if (!ok || !data) return deny();
+    return Response.json(data);
+  }
+  if (body.action === 'publish') {
+    const err = validatePublish(body);
+    if (err) return new Response(JSON.stringify({ error: err }), { status: 400, headers: { 'content-type': 'application/json' } });
+    const { ok, data } = await rpc('ai_bridge_publish', {
+      p_token: body.token, p_specialist: body.specialist, p_body: body.body,
+      p_task_status: body.task_status ?? null, p_idempotency_key: body.idempotency_key,
+    });
+    if (!ok || !data) return deny();
+    return Response.json(data);
+  }
+  return deny();
+});
