@@ -543,7 +543,21 @@ body>.kargo-help-btn,main>.kargo-help-btn{visibility:hidden!important}
 .ptr-indicator.show{opacity:1;transform:translate(-50%,0)}
 .msgs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
-<style id="ai-team-sidebar-people">.avatar-wrap{position:relative;flex:0 0 auto;display:inline-flex}.presence-dot{position:absolute;bottom:1px;inset-inline-end:1px;width:12px;height:12px;border-radius:50%;background:#94A3B8;border:2px solid #fff}.presence-dot.on{background:#22C55E}:root[data-theme="dark"] .presence-dot{border-color:#0B1B2E}.conv-section{padding:12px 14px 4px;font-weight:800;font-size:.82rem;color:#0891B2}</style></head>
+<style id="ai-team-sidebar-people">.avatar-wrap{position:relative;flex:0 0 auto;display:inline-flex}.presence-dot{position:absolute;bottom:1px;inset-inline-end:1px;width:12px;height:12px;border-radius:50%;background:#94A3B8;border:2px solid #fff}.presence-dot.on{background:#22C55E}:root[data-theme="dark"] .presence-dot{border-color:#0B1B2E}.conv-section{padding:12px 14px 4px;font-weight:800;font-size:.82rem;color:#0891B2}
+/* Composer urgent fix: visualViewport height/top sync pushed composer
+   below fold on iOS. Shell pinned inset:0; composer fixed to bottom. */
+.chat-shell{top:0!important;bottom:0!important;height:auto!important}
+.composer{flex:0 0 auto!important;pointer-events:auto!important}
+.composer textarea{pointer-events:auto!important;opacity:1!important}
+@media(max-width:760px){
+ .composer{position:fixed!important;left:0;right:0;bottom:0;z-index:45;
+  background:var(--surface,#fff);padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+ :root[data-theme="dark"] .composer{background:#0B1B2E}
+ .msgs{padding-bottom:86px!important}
+ .chat-status{margin-bottom:64px}
+}
+</style>
+</head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
 <h1 data-i18n="title">فريق الـAI</h1>
@@ -596,5 +610,5 @@ body>.kargo-help-btn,main>.kargo-help-btn{visibility:hidden!important}
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=43';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=44';document.body.appendChild(s)});
 </script></body></html>

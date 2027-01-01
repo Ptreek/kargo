@@ -662,7 +662,7 @@ loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEa
   refreshBtn.addEventListener('click',doRefresh);icons.prepend(refreshBtn);}
  /* Shell = visual viewport exactly (iOS toolbars) */
  const fit=()=>{if(!shell)return;const vv=window.visualViewport;
-  if(vv){shell.style.height=vv.height+'px';shell.style.top=vv.offsetTop+'px'}
+  /* composer fix: no vv height/top sync */
   if(top)document.documentElement.style.setProperty('--chat-top-h',top.offsetHeight+'px')};
  fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
  if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
