@@ -165,7 +165,7 @@ function renderAgents(){
 function specGroupAvatar(){return `<span class="avatar spec-group-avatar" aria-hidden="true">${avatarHtml('miles','miles')}<span class="spec-dots">${SPECIALISTS.map(x=>`<i style="background:${x.color}"></i>`).join('')}</span></span>`}
 function convItem(conv,name,sub,bg,slug){
  const last=convMsgs(conv).slice(-1)[0];
- const time=last&&last.created_at?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+ const time=last&&last.created_at?new Date(last.created_at).toLocaleTimeString((LANG==='ar'?'ar-EG':'en-GB'),{hour:'2-digit',minute:'2-digit'}):'';
  const preview=last?((last.sender_type==='agent'?specialistName(last.sender_agent_slug):adminName(last))+': '+mentionText(last.body)):sub;
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
@@ -180,7 +180,7 @@ function scrollToLatest(smooth){
 }
 function dmConvItem(p){
  const conv='admin:'+p.id,last=dmMsgs(p.id).slice(-1)[0];
- const time=last?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+ const time=last?new Date(last.created_at).toLocaleTimeString((LANG==='ar'?'ar-EG':'en-GB'),{hour:'2-digit',minute:'2-digit'}):'';
  const unread=dmMsgs(p.id).filter(m=>m.recipient_admin===ME_ID&&!m.read_at).length;
  const preview=last?((last.sender_admin===ME_ID?(LANG==='ar'?'أنت: ':'You: '):'')+mentionText(last.body)):(LANG==='ar'?'محادثة خاصة بين الأدمنز':'Private admin chat');
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}"><span class="avatar-wrap">${adminAvatar(p.id)}${statusDot(true)}</span>
@@ -264,22 +264,22 @@ function renderChat(){
  const threadApprovals=isDm?[]:APPROVALS.filter(a=>a.status==='pending');
  document.getElementById('msgs').innerHTML=`<div class="system-pill">${isSpec?(LANG==='ar'?'miles هو الليدر: بيوزع الشغل على المتخصصين ويراجع ويعتمد النتائج. المتخصصين مهارات تحت إشرافه، مش وكلاء مستقلين.':'miles leads: assigns work to specialists, reviews and approves results. Specialists are supervised skills, not independent agents.'):(LANG==='ar'?'قناة فريق kargo — كل وكيل بيرد بنفسه، واسم كل أدمن ظاهر على رسالته':'Kargo team channel — each agent replies itself, every admin name shown')}</div>`+visible.map(m=>{
   const d=m.created_at?new Date(m.created_at):null;
-  const day=d?d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}):'';
+  const day=d?d.toLocaleDateString((LANG==='ar'?'ar-EG':'en-GB'),{weekday:'long',day:'numeric',month:'long'}):'';
   let sep=day&&day!==lastDay?`<div class="day-sep">${esc(day)}</div>`:'';lastDay=day||lastDay;
   if(!unreadShown&&seenAt&&m.sender_type==='agent'&&String(m.created_at)>seenAt){sep+=`<div class="unread-sep">${LANG==='ar'?'رسائل غير مقروءة':'Unread messages'}</div>`;unreadShown=true}
-  const time=d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
+  const time=d?d.toLocaleTimeString((LANG==='ar'?'ar-EG':'en-GB'),{hour:'2-digit',minute:'2-digit'}):'';
   const key=m.sender_type==='agent'?('a:'+m.sender_agent_slug):('m:'+(m.sender_admin||ME_ID||'admin'));
   const grouped=key===prevKey&&!sep;prevKey=key;
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug,sp=SPEC_BY_SLUG[slug],leader=slug==='miles'&&isSpec;
    const st=m.task_status&&TASK_ST[m.task_status]?`<span class="task-chip st-${esc(m.task_status)}">${esc(TASK_ST[m.task_status])}</span>`:'';
    return sep+`<div class="row agent${grouped?' grouped':''}${leader?' leader':''}" style="--agent:${sp?sp.color:color(slug)}"><span class="profile-open" data-profile="${sp?'specialist':'agent'}" data-profile-id="${esc(slug)}">${sp?specAvatar(slug):avatarHtml(slug,specialistName(slug))}</span>
-    <div class="bubble">${grouped?'':`<div class="who">${esc(specialistName(slug))}${leader?' <span class="leader-pill">الليدر</span>':sp?' <span class="spec-pill">متخصص</span>':''}</div>`}<div class="body">${bodyHtml(m)}</div>
+    <div class="bubble">${grouped?'':`<div class="who">${esc(specialistName(slug))}${leader?' <span class="leader-pill">الليدر</span>':sp?' <span class="spec-pill">متخصص</span>':''}</div>`}<div class="body" dir="auto">${bodyHtml(m)}</div>
     <div class="meta">${st}<span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}"><span class="profile-open" data-profile="admin" data-profile-id="${esc(m.sender_admin||ME_ID)}">${adminAvatar(m.sender_admin||ME_ID)}</span><div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${bodyHtml(m)}</div>
+  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}"><span class="profile-open" data-profile="admin" data-profile-id="${esc(m.sender_admin||ME_ID)}">${adminAvatar(m.sender_admin||ME_ID)}</span><div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body" dir="auto">${bodyHtml(m)}</div>
    <div class="meta"><span>${esc(time)}</span>${ticks(m)}<span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
  }).join('')+(visible.length?'':`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`)+threadApprovals.map(a=>`<article class="thread-approval"><span class="st wait">طلب موافقة مستني قرارك</span> <b>${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}<h3>${esc(a.title)}</h3><p>${esc(a.details)}</p><div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div></article>`).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');
@@ -374,7 +374,7 @@ function renderApprovals(){
    <b> ${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}
    <h3>${esc(a.title)}</h3><p>${esc(a.details)}</p>
    ${a.risk?`<p><b>المخاطرة:</b> ${esc(a.risk)}</p>`:''}
-   <small>اتطلب ${esc(new Date(a.requested_at||a.created_at).toLocaleString('ar-EG'))} · ينتهي ${esc(new Date(a.expires_at).toLocaleString('ar-EG'))}</small>
+   <small>اتطلب ${esc(new Date(a.requested_at||a.created_at).toLocaleString((LANG==='ar'?'ar-EG':'en-GB')))} · ينتهي ${esc(new Date(a.expires_at).toLocaleString((LANG==='ar'?'ar-EG':'en-GB')))}</small>
    ${a.decision_note?`<br><small>ملحوظة القرار: ${esc(a.decision_note)}</small>`:''}
    ${a.status==='pending'?`<div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div>`:''}
   </article>`}).join('')||'<p class="hint">مفيش طلبات موافقة.</p>';
@@ -593,13 +593,9 @@ function mentionNameForToken(token){
  if(token==='admin'||token.startsWith('admin:')){const pre=token.slice(6);const p=pre?ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre)):ADMIN_LIST.find(x=>x.id===ME_ID);return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
  return agentName(token);}
 function mentionText(text){
- return String(text||'')
-  .replace(/@admin(?::([a-z0-9-]{1,36}))?(?![a-z0-9_-])/gi,(w,pre)=>'@'+mentionNameForToken(pre?'admin:'+pre:'admin'))
-  .replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,slug)=>'@'+mentionNameForToken(slug));}
+ return String(text||'').replace(/@admin(?::([a-z0-9-]{1,36}))?(?![a-z0-9_-])|@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,pre,slug)=>'@'+mentionNameForToken(pre?'admin:'+pre:slug||'admin'));}
 function mentionHtml(text){
- return esc(text)
-  .replace(/@admin:([a-f0-9]{8})/gi,(w,pre)=>'<span class="mention">@'+esc(mentionNameForToken('admin:'+pre))+'</span>')
-  .replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,slug)=>'<span class="mention">@'+esc(mentionNameForToken(slug))+'</span>');}
+ return esc(text).replace(/@admin:([a-f0-9]{8})(?![a-z0-9_-])|@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,pre,slug)=>'<span class="mention" dir="auto">@'+esc(mentionNameForToken(pre?'admin:'+pre:slug))+'</span>');}
 function resolveMentionsForSend(text){
  let out=String(text||'');
  const people=mentionPeople().filter(c=>c.name&&c.name!==c.slug).sort((a,b)=>b.name.length-a.name.length);
