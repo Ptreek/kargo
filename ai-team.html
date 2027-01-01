@@ -363,6 +363,19 @@ html[data-theme="dark"] .msgs{background-image:radial-gradient(rgba(34,184,216,.
 html[data-theme="dark"] .bubble{box-shadow:4px 4px 0 #000}
 @media (prefers-reduced-motion:reduce){.conv.active{transform:none}}
 </style>
+<style id="ai-team-window-height">
+/* Window height fix: shell fills viewport; site header no longer pushes it down */
+body>main:has(.chat-shell){position:fixed;inset:0;height:100dvh;max-width:none;padding:12px;box-sizing:border-box;overflow:hidden}
+.chat-shell{height:100%!important;min-height:0!important}
+.chat-pane,.conv-list{min-height:0;height:100%}
+.msgs{flex:1 1 auto;min-height:0}
+@media(max-width:760px){
+ body>main:has(.chat-shell){padding:0}
+ .chat-shell{height:100dvh!important;min-height:100dvh!important;border-radius:0}
+ .chat-pane{height:100dvh!important}
+ .msgs{padding-bottom:12px}
+}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
