@@ -59,7 +59,8 @@ async function loadAll(light){
   return;
  }
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());
- const adminsQ=(async()=>{let r=await sb.from('profiles').select('id,org_name,display_name,avatar_url').eq('role','admin');
+ const adminsQ=(async()=>{let r=await sb.from('profiles').select('id,org_name,display_name,avatar_url,title,status_text,current_task,skills,about').eq('role','admin');
+  if(r.error)r=await sb.from('profiles').select('id,org_name,display_name,avatar_url').eq('role','admin');
   if(r.error)r=await sb.from('profiles').select('id,org_name,display_name').eq('role','admin');
   if(r.error)r=await sb.from('profiles').select('id,org_name').eq('role','admin');return r})();
  const meQ=sb.auth.getUser().then(r=>r&&r.data&&r.data.user?r.data.user.id:'').catch(()=> '');
@@ -92,16 +93,65 @@ function specAvatar(slug){const sp=SPEC_BY_SLUG[slug];if(!sp)return avatarHtml(s
  const paths={shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z',camera:'M4 8h3l2-3h6l2 3h3v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'};
  return `<span class="avatar spec-avatar" style="background:${sp.color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[sp.icon]}"/></svg></span>`}
 function isSpecConv(c){return c==='specialists'}
+
+// ---- WhatsApp-style profiles: admin / agent / specialist ----
+function profileGroups(kind,id){
+ const g=[{conv:'group',name:t('group'),sub:t('groupSub'),slug:'group'}];
+ if(kind==='specialist'||id==='miles')g.push({conv:'specialists',name:LANG==='ar'?'جروب المتخصصين':'Specialists group',sub:kind==='specialist'?(LANG==='ar'?'متخصص تحت إشراف miles':'Specialist under miles'):(LANG==='ar'?'الليدر':'Leader'),slug:'specialists'});
+ if(kind==='agent')g.push({conv:id,name:agentName(id),sub:LANG==='ar'?'محادثة مباشرة':'Direct chat',slug:id});
+ if(kind==='admin'&&id!==ME_ID)g.push({conv:'admin:'+id,name:adminDisplayName(id),sub:LANG==='ar'?'محادثة خاصة':'Private chat',slug:'admin'});
+ return g;
+}
+function profileData(kind,id){
+ if(kind==='specialist'){const s=SPEC_BY_SLUG[id];if(!s)return null;
+  const last=MSGS.filter(m=>m.sender_agent_slug===id).slice(-1)[0];
+  return{kind,id,name:s.name,title:s.role,status:last&&last.task_status?(TASK_ST[last.task_status]||last.task_status):(LANG==='ar'?'جاهز':'Ready'),
+   current:last?String(last.body||'').slice(0,180):(LANG==='ar'?'مفيش مهمة شغالة دلوقتي':'No active task'),skills:[s.skill],about:s.limits,groups:profileGroups(kind,id),avatar:specAvatar(id),conv:'specialists'}}
+ if(kind==='agent'){const a=AGENTS.find(x=>x.slug===id);if(!a)return null;
+  const busy=DELIVERIES.some(x=>x.agent_slug===id&&['queued','delivered'].includes(x.status));
+  const last=MSGS.filter(m=>m.sender_agent_slug===id).slice(-1)[0];
+  return{kind,id,name:agentName(id),title:a.role||'',status:busy?(LANG==='ar'?'شغال دلوقتي':'Working now'):(LANG==='ar'?'متصل':'Online'),
+   current:a.current_task||(busy?(LANG==='ar'?'بيجهز رد على رسالة':'Preparing a reply'):last?String(last.body||'').slice(0,180):(LANG==='ar'?'مفيش مهمة شغالة دلوقتي':'No active task')),
+   skills:normSkills(a.skills).map(s=>s.name),about:a.tasks||'',groups:profileGroups(kind,id),avatar:avatarHtml(id,agentName(id)),conv:id}}
+ const p=adminProfile(id);
+ return{kind:'admin',id,name:adminDisplayName(id),title:p.title||(LANG==='ar'?'أدمن في فريق kargo':'Kargo team admin'),
+  status:p.status_text||(id===ME_ID?(LANG==='ar'?'ده بروفايلك':'This is you'):(LANG==='ar'?'أدمن':'Admin')),
+  current:p.current_task||(LANG==='ar'?'مش مكتوب شغال على ايه دلوقتي':'No current work listed'),
+  skills:Array.isArray(p.skills)?p.skills:[LANG==='ar'?'إدارة الفريق':'Team admin'],
+  about:p.about||'',groups:profileGroups('admin',id),avatar:adminAvatar(id),conv:id===ME_ID?CONV:'admin:'+id,own:id===ME_ID};
+}
+function openProfile(kind,id){
+ const p=profileData(kind,id);if(!p)return;
+ const sheet=document.getElementById('profile-sheet'),card=document.getElementById('profile-card');
+ card.innerHTML=`<div class="profile-top"><b>${LANG==='ar'?'البروفايل':'Profile'}</b><button type="button" class="profile-close" data-profile-close aria-label="اقفل">×</button></div>
+ <div class="profile-hero"><div class="profile-photo">${p.avatar}</div><div class="profile-name">${esc(p.name)}</div>
+ <div class="profile-title">${esc(p.title)}</div><span class="profile-badge">${esc(p.status)}</span></div>
+ <div class="profile-actions"><button type="button" class="primary" data-profile-msg="${esc(p.conv)}">${LANG==='ar'?'ابعت رسالة':'Message'}</button>${p.own?`<button type="button" data-profile-edit>${LANG==='ar'?'عدّل بروفايلي':'Edit my profile'}</button>`:''}</div>
+ <section class="profile-sec"><h3>${LANG==='ar'?'شغال على ايه دلوقتي':'Working on now'}</h3><p>${esc(p.current)}</p></section>
+ ${p.about?`<section class="profile-sec"><h3>${LANG==='ar'?'نبذة':'About'}</h3><p>${esc(p.about)}</p></section>`:''}
+ <section class="profile-sec"><h3>${LANG==='ar'?'السكيلز':'Skills'}</h3><div class="profile-chips">${p.skills.length?p.skills.map(s=>`<span class="pill">${esc(s)}</span>`).join(''):`<span>${LANG==='ar'?'مفيش سكيلز مكتوبة':'No skills listed'}</span>`}</div></section>
+ <section class="profile-sec"><h3>${LANG==='ar'?'الجروبات اللي فيها':'Groups'}</h3>${p.groups.map(g=>`<div class="profile-group">${g.conv==='specialists'?specGroupAvatar():avatarHtml(g.slug,g.name)}<span><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span></div>`).join('')}</section>`;
+ sheet.hidden=false;
+}
+function closeProfile(){const s=document.getElementById('profile-sheet');if(s)s.hidden=true}
+document.addEventListener('click',e=>{
+ const open=e.target.closest('[data-profile]');if(open){openProfile(open.dataset.profile,open.dataset.profileId);return}
+ if(e.target.closest('[data-profile-close]')||e.target.id==='profile-sheet'){closeProfile();return}
+ const msg=e.target.closest('[data-profile-msg]');if(msg){closeProfile();CONV=msg.dataset.profileMsg;FIRST_RENDER=true;LAST_VISIBLE_ID='';document.getElementById('chat-shell').classList.add('open');renderChat();return}
+ if(e.target.closest('[data-profile-edit]')){closeProfile();document.getElementById('my-profile-details')?.setAttribute('open','');document.getElementById('my-display-name')?.focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProfile()});
+
 function renderAgents(){
  document.getElementById('agents').innerHTML=AGENTS.map(a=>{
   const cap=Math.max(0,+a.daily_cap||0),used=Math.min(cap,USAGE[a.slug]||0),left=cap-used,pct=cap?Math.round(used/cap*100):0;
-  return `<article class="panel"><h3>${esc(agentName(a.slug))} <span class="pill">${esc(a.status)}</span></h3>
+  return `<article class="panel"><h3><button type="button" class="profile-open" data-profile="agent" data-profile-id="${esc(a.slug)}">${esc(agentName(a.slug))}</button> <span class="pill">${esc(a.status)}</span></h3>
   <p><b>${esc(a.role)}</b> · ${esc(a.runtime)} · صلاحية ${esc(a.permission)}</p>
   <p>السكلز: ${skillChips(a)}</p><p>APIs: ${(a.apis||[]).map(esc).join('، ')}</p>
   <p>الحد اليومي الداخلي: فاضل ${left} من ${cap}</p>
   <div style="height:8px;background:var(--border,#ddd);border-radius:99px"><div style="height:8px;width:${pct}%;background:var(--accent,#0891B2);border-radius:99px"></div></div>
   <p>${esc(a.tasks)}</p></article>`}).join('')+
-  SPECIALISTS.map(s=>`<article class="panel specialist"><h3>${esc(s.name)} <span class="pill">متخصص</span></h3>
+  SPECIALISTS.map(s=>`<article class="panel specialist"><h3><button type="button" class="profile-open" data-profile="specialist" data-profile-id="${esc(s.slug)}">${esc(s.name)}</button> <span class="pill">متخصص</span></h3>
   <p><b>${esc(s.role)}</b></p><p>السكلز: <span class="pill">${esc(s.skill)}</span></p>
   <p>${esc(s.limits)}</p><p>تحت إشراف miles — مش وكيل مستقل، من غير حساب أو محادثة مباشرة لوحده.</p></article>`).join('')+
   `<article class="panel" style="border-style:dashed"><h3>وكيل Muse جديد</h3><p>اربطه في Muse الأول، وبعدين سجّله هنا بالدور والسكلز والـAPIs والحد.</p></article>`;
@@ -189,8 +239,10 @@ function renderChat(){
  const isGroup=CONV==='group',isSpec=isSpecConv(CONV),isDm=isDmConv(CONV),peer=dmPeerId(CONV),a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isSpec?(LANG==='ar'?'جروب المتخصصين':'Specialists group'):isGroup?t('group'):(isDm?adminDisplayName(peer):(a?agentName(a.slug):CONV));
  document.getElementById('chat-sub').textContent=isSpec?(LANG==='ar'?'miles الليدر · Security Auditor · Evidence Collector · i18n Engineer':'miles (leader) · 3 specialists'):isGroup?AGENTS.map(x=>agentName(x.slug)).join('، ')+(LANG==='ar'?' — متصل':' — online'):(isDm?(LANG==='ar'?'محادثة خاصة — الأدمنز الطرفين بس':'Private — only the two admins'):(LANG==='ar'?'متصل':'online'));
+ const profTarget=isSpec?['specialist','security-auditor']:isGroup?['agent',AGENTS[0]?.slug]:isDm?['admin',peer]:['agent',CONV];
+ const titleEl=document.getElementById('chat-title');if(titleEl&&profTarget[1]){titleEl.dataset.profile=profTarget[0];titleEl.dataset.profileId=profTarget[1];titleEl.classList.add('profile-open')}
  const av=document.getElementById('chat-avatar');
- if(av)av.outerHTML=(isSpec?specGroupAvatar():isDm?adminAvatar(peer):avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?agentName(a.slug):CONV))).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');
+ if(av){av.outerHTML=(isSpec?specGroupAvatar():isDm?adminAvatar(peer):avatarHtml(isGroup?'group':CONV,isGroup?t('group'):(a?agentName(a.slug):CONV))).replace(/class="avatar([^"]*)"/,'class="avatar$1" id="chat-avatar"');const nav=document.getElementById('chat-avatar');if(nav&&profTarget[1]){nav.dataset.profile=profTarget[0];nav.dataset.profileId=profTarget[1];nav.classList.add('profile-open')}}
  const box0=document.getElementById('msgs');
  const forceLatest=FIRST_RENDER;
  const prevScrollTop=box0.scrollTop;
@@ -212,13 +264,13 @@ function renderChat(){
   if(m.sender_type==='agent'){
    const slug=m.sender_agent_slug,sp=SPEC_BY_SLUG[slug],leader=slug==='miles'&&isSpec;
    const st=m.task_status&&TASK_ST[m.task_status]?`<span class="task-chip st-${esc(m.task_status)}">${esc(TASK_ST[m.task_status])}</span>`:'';
-   return sep+`<div class="row agent${grouped?' grouped':''}${leader?' leader':''}" style="--agent:${sp?sp.color:color(slug)}">${sp?specAvatar(slug):avatarHtml(slug,specialistName(slug))}
+   return sep+`<div class="row agent${grouped?' grouped':''}${leader?' leader':''}" style="--agent:${sp?sp.color:color(slug)}"><span class="profile-open" data-profile="${sp?'specialist':'agent'}" data-profile-id="${esc(slug)}">${sp?specAvatar(slug):avatarHtml(slug,specialistName(slug))}</span>
     <div class="bubble">${grouped?'':`<div class="who">${esc(specialistName(slug))}${leader?' <span class="leader-pill">الليدر</span>':sp?' <span class="spec-pill">متخصص</span>':''}</div>`}<div class="body">${bodyHtml(m)}</div>
     <div class="meta">${st}<span>${esc(time)}</span></div></div></div>`;
   }
   const dels=DELIVERIES.filter(x=>x.message_id===m.id);
   const st={sending:'بيتبعت…',queued:'مستنية الرد',delivered:'وصلت',answered:'اترد عليها',failed:'فشل التسليم'}[m.local_status||m.status]||m.status;
-  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}">${adminAvatar(m.sender_admin||ME_ID)}<div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${bodyHtml(m)}</div>
+  return sep+`<div class="row me ${m.local_status||''}${grouped?' grouped':''}"><span class="profile-open" data-profile="admin" data-profile-id="${esc(m.sender_admin||ME_ID)}">${adminAvatar(m.sender_admin||ME_ID)}</span><div class="bubble">${grouped?'':`<div class="who" style="color:${adminColor(m)}">${esc(adminName(m))}</div>`}<div class="body">${bodyHtml(m)}</div>
    <div class="meta"><span>${esc(time)}</span>${ticks(m)}<span>${esc(st)}${dels.length>1?' · '+dels.map(x=>esc(agentName(x.agent_slug))+': '+esc(dst(x))).join('، '):''}</span>${m.local_status==='failed'?`<button type="button" class="retry-btn" data-retry="${esc(m.id)}">إعادة محاولة</button>`:''}</div></div></div>`;
  }).join('')+(visible.length?'':`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`)+threadApprovals.map(a=>`<article class="thread-approval"><span class="st wait">طلب موافقة مستني قرارك</span> <b>${esc(APPROVAL_KINDS[a.kind]||a.kind)}</b> · ${esc(agentName(a.agent_slug))}<h3>${esc(a.title)}</h3><p>${esc(a.details)}</p><div class="approval-actions"><button type="button" class="btn btn-primary" data-approval-decide="approved" data-approval-id="${esc(a.id)}">وافق</button><button type="button" class="btn" data-approval-decide="rejected" data-approval-id="${esc(a.id)}">ارفض</button></div></article>`).join('')||`<div class="empty-state"><b>${esc(t('empty'))}</b>${esc(t('emptySub'))}</div>`;
  const box=document.getElementById('msgs');

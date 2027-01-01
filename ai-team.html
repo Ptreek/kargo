@@ -376,6 +376,37 @@ body>main:has(.chat-shell){position:fixed;inset:0;height:100dvh;max-width:none;p
  .msgs{padding-bottom:12px}
 }
 </style>
+
+<style id="ai-team-profiles">
+/* WhatsApp-style profile sheet photo, name, title, status, current work, skills, groups. Comic ink + halftone. */
+.profile-open{cursor:pointer}
+.profile-sheet{position:fixed;inset:0;z-index:90;background:rgba(4,12,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.profile-sheet[hidden]{display:none}
+.profile-card{width:min(480px,100%);max-height:92dvh;overflow:auto;background:var(--surface,#fff);color:inherit;border:3px solid #0B1F3A;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:6px -6px 0 #0B1F3A}
+@media(min-width:700px){.profile-sheet{align-items:center}.profile-card{border-radius:22px;border-bottom:3px solid #0B1F3A}}
+.profile-top{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0B1F3A;color:#fff;z-index:1}
+.profile-top b{font-size:1rem}.profile-close{margin-inline-start:auto;background:transparent;border:0;color:#fff;font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+.profile-hero{text-align:center;padding:22px 18px 14px;background-image:radial-gradient(rgba(8,145,178,.28) 1.6px,transparent 1.7px);background-size:14px 14px}
+.profile-photo{width:132px;height:132px;margin:0 auto;border-radius:50%;border:4px solid #0B1F3A;box-shadow:5px 5px 0 #0B1F3A;overflow:hidden;display:grid;place-items:center;background:#164E63;color:#fff;font-size:3rem;font-weight:900}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.profile-photo .avatar{width:100%;height:100%;border-radius:50%;font-size:3rem}
+.profile-name{font-size:1.55rem;font-weight:900;margin:14px 0 2px}
+.profile-title{color:var(--muted,#5b6b7a);font-weight:700}
+.profile-badge{display:inline-block;margin-top:10px;padding:4px 12px;border:2px solid #0B1F3A;border-radius:99px;background:#FFC400;color:#0B1F3A;font-weight:900;font-size:.82rem;box-shadow:2px 2px 0 #0B1F3A}
+.profile-actions{display:flex;gap:10px;justify-content:center;padding:6px 18px 16px}
+.profile-actions button{flex:1;max-width:190px;min-height:48px;border:2.5px solid #0B1F3A;border-radius:14px;background:var(--surface,#fff);color:inherit;font:inherit;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 #0B1F3A}
+.profile-actions .primary{background:#0891B2;color:#fff}
+.profile-sec{padding:14px 18px;border-top:2px solid var(--border,#d7e0e8)}
+.profile-sec h3{margin:0 0 8px;font-size:.85rem;color:#0891B2}
+.profile-sec p{margin:0;line-height:1.7}
+.profile-chips{display:flex;flex-wrap:wrap;gap:7px}
+.profile-chips .pill{border:2px solid #0B1F3A;box-shadow:2px 2px 0 #0B1F3A}
+.profile-group{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border,#d7e0e8)}
+.profile-group:last-child{border-bottom:0}
+.profile-group small{display:block;color:var(--muted,#5b6b7a)}
+.profile-group .avatar{width:46px;height:46px;flex:0 0 46px}
+[data-theme="dark"] .profile-card,[data-theme="night"] .profile-card{background:#111C2E}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -424,10 +455,10 @@ body>main:has(.chat-shell){position:fixed;inset:0;height:100dvh;max-width:none;p
 <button class="btn btn-primary" type="submit">ضيف وكيل Muse</button></form></details>
 <p class="hint">حدود الأمان: رسالة 2000 حرف، 200 رسالة في الساعة، حد يومي لكل وكيل، آخر 200 رسالة، الاحتفاظ 90 يوم، صلاحية execute لا تنفذ فعلًا حساسًا من غير موافقة صريحة، وكل تعديل سكلز أو صلاحيات أو تركيب بيتسجل audit. تركيب السكلز من GitHub بس، وبحد أقصى 10 طلبات تركيب في اليوم.</p>
 <p><a href="admin.html">رجوع للإدارة</a></p>
-</main>
+<div class="profile-sheet" id="profile-sheet" hidden role="dialog" aria-modal="true" aria-label="البروفايل"><div class="profile-card" id="profile-card"></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=36';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=37';document.body.appendChild(s)});
 </script></body></html>
