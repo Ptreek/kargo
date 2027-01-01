@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const sql=fs.readFileSync(new URL('../supabase-ai-team-profiles.sql',import.meta.url),'utf8');
+for(const s of ['profileData','openProfile','profileGroups','شغال على ايه دلوقتي','الجروبات اللي فيها','السكيلز','data-profile','profile-badge','profile-photo'])assert(js.includes(s)||html.includes(s),s);
+for(const k of ["'specialist'","'agent'","'admin'"])assert(js.includes(k),k);
+assert(html.includes('id="profile-sheet"'));assert(html.includes('#FFC400'));assert(html.includes('ai-team.js?v=37'));
+assert(sql.includes('auth.uid()'));assert(sql.includes('revoke all'));assert(!/grant[^;]*anon/i.test(sql));
+assert(js.includes("document.getElementById('img-lightbox').classList.remove('on')"));
+console.log('ai-team profiles: ok');
