@@ -1,0 +1,11 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const k=fs.readFileSync(new URL('../kargo.js',import.meta.url),'utf8');
+const h=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
+const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+assert.match(k,/authTimeout\(sb\.auth\.getSession\(\)\)/);
+assert.match(k,/authTimeout\(sb\.from\("profiles"\)/);
+assert.match(k,/dialog must be visible/);
+assert.match(h,/gateRetry/); assert.match(h,/\.catch\(gateRetry\)/); assert.match(h,/ai-team\.js\?v=49/);
+assert.match(sw,/kargo-shell-v131/);
+console.log('auth gate timeout: ok');

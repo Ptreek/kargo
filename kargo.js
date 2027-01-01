@@ -130,30 +130,34 @@ function authErrorScreen() {
 }
 
 // UX guard only (real protection = RLS). Resolves with the user's profile or redirects to login.
+function authTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("auth check timed out")), ms || 8000))]);
+}
 async function requireAuth(role) {
   document.documentElement.style.visibility = "hidden";
   let session;
   try {
-    const res = await sb.auth.getSession();
+    const res = await authTimeout(sb.auth.getSession());
     if (res.error) throw res.error;
     session = res.data.session;
   } catch (e) { return authErrorScreen(); }
   if (!session) { location.replace("login.html"); return new Promise(() => {}); }
   let profile;
   try {
-    let res = await sb.from("profiles").select("role, org_name, phone").eq("id", session.user.id).single();   // admins can read every profile, so filter to our own row
+    let res = await authTimeout(sb.from("profiles").select("role, org_name, phone").eq("id", session.user.id).single());   // admins can read every profile, so filter to our own row
     if (res.error && /phone|schema cache|column/i.test(res.error.message || "")) {
       // Safe rollout before the phone migration is applied: keep the old
       // dashboard working and do not gate on a column that does not exist.
-      res = await sb.from("profiles").select("role, org_name").eq("id", session.user.id).single();
+      res = await authTimeout(sb.from("profiles").select("role, org_name").eq("id", session.user.id).single());
       if (!res.error && res.data) res.data.phoneMigrationPending = true;
     }
     if (res.error && res.error.code !== "PGRST116") throw res.error;  // PGRST116 = no profile row
     profile = res.data;
   } catch (e) { return authErrorScreen(); }
-  if (!profile) { await sb.auth.signOut(); location.replace("login.html"); return new Promise(() => {}); }
+  if (!profile) { try { await authTimeout(sb.auth.signOut(), 3000); } catch (e) {} location.replace("login.html"); return new Promise(() => {}); }
   if (role && profile.role !== role) { location.replace(HOME[profile.role] || "login.html"); return new Promise(() => {}); }
   if (!profile.phoneMigrationPending && !normalizeEgyptianPhone(profile.phone)) {
+    document.documentElement.style.visibility = ""; // dialog must be visible, never a blank hidden page
     profile = await phoneDialog(profile, true);
   }
   document.documentElement.style.visibility = "";
