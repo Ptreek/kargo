@@ -20,7 +20,8 @@ async function rpc(name: string, args: Record<string, unknown>) {
 }
 const deny = () => new Response(JSON.stringify({ error: 'denied' }), { status: 401, headers: { 'content-type': 'application/json' } });
 // Safe diagnostic only: Postgres/PostgREST error code, never message/details.
-const rpcFail = (data: any, label: string) => data?.message === 'denied' ? deny()
+const rpcFail = (data: any, label: string) => /^denied(_[a-z]+)*$/.test(data?.message ?? '')
+  ? new Response(JSON.stringify({ error: 'denied', code: data.message }), { status: 401, headers: { 'content-type': 'application/json' } })
   : new Response(JSON.stringify({ error: label, code: typeof data?.code === 'string' ? data.code : null }), { status: 500, headers: { 'content-type': 'application/json' } });
 
 Deno.serve(async (req) => {
