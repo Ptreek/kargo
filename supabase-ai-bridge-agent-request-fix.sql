@@ -9,6 +9,11 @@
 -- ai_approval_requests + indexes/RLS/policy/realtime, and the approval
 -- create/decide/consume/status RPCs. Safe to re-run.
 begin;
+-- Production activation died with: schema "private" does not exist
+-- (existing helpers/policies reference it). Create it first, locked down.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to service_role;
 -- ===== Prerequisites (created if missing) =====
 create table if not exists public.ai_agents (
   slug text primary key,
