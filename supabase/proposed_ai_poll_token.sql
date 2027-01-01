@@ -53,15 +53,15 @@ begin
   if new.kind = 'direct' then
     v_slugs := array[new.agent_slug];
     if new.agent_slug = 'claude' then
-      v_slugs := v_slugs || 'venom';
+      v_slugs := array_append(v_slugs, 'venom');
     elsif new.agent_slug = 'claude-2' then
-      v_slugs := v_slugs || 'tomy';
+      v_slugs := array_append(v_slugs, 'tomy');
     end if;
   else
     -- Group: everyone except spidy, unless spidy is mentioned by name.
     v_slugs := array['miles', 'claude', 'claude-2', 'venom', 'tomy'];
     if new.body ~* '(^|[^a-z0-9_])spidy([^a-z0-9_]|$)' or new.body like '%سبايدي%' then
-      v_slugs := v_slugs || 'spidy';
+      v_slugs := array_append(v_slugs, 'spidy');
     end if;
   end if;
   insert into public.ai_poll_tokens(agent_slug, token)

@@ -18,4 +18,7 @@ for(const s of ['.leader-pill','.task-chip.st-review','#FFC400'])assert(html.inc
 for(const s of ['service_role','revoke all','secret-shaped','specialist not allowed'])assert(sql.includes(s),s);
 assert(!/grant execute on function public\.ai_publish_specialist_reply[^;]*to (anon|authenticated)/.test(sql),'specialist publish service_role only');
 assert(sql.includes("v_slugs := array['miles']"),'specialists wake miles only');
+// regression: text[] || 'spidy' parses the text as an array literal and fails
+for(const slug of ['spidy','venom','tomy'])assert(sql.includes(`array_append(v_slugs, '${slug}')`),slug+' appended as element');
+assert(!/v_slugs\s*:=\s*v_slugs\s*\|\|\s*'/.test(sql),'no malformed array literal append');
 console.log('ai-team specialists group draft: ok');
