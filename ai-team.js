@@ -93,6 +93,12 @@ function specAvatar(slug){const sp=SPEC_BY_SLUG[slug];if(!sp)return avatarHtml(s
  const paths={shield:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z',camera:'M4 8h3l2-3h6l2 3h3v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18'};
  return `<span class="avatar spec-avatar" style="background:${sp.color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[sp.icon]}"/></svg></span>`}
 function isSpecConv(c){return c==='specialists'}
+const FALLBACK_AGENTS=[{slug:'miles',display_name:'miles',role:'مراجعة وموافقة وبيزنس'},{slug:'spidy',display_name:'spidy',role:'تنسيق وتنفيذ'},{slug:'claude',display_name:'venom',role:'باك إند وأمان'},{slug:'claude-2',display_name:'tomy',role:'فرونت إند وموبايل واختبار'}];
+function sidebarAgents(){return AGENTS.length?AGENTS:FALLBACK_AGENTS}
+function agentStatus(slug){const pend=DELIVERIES.some(d=>d.agent_slug===slug&&(d.status==='queued'||d.status==='delivered'));return pend?(LANG==='ar'?'بيجهز رد':'Preparing'):(LANG==='ar'?'متصل':'Online')}
+function specStatus(slug){const last=[...MSGS].reverse().find(m=>m.kind==='specialists'&&m.sender_agent_slug===slug);return last&&last.task_status?TASK_ST[last.task_status]||last.task_status:(LANG==='ar'?'جاهز':'Ready')}
+function statusDot(on){return `<i class="presence-dot${on?' on':''}" aria-hidden="true"></i>`}
+function specConvItem(sp){return `<button type="button" class="conv" data-conv="specialists" data-profile="specialist" data-profile-id="${esc(sp.slug)}"><span class="avatar-wrap">${specAvatar(sp.slug)}${statusDot(true)}</span><span class="conv-meta"><span class="conv-name">${esc(sp.name)}</span><span class="conv-last">${esc(specStatus(sp.slug))} · ${esc(sp.role)}</span></span></button>`}
 
 // ---- WhatsApp-style profiles: admin / agent / specialist ----
 function profileGroups(kind,id){
@@ -163,7 +169,7 @@ function convItem(conv,name,sub,bg,slug){
  const preview=last?((last.sender_type==='agent'?specialistName(last.sender_agent_slug):adminName(last))+': '+last.body):sub;
  const unread=convMsgs(conv).filter(m=>m.sender_type==='agent'&&(!SEEN[conv]||String(m.created_at)>SEEN[conv])).length;
  return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">
-  ${conv==='specialists'?specGroupAvatar():avatarHtml(slug||conv,name)}
+  <span class="avatar-wrap">${conv==='specialists'?specGroupAvatar():avatarHtml(slug||conv,name)}${statusDot(true)}</span>
   <span class="conv-meta"><span class="conv-name">${esc(name)}</span>
   <span class="conv-last">${esc(preview)}</span></span><span class="conv-side"><time class="${unread&&CONV!==conv?'hot':''}">${esc(time)}</time>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}</span></button>`;
 }
@@ -177,7 +183,7 @@ function dmConvItem(p){
  const time=last?new Date(last.created_at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
  const unread=dmMsgs(p.id).filter(m=>m.recipient_admin===ME_ID&&!m.read_at).length;
  const preview=last?((last.sender_admin===ME_ID?(LANG==='ar'?'أنت: ':'You: '):'')+last.body):(LANG==='ar'?'محادثة خاصة بين الأدمنز':'Private admin chat');
- return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}">${adminAvatar(p.id)}
+ return `<button type="button" class="conv ${CONV===conv?'active':''}" data-conv="${esc(conv)}"><span class="avatar-wrap">${adminAvatar(p.id)}${statusDot(true)}</span>
   <span class="conv-meta"><span class="conv-name">${esc(adminDisplayName(p.id))}</span>
   <span class="conv-last">${esc(preview)}</span></span><span class="conv-side"><time class="${unread&&CONV!==conv?'hot':''}">${esc(time)}</time>${unread&&CONV!==conv?`<span class="unread">${unread}</span>`:''}</span></button>`;
 }
@@ -229,12 +235,15 @@ async function saveMyProfile(e){
 function renderChat(){
  const q=(document.getElementById('conv-search-input')?.value||'').trim().toLowerCase();
  const match=(name,sub)=>!q||(name+' '+sub).toLowerCase().includes(q);
- const otherAdmins=ADMIN_LIST.filter(p=>p.id!==ME_ID&&match(adminDisplayName(p.id),'أدمن'));
+ const allAdmins=ADMIN_LIST.filter(p=>match(adminDisplayName(p.id),'أدمن '+(p.title||'')+' '+(p.status_text||'')));
+ const agentsList=sidebarAgents().filter(a=>match(agentName(a.slug),(a.role||'')+' '+agentStatus(a.slug)));
+ const specsList=SPECIALISTS.filter(sp=>match(sp.name,sp.role+' '+specStatus(sp.slug)));
+ const sec=(title,items)=>items?`<div class="conv-section">${title}</div>`+items:'';
  document.getElementById('conv-list').innerHTML=
-  (match(t('group'),t('groupSub'))?convItem('group',t('group'),t('groupSub'),'#0891B2','group'):'')+
-  (match('جروب المتخصصين','miles الليدر Security Auditor Evidence Collector i18n Engineer')?convItem('specialists',LANG==='ar'?'جروب المتخصصين':'Specialists group',LANG==='ar'?'miles الليدر · 3 متخصصين تحت إشرافه':'miles leads · 3 specialists','#164E63','specialists'):'')+
-  AGENTS.filter(a=>match(agentName(a.slug),a.role)).map(a=>convItem(a.slug,agentName(a.slug),a.role,color(a.slug),a.slug)).join('')+
-  (otherAdmins.length?`<div class="conv-section">${LANG==='ar'?'الأدمنز — محادثة خاصة':'Admins — private chat'}</div>`+otherAdmins.map(p=>dmConvItem(p)).join(''):'')||
+  sec(LANG==='ar'?'الجروبات':'Groups',(match(t('group'),t('groupSub'))?convItem('group',t('group'),t('groupSub'),'#0891B2','group'):'')+(match('جروب المتخصصين','miles الليدر Security Auditor Evidence Collector i18n Engineer')?convItem('specialists',LANG==='ar'?'جروب المتخصصين':'Specialists group',LANG==='ar'?'miles الليدر · 3 متخصصين':'miles leads · 3 specialists','#164E63','specialists'):''))+
+  sec(LANG==='ar'?'الوكلاء':'Agents',agentsList.map(a=>convItem(a.slug,agentName(a.slug),agentStatus(a.slug)+' · '+(a.current_task||a.role||''),color(a.slug),a.slug)).join(''))+
+  sec(LANG==='ar'?'المتخصصين':'Specialists',specsList.map(sp=>specConvItem(sp)).join(''))+
+  sec(LANG==='ar'?'الأدمنز':'Admins',allAdmins.map(p=>dmConvItem(p)).join(''))||
   `<div class="empty-state"><b>${LANG==='ar'?'مفيش نتائج':'No results'}</b></div>`;
  const isGroup=CONV==='group',isSpec=isSpecConv(CONV),isDm=isDmConv(CONV),peer=dmPeerId(CONV),a=AGENTS.find(x=>x.slug===CONV);
  document.getElementById('chat-title').textContent=isSpec?(LANG==='ar'?'جروب المتخصصين':'Specialists group'):isGroup?t('group'):(isDm?adminDisplayName(peer):(a?agentName(a.slug):CONV));
@@ -397,6 +406,7 @@ async function updateAgent(fn){
  if(error){alert('محصلش الحفظ: '+error.message);return}
  await loadAll();
 }
+try{renderChat()}catch(e){}
 document.getElementById('conv-list').addEventListener('click',e=>{
  const b=e.target.closest('[data-conv]');if(!b)return;CONV=b.dataset.conv;FIRST_RENDER=true;LAST_VISIBLE_ID='';
  if(isDmConv(CONV)){const peer=dmPeerId(CONV);DM_MSGS.forEach(m=>{if(m.sender_admin===peer&&m.recipient_admin===ME_ID)m.read_at=m.read_at||new Date().toISOString()});sb.rpc('admin_dm_mark_read',{p_peer:peer}).then(()=>{},()=>{})}
