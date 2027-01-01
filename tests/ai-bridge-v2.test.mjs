@@ -8,7 +8,13 @@ assert.ok(validateAgentReply({agent:'claude',kind:'group',body:'sk-1234567890abc
 const sql=fs.readFileSync(new URL('../supabase-ai-bridge-v2.sql',import.meta.url),'utf8');
 for(const s of ['ai_bridge_agent_claim','ai_bridge_agent_reply','ai_bridge_agent_request','ai_approval_requests','service_role']) assert.ok(sql.includes(s),s);
 assert.ok(!/grant execute[^;]*to (anon|authenticated)/.test(sql));
-for(const s of ["'sensitive'","idempotency_key","'bridge-'||gen_random_uuid()","left(btrim(p_title),160)","approval-requested"]) assert.ok(sql.includes(s),s);
+for(const s of ["'sensitive'","ai_create_approval_request","'bridge-'||gen_random_uuid()","left(btrim(p_title),160)","notify pgrst, 'reload schema'"]) assert.ok(sql.includes(s),s);
+assert.ok(!sql.includes('insert into public.ai_approval_requests'));
+const fix=fs.readFileSync(new URL('../supabase-ai-bridge-agent-request-fix.sql',import.meta.url),'utf8');
+for(const s of ['ai_bridge_agent_check','ai_bridge_agent_claim','ai_bridge_agent_reply','ai_bridge_agent_request','ai_create_approval_request',"notify pgrst, 'reload schema'"]) assert.ok(fix.includes(s),s);
+assert.ok(!/grant execute[^;]*to (anon|authenticated)/.test(fix));
+const edge=fs.readFileSync(new URL('../supabase/functions/ai-bridge/index.ts',import.meta.url),'utf8');
+assert.ok(edge.includes("error: 'request_failed', code:"));
 assert.ok(!sql.includes("coalesce(nullif(p_kind,''),'request')"));
 const page=fs.readFileSync(new URL('../ai-team.html',import.meta.url),'utf8');
 const js=fs.readFileSync(new URL('../ai-team.js',import.meta.url),'utf8');

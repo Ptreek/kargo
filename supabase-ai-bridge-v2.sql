@@ -73,20 +73,19 @@ end $$;
 -- Approval/request on the system channel (ai_approval_requests), not WhatsApp.
 create or replace function public.ai_bridge_agent_request(p_agent text,p_token text,p_kind text,p_title text,p_details text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare v_hash text:=public.ai_bridge_agent_check(p_agent,p_token); v_id uuid; v_next text; v_kind text;
+declare v_hash text:=public.ai_bridge_agent_check(p_agent,p_token); v_next text; v_kind text; v_req jsonb;
 begin
- -- ai_approval_requests.kind is a closed list and idempotency_key is
- -- NOT NULL unique: the old insert used kind='request' with no key, so
- -- every agent request failed and no row ever reached the approvals page.
+ -- Go through ai_create_approval_request, the proven create contract
+ -- (closed kind list, idempotency key, limits, audit). A direct insert
+ -- here kept failing in production (request_failed) even after the
+ -- kind/idempotency fix, so do not duplicate that insert again.
  v_kind:=case when p_kind in ('skill_install','publish','schema','rls','credentials','data_deletion','external_tool','sensitive') then p_kind else 'sensitive' end;
  if char_length(btrim(coalesce(p_title,'')))<1 or char_length(btrim(coalesce(p_details,'')))<1 then raise exception 'invalid approval text'; end if;
- insert into public.ai_approval_requests(kind,agent_slug,title,details,risk,payload,status,idempotency_key)
- values(v_kind,p_agent,left(btrim(p_title),160),left(btrim(p_details),2000),'','{}'::jsonb,'pending','bridge-'||gen_random_uuid()::text)
- returning id into v_id;
- insert into public.ai_audit_log(agent_slug,action,entity_id,result,metadata)
- values(p_agent,'approval-requested',v_id,'pending',jsonb_build_object('kind',v_kind,'via','bridge-v2'));
+ v_req:=public.ai_create_approval_request(p_agent,v_kind,left(btrim(p_title),160),
+  left(btrim(p_details),2000),'',jsonb_build_object('via','bridge-v2'),
+  'bridge-'||gen_random_uuid()::text,72);
  v_next:=public.ai_bridge_agent_rotate(p_agent,v_hash);
- return jsonb_build_object('id',v_id,'status','pending','kind',v_kind,'next_token',v_next);
+ return jsonb_build_object('id',v_req->'id','status',coalesce(v_req->>'status','pending'),'kind',v_kind,'next_token',v_next);
 end $$;
 revoke all on function public.ai_bridge_agent_check(text,text) from public,anon,authenticated;
 revoke all on function public.ai_bridge_agent_rotate(text,text) from public,anon,authenticated;
@@ -97,3 +96,6 @@ grant execute on function public.ai_bridge_agent_claim(text,text) to service_rol
 grant execute on function public.ai_bridge_agent_reply(text,text,text,text,text) to service_role;
 grant execute on function public.ai_bridge_agent_request(text,text,text,text,text) to service_role;
 commit;
+-- PostgREST must see the (re)created agent_* RPCs immediately; a stale
+-- schema cache makes agent_claim return denied and agent_request 500.
+notify pgrst, 'reload schema';
