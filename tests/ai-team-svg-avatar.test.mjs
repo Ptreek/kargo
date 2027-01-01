@@ -13,6 +13,6 @@ assert.equal(safeAvatarUrl('https://kargo.software.evil.example/avatars/admin-pr
 assert.equal(safeAvatarUrl('https://kargo.software/other/admin-profile.svg'),'');
 assert.equal(safeAvatarUrl('https://kargo.software/avatars/../secret.svg'),'');
 assert.equal(safeAvatarUrl('https://example.com/photo.png'),'https://example.com/photo.png');
-assert(html.includes('ai-team.js?v=32'));
-assert(sw.includes('kargo-shell-v111'));
+assert(html.includes('ai-team.js?v=33'));
+assert(sw.includes('kargo-shell-v112'));
 console.log('ai-team svg avatar: ok');
