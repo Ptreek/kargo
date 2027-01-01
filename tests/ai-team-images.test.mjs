@@ -6,6 +6,7 @@ for(const s of ['ai-team-images','createSignedUrl','3600','IMG_MAX_BYTES=8*1024*
 assert(!js.includes('getPublicUrl'),'no public URLs');
 assert(html.includes('accept="image/jpeg,image/png,image/webp"'));
 assert(html.includes('ai-team.js?v=35'));
+assert(html.includes("img-src 'self' data: blob: https://*.supabase.co"),'CSP must allow signed Supabase image URLs and blob previews');
 assert(sql.includes("false,8388608")&&sql.includes('public.is_admin()')&&sql.includes('auth.uid()::text'));
 assert(!/to anon|to public/.test(sql),'no anon/public policy');
 console.log('ai-team images: ok');
