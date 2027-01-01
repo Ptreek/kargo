@@ -340,6 +340,29 @@ body>main:has(#agents):has(.chat-shell){max-width:1600px;padding:18px 18px 28px}
 .img-lightbox{position:fixed;inset:0;background:rgba(3,10,20,.92);display:none;place-items:center;z-index:99;padding:16px}
 .img-lightbox.on{display:grid}.img-lightbox img{max-width:100%;max-height:92dvh;border-radius:14px}
 </style>
+<style id="comic-verse">
+/* Comic-verse draft: original halftone/ink style, Kargo palette, yellow important-only */
+:root{--ink:#0a0a12;--paper:#f6f1e7;--pop:#e63946;--cyan2:#22b8d8;--navy2:#0b1f3a;--yel:#ffc400}
+body{background:var(--paper)}
+.msgs{background-image:radial-gradient(rgba(10,10,18,.16) 1.2px,transparent 1.3px);background-size:14px 14px}
+.chat-top{background:var(--navy2);border-bottom:4px solid var(--ink);box-shadow:0 4px 0 var(--pop)}
+.bubble{border:3px solid var(--ink)!important;border-radius:18px 18px 18px 4px!important;box-shadow:4px 4px 0 var(--ink)}
+.row.me .bubble{background:var(--navy2)!important;color:#fff;border-radius:18px 18px 4px 18px!important;box-shadow:-4px 4px 0 var(--cyan2)}
+.avatar{border:3px solid var(--ink)!important;box-shadow:2px 2px 0 var(--ink)}
+.conv{border:2px solid transparent}
+.conv.active{background:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-.4deg)}
+.send-btn{background:var(--yel)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink)}
+.composer-pill{border:3px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink)}
+.unread,.approval-count{background:var(--yel)!important;color:var(--ink)!important;border:2px solid var(--ink)}
+.new-reply{background:var(--yel)!important;color:var(--ink)!important;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900}
+.team-hero{background-image:radial-gradient(rgba(255,255,255,.22) 1.4px,transparent 1.5px);background-size:16px 16px;border-bottom:5px solid var(--ink)}
+.signal-badge{background:var(--pop);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.day-sep,.system-pill{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font-weight:900}
+html[data-theme="dark"] body{background:#0b1220}
+html[data-theme="dark"] .msgs{background-image:radial-gradient(rgba(34,184,216,.25) 1.2px,transparent 1.3px)}
+html[data-theme="dark"] .bubble{box-shadow:4px 4px 0 #000}
+@media (prefers-reduced-motion:reduce){.conv.active{transform:none}}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
