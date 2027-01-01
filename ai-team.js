@@ -589,11 +589,11 @@ function mentionPeople(){
  return [...admins,...agents];}
 function mentionNameForToken(token){
  token=String(token||'').toLowerCase();
- if(token.startsWith('admin:')){const pre=token.slice(6);const p=ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre));return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
+ if(token==='admin'||token.startsWith('admin:')){const pre=token.slice(6);const p=(pre&&ADMIN_LIST.find(x=>String(x.id).toLowerCase().startsWith(pre)))||ADMIN_LIST.find(x=>x.id===ME_ID)||ADMIN_LIST[0];return p?adminDisplayName(p.id):(LANG==='ar'?'الأدمن':'Admin')}
  return agentName(token);}
 function mentionText(text){
  return String(text||'')
-  .replace(/@admin:([a-f0-9]{8})/gi,(w,pre)=>'@'+mentionNameForToken('admin:'+pre))
+  .replace(/@admin(?::([a-z0-9-]{1,36}))?(?![a-z0-9_-])/gi,(w,pre)=>'@'+mentionNameForToken(pre?'admin:'+pre:'admin'))
   .replace(/@([a-z0-9][a-z0-9_-]{1,30})/gi,(w,slug)=>'@'+mentionNameForToken(slug));}
 function mentionHtml(text){
  return esc(text)
