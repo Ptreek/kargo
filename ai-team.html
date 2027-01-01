@@ -61,7 +61,7 @@ body>main:has(#agents):has(.chat-shell)::before{display:none}
 .install-card code{direction:ltr;unicode-bidi:embed;font-size:.82rem;word-break:break-all}
 .st{border-radius:99px;padding:1px 10px;font-size:.78rem;font-weight:700;background:var(--surface-2,#e8eef3)}
 .st.wait{background:rgba(8,145,178,.12);color:var(--accent,#0891B2);border:1px solid rgba(8,145,178,.3)}
-.approval-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:14px;margin:10px 0;background:var(--surface,#fff)}.approval-card.pending{border-inline-start:4px solid #FFC400}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.approval-count{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 8px;font-weight:800}.ai-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.ai-toolbar .btn{min-height:44px}.approval-banner{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:12px 14px;border:2px solid #FFC400;border-radius:14px;background:#FFF4CC;color:#0B1F3A;font:inherit;font-weight:800;cursor:pointer;text-align:start}.approval-banner[hidden]{display:none}:root[data-theme="dark"] .approval-banner{background:#3A2E00;color:#FFE58A}
+.panel-back{position:sticky;top:0;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 12px;padding:10px 18px;border:2px solid #0B1F3A;border-radius:99px;background:#FFC400;color:#0B1F3A;font:inherit;font-weight:900;cursor:pointer}.approval-card{border:1px solid var(--border,#d7e0e8);border-radius:14px;padding:14px;margin:10px 0;background:var(--surface,#fff)}.approval-card.pending{border-inline-start:4px solid #FFC400}.approval-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.approval-count{background:#FFC400;color:#0B1F3A;border-radius:99px;padding:0 8px;font-weight:800}.ai-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.ai-toolbar .btn{min-height:44px}.approval-banner{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:12px 14px;border:2px solid #FFC400;border-radius:14px;background:#FFF4CC;color:#0B1F3A;font:inherit;font-weight:800;cursor:pointer;text-align:start}.approval-banner[hidden]{display:none}:root[data-theme="dark"] .approval-banner{background:#3A2E00;color:#FFE58A}
 .st.ok{background:#dcfce7;color:#166534}.st.bad{background:#fee2e2;color:#991b1b}
 :root[data-theme="dark"] .team-hero{background:#0A1626;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 :root[data-theme="dark"] .chat-shell{box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -634,6 +634,7 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
  </section>
 </div>
 <section id="tab-approvals" class="panel" hidden>
+ <button type="button" class="btn panel-back" id="approvals-back">← رجوع لقناة التيم</button>
  <h2>طلبات الموافقة</h2>
  <p class="hint">أي موافقة يحتاجها وكيل لازم يطلبها من هنا جوه السيستم. الطلب بيظهر pending، والتنفيذ الحساس واقف تمامًا لحد ما توافق. الموافقة لمرة واحدة وبتتسجل audit، والرفض أو انتهاء المدة بيمنع التنفيذ.</p>
  <p id="approval-status" class="hint" role="status" aria-live="polite"></p>
@@ -673,5 +674,5 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
 let gateDone=false;
 function gateRetry(){if(gateDone)return;gateDone=true;document.documentElement.style.visibility='';document.body.innerHTML='<div role="alert" style="max-width:420px;margin:18vh auto;padding:28px;text-align:center;font-family:system-ui,sans-serif"><p>القناة ما فتحتش: التحقق من تسجيل الدخول علّق أو فشل.</p><p><button type="button" onclick="location.reload()" style="padding:10px 22px;font:inherit;font-weight:700;cursor:pointer">حاول تاني</button> <a href="login.html">تسجيل الدخول</a></p></div>'}
 setTimeout(()=>{if(document.documentElement.style.visibility==='hidden')gateRetry()},10000);
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=49';s.onload=()=>{gateDone=true};s.onerror=gateRetry;document.body.appendChild(s)}).catch(gateRetry);
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=50';s.onload=()=>{gateDone=true};s.onerror=gateRetry;document.body.appendChild(s)}).catch(gateRetry);
 </script></body></html>

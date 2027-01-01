@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
     return Response.json(data);
   }
   if (body.action === 'agent_request' && AGENTS.includes(body.agent)) {
-    const { ok, data } = await rpc('ai_bridge_agent_request', { p_agent: body.agent, p_token: body.token, p_kind: body.kind ?? 'request', p_title: String(body.title ?? '').slice(0,200), p_details: String(body.details ?? '').slice(0,2000) });
-    if (!ok || !data) return deny();
+    const { ok, data } = await rpc('ai_bridge_agent_request', { p_agent: body.agent, p_token: body.token, p_kind: body.kind ?? 'sensitive', p_title: String(body.title ?? '').slice(0,160), p_details: String(body.details ?? '').slice(0,2000) });
+    if (!ok || !data) return data?.message === 'denied' ? deny() : new Response(JSON.stringify({ error: 'request_failed' }), { status: 500, headers: { 'content-type': 'application/json' } });
     return Response.json(data);
   }
   return deny();
