@@ -607,3 +607,9 @@ loadNotifyPrefs().then(p=>{document.querySelectorAll('[data-notify-pref]').forEa
  const mo=new MutationObserver(()=>{if(move())mo.disconnect()});
  mo.observe(document.body,{childList:true,subtree:true});
  setTimeout(()=>mo.disconnect(),15000);})();
+
+/* No-gap v2: notify prefs belong in the drawer side-nav, not as a band
+   above the composer. Move the node; listeners/ids stay intact. */
+(function(){const prefs=document.getElementById('notify-prefs');
+ const slot=document.querySelector('.side-nav');
+ if(prefs&&slot&&prefs.parentElement!==slot)slot.appendChild(prefs);})();
