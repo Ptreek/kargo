@@ -15,14 +15,14 @@
       wallet: 'محفظة kargo والتسويات', balance: 'الرصيد المحلي', amount: 'المبلغ (ج.م)', method: 'الطريقة', ref: 'مرجع InstaPay/المحفظة', invoice: 'فاتورة/طلب', add_tx: 'سجل حركة', add_inv: 'ضيف فاتورة مفتوحة', open_debt: 'مديونيات مفتوحة', commission: 'عمولة kargo ٪', settle: 'المستحق للمورد بعد العمولة',
       reorder: 'إعادة طلب واتساب ومسودة PO', phone: 'رقم واتساب المورد', po_lines: 'سطور الطلب: خامة,كمية,سعر في كل سطر', wa: 'افتح واتساب بالطلب', invoice_dl: 'تنزيل فاتورة نصية',
       analytics: 'حركة الأصناف والركود والتصفية', sku: 'SKU', name: 'الاسم', stock: 'المخزون', price: 'سعر البيع', sold: 'اتباع (فترة)', idle: 'أيام من غير بيع', add_sku: 'ضيف/حدّث صنف', velocity: 'الأسرع مبيعًا', slow: 'راكد — خصم تصفية مقترح', margin: 'هامش الوحدة',
-      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة', bad_waste:'اكتب اسم الخامة وكمية أكبر من صفر وتكلفة مش سالبة، وللهدر العادي اكتب الكمية المستخدمة ونسبة بين صفر و١٠٠', bad_amt:'اكتب مبلغ أكبر من صفر', bad_shift:'اكتب اسم الخامة وجرد آخر الشيفت', bad_sku:'اكتب كود الصنف (SKU) الأول', bad_otp:'اكتب كود التسليم الأول' },
+      map: 'خريطة التوصيل (المعادي — Pilot)', loc_name: 'اسم المكان', lat: 'Lat', lng: 'Lng', add_loc: 'ضيف نقطة', map_fb: 'الخريطة مش متاحة دلوقتي — دي قائمة النقاط.', shift:'جرد الشيفت', opening:'أول الشيفت', received:'استلمت', expected_usage:'استهلاك متوقع (وصفات)', closing:'جرد آخر الشيفت', calc_shift:'احسب فرق الشيفت', pdf_dl:'تنزيل فاتورة PDF', apply_clear:'طبّق الخصم', applied:'اتطبق ✅', daily:'استهلاك يومي', lead:'أيام التوريد', safety:'مخزون أمان', onhand:'الموجود دلوقتي', check_reorder:'افحص نقطة إعادة الطلب', reorder_now:'اطلب دلوقتي', reorder_ok:'المخزون كفاية', my_loc:'موقع منشأتي على الخريطة', use_geo:'استخدم موقعي الحالي', save_loc:'احفظ موقعي', loc_saved:'اتحفظ الموقع ✅', loc_bad:'إحداثيات مش صحيحة', wa_note:'واتساب: لينك wa.me بتضغطه بنفسك — مفيش إرسال أوتوماتيك لحد ما حساب WhatsApp Business API يتوصل.', comm_src:'مصدر العمولة', bad_waste:'اكتب اسم الخامة وكمية أكبر من صفر وتكلفة مش سالبة، وللهدر العادي اكتب الكمية المستخدمة ونسبة بين صفر و١٠٠', bad_amt:'اكتب مبلغ أكبر من صفر', bad_shift:'اكتب اسم الخامة وجرد آخر الشيفت', bad_sku:'اكتب كود الصنف (SKU) الأول', bad_otp:'اكتب كود التسليم الأول', save_local_only:'اتحفظ على الجهاز بس — ما وصلش للسيرفر، هيتزامن لما النت يرجع أو جرّب تاني', unsynced:'لسه ما اتزامنش' },
     en: { ops: 'Operations center', local: 'Central database records with a local backup — no money moves here.',
       waste: 'Waste log', mat: 'Material', qty: 'Wasted quantity', cost: 'Unit cost (EGP)', type: 'Type', recipe: 'Recipe waste', accidental: 'Accidental waste (dropped/broken)', normal: 'Normal in-use waste %', reason: 'Waste reason', r_dropped: 'Dropped', r_broken: 'Broken', r_spilled: 'Spilled', r_expired: 'Expired', r_damaged: 'Damaged', r_other: 'Other', note: 'Note (optional)', occurred: 'When it happened', used_qty: 'Quantity used', waste_pct: 'Waste %', add: 'Add', total_waste: 'Total waste cost',
       soon: 'Coming soon', soon_b: 'We\'re preparing the supplier section. For now, you can keep tracking inventory, consumption, recipes and waste from the rest of your cafe dashboard.', qa: 'Incoming QA & OTP delivery handshake', qa_qty: 'Quantity matches', qa_quality: 'Quality OK', qa_temp: 'Temp/packaging OK', gen_otp: 'Generate delivery code', otp_hint: 'Give the code to the courier only at delivery. Stored locally as a hash.', verify: 'Verify code', otp_ok: 'Delivery confirmed ✅', otp_bad: 'Code does not match',
       wallet: 'Kargo Wallet & settlements', balance: 'Local balance', amount: 'Amount (EGP)', method: 'Method', ref: 'InstaPay/wallet reference', invoice: 'Invoice/order', add_tx: 'Record transaction', add_inv: 'Add open invoice', open_debt: 'Open debt', commission: 'kargo commission %', settle: 'Due to supplier after commission',
       reorder: 'WhatsApp reorder & PO draft', phone: 'Supplier WhatsApp number', po_lines: 'PO lines: material,qty,price per line', wa: 'Open WhatsApp with order', invoice_dl: 'Download text invoice',
       analytics: 'SKU velocity, slow stock & clearance', sku: 'SKU', name: 'Name', stock: 'Stock', price: 'Sale price', sold: 'Sold (period)', idle: 'Days idle', add_sku: 'Add/update SKU', velocity: 'Fastest moving', slow: 'Slow — suggested clearance', margin: 'Unit margin',
-      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough', my_loc:'My business location', use_geo:'Use my current location', save_loc:'Save my location', loc_saved:'Location saved ✅', loc_bad:'Invalid coordinates', wa_note:'WhatsApp: a wa.me link you tap yourself — no automatic sending until a WhatsApp Business API account is connected.', comm_src:'Commission source', bad_waste:'Enter a material, a quantity above zero and a non-negative cost; for normal waste enter quantity used and a % between 0 and 100', bad_amt:'Enter an amount above zero', bad_shift:'Enter the material and the closing count', bad_sku:'Enter the SKU first', bad_otp:'Enter the delivery code first' }
+      map: 'Delivery map (Maadi pilot)', loc_name: 'Place name', lat: 'Lat', lng: 'Lng', add_loc: 'Add point', map_fb: 'Map unavailable right now — point list.', shift:'Shift inventory count', opening:'Opening', received:'Received', expected_usage:'Expected usage (recipes)', closing:'Closing count', calc_shift:'Calculate shift variance', pdf_dl:'Download invoice PDF', apply_clear:'Apply discount', applied:'Applied ✅', daily:'Daily usage', lead:'Lead days', safety:'Safety stock', onhand:'On hand now', check_reorder:'Check reorder point', reorder_now:'Reorder now', reorder_ok:'Stock is enough', my_loc:'My business location', use_geo:'Use my current location', save_loc:'Save my location', loc_saved:'Location saved ✅', loc_bad:'Invalid coordinates', wa_note:'WhatsApp: a wa.me link you tap yourself — no automatic sending until a WhatsApp Business API account is connected.', comm_src:'Commission source', bad_waste:'Enter a material, a quantity above zero and a non-negative cost; for normal waste enter quantity used and a % between 0 and 100', bad_amt:'Enter an amount above zero', bad_shift:'Enter the material and the closing count', bad_sku:'Enter the SKU first', bad_otp:'Enter the delivery code first', save_local_only:"Saved on this device only — it didn't reach the server; it will sync when you're back online, or retry", unsynced:'not synced yet' }
   };
   const t = k => (T[ar() ? 'ar' : 'en'][k] || k);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -61,7 +61,15 @@
     const c = db(); if (!c) return;
     try {
       const w = await c.from('waste_logs').select('*').eq('cafe_id', uid()).order('created_at');
-      if (!w.error && w.data) set('waste', w.data.map(r => ({ material: r.material, quantity: Number(r.quantity), unit_cost: Number(r.unit_cost), type: r.waste_type, reason: r.reason || null, note: r.note || null, waste_pct: r.waste_pct == null ? null : Number(r.waste_pct), base_quantity: r.base_quantity == null ? null : Number(r.base_quantity), at: r.occurred_at || r.created_at })));
+      if (!w.error && w.data) {
+        const server = w.data.map(r => ({ material: r.material, quantity: Number(r.quantity), unit_cost: Number(r.unit_cost), type: r.waste_type, reason: r.reason || null, note: r.note || null, waste_pct: r.waste_pct == null ? null : Number(r.waste_pct), base_quantity: r.base_quantity == null ? null : Number(r.base_quantity), at: r.occurred_at || r.created_at }));
+        // Keep local-only entries the server never confirmed: a failed insert
+        // must not silently vanish on reload. Matched entries drop the tag.
+        const keyOf = l => [l.material, l.quantity, l.at].join('|');
+        const seen = new Set(server.map(keyOf));
+        const pending = get('waste', []).filter(l => l && l._unsynced && !seen.has(keyOf(l)));
+        set('waste', server.concat(pending));
+      }
     } catch (e) { /* local fallback stays */ }
   }
 
@@ -108,7 +116,7 @@
         logs.slice(-5).map(l => { const when = l.at ? new Date(l.at).toLocaleString(ar() ? 'ar-EG' : 'en-GB') : '';
           const why = l.reason ? ' · ' + esc(t('r_' + l.reason)) : '';
           const pct = l.waste_pct != null ? ' · ' + esc(l.waste_pct) + '%' : '';
-          return `<div>${esc(l.material)} — ${esc(l.quantity)} (${esc(t(l.type) || l.type)}${why}${pct})${when ? ' · ' + esc(when) : ''}${l.note ? ' · ' + esc(l.note) : ''}</div>`; }).join('')
+          return `<div>${esc(l.material)} — ${esc(l.quantity)} (${esc(t(l.type) || l.type)}${why}${pct})${when ? ' · ' + esc(when) : ''}${l.note ? ' · ' + esc(l.note) : ''}${l._unsynced ? ' · ⚠️ ' + esc(t('unsynced')) : ''}</div>`; }).join('')
         + `<p><b>${t('total_waste')}: ${r.total_waste_cost} EGP</b></p>`;
     };
     const renderWallet = () => { if (!document.getElementById('op_wallet_out')) return;
@@ -143,9 +151,15 @@
       const logs = get('waste', []);
       logs.push(entry);
       set('waste', logs); renderWaste();
-      const c = db(); if (c) { try { await c.from('waste_logs').insert({ cafe_id: uid(), material: entry.material,
-        quantity: entry.quantity, unit_cost: entry.unit_cost, waste_type: entry.type, reason: entry.reason,
-        note: entry.note, occurred_at: occurred, waste_pct: entry.waste_pct, base_quantity: entry.base_quantity }); } catch (e) {} }
+      const c = db();
+      if (c) {
+        let failed = false;
+        try { const { error } = await c.from('waste_logs').insert({ cafe_id: uid(), material: entry.material,
+          quantity: entry.quantity, unit_cost: entry.unit_cost, waste_type: entry.type, reason: entry.reason,
+          note: entry.note, occurred_at: occurred, waste_pct: entry.waste_pct, base_quantity: entry.base_quantity });
+          failed = !!error; } catch (e) { failed = true; }
+        if (failed) { entry._unsynced = true; set('waste', logs); renderWaste(); say(t('save_local_only'), true); }
+      }
       clearFields(['op_w_qty', 'op_w_note', 'op_w_used', 'op_w_pct']);
     });
     s.querySelector('#op_otp_gen').onclick = e => guard(e.currentTarget, async () => {
@@ -224,8 +238,9 @@
       if (!v.ok) { out.textContent = t('loc_bad'); return; }
       set('my_location', { lat: v.lat, lng: v.lng });
       const c = db();
-      if (c) { try { await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); } catch (e) {} }
-      out.textContent = t('loc_saved') + ' ' + v.lat + ', ' + v.lng;
+      let failed = false;
+      if (c) { try { const { error } = await c.from('profiles').update({ lat: v.lat, lng: v.lng }).eq('id', uid()); failed = !!error; } catch (e) { failed = true; } }
+      out.textContent = failed ? t('save_local_only') : t('loc_saved') + ' ' + v.lat + ', ' + v.lng;
     });
     s.querySelector('#op_sh_calc').onclick = e => guard(e.currentTarget, async () => {
       if (!val('op_sh_mat') || val('op_sh_close') === '') return say(t('bad_shift'), true);
@@ -235,10 +250,14 @@
       log.push({ material: val('op_sh_mat'), ...r, at: new Date().toISOString() });
       set('shifts', log);
       const c = db();
-      if (c) { try { await c.from('shift_counts').insert(Ops.shiftCountPayload(
-        uid(), val('op_sh_mat'), num('op_sh_open'), num('op_sh_recv'),
-        num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'))); }
-        catch (e) { /* table pending approval: local log stays */ } }
+      if (c) {
+        let failed = false;
+        try { const { error } = await c.from('shift_counts').insert(Ops.shiftCountPayload(
+          uid(), val('op_sh_mat'), num('op_sh_open'), num('op_sh_recv'),
+          num('op_sh_exp'), num('op_sh_close'), num('op_sh_cost'))); failed = !!error; }
+        catch (e) { failed = true; }
+        if (failed) say(t('save_local_only'), true);
+      }
       document.getElementById('op_sh_out').innerHTML =
         log.slice(-5).map(l => `<div>${esc(l.material)} — ${esc(l.status)} ${esc(l.variance_qty)} (${esc(l.variance_cost)} EGP)</div>`).join('');
       clearFields(['op_sh_close']);

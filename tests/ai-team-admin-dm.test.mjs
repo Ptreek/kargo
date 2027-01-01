@@ -27,11 +27,11 @@ assert.doesNotMatch(sql, /grant[^;]*to (anon|public)\b/i);
 assert.match(sql, /recipient is not an admin/);
 assert.match(sql, /where id = v_admin/); // profile RPC touches own row only
 
-// Approval banner: not fixed/overlay, dismissible, mobile chat flexes
-assert.match(html, /approval-banner\{position:static!important/);
+// Approval banner: fixed dismissible pill, mobile chat flexes
+assert.match(html, /\.approval-banner\{position:fixed/);
 assert.match(html, /approval-banner-close/);
 assert.match(html, /\.chat-shell\{flex:1 1 auto;min-height:0;height:auto!important/);
 assert.match(js, /kargo-approval-banner-dismissed/);
-assert.doesNotMatch(html.split('approval banner fix')[1], /position:fixed/);
+assert.match(html, /\.approval-banner\[hidden\]\{display:none\}/);
 
 console.log('ai-team admin profile + DM + banner draft: ok');

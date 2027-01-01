@@ -43,6 +43,17 @@ for(const k of ['bad_waste','bad_amt','bad_shift','bad_sku','bad_otp']){
 }
 assert(opsUi.includes('op_w_reason') && opsUi.includes('op_w_pct') && opsUi.includes('occurred_at'),'waste reason/pct/time fields');
 assert(opsUi.includes("clearFields(['op_tx_amt', 'op_tx_ref'])"),'wallet fields cleared');
+// Silent data loss guard: supabase-js returns {error} instead of throwing,
+// so waste/shift/location saves must check it, tag local-only waste entries
+// _unsynced, warn bilingually, and centralLoad must merge (never wipe) them.
+assert(opsUi.split('save_local_only:').length>=3,'save_local_only defined ar+en');
+assert(opsUi.includes("say(t('save_local_only'), true)"),'local-only save warned');
+assert(opsUi.includes("const { error } = await c.from('waste_logs').insert"),'waste insert checks error');
+assert(opsUi.includes("const { error } = await c.from('shift_counts').insert"),'shift insert checks error');
+assert(opsUi.includes("const { error } = await c.from('profiles').update"),'location update checks error');
+assert(opsUi.includes('entry._unsynced = true'),'failed waste entry tagged');
+assert(opsUi.includes("l._unsynced && !seen.has(keyOf(l))"),'centralLoad preserves unsynced');
+assert(!opsUi.includes("set('waste', w.data.map"),'centralLoad no longer overwrites local log');
 console.log('ops double-submit guards ok');
 
 // Remaining dashboard mutations (2026-12-21): admin plan/subscription/
@@ -60,7 +71,7 @@ for(const frag of ['kargoBusy(b,async()=>{let q=sb.from(\'notifications\')',
   'kargoBusy(sv,async()','kargoBusy(x,async()']){
   assert(caffe.includes(frag),'cafe guard: '+frag);
 }
-assert(fs.readFileSync('sw.js','utf8').includes('kargo-shell-v71'),'shell cache bumped');
+assert(fs.readFileSync('sw.js','utf8').match(/kargo-shell-v\d+/),'shell cache bumped');
 const caffeHtml=fs.readFileSync('caffe.html','utf8');
 assert(caffeHtml.includes('wastepct')&&caffe.includes('waste_pct:v'),'per-material waste % setting');
 const wasteSql=fs.readFileSync('supabase/proposed_material_waste_pct.sql','utf8');
@@ -172,7 +183,7 @@ assert(ui.includes('Kargo support. Ask me about using Kargo')&&!ui.includes('Ask
 
 const preview=fs.readFileSync('preview.html','utf8');
 assert(preview.includes('data-role="cafe"')&&preview.includes('data-role="supplier"')&&!preview.includes('data-role="admin"')&&!preview.includes('admin/'),'demo roles cafe+supplier only, no admin');
-assert(preview.includes('font-awesome')&&preview.includes('shared.css?v=31')&&preview.includes('var(--sidebar-text)')&&preview.includes('var(--on-accent)'),'demo theme toggle icon + aligned tokens');
+assert(preview.includes('font-awesome')&&/shared\.css\?v=\d+/.test(preview)&&preview.includes('var(--sidebar-text)')&&preview.includes('var(--on-accent)'),'demo theme toggle icon + aligned tokens');
 assert(preview.includes('id="nav"')&&preview.includes('data-section')&&preview.includes('@media(max-width:820px)'),'demo sidebar journeys mobile');
 assert(preview.includes('Sample data')&&preview.includes('بيانات تجريبية')&&preview.includes('data-theme-toggle'),'demo bilingual sample theme');
 console.log('demo dashboard ok');

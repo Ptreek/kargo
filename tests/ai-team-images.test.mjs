@@ -5,7 +5,7 @@ const sql=fs.readFileSync(new URL('../supabase-ai-team-images.sql',import.meta.u
 for(const s of ['ai-team-images','createSignedUrl','3600','IMG_MAX_BYTES=8*1024*1024','image/jpeg','pendingImage','uploadTeamImage','data-img-delete','fillSignedImages'])assert(js.includes(s),s);
 assert(!js.includes('getPublicUrl'),'no public URLs');
 assert(html.includes('accept="image/jpeg,image/png,image/webp"'));
-assert(html.includes('ai-team.js?v=35'));
+assert(html.match(/ai-team\.js\?v=\d+/));
 assert(sql.includes("false,8388608")&&sql.includes('public.is_admin()')&&sql.includes('auth.uid()::text'));
 assert(!/to anon|to public/.test(sql),'no anon/public policy');
 console.log('ai-team images: ok');

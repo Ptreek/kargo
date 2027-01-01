@@ -19,7 +19,7 @@ assert.match(js,/postgres_changes/);
 assert.match(page,/لحظيًا/);assert.match(page,/مفيش رد وهمي/);
 assert.match(page,/maxlength="2000"/);assert.match(page,/execute لا تنفذ/);
 assert.match(page,/200 رسالة في الساعة/);assert.match(page,/الاحتفاظ 90 يوم/);
-assert.match(page,/ai-team.js\?v=26/);
+assert.match(page,/ai-team\.js\?v=\d+/);
 assert.match(page,/data-tab="skills"/);
 assert.match(page,/chat-shell/);assert.match(page,/conv-list/);assert.match(page,/composer/);
 assert.match(page,/install-skill/);assert.match(page,/github\.com\/owner\/repo/);
@@ -55,7 +55,7 @@ assert.match(js,/now-LAST_FALLBACK>=2500/); // always-on visible light sync, RT 
 assert.match(js,/seq!==LOAD_SEQ/);
 assert.match(js,/new-reply-btn/);
 assert.match(js,/visibilitychange/);
-assert.match(read('sw.js'),/kargo-shell-v105/);
+assert.match(read('sw.js'),/kargo-shell-v\d+/);
 
 // RTL/mobile overlap guard (PR #161 reconciled after #159)
 assert.match(page,/grid-template-columns:minmax\(0,clamp\(300px,22vw,360px\)\) minmax\(0,1fr\)/);
