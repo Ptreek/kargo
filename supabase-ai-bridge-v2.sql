@@ -5,6 +5,9 @@
 -- owner generates token locally (600 file), inserts only its hash for that slug.
 -- Approvals/requests go to ai_approval_requests on the system, never WhatsApp.
 begin;
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to service_role;
 create or replace function public.ai_bridge_agent_check(p_agent text, p_token text)
 returns text language plpgsql security definer set search_path=public as $$
 declare v_hash text:=encode(extensions.digest(coalesce(p_token,''),'sha256'),'hex');

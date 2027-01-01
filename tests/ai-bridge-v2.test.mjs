@@ -17,6 +17,9 @@ assert.ok(fix.includes('grant execute on function public.ai_decide_approval(uuid
 // Self-contained activation: creates missing prerequisites itself.
 for(const s of ['create table if not exists public.ai_approval_requests','create table if not exists public.ai_poll_tokens','create table if not exists public.ai_audit_log','create or replace function public.ai_create_approval_request','create or replace function public.ai_decide_approval','bridge_hash','ai_approval_admin_select']) assert.ok(fix.includes(s),s);
 assert.ok(fix.indexOf('create table if not exists public.ai_approval_requests')<fix.indexOf('create or replace function public.ai_bridge_agent_request'));
+assert.ok(fix.includes('create schema if not exists private;'));
+assert.ok(fix.indexOf('create schema if not exists private;')<fix.indexOf('create table if not exists public.ai_agents'));
+assert.ok(sql.includes('create schema if not exists private;'));
 const edge=fs.readFileSync(new URL('../supabase/functions/ai-bridge/index.ts',import.meta.url),'utf8');
 assert.ok(edge.includes("error: 'request_failed', code:"));
 assert.ok(!sql.includes("coalesce(nullif(p_kind,''),'request')"));
