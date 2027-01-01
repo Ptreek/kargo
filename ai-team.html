@@ -589,6 +589,24 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
  .chat-status:empty{display:none!important}
 }
 </style>
+<style id="ai-team-desktop-people">
+/* Desktop only (>=761px): people list on top, extras folded below.
+   Extras/side-nav were squeezing #conv-list to zero height on PC. */
+@media(min-width:761px){
+ .conv-list{overflow:hidden!important}
+ .conv-head{order:1;flex:0 0 auto!important}
+ .conv-search{order:2;flex:0 0 auto!important}
+ #my-profile{order:3;flex:0 0 auto!important;max-height:180px;overflow-y:auto}
+ #conv-list{order:4;flex:1 1 45%!important;min-height:300px!important;overflow-y:auto!important}
+ .side-nav{order:5;flex:0 1 auto!important;max-height:24%;overflow-y:auto}
+ .drawer-extras{order:6;flex:0 1 auto!important;max-height:22%;overflow-y:auto}
+ .row{max-width:min(80%,920px)!important}
+ .bubble{min-width:240px!important;font-size:1.02rem!important;padding:10px 14px 8px!important}
+ .composer{margin-top:auto!important;padding-bottom:8px!important}
+ .chat-status{display:none!important}
+ .msgs{padding-bottom:12px!important}
+}
+</style>
 </head>
 <body><main>
 <section class="team-hero"><div class="hero-actions"><span data-theme-toggle></span><button class="lang-toggle" id="lang-toggle" type="button">English</button></div><span class="signal-badge" data-i18n="adminOnly">أدمن فقط</span>
@@ -642,5 +660,5 @@ html:has(.chat-shell),body:has(.chat-shell){height:100dvh;background:#0B1F3A!imp
 <script src="ui.js?v=33"></script><script src="kargo.js"></script>
 <script>
 // Gate first: roster script loads only after admin role is verified.
-requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=46';document.body.appendChild(s)});
+requireAuth('admin').then(()=>{const s=document.createElement('script');s.src='ai-team.js?v=47';document.body.appendChild(s)});
 </script></body></html>
