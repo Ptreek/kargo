@@ -811,7 +811,7 @@ function renderInventory(){
     rows.push({product_id:p.id,name_ar:p.name_ar,name_en:p.name_en,unit:p.unit,
       on_hand:s.on_hand,days_cover:null,supplier:p.supplier,supplier_stock:p.stock})});
   const b=$('inv');b.replaceChildren();
-  if(!rows.length)emptyRow(b,7,!loaded?t('loading'):secErr.ins?t('loaderr'):t('inv_none'));
+  if(!rows.length)emptyRow(b,7,!loaded?t('loading'):(secErr.ins||secErr.stock)?t('loaderr'):t('inv_none'));
   const mn=mins();
   rows.forEach(r=>{
     const oh=el('input');oh.type='number';oh.min=0;oh.step='0.1';oh.value=r.on_hand;
@@ -835,8 +835,18 @@ function renderInventory(){
     wp.onchange=async()=>{const v=wp.value===''?0:parseFloat(wp.value);
       if(!isFinite(v)||v<0||v>100){wp.value=stockRow?.waste_pct??'';return toast(t('bad_wastepct'),true)}
       wp.disabled=true;
-      const{error}=await sb.from('cafe_stock')
-        .upsert({cafe_id:uid,product_id:r.product_id,on_hand:r.on_hand,waste_pct:v});
+      // Update the % only. Writing on_hand here would clobber a fresher
+      // stock value (cashier sync / another tab) with the stale number
+      // this row was rendered with.
+      let{data,error}=await sb.from('cafe_stock').update({waste_pct:v})
+        .eq('cafe_id',uid).eq('product_id',r.product_id).select('product_id');
+      if(!error&&!(data&&data.length)){
+        // No stock row yet: create one starting from the shown on_hand.
+        ({error}=await sb.from('cafe_stock')
+          .insert({cafe_id:uid,product_id:r.product_id,on_hand:r.on_hand,waste_pct:v}));
+        if(error&&error.code==='23505') // row appeared meanwhile: % only
+          ({error}=await sb.from('cafe_stock').update({waste_pct:v})
+            .eq('cafe_id',uid).eq('product_id',r.product_id));}
       wp.disabled=false;
       if(error){wp.value=stockRow?.waste_pct??'';return toast(t('wastepct_pending'),true)}load()};
     let status=el('span','pill ok',t('okst'));
@@ -998,7 +1008,7 @@ function forecastRows(){
   return rows}
 
 /* ---------- load + wiring ---------- */
-let loadSeq=0,pendingLoad=false;
+let loadSeq=0,pendingLoad=false,lastLoadErrKey='';
 async function load(){
   const seq=++loadSeq;pendingLoad=false;
   $('refresh').disabled=true;
@@ -1020,6 +1030,7 @@ async function load(){
   const ok=r=>r.status==='fulfilled'&&!r.value.error;
   const mark=(k,r)=>{secErr[k]=!ok(r)};
   mark('cat',c);mark('ord',o);mark('ins',i);mark('menu',m);
+  mark('stock',st);mark('daily',dy);mark('daily60',dy60);mark('notif',nt);mark('sync',ls);
   if(ok(c)){cat=c.value.data;
     if(cartReady){clampCart();saveCart()}else restoreCart()}
   orders=[];orderItems=[];if(ok(i))ins=i.value.data.map(r=>({...r,supplier:'',supplier_stock:r.suggested_qty}));
@@ -1034,8 +1045,16 @@ async function load(){
   const next={};orders.forEach(o=>next[o.id]=o.status);setj(OST_KEY(),next);
   loaded=true;render();
   $('refresh').disabled=false;
-  const bad=[c,o,i,m].find(r=>!ok(r));
-  if(bad)toast(kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
+  // A partial failure (stock/daily/notifications) must not read as
+  // "empty": keep the old data above, but say so once per failure set
+  // instead of toasting on every background refresh.
+  const parts=[['cat',c],['ins',i],['menu',m],['stock',st],['daily',dy],
+    ['daily60',dy60],['notif',nt],['sync',ls]];
+  const badKey=parts.filter(([,r])=>!ok(r)).map(([k])=>k).join(',');
+  if(badKey&&badKey!==lastLoadErrKey){
+    const bad=parts.find(([,r])=>!ok(r))[1];
+    toast(t('loaderr')+' — '+kargoErr(bad.status==='fulfilled'?bad.value.error:bad.reason),true)}
+  lastLoadErrKey=badKey}
 function saveSettings(){
   const p=params();
   setj(SET_KEY(),{win:p.p_days,cover:p.p_cover_days,lead:p.p_lead_days,
